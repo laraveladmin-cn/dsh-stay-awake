@@ -91,7 +91,10 @@
 - 把 tarball 解包后用假 DSH 上下文跑了一次冒烟：`start()` 能正常订阅事件并在会话 running 时持有恰好 1 个断言（`SMOKE OK`）。
 - npm 上 `@laraveladmin/dsh-stay-awake` 尚不存在（404）。
 - 已确认发布账号 `laraveladmin.cn` **同时拥有 `@laraveladmin` 与 `qlzt` 两个 org 的 owner 权限**，包名与作用域均无问题。
-- 发布时 npm 拒绝：`E403 Two-factor authentication or granular access token with bypass 2fa enabled is required`。账号开启了 2FA，`npm login` 的会话 token 不允许发布；需要「带 bypass 2FA 的 granular access token」或每次发布提供一次性验证码。
+- 账号开启 2FA，`npm login` 的会话 token 不能发布；最终使用**勾选了 Bypass 2FA 的 granular access token** 完成发布。
+- **已发布**：`@laraveladmin/dsh-stay-awake@0.1.0`，dist-tag `latest`，`dist.shasum = c604252dc9ebaf54a0ddaae9d6f5b1768e47b66a`；从 npm 拉回的 tarball sha1 与之一致，解包后冒烟通过（SMOKE OK）。
+- 发布接口返回 202「processing」，注册表约 **3.5 分钟**后才可读取（期间 `npm view` 返回 404，属正常传播延迟，与网络/代理无关）。
+- 包上存在一个 `0.0.0-stage` 占位版本（发布流程产生），`latest` 指向 0.1.0、不影响安装；npm 禁止 bypass-2FA token 执行 unpublish，需带 2FA 的手动操作才能清理。
 - README 中的图片已改为 Gitee raw 绝对地址，保证 npm 包页面上也能正常显示（npmjs 不解析仓库相对路径）。
 
 ## 未验证（明确记录，不代替验证）

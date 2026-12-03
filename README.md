@@ -55,7 +55,21 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 
 **前置条件**：DSH 0.2.x（Desktop 或 `dsh web`）。插件零第三方运行时依赖，不需要 Node 工具链。
 
-### 方式一：DSH 界面安装（推荐）
+已发布到 npm：[`@laraveladmin/dsh-stay-awake@0.1.0`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+
+### 方式一：从 npm 安装（推荐）
+
+在 DSH 会话里执行：
+
+```text
+plugin_manager action: install_bundle target: @laraveladmin/dsh-stay-awake
+```
+
+然后**刷新会话页面**（macOS `Cmd + R`，Windows `Ctrl + R`），输入框下方状态栏出现 `☾ 守夜 · …` 即安装成功。
+
+### 方式二：DSH 界面安装（从本地源码目录）
+
+想自己改代码、或暂时不用 npm 时：
 
 1. 克隆仓库：
 
@@ -66,27 +80,12 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 2. 打开 DSH，进入 **插件（Plugins）** 页面。
 3. 点 **添加插件（Add plugin）**，选择克隆下来的目录（必须是含 `package.json` 的那一层）。
 4. 安装完成后**刷新会话页面**（macOS `Cmd + R`，Windows `Ctrl + R`）。
-5. 输入框下方状态栏出现 `☾ 守夜 · …` 即安装成功。
-
-### 方式二：插件管理器命令
-
-在 DSH 会话里执行，或使用插件管理器的本地目录安装入口：
-
-```text
-plugin_manager action: install_bundle target: /absolute/path/to/dsh-stay-awake
-```
-
-发布到 npm 之后也可以直接按包名安装：
-
-```text
-plugin_manager action: install_bundle target: @laraveladmin/dsh-stay-awake
-```
 
 ### 方式三：让 AI 帮你装
 
 把这句话发给 DSH 里的 AI：
 
-> 帮我把 https://gitee.com/laravel-admin/dsh-stay-awake 克隆到本机，并安装到当前 DSH profile。
+> 帮我把 @laraveladmin/dsh-stay-awake 安装到当前 DSH profile（或从 https://gitee.com/laravel-admin/dsh-stay-awake 克隆后安装）。
 
 ### 安装后自检
 

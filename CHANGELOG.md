@@ -4,6 +4,10 @@
 
 首个版本。
 
+### 发布
+
+- 已发布到 npm：`@laraveladmin/dsh-stay-awake@0.1.0`（2026-12-03）。
+
 ### 功能
 
 - **三类活跃源**：运行中的会话（`agent/status`）、手动 `/compact` 的维护期（会话事件 `compaction/start` → `compaction/end`）、后台任务（`ctx.jobs` + 持久事件 `job/registered` / `job/settled`）。

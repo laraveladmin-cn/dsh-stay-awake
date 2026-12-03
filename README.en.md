@@ -54,7 +54,21 @@ The rule is a pure function: `wanted = enabled && (agents + maintenance + jobs >
 
 **Requirements**: DSH 0.2.x (Desktop or `dsh web`). The plugin has no third-party runtime dependencies and needs no Node toolchain.
 
-### Option 1 — install from the DSH UI (recommended)
+Published on npm: [`@laraveladmin/dsh-stay-awake@0.1.0`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+
+### Option 1 — install from npm (recommended)
+
+Run this in a DSH session:
+
+```text
+plugin_manager action: install_bundle target: @laraveladmin/dsh-stay-awake
+```
+
+Then **reload the session page** (`Cmd + R` on macOS, `Ctrl + R` on Windows); the `☾ Stay awake · …` indicator appears in the composer status bar.
+
+### Option 2 — install from the DSH UI (local source directory)
+
+Use this when you want to modify the code or prefer not to use npm:
 
 1. Clone the repository:
 
@@ -65,27 +79,12 @@ The rule is a pure function: `wanted = enabled && (agents + maintenance + jobs >
 2. Open DSH and go to **Plugins**.
 3. Choose **Add plugin** and pick the cloned directory (the one containing `package.json`).
 4. After installation, **reload the session page** (`Cmd + R` on macOS, `Ctrl + R` on Windows).
-5. The `☾ Stay awake · …` indicator appears in the composer status bar.
-
-### Option 2 — plugin manager command
-
-Run this in a DSH session, or use the plugin manager's local-directory entry:
-
-```text
-plugin_manager action: install_bundle target: /absolute/path/to/dsh-stay-awake
-```
-
-Once published to npm you can install it by package name:
-
-```text
-plugin_manager action: install_bundle target: @laraveladmin/dsh-stay-awake
-```
 
 ### Option 3 — ask the agent to install it
 
 Send this to the agent in DSH:
 
-> Clone https://gitee.com/laravel-admin/dsh-stay-awake on this machine and install it into the current DSH profile.
+> Install @laraveladmin/dsh-stay-awake into the current DSH profile (or clone https://gitee.com/laravel-admin/dsh-stay-awake and install it).
 
 ### Post-install checks
 
