@@ -63,6 +63,12 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 plugin_manager action: install_bundle target: /absolute/path/to/dsh-stay-awake
 ```
 
+发布到 npm 之后也可以直接按包名安装：
+
+```text
+plugin_manager action: install_bundle target: @laraveladmin/dsh-stay-awake
+```
+
 ### 方式三：让 AI 帮你装
 
 把这句话发给 DSH 里的 AI：
@@ -193,6 +199,15 @@ docs/VERIFICATION.md  真机验证记录与未验证项
 test/             单元测试与接线测试
 test/integration/ 真机集成测试（macOS）
 ```
+
+## 发布（维护者）
+
+```bash
+npm login --registry https://registry.npmjs.org   # 需要 @laraveladmin 作用域权限
+npm publish                                        # package.json 已配置 publishConfig: public + npmjs registry
+```
+
+`npm pack --dry-run` 可先确认打包内容（约 20 个文件，不含测试）。
 
 ## 许可证
 

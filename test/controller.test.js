@@ -224,3 +224,22 @@ test('changing the scope rebuilds the assertion (new first, old stopped)', () =>
   assert.equal(power.handles[1].expected, false)
   assert.equal(controller.status().scope, 'display')
 })
+
+test('manual hold is a no-op while the plugin is disabled', () => {
+  const { power, controller } = createRig({ config: { enabled: false } })
+  controller.hold(30)
+  assert.equal(power.handles.length, 0)
+  assert.equal(controller.status().manualUntil, null)
+})
+
+test('refresh releases an expired manual hold without waiting for activity', async () => {
+  const { clock, power, controller } = createRig()
+  controller.hold(1) // 1 minute
+  assert.equal(power.handles.length, 1)
+
+  await clock.advance(61_000)
+  controller.refresh()
+  await clock.advance(1000) // release debounce
+  assert.equal(controller.status().holding, false)
+  assert.equal(power.handles[0].expected, true)
+})

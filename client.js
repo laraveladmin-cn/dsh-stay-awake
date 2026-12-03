@@ -59,6 +59,7 @@ window.__ModuleLoader__.load({
       'panel.hold30': '30 分钟',
       'panel.hold120': '2 小时',
       'panel.holdCancel': '取消',
+      'panel.holdDisabled': '总开关关闭时无法临时保持',
       'panel.holdLeft': '剩余',
       'panel.saved': '已保存',
       'panel.saveFailed': '保存失败，请重试',
@@ -103,6 +104,7 @@ window.__ModuleLoader__.load({
       'panel.hold30': '30 min',
       'panel.hold120': '2 h',
       'panel.holdCancel': 'Cancel',
+      'panel.holdDisabled': 'Enable the plugin first to hold',
       'panel.holdLeft': 'left',
       'panel.saved': 'Saved',
       'panel.saveFailed': 'Could not save, please retry',
@@ -434,13 +436,15 @@ window.__ModuleLoader__.load({
             h('button', {
               type: 'button',
               className: 'dsa-button',
-              disabled: busy || unreachable,
+              disabled: busy || unreachable || !enabled,
+              title: enabled ? undefined : t('panel.holdDisabled'),
               onClick: () => act({ action: 'hold', minutes: 30 }),
             }, t('panel.hold30')),
             h('button', {
               type: 'button',
               className: 'dsa-button',
-              disabled: busy || unreachable,
+              disabled: busy || unreachable || !enabled,
+              title: enabled ? undefined : t('panel.holdDisabled'),
               onClick: () => act({ action: 'hold', minutes: 120 }),
             }, t('panel.hold120')),
             holdLeft === null
@@ -553,7 +557,8 @@ window.__ModuleLoader__.load({
               const value = await response.json()
               if (cancelled) return
               delay = POLL_MIN_MS
-              store.set({ status: value, failures: 0 })
+              const clearStale = store.get().notice === 'stale' && value.protocol === 2
+              store.set({ status: value, failures: 0, ...(clearStale ? { notice: null, noticeStatus: null } : {}) })
             } catch {
               if (cancelled) return
               delay = Math.min(Math.max(delay * 2, POLL_MIN_MS), POLL_MAX_MS)

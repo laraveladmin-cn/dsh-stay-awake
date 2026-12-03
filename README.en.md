@@ -63,6 +63,12 @@ Run this in a DSH session, or use the plugin manager's local-directory entry:
 plugin_manager action: install_bundle target: /absolute/path/to/dsh-stay-awake
 ```
 
+Once published to npm you can install it by package name:
+
+```text
+plugin_manager action: install_bundle target: @laraveladmin/dsh-stay-awake
+```
+
 ### Option 3 — ask the agent to install it
 
 Send this to the agent in DSH:
@@ -191,6 +197,15 @@ docs/VERIFICATION.md  real-machine verification record and known gaps
 test/             unit and wiring tests
 test/integration/ integration tests (macOS)
 ```
+
+## Publishing (maintainers)
+
+```bash
+npm login --registry https://registry.npmjs.org   # requires @laraveladmin scope access
+npm publish                                        # package.json sets publishConfig: public + npmjs registry
+```
+
+`npm pack --dry-run` shows the tarball contents (about 20 files, tests excluded).
 
 ## License
 

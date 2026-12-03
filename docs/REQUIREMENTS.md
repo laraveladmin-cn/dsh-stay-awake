@@ -471,7 +471,7 @@ pgrep -fl "caffeinate -i -w"
 | FR-1.4 计划任务 | ❌ 未实现 | 仍为 P2 |
 | FR-2 释放判定 | ✅ 实现并真机验证 | 防抖释放、竞争重算、禁用立即释放 |
 | FR-3 三平台后端 | macOS ✅ 真机；Windows / Linux ✅ 实现 + 单测 | Windows/Linux 电源效果未真机验证 |
-| FR-4.2 `scope` 热切换 | ❌ 未实现 | `scope` 在激活时读取，切换需重载配置 |
+| FR-4.2 `scope` 热切换 | ✅ 实现 | 弹层切换时先起新断言再停旧的；改 `cordis.patch.yml` 的 scope 仍需要插件重载 |
 | FR-5 兜底与自愈 | ✅ 实现并真机验证 | 失败退避在真机用 `kill` 断言进程验证过 |
 | FR-6 配置 | ✅ 除 `batteryPolicy` / `minBatteryPercent` | 两项未实现，也未暴露，避免"配置了却不生效" |
 | FR-6.2 状态文件 | ✅ 实现 | `~/.dsh/plugin-data/dsh-stay-awake/state.json`，只存弹层里的 enabled/scope；原子写（tmp+rename），损坏或非法值回落默认并记 warning |

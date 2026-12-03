@@ -53,6 +53,40 @@
 
 **视觉渲染仍需人工确认**：亮/暗主题、390px 窄屏、调大内容字号后的观感，均未经人眼验证。
 
+## 交付审计（2026-12-03，发布前）
+
+### 需求完成度
+
+| 需求块 | 状态 | 说明 |
+|---|---|---|
+| FR-1.1/1.2/1.3 三类活跃源 | ✅ | 会话、压缩括号、后台任务；接线测试覆盖，macOS 真机验证会话路径 |
+| FR-2 释放判定 | ✅ | 防抖、竞争重算、禁用立即释放、卸载清理 |
+| FR-3 三平台后端 | ✅ / 🟡 | macOS 真机；Windows、Linux 仅命令生成与单测 |
+| FR-4 范围控制 | ✅ | 默认 system；弹层切换 scope 会重建断言（先起后停） |
+| FR-5 兜底自愈 | ✅ | 最长持有重建、失败退避、周期对账、维护括号过期 |
+| FR-6 配置 | ✅ | 9 项全部实现；非法值回落默认 |
+| FR-6.2 状态文件 | ✅ | `~/.dsh/plugin-data/dsh-stay-awake/state.json`，只有 enabled/scope |
+| FR-7 可观测 | 🟡 | 内存日志 + 状态路由；日志导出仍为 P2 |
+| FR-8 UI | ✅ | 状态栏指示器 + 设置弹层（中英双语、Esc/外点关闭、每秒倒计时） |
+| FR-9 生命周期 | ✅ | 禁用即释放、重新启用即重取、宿主 SIGKILL 不残留 |
+| FR-1.4 计划任务 / P2 项 | ⬜ | 计划任务临近触发、`minBatteryPercent`、日志导出未做 |
+
+### 本轮发现并修复的问题
+
+| # | 问题 | 修法 |
+|---|---|---|
+| 1 | 插件被禁用时点「临时保持」静默无效，且会写入 `manualUntil` 留下假状态 | 宿主 `hold()` 在 `enabled=false` 时直接 no-op；弹层按钮禁用并给出提示 |
+| 2 | 手动保持到期后，断言要等 60 秒对账才释放 | 状态路由 GET 兼作对账点，页面打开时 3 秒内释放 |
+| 3 | 「宿主版本旧」提示不会自动消失 | 轮询拿到 `protocol: 2` 后自动清除 |
+| 4 | 文档称 scope 不能热切换，实际已实现 | 修正 REQUIREMENTS §15 |
+| 5 | `package.json` 带 `private: true`、缺 repository/publishConfig，无法发布 | 移除 private，补 repository/homepage/bugs/author/publishConfig(public + npmjs) |
+
+### 发布状态
+
+- `npm pack --dry-run`：20 个文件、41.8 kB，含 `client.js`、`lib/`、`locale/`、docs、两份 README、LICENSE。
+- npm 上 `@laraveladmin/dsh-stay-awake` 尚不存在（404）。
+- **当前机器未登录 npm（ENEEDAUTH），且全局 registry 指向 npmmirror（只读镜像，不能发布）**；发布需要 `npm login --registry https://registry.npmjs.org` 且账号拥有 `@laraveladmin` 作用域。
+
 ## 未验证（明确记录，不代替验证）
 
 | ID / 项 | 原因 | 何时可验 |
