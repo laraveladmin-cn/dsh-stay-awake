@@ -63,7 +63,7 @@ window.__ModuleLoader__.load({
       'panel.sound': '完成提示音',
       'panel.testSound': '试听',
       'panel.testPlayed': '试听已播放',
-      'panel.testUnavailable': '试听失败：当前系统没有可用的提示音播放器',
+      'panel.testUnavailable': '试听失败：没有可用的播放器',
       'panel.holdDisabled': '总开关关闭时无法临时保持',
       'panel.holdLeft': '剩余',
       'panel.saved': '已保存',
@@ -112,7 +112,7 @@ window.__ModuleLoader__.load({
       'panel.sound': 'Completion sound',
       'panel.testSound': 'Test',
       'panel.testPlayed': 'Test sound played',
-      'panel.testUnavailable': 'Test sound failed: no audio player on this system',
+      'panel.testUnavailable': 'Test failed: no player found',
       'panel.holdDisabled': 'Enable the plugin first to hold',
       'panel.holdLeft': 'left',
       'panel.saved': 'Saved',
@@ -161,10 +161,15 @@ window.__ModuleLoader__.load({
 .dsa-switch:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
 .dsa-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .dsa-button{border:0;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);border-radius:var(--dsw-radius-sm);padding:4px 10px;cursor:pointer;font:inherit;line-height:16px}
+.dsa-button:active:not(:disabled){background:var(--dsw-alias-interactive-bg-hover)}
 .dsa-button:hover{background:var(--dsw-alias-interactive-bg-hover)}
 .dsa-button:disabled{opacity:.5;cursor:default}
 .dsa-button:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
 .dsa-note{color:var(--dsw-alias-label-tertiary);margin-top:8px}
+.dsa-status{animation:dsa-status-in .16s ease-out}
+@keyframes dsa-status-in{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:translateY(0)}}
+.dsa-ok{color:var(--dsw-alias-label-secondary)}
+@media (prefers-reduced-motion:reduce){.dsa-status{animation:none}}
 .dsa-error{color:var(--dsw-alias-state-error-primary)}
 .dsa-foot{display:flex;gap:10px;align-items:center;margin-top:14px;padding-top:10px;border-top:.5px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:16px}
 .dsa-foot .dsa-grow{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -262,22 +267,23 @@ window.__ModuleLoader__.load({
     }
 
     /**
-     * One transient line under the switches. `stale` is rendered next to the
-     * status grid instead — it is about the host build, not about an action.
+     * Transient feedback, rendered by replacing the footer's hint line instead
+     * of adding a row: the panel is bottom-anchored with `height: fit-content`,
+     * so a new row moved its top edge on every click. `stale` is not transient
+     * (it asks the user to restart something) and keeps its own persistent row.
      */
-    function noticeOf(t, snapshot) {
+    function noticeStatus(t, snapshot) {
       const notice = snapshot.notice
       if (notice === null || notice === undefined || notice === 'stale') return null
-      if (notice === 'testPlayed') return h('div', { className: 'dsa-note' }, t('panel.testPlayed'))
-      if (notice === 'testUnavailable') return h('div', { className: 'dsa-note dsa-error' }, t('panel.testUnavailable'))
+      if (notice === 'testPlayed') return { text: `\u2713 ${t('panel.testPlayed')}` }
+      if (notice === 'testUnavailable') return { text: t('panel.testUnavailable'), tone: 'error' }
       if (notice === 'failed') {
-        return h(
-          'div',
-          { className: 'dsa-note dsa-error' },
-          `${t('panel.saveFailed')}${snapshot.noticeStatus ? ` (${snapshot.noticeStatus})` : ''}`,
-        )
+        return {
+          text: `${t('panel.saveFailed')}${snapshot.noticeStatus ? ` (${snapshot.noticeStatus})` : ''}`,
+          tone: 'error',
+        }
       }
-      return h('div', { className: 'dsa-note' }, t('panel.saved'))
+      return { text: `\u2713 ${t('panel.saved')}` }
     }
 
     function Moon({ color }) {
@@ -426,6 +432,8 @@ window.__ModuleLoader__.load({
       const reason = status !== null && !unreachable ? errorInfo(t, status) : null
       if (reason !== null) rows.push([t('detail.error'), reason.text, reason.raw])
 
+      const notice = noticeStatus(t, snapshot)
+
       const switchOf = (checked, onClick, label, extraDisabled = false) => h('button', {
         type: 'button',
         className: 'dsa-switch',
@@ -495,7 +503,6 @@ window.__ModuleLoader__.load({
             }, t('panel.testSound')),
             switchOf(soundOn, () => act({ action: 'set-sound', enabled: !soundOn }), t('panel.sound')),
           ),
-          noticeOf(t, snapshot),
         ),
         h(
           'div',
@@ -526,7 +533,15 @@ window.__ModuleLoader__.load({
         h(
           'div',
           { className: 'dsa-foot', key: 'foot' },
-          h('span', { className: 'dsa-grow', title: t('panel.advanced') }, t('panel.advanced')),
+          h('span', {
+            // Remounted on every notice change so the entry animation replays;
+            // the line keeps its height either way, so the panel never resizes.
+            key: notice === null ? 'hint' : `notice:${snapshot.notice}`,
+            className: `dsa-grow dsa-status${notice === null ? '' : notice.tone === 'error' ? ' dsa-error' : ' dsa-ok'}`,
+            role: 'status',
+            'aria-live': 'polite',
+            title: notice === null ? t('panel.advanced') : notice.text,
+          }, notice === null ? t('panel.advanced') : notice.text),
           h('a', {
             className: 'dsa-icon-link',
             href: REPO_URL,
