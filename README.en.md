@@ -42,11 +42,11 @@ The rule is a pure function: `wanted = enabled && (agents + maintenance + jobs >
 
 **Composer status-bar indicator** (below the input, after the shipped `activity` and `usage` entries):
 
-![Status-bar indicator](docs/images/indicator.svg)
+![Status-bar indicator](https://gitee.com/laravel-admin/dsh-stay-awake/raw/main/docs/images/indicator.svg)
 
 **Settings panel** (click the indicator):
 
-![Settings panel](docs/images/panel.svg)
+![Settings panel](https://gitee.com/laravel-admin/dsh-stay-awake/raw/main/docs/images/panel.svg)
 
 > These are **schematics** drawn from the real layout; the palette follows the active DSH theme and the wording and controls match the implementation. Real screenshots have to be captured from a running GUI and are not bundled yet.
 

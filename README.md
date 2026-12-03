@@ -42,11 +42,11 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 
 **状态栏指示器**（输入框下方，`activity` / `usage` 之后）：
 
-![状态栏指示器示意](docs/images/indicator.svg)
+![状态栏指示器示意](https://gitee.com/laravel-admin/dsh-stay-awake/raw/main/docs/images/indicator.svg)
 
 **设置弹层**（点击指示器展开）：
 
-![设置弹层示意](docs/images/panel.svg)
+![设置弹层示意](https://gitee.com/laravel-admin/dsh-stay-awake/raw/main/docs/images/panel.svg)
 
 > 以上为按实际布局绘制的**示意图**，实际配色随 DSH 亮/暗主题变化；文字与控件与实现一致。
 > 真实截图需要在本机 GUI 中截取，仓库暂未收录。
