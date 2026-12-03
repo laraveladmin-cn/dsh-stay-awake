@@ -166,10 +166,17 @@ window.__ModuleLoader__.load({
 .dsa-button:disabled{opacity:.5;cursor:default}
 .dsa-button:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
 .dsa-note{color:var(--dsw-alias-label-tertiary);margin-top:8px}
-.dsa-status{animation:dsa-status-in .16s ease-out}
-@keyframes dsa-status-in{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:translateY(0)}}
+/* The hint stays in flow (it decides the panel width) and the transient notice
+   is layered on top of it: swapping the text instead resized the fit-content
+   panel, first in height, then in width. */
+.dsa-status{position:relative;overflow:hidden}
+.dsa-status-hint,.dsa-status-note{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsa-status-hint{transition:opacity .14s ease}
+.dsa-status-hint[data-hidden="true"]{opacity:0}
+.dsa-status-note{position:absolute;inset:0;opacity:0;transform:translateY(2px);transition:opacity .16s ease,transform .16s ease;pointer-events:none}
+.dsa-status-note[data-visible="true"]{opacity:1;transform:none}
 .dsa-ok{color:var(--dsw-alias-label-secondary)}
-@media (prefers-reduced-motion:reduce){.dsa-status{animation:none}}
+@media (prefers-reduced-motion:reduce){.dsa-status-hint,.dsa-status-note{transition:none}}
 .dsa-error{color:var(--dsw-alias-state-error-primary)}
 .dsa-foot{display:flex;gap:10px;align-items:center;margin-top:14px;padding-top:10px;border-top:.5px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:16px}
 .dsa-foot .dsa-grow{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -534,14 +541,21 @@ window.__ModuleLoader__.load({
           'div',
           { className: 'dsa-foot', key: 'foot' },
           h('span', {
-            // Remounted on every notice change so the entry animation replays;
-            // the line keeps its height either way, so the panel never resizes.
-            key: notice === null ? 'hint' : `notice:${snapshot.notice}`,
-            className: `dsa-grow dsa-status${notice === null ? '' : notice.tone === 'error' ? ' dsa-error' : ' dsa-ok'}`,
+            className: 'dsa-grow dsa-status',
+            title: notice === null ? t('panel.advanced') : notice.text,
+          },
+          h('span', {
+            // Always in flow: it is the widest row in most panels, so keeping
+            // it mounted is what keeps the fit-content width steady.
+            className: 'dsa-status-hint',
+            'data-hidden': notice === null ? undefined : 'true',
+          }, t('panel.advanced')),
+          h('span', {
+            className: `dsa-status-note${notice === null ? '' : notice.tone === 'error' ? ' dsa-error' : ' dsa-ok'}`,
+            'data-visible': notice === null ? 'false' : 'true',
             role: 'status',
             'aria-live': 'polite',
-            title: notice === null ? t('panel.advanced') : notice.text,
-          }, notice === null ? t('panel.advanced') : notice.text),
+          }, notice === null ? '' : notice.text)),
           h('a', {
             className: 'dsa-icon-link',
             href: REPO_URL,
