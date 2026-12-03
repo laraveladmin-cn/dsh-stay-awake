@@ -40,17 +40,43 @@ The rule is a pure function: `wanted = enabled && (agents + maintenance + jobs >
 
 ## Install
 
-Installing from a local directory is the supported path today (the package is not published yet):
+**Requirements**: DSH 0.2.x (Desktop or `dsh web`). The plugin has no third-party runtime dependencies and needs no Node toolchain.
 
-1. Clone the repository.
-2. Open DSH → **Plugins** → **Add plugin** and choose the repository directory.
-3. Reload the session page; the indicator appears in the composer status bar.
+### Option 1 — install from the DSH UI (recommended)
 
-Or use the plugin manager:
+1. Clone the repository:
+
+   ```bash
+   git clone https://gitee.com/laravel-admin/dsh-stay-awake.git
+   ```
+
+2. Open DSH and go to **Plugins**.
+3. Choose **Add plugin** and pick the cloned directory (the one containing `package.json`).
+4. After installation, **reload the session page** (`Cmd + R` on macOS, `Ctrl + R` on Windows).
+5. The `☾ Stay awake · …` indicator appears in the composer status bar.
+
+### Option 2 — plugin manager command
+
+Run this in a DSH session, or use the plugin manager's local-directory entry:
 
 ```text
 plugin_manager action: install_bundle target: /absolute/path/to/dsh-stay-awake
 ```
+
+### Option 3 — ask the agent to install it
+
+Send this to the agent in DSH:
+
+> Clone https://gitee.com/laravel-admin/dsh-stay-awake on this machine and install it into the current DSH profile.
+
+### Post-install checks
+
+| Check | Expected |
+|---|---|
+| Composer status bar | The "Stay awake" indicator appears |
+| Plugins page | A "Stay awake" row whose title and description follow the UI language |
+| macOS assertion | `pmset -g assertions \| grep caffeinate` shows an entry while a session is running |
+| Idle release | About 30 seconds after the session ends, the same command prints nothing |
 
 ## Configure
 
@@ -72,6 +98,28 @@ Override the row by id in the profile's `cordis.patch.yml`:
 ```
 
 Invalid values fall back to their defaults with a warning; a bad config never blocks loading.
+
+## Usage
+
+**Day to day you do nothing** — the plugin decides on its own. These are the only manual actions worth knowing.
+
+### Check the state
+
+- The label reads one of: holding, not holding, releasing, error, unknown.
+- Hover for active sources (agents / maintenance / jobs), backend, scope, hold duration and version.
+- Click the "Stay awake" name to open the source repository.
+
+### Change the configuration
+
+Edit the profile's `cordis.patch.yml` as shown above; saving hot-reloads the plugin. If it does not take effect, restart DSH.
+
+### Turn it off temporarily
+
+Set `enabled: false`, or disable the plugin on the Plugins page. Both release the assertion **immediately**, without waiting for the 30-second debounce.
+
+### Uninstall
+
+Remove the bundle from the Plugins page; the assertion is released with it and no process is left behind.
 
 ## Verify
 
@@ -133,4 +181,4 @@ test/integration/ integration tests (macOS)
 
 ## License
 
-[MIT](LICENSE)
+Released under the [MIT](LICENSE) license: use, modify, redistribute and sell freely, as long as the copyright and permission notice are retained.

@@ -40,17 +40,43 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 
 ## 安装
 
-**从本地目录安装**（当前推荐，尚未发布到包仓库）：
+**前置条件**：DSH 0.2.x（Desktop 或 `dsh web`）。插件零第三方运行时依赖，不需要 Node 工具链。
 
-1. 克隆仓库到本机。
-2. 打开 DSH → **插件（Plugins）** → **添加插件（Add plugin）**，选择仓库目录。
-3. 刷新会话页面，输入框下方的状态栏出现「守夜」指示器。
+### 方式一：DSH 界面安装（推荐）
 
-或用插件管理器：
+1. 克隆仓库：
+
+   ```bash
+   git clone https://gitee.com/laravel-admin/dsh-stay-awake.git
+   ```
+
+2. 打开 DSH，进入 **插件（Plugins）** 页面。
+3. 点 **添加插件（Add plugin）**，选择克隆下来的目录（必须是含 `package.json` 的那一层）。
+4. 安装完成后**刷新会话页面**（macOS `Cmd + R`，Windows `Ctrl + R`）。
+5. 输入框下方状态栏出现 `☾ 守夜 · …` 即安装成功。
+
+### 方式二：插件管理器命令
+
+在 DSH 会话里执行，或使用插件管理器的本地目录安装入口：
 
 ```text
 plugin_manager action: install_bundle target: /absolute/path/to/dsh-stay-awake
 ```
+
+### 方式三：让 AI 帮你装
+
+把这句话发给 DSH 里的 AI：
+
+> 帮我把 https://gitee.com/laravel-admin/dsh-stay-awake 克隆到本机，并安装到当前 DSH profile。
+
+### 安装后自检
+
+| 检查 | 预期 |
+|---|---|
+| 状态栏 | 出现「守夜」指示器 |
+| 插件管理页 | 出现「守夜」条目，标题与说明随界面语言切换 |
+| macOS 断言 | 会话运行中 `pmset -g assertions \| grep caffeinate` 有输出 |
+| 空闲释放 | 会话结束后约 30 秒，上面命令无输出 |
 
 ## 配置
 
@@ -72,6 +98,28 @@ plugin_manager action: install_bundle target: /absolute/path/to/dsh-stay-awake
 ```
 
 非法值会回落到默认值并记一条 warning，不会导致插件加载失败。
+
+## 使用
+
+**日常不需要任何操作**：插件自己判断有没有工作。下面是你可能需要手动做的几件事。
+
+### 看状态
+
+- 状态栏文案：`守夜 · 保持中 / 未保持 / 释放中 / 异常 / 状态未知`。
+- 悬停：活跃源（会话 / 维护 / 后台任务）、后端、范围、已持续时长、版本。
+- 点「守夜」：跳转代码仓库。
+
+### 改配置
+
+编辑 profile 的 `cordis.patch.yml`（写法见上一节），保存后插件热重载；没生效就重启 DSH。
+
+### 临时关闭
+
+把 `enabled` 设为 `false`，或在插件管理页禁用插件——两种情况都会**立即释放**断言，不等 30 秒防抖。
+
+### 卸载
+
+在插件管理页移除该 bundle；卸载时断言同步释放，不留残留进程。
 
 ## 怎么确认它在工作
 
@@ -135,4 +183,4 @@ test/integration/ 真机集成测试（macOS）
 
 ## 许可证
 
-[MIT](LICENSE)
+本项目以 [MIT](LICENSE) 协议开源：可自由使用、修改、分发与商用，保留版权与许可声明即可。

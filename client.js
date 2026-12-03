@@ -6,6 +6,7 @@ window.__ModuleLoader__.load({
 
     const NS = 'stay-awake'
     const ROUTE = '/api/stay-awake'
+    const REPO_URL = 'https://gitee.com/laravel-admin/dsh-stay-awake'
     const POLL_MIN_MS = 3000
     const POLL_MAX_MS = 60000
     // A protection indicator must never claim "holding" while it cannot prove it.
@@ -29,6 +30,7 @@ window.__ModuleLoader__.load({
       'detail.manual': '手动保持剩余',
       'detail.error': '原因',
       'detail.version': '版本',
+      'link.repo': '打开代码仓库',
       'sources.agents': '会话',
       'sources.maintenance': '维护',
       'sources.jobs': '后台任务',
@@ -59,6 +61,7 @@ window.__ModuleLoader__.load({
       'detail.manual': 'Manual hold left',
       'detail.error': 'Reason',
       'detail.version': 'Version',
+      'link.repo': 'Open the source repository',
       'sources.agents': 'Agents',
       'sources.maintenance': 'Maintenance',
       'sources.jobs': 'Jobs',
@@ -287,7 +290,24 @@ window.__ModuleLoader__.load({
                 key: 'label',
                 style: { overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 },
               },
-              `${t('brand')} · ${t(`state.${view.key}`)}`,
+              h(
+                'a',
+                {
+                  key: 'brand',
+                  href: REPO_URL,
+                  target: '_blank',
+                  rel: 'noreferrer noopener',
+                  title: t('link.repo'),
+                  onClick: (event) => event.stopPropagation(),
+                  style: {
+                    color: 'inherit',
+                    textDecoration: 'none',
+                    cursor: 'pointer',
+                  },
+                },
+                t('brand'),
+              ),
+              ` · ${t(`state.${view.key}`)}`,
             ),
             view.tone === 'idle'
               ? null
