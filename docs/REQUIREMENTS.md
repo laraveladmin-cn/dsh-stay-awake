@@ -1,0 +1,448 @@
+# 守夜 · Stay Awake — 需求规格
+
+| 项 | 值 |
+|---|---|
+| 插件包名 | `@laraveladmin/dsh-stay-awake` |
+| 仓库名 | `dsh-stay-awake` |
+| 仓库地址 | https://gitee.com/laravel-admin/dsh-stay-awake |
+| 显示名 | 守夜 / Stay Awake |
+| 版本 | v0.1（评审稿） |
+| 日期 | 2026-12-03 |
+| 基线 | DeepSeek Harness 0.2.2-rc.5（Desktop，macOS） |
+| 状态 | 待评审：§14 的 4 个待决策项需要拍板后才进入编码 |
+| 变更方式 | 需求变更先改本文件，再动代码 |
+
+---
+
+## 0. 一句话定义
+
+**只在「无人值守但仍需继续的工作」存在时，替用户保持机器不休眠；最后一个工作结束并经过防抖窗口后自动释放。**
+
+---
+
+## 1. 背景
+
+### 1.1 现象
+
+DSH 执行长任务（长构建、训练、下载、批量重构、多轮自主循环）时用户离开，系统按空闲策略休眠：
+
+- 所有进程被挂起，任务实际停在中途；
+- 已建立的流式连接断开，模型请求超时/重试；
+- `run_in_background` 的后台进程同样被挂起，回来才发现只跑了一半；
+- 睡眠期间定时任务不触发（延迟而非丢失），回来一次性补发。
+
+### 1.2 现有方案与缺口
+
+| 方案 | 平台 | 缺口 |
+|---|---|---|
+| [dsh-dont-sleep](https://github.com/MrQINbili/dsh-dont-sleep) | mac/Win/Linux | 只数「会话 running」；默认连屏幕一起防；无兜底时长；许可证禁止衍生发布 |
+| [dsh-mac-keep-awake](https://github.com/wjvalue/dsh-mac-keep-awake) | macOS | 仅 macOS；无后台任务 |
+| [dsh-caffeinate](https://dshplugin.online/plugins/lightjunction--dsh-caffeinate) / [dsh-nightowl](https://dshplugin.online/plugins/ihodorchenko--dsh-nightowl) | mac(/Linux) | 无后台任务；无电池策略 |
+
+共同根因：**把「任务」等同于「会话处于 running」**。而 DSH 里至少有三种状态是「会话不 running，但工作仍在继续」：
+
+1. `run_in_background` 的 bash 任务（agent 已 idle，进程还在跑）；
+2. 手动 `/compact` 的维护期（`Agent.status` 在此阶段返回 `idle`）；
+3. 已排定的定时任务（睡眠会推迟其触发）。
+
+### 1.3 为什么自研而不是装现成
+
+1. 上述三类缺口正好是本插件的主要价值；
+2. 默认范围、兜底时长、电池策略需要按自己的使用习惯设定；
+3. `dsh-dont-sleep` 自 2026-11-30 起使用「免眠 Non-Derivative License 1.0」，不能发布衍生版本；
+4. 需要一份自己可控、可长期维护的实现。
+
+---
+
+## 2. 目标与非目标
+
+### 2.1 目标（可验证）
+
+| ID | 目标 | 验证方式 |
+|---|---|---|
+| G1 | 会话运行期间，系统不发生空闲休眠 | `pmset -g assertions` 存在断言（macOS） |
+| G2 | 后台任务仍在运行时同样保持 | 后台 `sleep 300` + agent idle → 断言仍在 |
+| G3 | 最后一个工作结束后自动释放，无需手动操作 | 断言在 `releaseDelayMs + 2s` 内消失 |
+| G4 | DSH 崩溃/被 kill 不会把机器永久钉住 | `kill -9` host 后 5s 内断言消失 |
+| G5 | macOS 与 Windows 均可工作 | 两平台各跑 §11 验收清单 |
+
+### 2.2 非目标（明确不做）
+
+| ID | 不做 | 原因 |
+|---|---|---|
+| N1 | 阻止合盖休眠、阻止用户主动睡眠 | 系统/硬件策略，任何用户态手段都做不到 |
+| N2 | 修改系统电源计划（`powercfg`、`pmset` 写操作） | 侵入性强、不可逆风险高、需要提权 |
+| N3 | 跨机器生效（A 机跑 DSH，B 机不休眠） | 超出插件边界 |
+| N4 | 常亮屏工具（阅读/演示场景） | 本插件只解决"别打断任务" |
+| N5 | 阻止锁屏 / 阻止屏保 | 与休眠解耦，属安全策略 |
+| N6 | 记录或上报任何会话内容 | 隐私（见 NFR-4） |
+
+---
+
+## 3. 设计原则
+
+| ID | 原则 | 含义 |
+|---|---|---|
+| P1 | **只覆盖"无人值守仍需继续"的工作** | 用户在现场的操作（终端敲命令、正在输入）不是防休眠理由 |
+| P2 | **单一断言 + 全量重算** | 全局最多 1 个电源断言；状态由 `recompute()` 全量推导，事件只作"该重算了"的触发器，不做增量加减 |
+| P3 | **宁可少钉，不可钉死** | 崩溃安全、兜底时长、失败退避的优先级高于"始终保持" |
+| P4 | **静默降级** | 平台不支持、服务缺失、二进制损坏都不允许让 DSH 起不来，最多一条 warning |
+| P5 | **零 native 依赖** | 不引入 node-gyp/预编译模块，安装即用 |
+
+---
+
+## 4. 术语
+
+| 术语 | 定义 |
+|---|---|
+| 工作信号 | 使 `wanted === true` 的任一条件成立 |
+| 活跃源 | 产生工作信号的来源：运行中会话 / 维护期会话 / 运行中后台任务 |
+| 断言 | 操作系统层面阻止休眠的持有物（caffeinate 子进程、Windows holder 进程、systemd-inhibit 会话） |
+| 范围 | `system`（只防系统休眠，允许息屏）或 `display`（连屏幕一起防） |
+| 防抖窗口 | 工作信号消失后延迟释放的时间窗，用于避免回合间隙误释放 |
+
+---
+
+## 5. 功能需求
+
+### FR-1 激活判定
+
+判定逻辑必须是纯函数，便于注入假数据测试：
+
+```ts
+hasWork = runningAgents > 0
+       || openMaintenanceSessions > 0
+       || (config.includeBackgroundJobs && runningJobs > 0)
+
+wanted = config.enabled && hasWork
+```
+
+| 序号 | 活跃源 | 数据来源（已核实存在） | 计入条件 | 优先级 |
+|---|---|---|---|---|
+| FR-1.1 | 会话运行中 | `ctx.on('agent/status' \| 'agent/created' \| 'agent/disposed')` + `ctx.agents.list()` | `agent.status === 'running'` | P0 |
+| FR-1.2 | 维护期（手动 `/compact`） | `ctx.on('session/event')` 里的 `compaction/start` / `compaction/end`（**事件名已核实**） | 括号未闭合 | P0 |
+| FR-1.3 | 后台任务 | 内存：`ctx.jobs.events.subscribe({ owners: 'all' })`；冷启动/对账：会话事件 `job/registered` / `job/settled`（**已核实，载荷含 `jobId/owner/kind/status/finishedAt`**） | `status ∈ {running, stopping}` | P0 |
+| FR-1.4 | 计划任务临近触发 | `schedule` 服务（待验证 API） | 距下次触发 < N 分钟 | P2 |
+
+**FR-1.5** 事件监听必须带 `{ global: true }`：`agent/*` 是 agent 作用域事件，插件从根上下文加载，不带该选项在未来的加载器布局下可能被 scope 过滤器丢弃。
+
+**FR-1.6** 重算用全量替换而非引用计数：每次 `recompute()` 重新统计当前满足条件的集合，天然幂等，重复事件不会抬高计数。
+
+**FR-1.7** 后台任务的集合无法直接全量列举（`jobs.list()` 不传 caller 只返回 unowned），因此必须用事件维护缓存集合，并以 `ctx.agents.list()` 得到的 sessionId 逐个 `jobs.list(sessionId)` 做对账。
+
+**FR-1.8** 后台任务有两个数据源，职责不同：`ctx.jobs` 事件延迟最低（用于即时反应）；`job/registered` / `job/settled` 是**持久化**会话事件（用于冷启动重建与对账），二者冲突时以持久事件为准。
+
+### FR-2 释放判定
+
+| 序号 | 规则 |
+|---|---|
+| FR-2.1 | `wanted` 由 true → false 时，启动 `releaseDelayMs` 定时器，不立即释放 |
+| FR-2.2 | 定时器到期时**重新计算** `wanted`；仍为 false 才释放（防定时器与事件竞争） |
+| FR-2.3 | 定时器期间 `wanted` 恢复 true → 取消定时器，**保持现有断言不重建**（避免无谓的 kill/spawn） |
+| FR-2.4 | 释放顺序：POSIX `SIGTERM` → 2s 未退出 → `SIGKILL`；Windows 关闭 holder 的 stdin → 等待退出 → 5s 超时 kill |
+| FR-2.5 | 卸载/`dispose` 时立即释放，并清理全部定时器；已进入宽限期的子进程按原定时间自然结算，不提前补杀（避免误杀守规矩的进程） |
+
+> 需求澄清：用户原话「所有任务执行完后没有新的任务可以不用再停止休眠功能」理解为——**空闲即释放**；`releaseDelayMs` 是释放前的确认窗口，不是"继续钉住"。
+
+### FR-3 平台后端
+
+| 平台 | 后端 | 参数 | 范围映射 | 失败模式 |
+|---|---|---|---|---|
+| macOS | `/usr/bin/caffeinate` 子进程 | `-i -w <host pid>`；`display` 范围追加 `-d` | `system` → `-i`；`display` → `-d -i` | 二进制缺失/秒退 → 退避重试 |
+| Windows | PowerShell holder 进程 | `SetThreadExecutionState(ES_CONTINUOUS \| ES_SYSTEM_REQUIRED [\| ES_DISPLAY_REQUIRED])`，长驻循环，stdin EOF 退出 | 同上 | PowerShell 缺失/策略禁用 → 降级 no-op |
+| Linux | `systemd-inhibit` | `--what=sleep` / `--what=idle:sleep`，`--mode=block`，`sleep infinity` | 同上 | 无 systemd / 容器内 → 降级 no-op |
+| 其它 | 无后端 | — | — | 加载成功，一条 warning，不持有断言 |
+
+**FR-3.1（macOS 关键约束）** `system` 范围**禁止**使用 `-u`：`-u` 会"声明用户活跃"，可能点亮屏幕并短期阻止息屏，与"夜间允许息屏"的目标相反。仅在显式配置 `scope=display` 时可考虑。
+
+**FR-3.2（macOS）** `-s` 仅在 AC 供电时生效，属可选增强；默认不加，避免拔电后行为不一致（P2 可配置）。
+
+**FR-3.3（Windows）** 必须 `windowsHide: true`，避免 PowerShell 黑框闪现；必须 `-NoProfile -NonInteractive`；`SetThreadExecutionState` 是**线程级**状态，holder 线程存活期间才有效。
+
+**FR-3.4（Windows）** 释放时先尝试显式复位（`SetThreadExecutionState(ES_CONTINUOUS)`），再退出；即使复位失败，线程退出本身也会释放断言。
+
+**FR-3.5（Linux）** 检测 WSL（`WSL_DISTRO_NAME`）→ 仍可持有 Linux 侧断言，但必须 warn：**无法阻止 Windows 宿主休眠**。
+
+### FR-4 范围控制
+
+| 序号 | 规则 |
+|---|---|
+| FR-4.1 | `scope` 取值 `system`（默认）/ `display` |
+| FR-4.2 | 运行中修改 `scope` → 重建断言（kill + 重新 acquire），新断言失效前旧断言不得先释放（先起后停） |
+| FR-4.3 | `system` 语义：阻止系统空闲休眠，屏幕按系统设置正常息屏 |
+
+### FR-5 兜底与自愈
+
+| 序号 | 规则 |
+|---|---|
+| FR-5.1 | `maxHoldHours`（默认 8）：断言连续持有超时后**立即重建**，不是放弃；重建窗口必须 < 1s |
+| FR-5.2 | 子进程健康判定：退出码非 0 或 `error` 事件 = 失败；退出码 0 且存活 ≥ 1s = 正常结束（到期），1s 内重取并清零阶梯；退出码 0 且连续 3 次瞬退 = 二进制损坏，升级失败阶梯 |
+| FR-5.3 | 失败退避 1s→2s→4s…上限 60s，**永不放弃**；连续失败只记一条日志 |
+| FR-5.4 | 子进程健康存活 ≥ 5s 视为成功，阶梯清零 |
+| FR-5.5 | 周期对账 `reconcileSeconds`（默认 60）：全量重算 + 检查断言是否仍存活，覆盖事件丢失、热重载、外部 kill |
+| FR-5.6 | 对账与事件并发时，以对账结果为准（全量权威） |
+| FR-5.7 | 维护期括号若永不闭合（压缩异常中止）：括号打开超过 `maxMaintenanceMinutes`（默认 120）视为陈旧，忽略并记一条 warning |
+
+### FR-6 配置
+
+| 键 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `enabled` | boolean | `true` | 总开关 |
+| `scope` | `'system' \| 'display'` | `'system'` | 唤醒范围 |
+| `releaseDelayMs` | number | `30000` | 释放防抖窗口，0 = 立即释放 |
+| `maxHoldHours` | number | `8` | 单次断言最长时长，0 = 不限制 |
+| `includeBackgroundJobs` | boolean | `true` | 后台任务计入 |
+| `includeMaintenance` | boolean | `true` | `/compact` 维护期计入 |
+| `reconcileSeconds` | number | `60` | 对账间隔，0 = 关闭 |
+| `maxMaintenanceMinutes` | number | `120` | 维护期括号的最长有效期，超时视为陈旧 |
+| `batteryPolicy` | `'always' \| 'ac'` | `'always'` | `ac` = 仅插电时持有 |
+| `minBatteryPercent` | number | `0` | 低于该电量释放，0 = 不限制（P2） |
+| `caffeinatePath` | string | `/usr/bin/caffeinate` | 高级覆盖 |
+
+配置经 DSH `Config`（Schemastery）在 `cordis.patch.yml` 覆盖；UI 侧的临时开关（P1）写入独立状态文件，不污染 patch 层。
+
+**FR-6.1** Loader 行 id 固定为 `stay-awake`，包名 `@laraveladmin/dsh-stay-awake`。用户 patch 层按 id 覆盖 `config`，插件升级不丢配置；id 一经发布不得更改。
+
+### FR-7 可观测
+
+| 序号 | 规则 |
+|---|---|
+| FR-7.1 | 内存环形日志缓冲（≤ 200 条），记录激活、释放、失败、降级、配置变更 |
+| FR-7.2 | 状态快照：`{ wanted, holding, backend, scope, sources, lastError, revision }` |
+| FR-7.3 | 日志与诊断不含任何会话内容、提示词、文件内容（NFR-4） |
+| FR-7.4 | 日志导出（下载 `.log`）为 P2 |
+
+### FR-8 UI（P1，非首个版本）
+
+| 序号 | 规则 |
+|---|---|
+| FR-8.1 | 位置：`conversation.composer.dock`（**已核实该插槽在本机 0.2.2-rc.5 存在**） |
+| FR-8.2 | 只读指示：常态灰 = 未持有；工作绿 = 持有中；红色 = 后端失败 |
+| FR-8.3 | 点击：临时保持 30 分钟（不受 `enabled` 影响，到时自动释放） |
+| FR-8.4 | 不提供设置面板；设置走 `Config`（避免双份状态源） |
+| FR-8.5 | 指示器状态必须来自 Host（经同源 fetch 路由），不得在客户端自行推断 |
+
+### FR-9 生命周期
+
+| 序号 | 规则 |
+|---|---|
+| FR-9.1 | 加载时立即 `recompute()`（覆盖"插件装上时已有会话在跑"） |
+| FR-9.2 | 卸载/`dispose`：释放断言 + 清理定时器 + 关闭路由，全部注册挂 `ctx.effect()` |
+| FR-9.3 | 宿主退出：macOS 靠 `-w <pid>`；Windows/Linux 靠 holder 进程随父进程组退出 + dispose |
+| FR-9.4 | 插件内部异常必须捕获，不得冒泡到宿主 |
+
+---
+
+## 6. 场景矩阵
+
+| # | 场景 | 活跃源 | 期望 | 优先级 | 验收 |
+|---|---|---|---|---|---|
+| 1 | 单个会话跑长命令 | 会话 running | 持有 | P0 | AC-1 |
+| 2 | 会话结束 | 无 | 防抖后释放 | P0 | AC-1 |
+| 3 | 两个会话并发，结束其中一个 | 会话 running | 仍持有 | P0 | AC-4 |
+| 4 | 后台任务运行中，会话已 idle | 后台任务 | 持有 | P0 | AC-2 |
+| 5 | 后台任务结束 | 无 | 防抖后释放 | P0 | AC-2 |
+| 6 | 手动 `/compact` | 维护期 | 持有 | P0 | AC-3 |
+| 7 | 会话等待审批/提问（用户离开） | 会话 running | 持有 | P0 | AC-5 |
+| 8 | 会话被取消/出错结束 | 无 | 释放 | P0 | AC-1 |
+| 9 | 热点抖动：连续结束/开始 | 抖动 | 断言数恒 ≤ 1，无僵尸进程 | P0 | AC-6 |
+| 10 | 插件热重载时有会话在跑 | 会话 running | 1s 内恢复持有 | P0 | AC-7 |
+| 11 | DSH 被 `kill -9` | — | 断言 5s 内消失 | P0 | AC-8 |
+| 12 | 平台不支持 | — | no-op + 一条 warning，宿主正常 | P0 | AC-9 |
+| 13 | 拔电且 `batteryPolicy=ac` | — | 释放；插电重取 | P1 | AC-10 |
+| 14 | 运行中切 `scope` | — | 重建断言，屏幕行为随之变化 | P1 | AC-11 |
+| 15 | 计划任务 5 分钟后触发 | 临近任务 | 持有 | P2 | — |
+| 16 | 用户在 DSH 终端敲命令 | 终端 | **不持有**（用户在场） | — | 负向断言 |
+
+---
+
+## 7. 状态机
+
+```
+Idle ──wanted──▶ Holding ──!wanted──▶ Releasing ──超时且!wanted──▶ Idle
+  ▲                  │                     │
+  │                  │ 子进程异常           │ wanted 恢复
+  │                  ▼                     ▼
+  └──!wanted── Failed ◀──退避到点&wanted── Holding
+```
+
+| 当前 | 触发 | 条件 | 下一 | 动作 |
+|---|---|---|---|---|
+| Idle | recompute | `wanted` | Holding | `acquire()` |
+| Holding | recompute | `!wanted` | Releasing | 起释放定时器 |
+| Holding | 子进程异常 | `wanted` | Failed | 指数退避重试 |
+| Releasing | 定时器到期 | `!wanted` | Idle | `release()` |
+| Releasing | recompute | `wanted` | Holding | 取消定时器（不重建断言） |
+| Failed | 退避到点 | `wanted` | Holding | `acquire()` |
+| Failed | recompute | `!wanted` | Idle | 清理 |
+
+不变式：**任何时刻至多 1 个电源断言进程**；`Holding` 状态下断言进程必须存在。
+
+---
+
+## 8. 平台细节与硬限制
+
+### 8.1 macOS
+
+- 断言验证：`pmset -g assertions | grep -A2 caffeinate`
+- 进程验证：`pgrep -fl "caffeinate -i -w"`
+- 已知语义：`-i` 阻止空闲系统休眠（不依赖供电）；`-d` 阻止显示器休眠；`-u` 会声明用户活跃（**禁用**，见 FR-3.1）；`-w <pid>` 在被监视进程退出时自动结束。
+- **做不到**：合盖休眠、Apple 菜单"睡眠"、低电量强制睡眠、企业 MDM 策略覆盖。
+
+### 8.2 Windows
+
+- 断言验证：`powercfg /requests`（出现 `[PROCESS]` 条目）
+- 实现：PowerShell + `Add-Type` P/Invoke `SetThreadExecutionState`，`ES_CONTINUOUS` 常驻，stdin EOF 退出。
+- **待实机验证（V2）**：Modern Standby（S0ix）机型上 `ES_SYSTEM_REQUIRED` 是否如期阻止待机；多数 OEM 有效，但存在机型差异。
+- **做不到**：合盖策略、开始菜单"睡眠"、组策略强制。
+
+### 8.3 Linux
+
+- 断言验证：`systemd-inhibit --list`
+- 依赖 `systemd-inhibit` 与 logind；容器内、无 systemd 的发行版降级 no-op。
+- WSL：只能约束 WSL 内部，**不能阻止 Windows 宿主休眠**（必须 warn）。
+
+### 8.4 通用限制
+
+| 限制 | 说明 |
+|---|---|
+| 合盖 | 硬件/SMC 行为，用户态不可阻止 |
+| 主动睡眠 | 用户或系统菜单发起的睡眠不受断言影响 |
+| 远程会话 | agent 在远端执行时，本机休眠不影响远端任务，只影响 UI 连接；默认不区分 |
+| 多 DSH 实例 | 各进程独立持有，互不干扰 |
+| 权限 | 三平台均不需要管理员/root |
+
+---
+
+## 9. 非功能需求
+
+| ID | 需求 |
+|---|---|
+| NFR-1 | 零第三方运行时依赖，零 native 模块 |
+| NFR-2 | 空闲开销：事件驱动 + 60s 对账，无高频轮询；稳态 CPU 占用可忽略，常驻内存增量 < 5MB |
+| NFR-3 | 加载开销 < 50ms；acquire 延迟 < 500ms（Windows PowerShell 冷启动例外） |
+| NFR-4 | 隐私：不联网、不读取会话内容/提示词/文件内容；唯一本地写入是插件自己的状态文件 |
+| NFR-5 | 兼容：不声明 `engines.dsh`；缺 `agents`/`jobs` 等服务时按可用性降级，不得阻塞启动 |
+| NFR-6 | 可测：判定与状态机为纯逻辑，可注入时钟与 spawn；平台命令生成可单测 |
+| NFR-7 | 安全：不修改系统电源计划，不申请提权，不写系统目录 |
+| NFR-8 | 可逆：卸载后不残留进程、定时器、路由、状态文件之外的文件 |
+
+---
+
+## 10. 配置与默认值理由
+
+| 默认值 | 理由 |
+|---|---|
+| `scope=system` | 夜间长跑不该让屏幕整夜亮着；需要盯屏时用 `display` 或临时保持 |
+| `releaseDelayMs=30s` | 回合间隙通常 < 10s；系统空闲休眠阈值一般 ≥ 60s，30s 窗口不足以让机器真的睡下去 |
+| `maxHoldHours=8` | 覆盖一个完整通宵；到期重建（<1s 窗口）而非放弃，长任务不受影响 |
+| `batteryPolicy=always` | 与"别打断任务"的目标一致；在意电量的人可切 `ac` |
+| `reconcileSeconds=60` | 事件丢失的兜底粒度；对账成本 O(agents)，可忽略 |
+
+---
+
+## 11. 验收标准
+
+> 每条都要能在真机复现；`R` = `releaseDelayMs`（默认 30s）。
+
+| ID | 前置 | 操作 | 预期 |
+|---|---|---|---|
+| AC-1 | 单会话 | 发起 120s 长命令 → 结束后等待 | 运行中出现断言；结束后 ≤ R+2s 消失 |
+| AC-2 | 单会话 | `run_in_background` 跑 300s，等 agent idle | idle 后断言仍在；任务结束后消失 |
+| AC-3 | 单会话 | 手动 `/compact` | 压缩期间断言不消失（含压缩耗时 > 60s 的情形） |
+| AC-4 | 两会话 | 并发 → 结束其一 → 结束其二 | 全程仅 1 个断言；全部结束才释放 |
+| AC-5 | 单会话 | 触发一次需审批的工具调用，放着不动 5 分钟 | 断言保持 |
+| AC-6 | 任意 | 连续 20 次快速触发/结束 | `pgrep -c caffeinate` ≤ 1；无僵尸；最终状态正确 |
+| AC-7 | 会话运行中 | 热重载插件 | 1s 内断言恢复；无重复断言 |
+| AC-8 | 持有中 | `kill -9` DSH host | 5s 内断言消失 |
+| AC-9 | 不支持平台 | 启动 | 无异常；一条 warning；会话功能正常 |
+| AC-10 | 拔电 | `batteryPolicy=ac` | 释放；插电后重取 |
+| AC-11 | 持有中 | 切换 `scope` | 断言重建；macOS 上 `PreventUserIdleDisplaySleep` 随之增减 |
+| AC-12 | 卸载 | 插件管理器中卸载 | 断言立即消失；无残留进程 |
+
+验证命令：
+
+```bash
+# macOS 持有情况
+pmset -g assertions | grep -A2 caffeinate
+pgrep -fl "caffeinate -i -w"
+
+# 期望：运行中恰好 1 条；空闲后无输出
+```
+
+---
+
+## 12. 里程碑
+
+| 阶段 | 内容 | 预估 |
+|---|---|---|
+| P0 | FR-1.1~1.3、FR-2、FR-3（macOS+Windows+Linux）、FR-5、FR-6、AC-1~AC-9 | 1 天 |
+| P1 | FR-4.2 范围热切、batteryPolicy、FR-8 UI 指示器、AC-10~AC-11 | 0.5~1 天 |
+| P2 | 计划任务、`minBatteryPercent`、日志导出、`-s`/`-m` 高级参数 | 按需 |
+
+---
+
+## 13. 已否决方案
+
+| 方案 | 否决理由 |
+|---|---|
+| 覆盖 DSH 内置终端活动 | 有终端活动几乎等价于"用户在现场"，违反 P1，且 `hasOwnerActivity` 轮询成本不低 |
+| 等待审批时自动释放（首版不做） | 持久事件 `approval/asked` / `approval/decided` 可识别等待，但"用户回来前一刻释放"是真实的体验回退；首版用 `maxHoldHours` 兜底，列为 P2 可选项 |
+| 用 Electron `powerSaveBlocker` | 插件跑在 `dsh-desktop-host` 子进程，拿不到主进程 API（已核实进程结构），且该方案绑定 Desktop |
+| 修改系统电源计划 | 侵入性强、不可逆、需要提权（N2） |
+| Fork dsh-dont-sleep | 许可证禁止发布衍生版本 |
+| 每次事件增减计数 | 与 P2 冲突，易在异常路径上漂移 |
+
+---
+
+## 14. 待验证与待决策
+
+### 14.1 待验证（编码前先做）
+
+| ID | 问题 | 影响 | 办法 |
+|---|---|---|---|
+| V1 | `compaction` 失败/中止时是否仍发 `compaction/end` | 不发则括号永不闭合，靠 FR-5.7 兜底 | 构造一次失败压缩，观察会话事件 |
+| V2 | Windows Modern Standby 下 `ES_SYSTEM_REQUIRED` 的实际效果 | Windows 能否满足 G1 | 真机 `powercfg /requests` |
+| V3 | `schedule` 服务是否暴露"下次触发时间" | FR-1.4 可行性 | inspect 服务契约 |
+| V4 | 临时开关状态该用 `storage` 服务还是自管 JSON 文件 | FR-6/FR-8 实现 | inspect `storage` 契约 |
+
+### 14.2 待决策（评审时拍板）
+
+| ID | 问题 | 选项 | 建议 |
+|---|---|---|---|
+| D1 | 默认是否允许屏幕息屏 | `system` / `display` | `system` |
+| D2 | 释放防抖窗口 | 0s / 30s / 60s | 30s |
+| D3 | 首版是否要 UI 指示器 | 纯 Host / 带指示器 | 纯 Host 先行，P1 加 |
+| D4 | 后台任务是否默认计入 | 计 / 不计 | 计入（这是主要差异化） |
+
+---
+
+## 附录 A 已核实的 DSH 事实（本机 0.2.2-rc.5）
+
+| 事实 | 证据 |
+|---|---|
+| 会话状态事件存在 | `agent/status`、`agent/created`、`agent/disposed`（Event 目录） |
+| 可全量列出运行中会话 | `ctx.agents.list()`（Service `agents`） |
+| 会话事件含压缩括号 | `compaction/start`（`{compactionId, sourceCommandId?, turn}`）/ `compaction/end` |
+| 会话事件含后台任务生命周期 | `job/registered` / `job/settled`，载荷 `JobRegisteredData` / `JobSettledData` |
+| 会话事件含审批问答 | `approval/asked` / `approval/decided` / `approval/policy` |
+| 后台任务事件与查询 | `ctx.jobs.events.subscribe()`、`ctx.jobs.list(caller?)`（Service `jobs`） |
+| UI 插槽可用 | `conversation.composer.dock` 在客户端插槽树中存在 |
+| 插件运行位置 | Electron 主进程 spawn 的 `dsh-desktop-host` 子进程，非 Electron 主进程 |
+| DSH 自身无防休眠逻辑 | 扫描 `app.asar` 9628 个 js/json 文件，`powerSaveBlocker`/`caffeinate` 零命中 |
+| macOS 断言机制有效 | 本机实测 `caffeinate -i -w <pid>` 产生 `PreventUserIdleSystemSleep` 并随进程结束消失 |
+
+## 附录 B 与现有插件的能力对比
+
+| 能力 | 守夜 | dsh-dont-sleep | dsh-mac-keep-awake | dsh-nightowl |
+|---|---|---|---|---|
+| 会话运行保持 | ✅ | ✅ | ✅ | ✅ |
+| 后台任务 | ✅ | ❌ | ❌ | ❌ |
+| 维护期 | ✅ | ❌ | ✅ | ❌ |
+| 默认允许息屏 | ✅ | ❌ | ✅ | ✅ |
+| 释放防抖 | ✅ | ❌ | 立即 | — |
+| 兜底时长 | ✅ | ❌ | 可选 | — |
+| 电池策略 | ✅ | ❌ | ❌ | ❌ |
+| Windows | ✅（待实机） | ✅（未实机） | ❌ | ❌ |
+| UI | P1 | ✅ | ❌ | ✅ |
+| 许可证 | 待定 | 禁止衍生 | MIT | MIT |
