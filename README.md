@@ -2,7 +2,9 @@
 
 **DeepSeek Harness 插件：只在「无人值守但仍需继续的工作」存在时保持机器不休眠，工作结束自动释放。**
 
-`@laraveladmin/dsh-stay-awake` · [仓库](https://gitee.com/laravel-admin/dsh-stay-awake) · macOS / Windows / Linux
+[简体中文](README.md) · [English](README.en.md) · [仓库](https://gitee.com/laravel-admin/dsh-stay-awake)
+
+`@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
   <img alt="version" src="https://img.shields.io/badge/version-0.1.0-blue">
@@ -10,13 +12,11 @@
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
 </p>
 
-> English documentation: [jump to English](#english)
-
 ---
 
 ## 它解决什么
 
-DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂起、流式连接断开、模型请求超时、后台构建只跑了一半。系统不知道"这个进程还在干活"，**守夜**替它知道——有工作在跑就钉住，没有就松开，不需要你记得开，也不需要你记得关。
+DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂起、流式连接断开、模型请求超时、后台构建只跑了一半。系统不知道「这个进程还在干活」，**守夜**替它知道——有工作在跑就钉住，没有就松开，不需要你记得开，也不需要你记得关。
 
 ## 「还在干活」的判定
 
@@ -99,7 +99,7 @@ systemd-inhibit --list
 
 **挡不住的**（任何用户态方案都一样）：合盖休眠、手动点「睡眠」、低电量强制睡眠、企业 MDM 策略。macOS 合盖时要继续跑，只能靠「插电 + 外接显示器」进入合盖模式。WSL 内只能约束 WSL，管不到 Windows 宿主。
 
-**验证范围**：macOS 为作者真机验收平台（逐条证据见 [docs/VERIFICATION.md](docs/VERIFICATION.md)）；Windows / Linux 提供实现与单元测试，电源效果需在对应真机用上面的命令确认。发布说明不会用「已实现」代替「已验证」。
+**验证范围**：macOS 为作者真机验收平台（逐条证据见 [验证记录](docs/VERIFICATION.md)）；Windows / Linux 提供实现与单元测试，电源效果需在对应真机用上面的命令确认。发布说明不会用「已实现」代替「已验证」。
 
 **不做的**：不修改系统电源计划、不申请提权、不联网、不读取会话内容、不写任何本地文件（状态全在内存，重启即重置）。
 
@@ -107,11 +107,12 @@ systemd-inhibit --list
 
 - 状态栏指示器跟随 DSH 当前语言，内置简体中文与英文，其余语言回退到英文。
 - 插件管理器中的标题与说明同样提供中英文（`locale/zh.json`、`locale/en.json`）。
+- 仓库文档：[简体中文](README.md) / [English](README.en.md)。
 
 ## 开发
 
 ```bash
-node --test test/*.test.js              # 38 个单元 + 接线测试，无需 DSH 运行时
+node --test test/*.test.js              # 39 个单元 + 接线测试，无需 DSH 运行时
 node --test test/integration/*.test.js  # macOS 真机集成测试（真实 caffeinate + 内核账本）
 ```
 
@@ -132,74 +133,6 @@ test/             单元测试与接线测试
 test/integration/ 真机集成测试（macOS）
 ```
 
----
+## 许可证
 
-## English
-
-**A DeepSeek Harness plugin that keeps the machine awake only while unattended work is still running, then releases automatically.**
-
-### Why
-
-Long DSH tasks die quietly when the machine idle-sleeps: processes are suspended, streams drop, requests time out, and background builds stop halfway. The OS cannot tell that the work is still alive — this plugin can.
-
-### What counts as work
-
-| Source | Signal | Why it needs its own handling |
-|---|---|---|
-| Running agent turns | `agent/status` + `ctx.agents.list()` | Streaming and tool execution |
-| Background jobs | `ctx.jobs` + durable `job/registered` / `job/settled` | `run_in_background` keeps running after the agent idles |
-| Maintenance | session events `compaction/start` → `compaction/end` | `Agent.status` reports idle during a manual `/compact` |
-
-`wanted = enabled && (agents + maintenance + jobs > 0)`, and exactly one system power assertion is held process-wide.
-
-### Behaviour
-
-- **Release debounce** (30s): a new turn cancels the pending release.
-- **Hold cap** (8h): the assertion is rebuilt, never abandoned.
-- **Crash safety**: the assertion dies with the DSH host (`caffeinate -w <pid>` on macOS, stdin EOF on Windows, a host watchdog on Linux).
-- **Retry ladder**: 1s → 60s backoff, never gives up, logs once per failure round.
-- **Reconciliation**: every 60s from the live registry, covering missed events and reloads.
-
-### Install
-
-Clone the repository, then **Plugins → Add plugin** and pick the directory (or use `plugin_manager action: install_bundle`). The indicator appears in the composer status bar, after the shipped `activity` and `usage` entries. It is read-only in v0.1.
-
-### Configure
-
-```yaml
-- id: stay-awake
-  name: '@laraveladmin/dsh-stay-awake'
-  config:
-    enabled: true
-    scope: system              # system = allow display sleep; display = keep the screen on too
-    releaseDelayMs: 30000
-    maxHoldHours: 8
-    includeBackgroundJobs: true
-    includeMaintenance: true
-    reconcileSeconds: 60
-    maxMaintenanceMinutes: 120
-```
-
-Invalid values fall back to defaults with a warning; a bad config never blocks loading.
-
-### Verify
-
-```bash
-pmset -g assertions | grep -A2 caffeinate   # macOS
-powercfg /requests                          # Windows
-systemd-inhibit --list                      # Linux
-```
-
-### Limitations
-
-Lid close, manual sleep, critical battery, and MDM policies still win — no user-space tool can block them. On WSL the plugin can only inhibit inside the distribution, not the Windows host. macOS was verified on real hardware by the author; Windows and Linux ship with implementations and unit tests, and their power effect must be confirmed on the corresponding machine.
-
-The indicator reports one of: holding, not holding, releasing, error, unknown (host unreachable), or off.
-
-### Internationalization
-
-The composer indicator follows the active DSH locale with built-in Simplified Chinese and English (unknown locales fall back to English); the plugin manager title and description are localized as well.
-
-### License
-
-MIT
+[MIT](LICENSE)

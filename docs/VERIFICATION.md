@@ -14,7 +14,7 @@
 
 | 测试 | 结果 | 覆盖 |
 |---|---|---|
-| `node --test test/*.test.js` | **38 passed** | 配置校验、活跃源记账、三平台命令生成、状态机（防抖/重建/退避/禁用/不支持平台） |
+| `node --test test/*.test.js` | **39 passed** | 配置校验、活跃源记账、三平台命令生成、状态机（防抖/重建/退避/禁用/不支持平台） |
 | `node --test test/integration/macos-assertion.test.js` | **2 passed** | 真实 `caffeinate` 生成内核断言并释放；`SIGKILL` 宿主后断言自动消失 |
 
 ## 真机验收
