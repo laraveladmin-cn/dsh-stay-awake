@@ -107,7 +107,9 @@
 - 真机（macOS）：`createSound().play('success')` 返回 true，系统中出现
   `64593 /usr/bin/afplay /System/Library/Sounds/Glass.aiff` 进程，说明命令拼装、系统音效文件与调度链路可用；
   实际能否听见取决于音量与音频输出设备（用户确认）。
-- 未验证：Windows `SystemSounds` 与 Linux `paplay` 未在真机验证；新开关在亮/暗主题下的观感需目视确认。
+- 插件热重载：禁用再启用后宿主重新持有断言（`caffeinate -i -w 48389`，pid 64764），新宿主代码已生效；浏览器侧新开关需刷新页面后可见。
+- **已发布 npm 0.2.0**：`dist-tags.latest = 0.2.0`，`dist.shasum = 219c56e84bc0c48023586967974638333e2eb2d1`；从干净的已提交工作树重建的 tarball 与该 shasum 完全一致，解包内容与 npm 拉取包逐文件相同；对发布包做冒烟：用户消息 → running → idle 触发一次 `success` 音效调用（SMOKE OK）。
+- 未验证：Windows `SystemSounds` 与 Linux `paplay` 未在真机验证；新开关在亮/暗主题下的观感需目视确认；实际听觉（音量/输出设备）需用户确认。
 
 ## 未验证（明确记录，不代替验证）
 
