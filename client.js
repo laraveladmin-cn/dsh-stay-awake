@@ -17,7 +17,9 @@ window.__ModuleLoader__.load({
 
     const NS = 'stay-awake'
     const ROUTE = '/api/stay-awake'
+    const PACKAGE_NAME = '@laraveladmin/dsh-stay-awake'
     const REPO_URL = 'https://gitee.com/laravel-admin/dsh-stay-awake'
+    const NPM_URL = `https://www.npmjs.com/package/${PACKAGE_NAME}/v/`
     const POLL_MIN_MS = 3000
     const POLL_MAX_MS = 60000
     // A protection indicator must never claim "holding" while it cannot prove it.
@@ -63,7 +65,8 @@ window.__ModuleLoader__.load({
       'panel.staleHost': '宿主端未加载最新版本：请在插件页禁用再启用「守夜」，或重启 DSH',
       'panel.close': '关闭',
       'panel.advanced': '防抖、兜底时长等高级参数在 profile 的 cordis.patch.yml 中配置',
-      'panel.repo': 'MIT 开源 · 查看源码',
+      'panel.repo': '打开代码仓库',
+      'panel.npm': '在 npm 查看该版本',
     }
 
     const EN = {
@@ -106,7 +109,8 @@ window.__ModuleLoader__.load({
       'panel.staleHost': 'The host half is running an older build: disable and re-enable Stay awake in Plugins, or restart DSH',
       'panel.close': 'Close',
       'panel.advanced': 'Debounce, hold cap and other advanced options live in the profile cordis.patch.yml',
-      'panel.repo': 'MIT licensed · view source',
+      'panel.repo': 'Open the source repository',
+      'panel.npm': 'View this version on npm',
     }
 
     const CSS = `
@@ -135,6 +139,10 @@ window.__ModuleLoader__.load({
 .dsa-error{color:var(--dsw-alias-state-error-primary)}
 .dsa-foot{display:flex;gap:10px;align-items:center;margin-top:10px;color:var(--dsw-alias-label-secondary);font-size:calc(var(--dsh-content-font-size-secondary,13px) - 2px)}
 .dsa-foot .dsa-spacer{flex:1 1 auto}
+.dsa-icon-link{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;color:var(--dsw-alias-label-secondary);text-decoration:none}
+.dsa-icon-link:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
+.dsa-version{color:var(--dsw-alias-label-secondary);text-decoration:none}
+.dsa-version:hover{color:var(--dsw-alias-label-primary);text-decoration:underline}
 .dsa-link{color:var(--dsw-alias-brand-primary);text-decoration:none}
 .dsa-link:hover{text-decoration:underline}
 .dsa-line{display:inline-flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;font-size:calc(var(--dsh-content-font-size-secondary,13px) - 1px);line-height:calc(20px + var(--dsh-content-font-delta-secondary,0px))}
@@ -227,6 +235,27 @@ window.__ModuleLoader__.load({
         h('path', {
           d: 'M10.2 1.6a6.6 6.6 0 1 0 4.2 9.6A5.4 5.4 0 0 1 10.2 1.6z',
           style: { fill: color },
+        }),
+      )
+    }
+
+    function RepoIcon() {
+      return h(
+        'svg',
+        {
+          viewBox: '0 0 16 16',
+          width: 14,
+          height: 14,
+          'aria-hidden': true,
+          style: { display: 'block' },
+        },
+        h('path', {
+          d: 'M5.6 4.4 2.2 8l3.4 3.6M10.4 4.4 13.8 8l-3.4 3.6',
+          fill: 'none',
+          stroke: 'currentColor',
+          strokeWidth: 1.5,
+          strokeLinecap: 'round',
+          strokeLinejoin: 'round',
         }),
       )
     }
@@ -432,15 +461,30 @@ window.__ModuleLoader__.load({
         h(
           'div',
           { className: 'dsa-foot', key: 'foot' },
-          h('span', { className: 'dsa-grow' }, t('panel.advanced')),
+          h('span', {
+            className: 'dsa-grow',
+            style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+          }, t('panel.advanced')),
           h('a', {
-            className: 'dsa-link',
+            className: 'dsa-icon-link',
             href: REPO_URL,
             target: '_blank',
             rel: 'noreferrer noopener',
             title: t('panel.repo'),
-          }, '↗'),
-          h('span', null, status && typeof status.version === 'string' ? `v${status.version}` : ''),
+            'aria-label': t('panel.repo'),
+            onClick: (event) => event.stopPropagation(),
+          }, h(RepoIcon, null)),
+          status && typeof status.version === 'string'
+            ? h('a', {
+                className: 'dsa-version',
+                href: `${NPM_URL}${status.version}`,
+                target: '_blank',
+                rel: 'noreferrer noopener',
+                title: t('panel.npm'),
+                'aria-label': t('panel.npm'),
+                onClick: (event) => event.stopPropagation(),
+              }, `v${status.version}`)
+            : null,
         ),
       )
     }
