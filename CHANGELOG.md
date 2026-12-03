@@ -1,5 +1,15 @@
 # 变更记录 · Changelog
 
+## 0.2.11 — 2026-12-03
+
+### 文档与发布流程
+
+- README 中英新增「更新」章节：registry / Discover / Git / 本地目录四种安装方式各自的更新路径，以及
+  "更新只替换包、配置保留"" 更新后保存为精确版本"" 插件自身不联网检查更新"三个要点。
+- Discover 索引源首选地址改为 GitHub raw（推送即生效），jsDelivr 降为备用（需缓存刷新）。
+- REQUIREMENTS 新增 FR-11「更新与发布运维」，明确更新职责在 DSH 插件管理器。
+- 新增 `docs/RELEASING.md` 发布清单；`scripts/build-index.mjs` 支持 `--purge-only` 刷新 jsDelivr 缓存。
+
 ## 0.2.10 — 2026-12-03
 
 ### 维护

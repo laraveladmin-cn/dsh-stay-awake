@@ -247,6 +247,19 @@ wanted = config.enabled && hasWork
 | FR-8.4 | 不提供设置面板；设置走 `Config`（避免双份状态源） |
 | FR-8.5 | 指示器状态必须来自 Host（经同源 fetch 路由），不得在客户端自行推断 |
 
+### FR-11 更新与发布运维
+
+插件本身不实现更新，更新由 DSH 插件管理器完成；这里规定的是"发布之后怎么把新版本送到用户手里"。
+
+| 序号 | 规则 |
+|---|---|
+| FR-11.1 | 从 npm 安装（含插件管理器 / Discover）的用户，通过 DSH 插件页的更新入口升级：页面按 `pluginManager.listVersions` 显示可更新项，确认后由 `pluginManager.updateBundle` 校验目标版本、bundle 声明与 DSH 兼容性，失败自动回滚，无 HMR 的 profile 提示重启 |
+| FR-11.2 | 从 Git 安装的用户更新到新的固定 commit；从本地目录（`link:`）安装的用户 `git pull` 即更新，没有版本概念，也不会出现更新提示 |
+| FR-11.3 | Discover 索引源随每次发布更新；**首选 GitHub raw 地址**（推送即生效），jsDelivr 作为备用并在发布流程中主动 purge（无版本 URL 有 CDN 缓存，不 purge 会长期读到旧索引） |
+| FR-11.4 | 更新不得影响用户配置：`cordis.patch.yml` 的 config 与 `state.json` 保留；当前版本在弹层底部显示 |
+| FR-11.5 | 插件**不联网检查更新**（与 NFR-4 的"不联网"一致），更新检测完全交给 DSH |
+| FR-11.6 | 发布流程固定为：改版本 → 重建索引 → 全量测试 → 提交 → 双远端推送 → `npm publish` → purge CDN → 校验（见 `docs/RELEASING.md`） |
+
 ### FR-10 任务结束提示音
 
 目标：用户离开电脑时，任务结束能"听见"，不必回来看屏幕。
@@ -520,6 +533,7 @@ pgrep -fl "caffeinate -i -w"
 | FR-1.2 维护期 | ✅ 实现，逻辑测试覆盖 | 事件接线由 `test/wiring.test.js` 验证；真机需用户手动 `/compact` 观察 |
 | FR-1.3 后台任务 | ✅ 实现，逻辑测试覆盖 | `ctx.jobs` 事件 + `jobs.list(sessionId)` 对账；真机需用户在 agent idle 时跑后台任务观察 |
 | FR-1.4 计划任务 | ❌ 未实现 | 仍为 P2 |
+| FR-11 更新与发布运维 | ✅ 流程落地 | 更新由 DSH 插件管理器负责（registry 安装可一键更新、失败回滚）；索引首选 GitHub raw，jsDelivr 发布后 purge；发布清单见 docs/RELEASING.md |
 | FR-10 任务结束提示音 | ✅ 实现 | 工作段结束边沿触发、成功/失败区分、最短时长、仅用户任务、宿主端播放、弹层开关 + 试听；开关持久化 |
 | FR-2 释放判定 | ✅ 实现并真机验证 | 防抖释放、竞争重算、禁用立即释放 |
 | FR-3 三平台后端 | macOS ✅ 真机；Windows / Linux ✅ 实现 + 单测 | Windows/Linux 电源效果未真机验证 |

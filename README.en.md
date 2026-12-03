@@ -7,7 +7,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.2.10-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.2.11-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -64,7 +64,7 @@ A short alert when a task finishes, played on the machine that runs the DSH host
 
 **Requirements**: DSH 0.2.x (Desktop or `dsh web`). The plugin has no third-party runtime dependencies and needs no Node toolchain.
 
-Published on npm: [`@laraveladmin/dsh-stay-awake@0.2.10`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+Published on npm: [`@laraveladmin/dsh-stay-awake@0.2.11`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### Option 1 — install from npm (recommended)
 
@@ -84,13 +84,14 @@ DSH ships no index source. Add the index file this npm package publishes and the
 2. Open **Discover** → **Add index source** and paste:
 
    ```text
-   https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json
+   https://raw.githubusercontent.com/laraveladmin-cn/dsh-stay-awake/main/market/index.json
    ```
 
 3. Search for "Stay awake" or `dsh-stay-awake` and install a version.
 
-> The index is a plugin-market format 1 document validated with DSH's own validator. If jsDelivr is slow on your network, pin the version through the npmmirror mirror:
-> `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.2.7/files/market/index.json`
+> The index is a plugin-market format 1 document, updated with every release and validated with DSH's own validator.
+> Alternate: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json` (its cache must be purged before it exposes a new release);
+> or a version-pinned mirror URL: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.2.11/files/market/index.json`
 
 ### Option 3 — install from the DSH UI (local source directory)
 
@@ -120,6 +121,24 @@ Send this to the agent in DSH:
 | Plugins page | A "Stay awake" row whose title and description follow the UI language |
 | macOS assertion | `pmset -g assertions \| grep caffeinate` shows an entry while a session is running |
 | Idle release | About 30 seconds after the session ends, the same command prints nothing |
+
+## Updating
+
+How the plugin updates depends on how it was installed:
+
+| Installed from | How to update |
+|---|---|
+| **npm / plugin manager** (recommended) | Open **Plugins**: the toolbar reports updatable plugins and the card shows **Update available**. Confirm; DSH's `pluginManager.updateBundle` verifies the target exists, declares a bundle and accepts the running DSH version, and rolls back on failure. Profiles without HMR ask for a restart |
+| **Discover (index source)** | Once the index lists a newer version the entry shows both; installing the new version updates it |
+| **A Git spec** | Update to a new commit (DSH only accepts Git targets pinned to a full commit) |
+| **A local directory (`link:`)** | No versioning: `git pull`, the plugin hot-reloads; restart if prompted |
+
+Worth knowing:
+
+- **Settings survive**: an update only replaces the package; the `cordis.patch.yml` config and the plugin's state file (`~/.dsh/plugin-data/dsh-stay-awake/state.json`) are kept.
+- **Updates are saved as an exact version**: DSH writes the exact installed version, so it does not follow `latest`; the next release needs another manual update.
+- **The plugin never checks for updates itself** — deliberate, it promises no network access. Update detection belongs to the DSH plugin manager.
+- Current version: the popover footer shows `vX.Y.Z`; `npm view @laraveladmin/dsh-stay-awake version` shows the latest published one.
 
 ## Configure
 

@@ -7,7 +7,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.2.10-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.2.11-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -65,7 +65,7 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 
 **前置条件**：DSH 0.2.x（Desktop 或 `dsh web`）。插件零第三方运行时依赖，不需要 Node 工具链。
 
-已发布到 npm：[`@laraveladmin/dsh-stay-awake@0.2.10`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+已发布到 npm：[`@laraveladmin/dsh-stay-awake@0.2.11`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### 方式一：从 npm 安装（推荐）
 
@@ -85,13 +85,14 @@ DSH 默认不带任何索引源。添加本项目随 npm 包发布的索引文�
 2. 切到 **Discover** → **添加索引源**，粘贴：
 
    ```text
-   https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json
+   https://raw.githubusercontent.com/laraveladmin-cn/dsh-stay-awake/main/market/index.json
    ```
 
 3. 搜索「守夜」或 `dsh-stay-awake`，选择版本安装。
 
-> 索引是插件市场的 format 1 文档，已用 DSH 自带校验器验证。国内网络若访问 jsDelivr 不稳，可把版本号写死用备用地址：
-> `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.2.7/files/market/index.json`
+> 索引是插件市场的 format 1 文档，随每次发布更新，已用 DSH 自带校验器验证。
+> 备用地址：jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json`（发布后需缓存刷新才见到新版本）；
+> 或把版本号写死：`https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.2.11/files/market/index.json`
 
 ### 方式三：DSH 界面安装（从本地源码目录）
 
@@ -121,6 +122,24 @@ DSH 默认不带任何索引源。添加本项目随 npm 包发布的索引文�
 | 插件管理页 | 出现「守夜」条目，标题与说明随界面语言切换 |
 | macOS 断言 | 会话运行中 `pmset -g assertions \| grep caffeinate` 有输出 |
 | 空闲释放 | 会话结束后约 30 秒，上面命令无输出 |
+
+## 更新
+
+更新方式取决于当初怎么装的：
+
+| 安装方式 | 怎么更新 |
+|---|---|
+| **从 npm / 插件管理器**（推荐） | 打开 **插件（Plugins）** 页：有新版时工具栏会提示有插件可更新，卡片显示 **Update available**，点更新并确认即可。DSH 的 `pluginManager.updateBundle` 会先校验目标版本存在、声明了 bundle、且兼容当前 DSH；失败自动回滚到原版本。没有 HMR 的 profile 会提示重启 |
+| **从 Discover（索引源）** | 索引更新后条目会显示已安装版本与新版本，安装新版本即完成更新 |
+| **从 Git 地址** | 更新到新的 commit（DSH 只接受固定到完整 commit 的 Git 目标） |
+| **从本地目录（`link:`）** | 没有版本概念：`git pull` 后插件热重载；需要时按提示重启 DSH |
+
+几点要知道：
+
+- **配置不会丢**：更新只替换插件包，`cordis.patch.yml` 里的 config 与插件状态文件（`~/.dsh/plugin-data/dsh-stay-awake/state.json`）都保留。
+- **更新会保存为精确版本**：DSH 更新后把依赖写成确切版本，不会自动跟随 latest，下次有新版本仍需手动更新。
+- **插件自己不会联网检查更新**：刻意如此（承诺不联网），更新检测交给 DSH 插件管理器。
+- 当前版本：弹层底部有 `vX.Y.Z`；最新发布版本可用 `npm view @laraveladmin/dsh-stay-awake version` 查看。
 
 ## 配置
 

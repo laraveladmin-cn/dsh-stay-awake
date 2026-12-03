@@ -72,6 +72,23 @@ const index = {
   ],
 }
 
+const PACKAGE_URL = `https://cdn.jsdelivr.net/npm/${PACKAGE}/market/index.json`
+
+/** Ask jsDelivr to drop its cached copy of the unpinned index URL. */
+async function purgeCdn() {
+  try {
+    const response = await fetch(`https://purge.jsdelivr.net/npm/${PACKAGE}/market/index.json`)
+    console.log(`build-index: purge ${response.status} for ${PACKAGE_URL}`)
+  } catch (error) {
+    console.warn(`build-index: purge failed: ${error instanceof Error ? error.message : String(error)}`)
+  }
+}
+
+if (process.argv.includes('--purge-only')) {
+  await purgeCdn()
+  process.exit(0)
+}
+
 mkdirSync(join(root, 'market'), { recursive: true })
 writeFileSync(join(root, 'market', 'index.json'), `${JSON.stringify(index, null, 2)}\n`, 'utf8')
 console.log(`build-index: wrote market/index.json for ${PACKAGE}@${manifest.version}`)
