@@ -202,19 +202,15 @@ window.__ModuleLoader__.load({
     }
 
     const CSS = `
-.dsa-pill{box-sizing:border-box;border-radius:var(--dsw-radius-sm);max-width:100%;color:var(--dsw-alias-label-tertiary);font:inherit;font-size:calc(var(--dsh-content-font-size-secondary,13px) - 1px);line-height:calc(20px + var(--dsh-content-font-delta-secondary,0px));font-variant-numeric:tabular-nums;white-space:nowrap;background:0 0;border:none;align-items:center;gap:6px;padding:1px 8px;display:inline-flex;cursor:pointer;anchor-name:--dsh-stay-awake-panel}
+.dsa-pill{box-sizing:border-box;border-radius:var(--dsw-radius-sm);max-width:100%;color:var(--dsw-alias-label-tertiary);font:inherit;font-size:calc(var(--dsh-content-font-size-secondary,13px) - 1px);line-height:calc(20px + var(--dsh-content-font-delta-secondary,0px));font-variant-numeric:tabular-nums;white-space:nowrap;background:0 0;border:none;align-items:center;gap:6px;padding:1px 8px;display:inline-flex;cursor:pointer}
 .dsa-pill[aria-expanded="true"]{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary)}
 @media (hover:hover){.dsa-pill:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary)}}
 .dsa-pill:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
 .dsa-pill svg{flex:none;width:14px;height:14px}
 .dsa-label{text-overflow:ellipsis;min-width:0;overflow:hidden}
 .dsa-dot{width:5px;height:5px;border-radius:50%;flex:none}
-.dsa-panel{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1100;box-sizing:border-box;height:fit-content;min-height:0;border:0;border-radius:var(--dsw-radius-lg);background:var(--dsw-specific-menu);backdrop-filter:var(--dsw-menu-backdrop-filter);--dsw-elevation-stroke-color:var(--dsw-alias-border-l1);box-shadow:var(--dsw-elevation-prominent);color:var(--dsw-alias-label-secondary);width:max-content;min-width:min(300px,100vw - 24px);max-width:min(440px,100vw - 24px);max-height:calc(100dvh - 24px);overflow:hidden auto;margin:0;padding:16px;font-size:12px;line-height:18px;cursor:default;pointer-events:auto;text-align:left}
-@supports (position-anchor: --dsh-stay-awake-panel){
-.dsa-panel{position-anchor:--dsh-stay-awake-panel;top:auto;bottom:max(12px, calc(anchor(top) + 8px));left:max(12px, anchor(left));right:auto;transform:none;height:fit-content;max-height:calc(100dvh - 24px);position-try-fallbacks:--dsa-below, --dsa-wide}
-}
-@position-try --dsa-below{top:max(12px, calc(anchor(bottom) + 8px));bottom:auto}
-@position-try --dsa-wide{left:12px;right:12px;justify-self:stretch}
+.dsa-panel{position:fixed;z-index:1100;box-sizing:border-box;height:fit-content;min-height:0;border:0;border-radius:var(--dsw-radius-lg);background:var(--dsw-specific-menu);backdrop-filter:var(--dsw-menu-backdrop-filter);--dsw-elevation-stroke-color:var(--dsw-alias-border-l1);box-shadow:var(--dsw-elevation-prominent);color:var(--dsw-alias-label-secondary);width:max-content;min-width:min(300px,100vw - 24px);max-width:min(440px,100vw - 24px);max-height:calc(100dvh - 24px);overflow:hidden auto;margin:0;padding:16px;font-size:12px;line-height:18px;cursor:default;pointer-events:auto;text-align:left;visibility:hidden}
+.dsa-panel[data-positioned="true"]{visibility:visible}
 .dsa-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:8px;color:var(--dsw-alias-label-primary);font-weight:500}
 .dsa-head-label{display:inline-flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dsa-head-label svg{flex:none;width:14px;height:14px}
@@ -378,6 +374,59 @@ window.__ModuleLoader__.load({
       return { text: `\u2713 ${t('panel.saved')}` }
     }
 
+    const useLayoutEffect = typeof React.useLayoutEffect === 'function' ? React.useLayoutEffect : React.useEffect
+
+    /**
+     * Place the popover above its trigger, clamped to the viewport.
+     *
+     * CSS anchor positioning kept the panel attached but did not keep it inside
+     * a smaller window: anchoring `left` to the trigger let a wide panel run
+     * off the right edge, and the `@position-try` fallbacks only moved it
+     * vertically. Measuring here means a resized window, a scrolled composer
+     * and a re-wrapped toolbar all end with the panel fully on screen.
+     * @param {HTMLElement} panel
+     */
+    function placePanel(panel) {
+      const doc = globalThis.document
+      const win = globalThis.window
+      if (!panel || !doc || !win) return
+      const viewportW = win.innerWidth || doc.documentElement?.clientWidth || 0
+      const viewportH = win.innerHeight || doc.documentElement?.clientHeight || 0
+      if (viewportW === 0 || viewportH === 0) return
+      const margin = 12
+      const gap = 8
+      const clamp = (value, min, max) => Math.min(Math.max(value, min), max)
+      // The height cap belongs to the viewport, not to the content: a taller
+      // panel scrolls instead of poking out of a short window.
+      panel.style.maxHeight = `${Math.max(160, viewportH - margin * 2)}px`
+      const width = panel.offsetWidth
+      const height = panel.offsetHeight
+      const trigger = doc.querySelector('[data-dsa-anchor="stay-awake"]')
+      const rect = trigger && typeof trigger.getBoundingClientRect === 'function' ? trigger.getBoundingClientRect() : null
+      const anchored = rect !== null && (rect.width > 0 || rect.height > 0)
+        && rect.bottom > 0 && rect.top < viewportH
+      let left
+      let top
+      if (anchored) {
+        left = clamp(rect.left, margin, Math.max(margin, viewportW - width - margin))
+        const above = rect.top - gap - height
+        if (above >= margin) {
+          top = above
+        } else {
+          const below = rect.bottom + gap
+          top = below + height <= viewportH - margin ? below : Math.max(margin, viewportH - height - margin)
+        }
+      } else {
+        // Trigger hidden (narrow layout) or scrolled away: stay reachable above
+        // the composer instead of anchoring to a zero-sized box.
+        left = clamp(Math.round((viewportW - width) / 2), margin, Math.max(margin, viewportW - width - margin))
+        top = Math.max(margin, viewportH - height - 120)
+      }
+      panel.style.left = `${Math.round(left)}px`
+      panel.style.top = `${Math.round(Math.max(margin, top))}px`
+      panel.dataset.positioned = 'true'
+    }
+
     function Moon({ color }) {
       return h(
         'svg',
@@ -455,6 +504,7 @@ window.__ModuleLoader__.load({
           {
             type: 'button',
             className: 'dsa-pill dsa-root',
+            'data-dsa-anchor': 'stay-awake',
             'aria-expanded': snapshot.open === true,
             'aria-haspopup': 'dialog',
             onClick: () => store.toggle(),
@@ -476,6 +526,38 @@ window.__ModuleLoader__.load({
     function Panel({ store, t, act }) {
       const snapshot = useStore(store)
       const open = snapshot.open === true
+      const panelRef = React.useRef(null)
+
+      // Reposition on open, on viewport changes, on composer scroll and when
+      // the panel's own size changes (status rows, locale switch, notice).
+      useLayoutEffect(() => {
+        if (!open) return undefined
+        const panel = panelRef.current
+        if (panel === null) return undefined
+        let frame = 0
+        const schedule = () => {
+          if (frame !== 0) return
+          if (typeof globalThis.requestAnimationFrame === 'function') {
+            frame = globalThis.requestAnimationFrame(() => {
+              frame = 0
+              placePanel(panel)
+            })
+          } else {
+            placePanel(panel)
+          }
+        }
+        placePanel(panel)
+        const observer = typeof globalThis.ResizeObserver === 'function' ? new globalThis.ResizeObserver(schedule) : null
+        observer?.observe(panel)
+        globalThis.window?.addEventListener('resize', schedule)
+        globalThis.window?.addEventListener('scroll', schedule, true)
+        return () => {
+          observer?.disconnect()
+          globalThis.window?.removeEventListener('resize', schedule)
+          globalThis.window?.removeEventListener('scroll', schedule, true)
+          if (frame !== 0 && typeof globalThis.cancelAnimationFrame === 'function') globalThis.cancelAnimationFrame(frame)
+        }
+      }, [open])
       useTick(open)
       const status = snapshot.status
       const failures = snapshot.failures
@@ -549,7 +631,7 @@ window.__ModuleLoader__.load({
 
       return h(
         'div',
-        { className: 'dsa-panel', role: 'dialog', 'aria-label': t('brand') },
+        { className: 'dsa-panel', role: 'dialog', 'aria-label': t('brand'), ref: panelRef },
         stylesheet === null ? h('style', { key: 'css' }, CSS) : null,
         h(
           'div',

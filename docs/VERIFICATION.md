@@ -211,6 +211,19 @@
 | 提问/审批提醒音实际听感 | 需要宿主重启加载新代码并真实触发一次 `ask_user_question` 或审批；本进程内无法重启宿主 | 用户重启后提问一次即可确认 |
 | 繁体中文在 DSH 语言列表中出现并可选中 | `addLanguage` 注册成功后由 DSH 的「语言」设置行渲染，本会话无浏览器控制权 | 重启后在 设置 → 语言 中查看「繁體中文」 |
 
+## 0.3.1 弹层定位改为测量后夹紧（2026-12-03）
+
+- **问题**：窗口缩小后弹层位置偶尔不对。根因是 CSS anchor positioning 的语义：`bottom: anchor(top)`
+  保证纵向跟随，`left: max(12px, anchor(left))` 只保证贴住触发点左缘——面板 `width: max-content`
+  （最大 440px）在窄窗口下会直接溢出右边缘；`@position-try` 的两个回退只改纵向/或依赖
+  `justify-self: stretch`（对 `position: fixed` 不生效），所以「有时候」不生效。
+- **改法**：`placePanel()` 用 `getBoundingClientRect()` 测量触发点与弹层，按 `12px` 视口边距夹紧
+  `left/top`：优先放触发点上方（间距 8px），放不下放下方，仍放不下则贴边并让弹层内部滚动；
+  触发点不可见（窄屏布局隐藏 / 已滚出视口）时回退到输入框上方居中。`useLayoutEffect` 在首帧绘制前
+  完成定位（定位前 `visibility: hidden`），并监听 `resize`、捕获阶段 `scroll` 与 `ResizeObserver`。
+- 自动化：纯前端改动，109 项测试保持全绿；`node --check` 通过。
+- 未验证：窄窗口、反复缩放、滚动后的观感需要刷新页面后目视确认（本会话无浏览器控制权）。
+
 ## 未验证（明确记录，不代替验证）
 
 | ID / 项 | 原因 | 何时可验 |
