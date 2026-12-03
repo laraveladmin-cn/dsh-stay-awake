@@ -31,7 +31,7 @@
     <!-- title row -->
     <path d="M46 90a7 7 0 1 0 4.4 10.5A5.8 5.8 0 0 1 46 90z" fill="#22c55e"/>
     <text class="t title" x="62" y="101">守夜</text>
-    <text class="sub" x="330" y="101" text-anchor="end">保持中</text>
+    <text class="t" x="300" y="101" text-anchor="end" font-size="13" fill="#111827">保持中</text>
     <text class="t" x="352" y="102" text-anchor="middle" font-size="15" fill="#9aa0a8">×</text>
 
     <line class="rule" x1="46" y1="114" x2="374" y2="114"/>
@@ -41,8 +41,6 @@
     <text class="key" x="46" y="162">范围</text><text class="val" x="374" y="162" text-anchor="end">仅系统</text>
     <text class="key" x="46" y="186">后端</text><text class="val" x="374" y="186" text-anchor="end">caffeinate</text>
     <text class="key" x="46" y="210">已持续</text><text class="val" x="374" y="210" text-anchor="end">00:12:31</text>
-
-    <line class="rule" x1="46" y1="232" x2="374" y2="232"/>
 
     <!-- switches -->
     <text class="label" x="46" y="258">总开关</text>
@@ -60,8 +58,6 @@
     <rect x="340" y="319" width="34" height="18" rx="9" fill="#22c55e"/>
     <circle cx="365" cy="328" r="6" fill="#ffffff"/>
 
-    <line class="rule" x1="46" y1="348" x2="374" y2="348"/>
-
     <!-- hold -->
     <text class="sub" x="46" y="368">临时保持</text>
     <rect x="46" y="376" width="64" height="22" rx="6" fill="#f3f4f6"/>
@@ -72,6 +68,6 @@
     <line class="rule" x1="46" y1="410" x2="374" y2="410"/>
     <text class="sub" x="46" y="428">防抖、音效等高级参数在 cordis.patch.yml 中配置</text>
     <path d="M332 419 l-3 3.2 3 3.2 M338 419 l3 3.2 -3 3.2" fill="none" stroke="#9aa0a8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-    <text class="sub" x="352" y="428">v0.2.1</text>
+    <text class="sub" x="352" y="428">v0.2.2</text>
   </g>
 </svg>

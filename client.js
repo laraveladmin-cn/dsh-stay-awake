@@ -63,7 +63,6 @@ window.__ModuleLoader__.load({
       'panel.saved': '已保存',
       'panel.saveFailed': '保存失败，请重试',
       'panel.staleHost': '宿主端未加载最新版本：请在插件页禁用再启用「守夜」，或重启 DSH',
-      'panel.close': '关闭',
       'panel.advanced': '防抖、兜底时长等高级参数在 profile 的 cordis.patch.yml 中配置',
       'panel.repo': '打开代码仓库',
       'panel.npm': '在 npm 查看该版本',
@@ -107,7 +106,6 @@ window.__ModuleLoader__.load({
       'panel.saved': 'Saved',
       'panel.saveFailed': 'Could not save, please retry',
       'panel.staleHost': 'The host half is running an older build: disable and re-enable Stay awake in Plugins, or restart DSH',
-      'panel.close': 'Close',
       'panel.advanced': 'Debounce, hold cap and other advanced options live in the profile cordis.patch.yml',
       'panel.repo': 'Open the source repository',
       'panel.npm': 'View this version on npm',
@@ -127,15 +125,15 @@ window.__ModuleLoader__.load({
 .dsa-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:8px;color:var(--dsw-alias-label-primary);font-weight:500}
 .dsa-head-label{display:inline-flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dsa-head-label svg{flex:none;width:14px;height:14px}
-.dsa-head-value{display:inline-flex;align-items:center;gap:8px;color:var(--dsw-alias-label-tertiary);font-weight:400;flex:none}
+.dsa-head-value{display:inline-flex;align-items:center;gap:8px;color:var(--dsw-alias-label-primary);font-weight:400;flex:none}
 .dsa-state{font-variant-numeric:tabular-nums}
-.dsa-close{border:0;background:0 0;color:var(--dsw-alias-label-tertiary);cursor:pointer;font:inherit;line-height:1;padding:2px 4px;border-radius:var(--dsw-radius-sm);margin-right:-4px}
-.dsa-close:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary)}
+
+
 .dsa-rule{border-top:.5px solid var(--dsw-alias-border-l2);margin:0 0 10px}
 .dsa-grid{display:grid;grid-template-columns:minmax(76px,auto) minmax(0,1fr);gap:6px 16px;margin:0}
 .dsa-key{color:var(--dsw-alias-label-tertiary);margin:0;min-width:0}
 .dsa-val{color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;text-align:right;margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dsa-section{margin-top:14px;padding-top:12px;border-top:.5px solid var(--dsw-alias-border-l2)}
+.dsa-section{margin-top:14px}
 .dsa-row{display:flex;align-items:center;gap:12px;min-height:24px}
 .dsa-row+.dsa-row{margin-top:6px}
 .dsa-grow{flex:1 1 auto;min-width:0}
@@ -394,18 +392,7 @@ window.__ModuleLoader__.load({
             h(Moon, { key: 'icon', color: toneColor(view.tone) }),
             t('brand'),
           ),
-          h(
-            'span',
-            { className: 'dsa-head-value' },
-            h('span', { className: 'dsa-state' }, t(`state.${view.key}`)),
-            h('button', {
-              type: 'button',
-              className: 'dsa-close',
-              title: t('panel.close'),
-              'aria-label': t('panel.close'),
-              onClick: () => store.close(),
-            }, '×'),
-          ),
+          h('span', { className: 'dsa-head-value' }, h('span', { className: 'dsa-state' }, t(`state.${view.key}`))),
         ),
         h('div', { className: 'dsa-rule', key: 'rule' }),
         staleHost || snapshot.notice === 'stale'
