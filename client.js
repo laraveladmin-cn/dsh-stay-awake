@@ -39,7 +39,6 @@ window.__ModuleLoader__.load({
       'error.exited': '电源断言被意外终止，正在重试',
       'error.backend': '无法启动电源断言后端',
       'error.unsupported': '当前平台没有可用的电源后端',
-      'panel.subtitle': '保持电脑不休眠',
       'panel.enabled': '总开关',
       'panel.allowDisplaySleep': '允许屏幕休眠',
       'panel.allowDisplaySleepHint': '开启后只防系统休眠，屏幕按系统设置熄灭',
@@ -82,7 +81,6 @@ window.__ModuleLoader__.load({
       'error.exited': 'The power assertion exited unexpectedly; retrying',
       'error.backend': 'Could not start the power assertion backend',
       'error.unsupported': 'No power backend is available on this platform',
-      'panel.subtitle': 'Keep this machine awake',
       'panel.enabled': 'Enabled',
       'panel.allowDisplaySleep': 'Allow display sleep',
       'panel.allowDisplaySleepHint': 'Only system sleep is blocked; the screen follows the OS setting',
@@ -99,13 +97,12 @@ window.__ModuleLoader__.load({
     }
 
     const CSS = `
-.dsa-panel{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);width:min(360px,calc(100vw - 24px));box-sizing:border-box;background:var(--dsw-alias-bg-overlay);color:var(--dsw-alias-label-primary);border:1px solid var(--dsw-alias-border-l1);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:12px 14px;z-index:80;pointer-events:auto;font-size:calc(var(--dsh-content-font-size-secondary,13px) - 1px);line-height:calc(19px + var(--dsh-content-font-delta-secondary,0px))}
-.dsa-head{display:flex;align-items:center;gap:8px;margin-bottom:2px}
-.dsa-title{font-weight:600}
+.dsa-panel{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);width:min(360px,calc(100vw - 24px));box-sizing:border-box;background:var(--dsw-alias-bg-overlay);color:var(--dsw-alias-label-primary);border-radius:12px;padding:10px 12px;z-index:80;pointer-events:auto;font-size:calc(var(--dsh-content-font-size-secondary,13px) - 1px);line-height:calc(19px + var(--dsh-content-font-delta-secondary,0px))}
+.dsa-head{display:flex;align-items:center;gap:8px}
 .dsa-sub{color:var(--dsw-alias-label-secondary);font-size:calc(var(--dsh-content-font-size-secondary,13px) - 2px)}
 .dsa-close{margin-left:auto;border:0;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer;font-size:16px;line-height:1;padding:2px 4px;border-radius:6px}
 .dsa-close:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
-.dsa-box{border-top:1px solid var(--dsw-alias-border-l1);margin-top:8px;padding-top:8px}
+.dsa-box{margin-top:8px}
 .dsa-grid{display:grid;grid-template-columns:auto 1fr;gap:2px 12px}
 .dsa-key{color:var(--dsw-alias-label-secondary)}
 .dsa-val{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -123,11 +120,12 @@ window.__ModuleLoader__.load({
 .dsa-button:focus-visible,.dsa-switch:focus-visible,.dsa-close:focus-visible,.dsa-link:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
 .dsa-note{color:var(--dsw-alias-label-secondary);font-size:calc(var(--dsh-content-font-size-secondary,13px) - 2px);margin-top:6px}
 .dsa-error{color:var(--dsw-alias-state-error-primary)}
-.dsa-foot{display:flex;gap:10px;align-items:center;border-top:1px solid var(--dsw-alias-border-l1);margin-top:8px;padding-top:8px;color:var(--dsw-alias-label-secondary);font-size:calc(var(--dsh-content-font-size-secondary,13px) - 2px)}
+.dsa-foot{display:flex;gap:10px;align-items:center;margin-top:10px;color:var(--dsw-alias-label-secondary);font-size:calc(var(--dsh-content-font-size-secondary,13px) - 2px)}
 .dsa-foot .dsa-spacer{flex:1 1 auto}
 .dsa-link{color:var(--dsw-alias-brand-primary);text-decoration:none}
 .dsa-link:hover{text-decoration:underline}
-.dsa-indicator{display:inline-flex;align-items:center;gap:6px;min-width:0;flex:0 1 auto;background:transparent;border:0;padding:0;font:inherit;cursor:pointer;white-space:nowrap;border-radius:6px}
+.dsa-line{display:inline-flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;font-size:calc(var(--dsh-content-font-size-secondary,13px) - 1px);line-height:calc(20px + var(--dsh-content-font-delta-secondary,0px))}
+.dsa-indicator{display:inline-flex;align-items:center;min-width:0;flex:0 1 auto;background:transparent;border:0;padding:0;font:inherit;cursor:pointer;border-radius:6px}
 .dsa-indicator:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
 `
 
@@ -210,6 +208,33 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function StatusLine({ t, view, color }) {
+      return h(
+        'span',
+        {
+          className: 'dsa-line',
+          style: {
+            color: view.tone === 'error'
+              ? 'var(--dsw-alias-state-error-primary)'
+              : 'var(--dsw-alias-label-secondary)',
+          },
+        },
+        h(Moon, { key: 'icon', color }),
+        h(
+          'span',
+          { key: 'label', style: { overflow: 'hidden', textOverflow: 'ellipsis' } },
+          `${t('brand')} · ${t(`state.${view.key}`)}`,
+        ),
+        view.tone === 'idle'
+          ? null
+          : h('span', {
+              key: 'dot',
+              'aria-hidden': true,
+              style: { width: '5px', height: '5px', borderRadius: '50%', background: color, flex: '0 0 auto' },
+            }),
+      )
+    }
+
     function Indicator({ store, t }) {
       const snapshot = useStore(store)
       const view = classify(snapshot.status, snapshot.failures)
@@ -224,18 +249,10 @@ window.__ModuleLoader__.load({
           className: 'dsa-indicator dsa-root',
           'aria-expanded': snapshot.open === true,
           'aria-haspopup': 'dialog',
-          style: { color: textColor, fontSize: 'calc(var(--dsh-content-font-size-secondary, 13px) - 1px)', lineHeight: 'calc(20px + var(--dsh-content-font-delta-secondary, 0px))' },
+          style: { color: textColor },
           onClick: () => store.toggle(),
         },
-        h(Moon, { key: 'icon', color }),
-        h('span', { key: 'label', style: { overflow: 'hidden', textOverflow: 'ellipsis' } }, `${t('brand')} · ${t(`state.${view.key}`)}`),
-        view.tone === 'idle'
-          ? null
-          : h('span', {
-              key: 'dot',
-              'aria-hidden': true,
-              style: { width: '5px', height: '5px', borderRadius: '50%', background: color, flex: '0 0 auto' },
-            }),
+        h(StatusLine, { t, view, color }),
       )
     }
 
@@ -294,11 +311,7 @@ window.__ModuleLoader__.load({
         h(
           'div',
           { className: 'dsa-head', key: 'head' },
-          h(Moon, { color: toneColor(view.tone) }),
-          h('div', { className: 'dsa-grow' },
-            h('div', { className: 'dsa-title' }, t('brand')),
-            h('div', { className: 'dsa-sub' }, t('panel.subtitle')),
-          ),
+          h(StatusLine, { key: 'line', t, view, color: toneColor(view.tone) }),
           h('button', {
             type: 'button',
             className: 'dsa-close',
