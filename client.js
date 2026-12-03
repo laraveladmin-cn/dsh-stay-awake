@@ -585,6 +585,18 @@ window.__ModuleLoader__.load({
           }
         }, 'stay-awake: status polling')
 
+        let noticeTimer = null
+        function flashNotice(notice, noticeStatus) {
+          if (noticeTimer !== null) globalThis.clearTimeout(noticeTimer)
+          store.set({ notice, noticeStatus })
+          if (notice === 'saved') {
+            noticeTimer = globalThis.setTimeout(() => {
+              noticeTimer = null
+              store.set({ notice: null, noticeStatus: null })
+            }, 2500)
+          }
+        }
+
         async function act(body) {
           store.set({ busy: true, notice: null, noticeStatus: null })
           let statusCode = 'network'
@@ -606,10 +618,12 @@ window.__ModuleLoader__.load({
               throw new Error(reason === 'invalid-action' ? 'stale-host' : `HTTP ${response.status}`)
             }
             const value = await response.json()
-            store.set({ status: value, failures: 0, busy: false, notice: 'saved', noticeStatus: null })
+            store.set({ status: value, failures: 0, busy: false })
+            flashNotice('saved', null)
           } catch (error) {
             const stale = error instanceof Error && error.message === 'stale-host'
-            store.set({ busy: false, notice: stale ? 'stale' : 'failed', noticeStatus: statusCode })
+            store.set({ busy: false })
+            flashNotice(stale ? 'stale' : 'failed', statusCode)
           }
         }
 

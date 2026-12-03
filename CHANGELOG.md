@@ -1,0 +1,26 @@
+# 变更记录 · Changelog
+
+## 0.1.0 — 2026-12-03
+
+首个版本。
+
+### 功能
+
+- **三类活跃源**：运行中的会话（`agent/status`）、手动 `/compact` 的维护期（会话事件 `compaction/start` → `compaction/end`）、后台任务（`ctx.jobs` + 持久事件 `job/registered` / `job/settled`）。
+- **断言管理**：全局只持有一个系统电源断言；释放有 30 秒防抖；单次持有 8 小时上限，到期重建而不是放弃；断言意外退出按 1s→60s 退避重试。
+- **崩溃安全**：断言绑定 DSH 宿主——macOS `caffeinate -w <pid>`、Windows stdin EOF、Linux 宿主看门狗。
+- **三平台后端**：macOS `caffeinate`、Windows `SetThreadExecutionState`、Linux `systemd-inhibit`。
+- **状态栏指示器**：输入框下方显示「守夜 · 保持中 / 未保持 / 释放中 / 异常 / 状态未知」。
+- **设置弹层**：总开关、允许屏幕休眠、临时保持（30 分钟 / 2 小时 / 取消）、状态详情、源码与 npm 版本链接；中英双语，Esc / 点外部关闭。
+- **偏好持久化**：`~/.dsh/plugin-data/dsh-stay-awake/state.json`（仅 enabled / scope，原子写）。
+
+### 平台验证
+
+- macOS：真机验收（`pmset` 内核账本有逐条证据，见 `docs/VERIFICATION.md`）。
+- Windows / Linux：提供实现与单元测试，电源效果需在对应真机确认。
+
+### 已知限制
+
+- 合盖休眠、主动睡眠、低电量强制睡眠、MDM 策略无法阻止。
+- 计划任务临近触发、电量阈值、日志导出尚未实现（P2）。
+- npm 包里不含测试目录。
