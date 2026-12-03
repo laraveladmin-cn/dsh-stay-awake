@@ -49,6 +49,10 @@ window.__ModuleLoader__.load({
       'error.exited': '电源断言被意外终止，正在重试',
       'error.backend': '无法启动电源断言后端',
       'error.unsupported': '当前平台没有可用的电源后端',
+      'error.unknown': '电源断言出现未知错误',
+      'backend.caffeinate': 'macOS 系统唤醒（caffeinate）',
+      'backend.setthreadexecutionstate': 'Windows 执行状态锁',
+      'backend.systemd-inhibit': 'systemd 抑制锁',
       'panel.enabled': '总开关',
       'panel.allowDisplaySleep': '允许屏幕休眠',
       'panel.allowDisplaySleepHint': '开启后只防系统休眠，屏幕按系统设置熄灭',
@@ -92,6 +96,10 @@ window.__ModuleLoader__.load({
       'error.exited': 'The power assertion exited unexpectedly; retrying',
       'error.backend': 'Could not start the power assertion backend',
       'error.unsupported': 'No power backend is available on this platform',
+      'error.unknown': 'The power assertion reported an unknown error',
+      'backend.caffeinate': 'macOS wake lock (caffeinate)',
+      'backend.setthreadexecutionstate': 'Windows execution state lock',
+      'backend.systemd-inhibit': 'systemd inhibitor',
       'panel.enabled': 'Enabled',
       'panel.allowDisplaySleep': 'Allow display sleep',
       'panel.allowDisplaySleepHint': 'Only system sleep is blocked; the screen follows the OS setting',
@@ -228,11 +236,25 @@ window.__ModuleLoader__.load({
       return 'var(--dsw-alias-state-idle-primary)'
     }
 
-    function errorText(t, status) {
-      if (status.lastErrorCode === 'exited') return t('error.exited')
-      if (status.lastErrorCode === 'backend-failed') return t('error.backend')
-      if (status.lastErrorCode === 'unsupported') return t('error.unsupported')
-      return typeof status.lastError === 'string' && status.lastError !== '' ? status.lastError : null
+    const KNOWN_BACKENDS = new Set(['caffeinate', 'setthreadexecutionstate', 'systemd-inhibit'])
+
+    /** Localized backend name; the raw identifier stays available as a tooltip. */
+    function backendInfo(t, status) {
+      const id = status && status.backend
+      if (typeof id !== 'string' || id === '') return { text: t('unit.none') }
+      if (KNOWN_BACKENDS.has(id)) return { text: t(`backend.${id}`), raw: id }
+      return { text: id }
+    }
+
+    /** Known error codes are localized; an unknown one gets a generic message plus the raw text. */
+    function errorInfo(t, status) {
+      if (status.lastErrorCode === 'exited') return { text: t('error.exited') }
+      if (status.lastErrorCode === 'backend-failed') return { text: t('error.backend') }
+      if (status.lastErrorCode === 'unsupported') return { text: t('error.unsupported') }
+      if (typeof status.lastError === 'string' && status.lastError !== '') {
+        return { text: t('error.unknown'), raw: status.lastError }
+      }
+      return null
     }
 
     function Moon({ color }) {
@@ -368,17 +390,18 @@ window.__ModuleLoader__.load({
 
       if (!open) return null
 
+      const backend = backendInfo(t, status)
       const rows = [
         [t('detail.sources'), `${t('sources.agents')} ${counts.agents ?? 0} · ${t('sources.maintenance')} ${counts.maintenance ?? 0} · ${t('sources.jobs')} ${counts.jobs ?? 0}`],
         [t('detail.scope'), allowDisplaySleep ? t('scope.system') : t('scope.display')],
-        [t('detail.backend'), status && status.backend ? status.backend : t('unit.none')],
+        [t('detail.backend'), backend.text, backend.raw],
       ]
       if (status && typeof status.since === 'number' && status.since > 0) {
         rows.push([t('detail.since'), formatDuration(Date.now() - status.since)])
       }
       if (holdLeft !== null) rows.push([t('panel.hold'), `${t('panel.holdLeft')} ${formatDuration(holdLeft)}`])
-      const reason = status !== null && !unreachable ? errorText(t, status) : null
-      if (reason !== null) rows.push([t('detail.error'), reason])
+      const reason = status !== null && !unreachable ? errorInfo(t, status) : null
+      if (reason !== null) rows.push([t('detail.error'), reason.text, reason.raw])
 
       const switchOf = (checked, onClick, label, extraDisabled = false) => h('button', {
         type: 'button',
@@ -414,9 +437,9 @@ window.__ModuleLoader__.load({
           : h(
               'dl',
               { className: 'dsa-grid', key: 'grid' },
-              rows.flatMap(([key, value], index) => [
+              rows.flatMap(([key, value, tip], index) => [
                 h('dt', { key: `k${index}`, className: 'dsa-key' }, key),
-                h('dd', { key: `v${index}`, className: 'dsa-val', title: value }, value),
+                h('dd', { key: `v${index}`, className: 'dsa-val', title: tip ?? value }, value),
               ]),
             ),
         h(
