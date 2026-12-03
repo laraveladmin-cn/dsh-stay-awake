@@ -6,50 +6,69 @@ window.__ModuleLoader__.load({
 
     const NS = 'stay-awake'
     const ROUTE = '/api/stay-awake'
-    const POLL_MS = 3000
+    const POLL_MIN_MS = 3000
+    const POLL_MAX_MS = 60000
+    // A protection indicator must never claim "holding" while it cannot prove it.
+    const UNKNOWN_AFTER_FAILURES = 2
 
-    // Dictionary per DSH locale id. DSH ships `zh` and `en`; unknown locales
-    // fall back to English through the locale service's fallback chain.
     const ZH = {
       'brand': '守夜',
-      'state.idle': '待机',
+      'state.connecting': '连接中',
+      'state.idle': '未保持',
+      'state.releasing': '释放中',
       'state.holding': '保持中',
       'state.failed': '异常',
       'state.disabled': '已关闭',
-      'detail.title': '守夜 · 防休眠',
+      'state.unknown': '状态未知',
+      'detail.title': '守夜',
       'detail.state': '状态',
       'detail.backend': '后端',
       'detail.scope': '范围',
       'detail.sources': '活跃源',
       'detail.since': '已持续',
-      'detail.error': '错误',
+      'detail.manual': '手动保持剩余',
+      'detail.error': '原因',
+      'detail.version': '版本',
       'sources.agents': '会话',
       'sources.maintenance': '维护',
       'sources.jobs': '后台任务',
       'scope.system': '仅系统',
       'scope.display': '含屏幕',
       'unit.none': '无',
+      'hint.unreachable': '无法连接宿主状态服务，DSH 可能正在重启',
+      'error.exited': '电源断言被意外终止，正在重试',
+      'error.backend': '无法启动电源断言后端',
+      'error.unsupported': '当前平台没有可用的电源后端',
     }
 
     const EN = {
       'brand': 'Stay awake',
-      'state.idle': 'Idle',
+      'state.connecting': 'Connecting',
+      'state.idle': 'Not holding',
+      'state.releasing': 'Releasing',
       'state.holding': 'Holding',
       'state.failed': 'Error',
       'state.disabled': 'Off',
+      'state.unknown': 'Unknown',
       'detail.title': 'Stay awake',
       'detail.state': 'State',
       'detail.backend': 'Backend',
       'detail.scope': 'Scope',
       'detail.sources': 'Sources',
       'detail.since': 'Held for',
-      'detail.error': 'Error',
+      'detail.manual': 'Manual hold left',
+      'detail.error': 'Reason',
+      'detail.version': 'Version',
       'sources.agents': 'Agents',
       'sources.maintenance': 'Maintenance',
       'sources.jobs': 'Jobs',
       'scope.system': 'system only',
       'scope.display': 'incl. display',
       'unit.none': 'none',
+      'hint.unreachable': 'Cannot reach the host status service; DSH may be restarting',
+      'error.exited': 'The power assertion exited unexpectedly; retrying',
+      'error.backend': 'Could not start the power assertion backend',
+      'error.unsupported': 'No power backend is available on this platform',
     }
 
     function useLocaleRevision(locale) {
@@ -63,33 +82,56 @@ window.__ModuleLoader__.load({
       }, [locale])
     }
 
+    /** Poll the host route with backoff; never let a stale value claim "holding". */
     function useStatus() {
-      const [status, setStatus] = React.useState(null)
+      const [snapshot, setSnapshot] = React.useState({ status: null, failures: 0 })
       React.useEffect(() => {
         let cancelled = false
+        let timer = null
+        let delay = POLL_MIN_MS
+
         async function poll() {
+          if (cancelled) return
+          if (globalThis.document?.visibilityState === 'hidden') {
+            timer = globalThis.setTimeout(poll, POLL_MAX_MS)
+            return
+          }
           try {
             const response = await globalThis.fetch(ROUTE, {
               credentials: 'same-origin',
               headers: { accept: 'application/json' },
             })
-            if (!response.ok) return
+            if (!response.ok) throw new Error(`HTTP ${response.status}`)
             const value = await response.json()
-            if (!cancelled) setStatus(value)
+            if (cancelled) return
+            delay = POLL_MIN_MS
+            setSnapshot({ status: value, failures: 0 })
           } catch {
-            // The host may be restarting; the next tick retries.
+            if (cancelled) return
+            delay = Math.min(Math.max(delay * 2, POLL_MIN_MS), POLL_MAX_MS)
+            setSnapshot((previous) => ({ status: previous.status, failures: previous.failures + 1 }))
           }
+          if (cancelled) return
+          timer = globalThis.setTimeout(poll, delay)
         }
+
         poll()
-        const timer = globalThis.setInterval(() => {
-          if (globalThis.document?.visibilityState !== 'hidden') poll()
-        }, POLL_MS)
+
+        const onVisibility = () => {
+          if (globalThis.document?.visibilityState !== 'visible') return
+          if (timer !== null) globalThis.clearTimeout(timer)
+          delay = POLL_MIN_MS
+          poll()
+        }
+        globalThis.document?.addEventListener('visibilitychange', onVisibility)
+
         return () => {
           cancelled = true
-          globalThis.clearInterval(timer)
+          if (timer !== null) globalThis.clearTimeout(timer)
+          globalThis.document?.removeEventListener('visibilitychange', onVisibility)
         }
       }, [])
-      return status
+      return snapshot
     }
 
     function formatDuration(ms) {
@@ -100,40 +142,53 @@ window.__ModuleLoader__.load({
       return `${hours}:${minutes}:${seconds}`
     }
 
-    function tooltip(t, status) {
-      if (status === null) return t('detail.title')
-      const scope = status.scope === 'display' ? t('scope.display') : t('scope.system')
+    function classify(status, failures) {
+      if (status === null) {
+        return failures >= 1 ? { key: 'unknown', tone: 'error' } : { key: 'connecting', tone: 'idle' }
+      }
+      if (failures >= UNKNOWN_AFTER_FAILURES) return { key: 'unknown', tone: 'error' }
+      if (status.enabled === false) return { key: 'disabled', tone: 'idle' }
+      if (status.state === 'failed') return { key: 'failed', tone: 'error' }
+      if (status.holding === true) return { key: 'holding', tone: 'success' }
+      if (status.state === 'releasing') return { key: 'releasing', tone: 'idle' }
+      return { key: 'idle', tone: 'idle' }
+    }
+
+    function toneColor(tone) {
+      if (tone === 'success') return 'var(--dsw-alias-state-success-primary)'
+      if (tone === 'error') return 'var(--dsw-alias-state-error-primary)'
+      return 'var(--dsw-alias-state-idle-primary)'
+    }
+
+    function errorText(t, status) {
+      if (status.lastErrorCode === 'exited') return t('error.exited')
+      if (status.lastErrorCode === 'backend-failed') return t('error.backend')
+      if (status.lastErrorCode === 'unsupported') return t('error.unsupported')
+      return typeof status.lastError === 'string' && status.lastError !== '' ? status.lastError : null
+    }
+
+    function tooltip(t, status, failures, view) {
+      if (status === null || failures >= UNKNOWN_AFTER_FAILURES) {
+        return [t('brand'), t('hint.unreachable')].join('\n')
+      }
       const counts = status.counts ?? { agents: 0, maintenance: 0, jobs: 0 }
       const lines = [
-        t('detail.title'),
-        `${t('detail.state')}: ${stateLabel(t, status)}`,
+        t('brand'),
+        `${t('detail.state')}: ${t(`state.${view.key}`)}`,
         `${t('detail.backend')}: ${status.backend ?? t('unit.none')}`,
-        `${t('detail.scope')}: ${scope}`,
+        `${t('detail.scope')}: ${status.scope === 'display' ? t('scope.display') : t('scope.system')}`,
         `${t('detail.sources')}: ${t('sources.agents')} ${counts.agents ?? 0} · ${t('sources.maintenance')} ${counts.maintenance ?? 0} · ${t('sources.jobs')} ${counts.jobs ?? 0}`,
       ]
       if (typeof status.since === 'number' && status.since > 0) {
         lines.push(`${t('detail.since')}: ${formatDuration(Date.now() - status.since)}`)
       }
-      if (typeof status.lastError === 'string' && status.lastError !== '') {
-        lines.push(`${t('detail.error')}: ${status.lastError}`)
+      if (typeof status.manualUntil === 'number' && status.manualUntil > Date.now()) {
+        lines.push(`${t('detail.manual')}: ${formatDuration(status.manualUntil - Date.now())}`)
       }
-      if (status.verify) lines.push(status.verify)
+      const reason = errorText(t, status)
+      if (reason !== null) lines.push(`${t('detail.error')}: ${reason}`)
+      if (typeof status.version === 'string') lines.push(`v${status.version}`)
       return lines.join('\n')
-    }
-
-    function stateLabel(t, status) {
-      if (status === null) return t('state.idle')
-      if (status.enabled === false) return t('state.disabled')
-      if (status.state === 'failed') return t('state.failed')
-      if (status.holding === true) return t('state.holding')
-      return t('state.idle')
-    }
-
-    function stateColor(status) {
-      if (status === null || status.enabled === false) return 'var(--dsw-alias-state-idle-primary)'
-      if (status.state === 'failed') return 'var(--dsw-alias-state-error-primary)'
-      if (status.holding === true) return 'var(--dsw-alias-state-success-primary)'
-      return 'var(--dsw-alias-state-idle-primary)'
     }
 
     function Moon({ color }) {
@@ -141,14 +196,14 @@ window.__ModuleLoader__.load({
         'svg',
         {
           viewBox: '0 0 16 16',
-          width: 13,
-          height: 13,
+          width: 14,
+          height: 14,
           'aria-hidden': true,
           style: { display: 'block', flex: '0 0 auto' },
         },
         h('path', {
           d: 'M10.2 1.6a6.6 6.6 0 1 0 4.2 9.6A5.4 5.4 0 0 1 10.2 1.6z',
-          fill: color,
+          style: { fill: color },
         }),
       )
     }
@@ -161,10 +216,26 @@ window.__ModuleLoader__.load({
         const registerDictionaries = () => {
           const disposers = []
           try {
-            disposers.push(ctx.locale.register(NS, 'zh', ZH))
-            disposers.push(ctx.locale.register(NS, 'en', EN))
+            // Atomic form: both baseline locales register in one call.
+            disposers.push(ctx.locale.register(NS, { zh: ZH, en: EN }))
+            return () => {
+              for (const dispose of disposers) {
+                try {
+                  dispose()
+                } catch {
+                  // best effort
+                }
+              }
+            }
           } catch {
-            // A duplicate (ns, locale) owner is not fatal: the indicator still renders with keys.
+            // Older clients: fall back to per-locale registration, independently.
+          }
+          for (const [locale, dict] of [['zh', ZH], ['en', EN]]) {
+            try {
+              disposers.push(ctx.locale.register(NS, locale, dict))
+            } catch {
+              // A duplicate owner is not fatal; the remaining locale still renders.
+            }
           }
           return () => {
             for (const dispose of disposers) {
@@ -182,28 +253,55 @@ window.__ModuleLoader__.load({
 
         function Indicator() {
           useLocaleRevision(ctx.locale)
-          const status = useStatus()
-          const color = stateColor(status)
-          const label = stateLabel(t, status)
-          const brand = t('brand')
+          const { status, failures } = useStatus()
+          const view = classify(status, failures)
+          const color = toneColor(view.tone)
+          const textColor = view.tone === 'error'
+            ? 'var(--dsw-alias-state-error-primary)'
+            : 'var(--dsw-alias-label-secondary)'
+
           return h(
             'span',
             {
-              title: tooltip(t, status),
+              role: 'status',
+              'aria-live': 'polite',
+              title: tooltip(t, status, failures, view),
               style: {
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '4px',
-                color: status?.holding === true && status.enabled !== false ? color : 'var(--dsw-alias-label-secondary)',
-                fontSize: '12px',
-                lineHeight: '16px',
-                userSelect: 'none',
+                gap: '6px',
+                minWidth: 0,
+                flex: '0 1 auto',
+                color: textColor,
+                fontSize: 'calc(var(--dsh-content-font-size-secondary, 13px) - 1px)',
+                lineHeight: 'calc(20px + var(--dsh-content-font-delta-secondary, 0px))',
                 whiteSpace: 'nowrap',
+                userSelect: 'none',
                 cursor: 'default',
               },
             },
-            h(Moon, { color }),
-            h('span', { key: 'label' }, `${brand} · ${label}`),
+            h(Moon, { key: 'icon', color }),
+            h(
+              'span',
+              {
+                key: 'label',
+                style: { overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 },
+              },
+              `${t('brand')} · ${t(`state.${view.key}`)}`,
+            ),
+            view.tone === 'idle'
+              ? null
+              : h('span', {
+                  key: 'dot',
+                  'aria-hidden': true,
+                  style: {
+                    width: '5px',
+                    height: '5px',
+                    borderRadius: '50%',
+                    background: color,
+                    flex: '0 0 auto',
+                  },
+                }),
           )
         }
 

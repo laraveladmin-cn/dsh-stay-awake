@@ -44,7 +44,7 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 
 1. 克隆仓库到本机。
 2. 打开 DSH → **插件（Plugins）** → **添加插件（Add plugin）**，选择仓库目录。
-3. 刷新会话页面，输入框下方的状态栏最右侧出现「守夜」指示器。
+3. 刷新会话页面，输入框下方的状态栏出现「守夜」指示器。
 
 或用插件管理器：
 
@@ -75,7 +75,7 @@ plugin_manager action: install_bundle target: /absolute/path/to/dsh-stay-awake
 
 ## 怎么确认它在工作
 
-界面：输入框下方状态栏最右侧的「守夜 · 保持中 / 待机 / 异常」，悬停可看活跃源、后端、已持续时长。
+界面：输入框下方状态栏（`activity` / `usage` 之后）的「守夜 · 保持中 / 未保持 / 释放中 / 异常 / 状态未知」，悬停可看活跃源、后端、已持续时长与版本。v0.1 的指示器是只读的，不提供点击操作。
 
 命令行：
 
@@ -111,7 +111,7 @@ systemd-inhibit --list
 ## 开发
 
 ```bash
-node --test test/*.test.js              # 37 个单元 + 接线测试，无需 DSH 运行时
+node --test test/*.test.js              # 38 个单元 + 接线测试，无需 DSH 运行时
 node --test test/integration/*.test.js  # macOS 真机集成测试（真实 caffeinate + 内核账本）
 ```
 
@@ -162,7 +162,7 @@ Long DSH tasks die quietly when the machine idle-sleeps: processes are suspended
 
 ### Install
 
-Clone the repository, then **Plugins → Add plugin** and pick the directory (or use `plugin_manager action: install_bundle`). The indicator appears at the far right of the composer status bar.
+Clone the repository, then **Plugins → Add plugin** and pick the directory (or use `plugin_manager action: install_bundle`). The indicator appears in the composer status bar, after the shipped `activity` and `usage` entries. It is read-only in v0.1.
 
 ### Configure
 
@@ -193,6 +193,8 @@ systemd-inhibit --list                      # Linux
 ### Limitations
 
 Lid close, manual sleep, critical battery, and MDM policies still win — no user-space tool can block them. On WSL the plugin can only inhibit inside the distribution, not the Windows host. macOS was verified on real hardware by the author; Windows and Linux ship with implementations and unit tests, and their power effect must be confirmed on the corresponding machine.
+
+The indicator reports one of: holding, not holding, releasing, error, unknown (host unreachable), or off.
 
 ### Internationalization
 

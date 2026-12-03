@@ -239,3 +239,18 @@ test('a disabled plugin never acquires', () => {
   )
   assert.equal(power.handles.length, 0)
 })
+
+test('rapid start/stop flapping never creates a second assertion', async () => {
+  const { clock, power, agents, ctx } = createRig()
+  for (let i = 0; i < 20; i += 1) {
+    agents[0].status = 'running'
+    ctx.emit('agent/status', { agent: agents[0], status: 'running' })
+    agents[0].status = 'idle'
+    ctx.emit('agent/status', { agent: agents[0], status: 'idle' })
+    await clock.advance(10)
+  }
+  assert.equal(power.handles.length, 1)
+
+  await clock.advance(2000)
+  assert.equal(power.handles[0].expected, true)
+})

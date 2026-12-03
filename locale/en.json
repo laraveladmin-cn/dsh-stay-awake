@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Stay awake",
-    "description": "Keeps this machine awake only while unattended work is still running — agent turns, background jobs and manual compaction — then releases automatically."
+    "description": "Keeps this machine awake only while unattended work is still running — agent turns, background jobs and manual compaction — then releases automatically. The composer status bar shows whether it is holding; hover for active sources and hold duration."
   }
 }

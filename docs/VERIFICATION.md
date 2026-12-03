@@ -14,7 +14,7 @@
 
 | 测试 | 结果 | 覆盖 |
 |---|---|---|
-| `node --test test/*.test.js` | **30 passed** | 配置校验、活跃源记账、三平台命令生成、状态机（防抖/重建/退避/禁用/不支持平台） |
+| `node --test test/*.test.js` | **38 passed** | 配置校验、活跃源记账、三平台命令生成、状态机（防抖/重建/退避/禁用/不支持平台） |
 | `node --test test/integration/macos-assertion.test.js` | **2 passed** | 真实 `caffeinate` 生成内核断言并释放；`SIGKILL` 宿主后断言自动消失 |
 
 ## 真机验收
@@ -33,6 +33,20 @@
 | — | 重新启用 → 重新持有 | ✅ | `set_plugin enabled=true` → 2s 内出现 `57972`，监视同一宿主 pid |
 | — | `scope: system` 允许屏幕息屏 | ✅ | 账本中只有 `PreventUserIdleSystemSleep`，**没有** `PreventUserIdleDisplaySleep` |
 | — | 不使用 `-u` | ✅ | 实际命令为 `caffeinate -i -w 48389` |
+
+## UI 评审
+
+2026-12-03 由独立评审员对 `client.js` 做了一轮只读 UI/UX 评审（无浏览器控制权，仅代码与运行证据）。据其结论修正：
+
+- 宿主失联时不再显示「保持中」：连续两次轮询失败进入「状态未知」并转为错误色，首次响应前显示「连接中」；
+- 异常态文字同步转错误色并加状态点；
+- 字号/行高/图标尺寸改用宿主的内容字号 token 表达式，避免与 `activity` / `usage` 错位；
+- 绿色仅用于图标与状态点，文字保持次要标签色（避免 12px 绿色文字对比度不足）；
+- 补「释放中」状态、错误原因本地化（按错误码映射）、版本号进 tooltip；
+- 外层与文案加 `minWidth: 0` / `text-overflow: ellipsis`，避免窄屏撑出输入框；
+- SVG 填充改用 style 传主题 token；补 `role="status"` / `aria-live`。
+
+**视觉渲染仍需人工确认**：亮/暗主题、390px 窄屏、调大内容字号后的观感，均未经人眼验证。
 
 ## 未验证（明确记录，不代替验证）
 

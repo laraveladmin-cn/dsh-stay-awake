@@ -461,6 +461,28 @@ pgrep -fl "caffeinate -i -w"
 
 ---
 
+## 15. v0.1.0 实现与需求的差异（2026-12-03）
+
+| 需求 | 状态 | 说明 |
+|---|---|---|
+| FR-1.1 会话运行 | ✅ 实现并真机验证 | `agent/status` + `ctx.agents.list()` 对账 |
+| FR-1.2 维护期 | ✅ 实现，逻辑测试覆盖 | 事件接线由 `test/wiring.test.js` 验证；真机需用户手动 `/compact` 观察 |
+| FR-1.3 后台任务 | ✅ 实现，逻辑测试覆盖 | `ctx.jobs` 事件 + `jobs.list(sessionId)` 对账；真机需用户在 agent idle 时跑后台任务观察 |
+| FR-1.4 计划任务 | ❌ 未实现 | 仍为 P2 |
+| FR-2 释放判定 | ✅ 实现并真机验证 | 防抖释放、竞争重算、禁用立即释放 |
+| FR-3 三平台后端 | macOS ✅ 真机；Windows / Linux ✅ 实现 + 单测 | Windows/Linux 电源效果未真机验证 |
+| FR-4.2 `scope` 热切换 | ❌ 未实现 | `scope` 在激活时读取，切换需重载配置 |
+| FR-5 兜底与自愈 | ✅ 实现并真机验证 | 失败退避在真机用 `kill` 断言进程验证过 |
+| FR-6 配置 | ✅ 除 `batteryPolicy` / `minBatteryPercent` | 两项未实现，也未暴露，避免"配置了却不生效" |
+| FR-6.2 状态文件 | ❌ 未实现 | v0.1 UI 只读、无持久状态；未写任何本地文件 |
+| FR-7 可观测 | 🟡 部分 | 有内存环形日志与 `/api/stay-awake` 状态；无日志导出 |
+| FR-8 UI | ✅ 只读指示器（中英双语） | 无点击交互、无设置面板；`POST /api/stay-awake` 的 `hold` 动作已实现但界面未接 |
+| FR-9 生命周期 | ✅ 实现并真机验证 | 禁用即释放、重新启用即重取、宿主 SIGKILL 不残留 |
+
+**刻意偏差**：未声明 `Config` schema（不引入 schemastery），因此插件管理器没有配置表单，配置只从 `cordis.patch.yml` 生效；代价是少一个图形配置入口，收益是零第三方依赖、安装不会因依赖解析失败。
+
+**真机验收明细**见 [VERIFICATION.md](VERIFICATION.md)。
+
 ## 附录 A 已核实的 DSH 事实（本机 0.2.2-rc.5）
 
 | 事实 | 证据 |

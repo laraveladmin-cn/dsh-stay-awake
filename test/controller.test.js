@@ -135,6 +135,7 @@ test('unexpected exit enters the retry ladder and re-acquires', async () => {
 
   assert.equal(controller.status().state, 'failed')
   assert.equal(controller.status().lastError, 'assertion exited unexpectedly')
+  assert.equal(controller.status().lastErrorCode, 'exited')
 
   await clock.advance(1000)
   assert.equal(controller.status().state, 'holding')
@@ -163,6 +164,7 @@ test('unsupported platform fails without spawning and keeps retrying', async () 
   const { clock, power, controller } = createRig({ supported: false })
   controller.update(WORKING)
   assert.equal(controller.status().state, 'failed')
+  assert.equal(controller.status().lastErrorCode, 'unsupported')
   assert.equal(power.handles.length, 0)
 
   await clock.advance(1000)
