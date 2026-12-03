@@ -47,14 +47,14 @@ export function apply(ctx, rawConfig) {
  *
  * @param {import('@deepseek-ai/cordis').Context} ctx
  * @param {Record<string, unknown> | undefined} rawConfig
- * @param {{ power?: object, now?: () => number, setTimer?: Function, clearTimer?: Function }} deps
+ * @param {{ power?: object, platform?: string, now?: () => number, setTimer?: Function, clearTimer?: Function }} deps
  */
 export function start(ctx, rawConfig, deps = {}) {
   const { config, warnings } = normalizeConfig(rawConfig)
   const log = createLog()
   for (const warning of warnings) log.warn(warning)
 
-  const platform = process.platform
+  const platform = deps.platform ?? process.platform
   const backend = backendName(platform)
   const supported = backend !== null
 

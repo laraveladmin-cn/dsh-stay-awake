@@ -254,3 +254,18 @@ test('rapid start/stop flapping never creates a second assertion', async () => {
   await clock.advance(2000)
   assert.equal(power.handles[0].expected, true)
 })
+
+test('an unsupported platform degrades to a no-op instead of crashing', () => {
+  const clock = createClock()
+  const power = createFakePower()
+  const jobs = createFakeJobs()
+  const agents = [{ id: 's1', status: 'running' }]
+  const ctx = createFakeContext({ agents, jobs })
+  start(
+    ctx,
+    { reconcileSeconds: 0, releaseDelayMs: 0 },
+    { power, platform: 'aix', now: clock.now, setTimer: clock.setTimeout, clearTimer: clock.clearTimeout },
+  )
+  // No backend on this platform: nothing is acquired, nothing throws.
+  assert.equal(power.handles.length, 0)
+})
