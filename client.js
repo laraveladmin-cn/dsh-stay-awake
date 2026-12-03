@@ -611,7 +611,7 @@ window.__ModuleLoader__.load({
                   key: kind,
                   type: 'button',
                   className: 'dsa-choice',
-                  disabled: unreachable,
+                  disabled: unreachable || staleHost,
                   title: `${t('panel.testSound')} · ${t(key)}`,
                   onClick: () => act({ action: 'test-sound', kind }),
                 }, t(key))),
@@ -625,7 +625,7 @@ window.__ModuleLoader__.load({
               h('div', null, t('panel.autoResume')),
               h('div', { className: 'dsa-sub' }, resumeHint),
             ),
-            switchOf(autoResumeOn, () => act({ action: 'set-auto-resume', enabled: !autoResumeOn }), t('panel.autoResume')),
+            switchOf(autoResumeOn, () => act({ action: 'set-auto-resume', enabled: !autoResumeOn }), t('panel.autoResume'), staleHost),
           ),
         ),
         h(
