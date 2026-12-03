@@ -7,7 +7,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.1.1-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.2.0-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
 </p>
@@ -29,6 +29,15 @@ Most existing plugins equate "a task" with "a session in the running state". DSH
 | Maintenance | session events `compaction/start` → `compaction/end` | `Agent.status` reports idle during a manual `/compact` |
 
 The rule is a pure function: `wanted = enabled && (agents + maintenance + jobs > 0)`. Exactly one system power assertion is held process-wide.
+
+## Completion sound
+
+A short alert when a task finishes, played on the machine that runs the DSH host — it reaches you even when the window is minimised.
+
+- One chime per work segment (from work starting to everything finishing), including background jobs and multiple sessions.
+- `Glass` for success, `Basso` for failures/interrupts.
+- Segments shorter than 20 seconds stay silent; autonomous goal/scheduled rounds stay silent.
+- Toggle and a "Test" button live in the settings panel; sound files, volume and the minimum duration live in `cordis.patch.yml`.
 
 ## Behaviour
 
@@ -54,7 +63,7 @@ The rule is a pure function: `wanted = enabled && (agents + maintenance + jobs >
 
 **Requirements**: DSH 0.2.x (Desktop or `dsh web`). The plugin has no third-party runtime dependencies and needs no Node toolchain.
 
-Published on npm: [`@laraveladmin/dsh-stay-awake@0.1.1`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+Published on npm: [`@laraveladmin/dsh-stay-awake@0.2.0`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### Option 1 — install from npm (recommended)
 
@@ -112,6 +121,13 @@ Override the row by id in the profile's `cordis.patch.yml`:
     reconcileSeconds: 60         # reconciliation interval, 0 = disabled
     maxMaintenanceMinutes: 120   # longest a maintenance bracket may stay open
     caffeinatePath: /usr/bin/caffeinate   # macOS only, advanced override
+    sound: true                  # completion sound (panel toggle)
+    soundOnError: true           # different sound for failures
+    soundMinSeconds: 20          # stay silent below this duration, 0 = always
+    soundOnlyUserTasks: true     # ignore autonomous rounds
+    soundVolume: 1               # 0-3, macOS/Linux
+    successSound: ''             # custom completion file (absolute path)
+    errorSound: ''               # custom failure file
 ```
 
 Invalid values fall back to their defaults with a warning; a bad config never blocks loading.
@@ -133,6 +149,7 @@ Clicking the icon or the "Stay awake" label opens a panel at the bottom of the w
 |---|---|
 | Enabled | Turning it off releases the assertion immediately |
 | Allow display sleep | On = block system sleep only; off = keep the screen on too |
+| Completion sound | One chime when a task ends; the Test button verifies it |
 | Hold for | 30 min / 2 h / cancel, for temporary keeps |
 | Status block | Active sources, scope, backend, hold duration, error reason |
 | Footer | Where advanced options live, source link, version |

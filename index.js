@@ -21,6 +21,7 @@ import { createLog } from './lib/log.js'
 import { backendName, verifyCommand } from './lib/platform.js'
 import { createPower } from './lib/power.js'
 import { createStatusHandler } from './lib/server.js'
+import { createSound } from './lib/sound.js'
 import { defaultStatePath, loadState, saveState } from './lib/state.js'
 
 const ROUTE = '/api/stay-awake'
@@ -48,7 +49,7 @@ export function apply(ctx, rawConfig) {
  *
  * @param {import('@deepseek-ai/cordis').Context} ctx
  * @param {Record<string, unknown> | undefined} rawConfig
- * @param {{ power?: object, platform?: string, statePath?: string | false, now?: () => number, setTimer?: Function, clearTimer?: Function }} deps
+ * @param {{ power?: object, sound?: object, platform?: string, statePath?: string | false, now?: () => number, setTimer?: Function, clearTimer?: Function }} deps
  */
 export function start(ctx, rawConfig, deps = {}) {
   const normalized = normalizeConfig(rawConfig)
@@ -64,7 +65,7 @@ export function start(ctx, rawConfig, deps = {}) {
 
   const persist = () => {
     if (deps.statePath === false) return
-    const result = saveState(statePath, { enabled: config.enabled, scope: config.scope })
+    const result = saveState(statePath, { enabled: config.enabled, scope: config.scope, sound: config.sound })
     if (!result.ok) log.warn(`stay-awake: could not persist settings: ${result.error}`)
   }
 
@@ -73,6 +74,8 @@ export function start(ctx, rawConfig, deps = {}) {
   const supported = backend !== null
 
   const activity = createActivity()
+  const sound = deps.sound ?? createSound({ platform, config, log })
+  const clockNow = deps.now ?? Date.now
   const power = deps.power ?? createPower({ platform, config, log })
   const controller = createController({
     config,
@@ -84,7 +87,39 @@ export function start(ctx, rawConfig, deps = {}) {
     clearTimer: deps.clearTimer,
   })
 
-  const sync = () => controller.update(activity.counts(config))
+  // ---- work-segment edges drive the completion sound ----
+  let wasWorking = false
+  let workStartedAt = 0
+  let pendingUserSound = false
+  let lastOutcome = 'ok'
+  const SOUND_ERROR_KINDS = new Set(['error', 'aborted', 'interrupted', 'blocked'])
+
+  function maybeRing(durationMs) {
+    try {
+      if (!config.enabled || !config.sound) return
+      if (config.soundOnlyUserTasks && !pendingUserSound) return
+      if (config.soundMinSeconds > 0 && durationMs < config.soundMinSeconds * 1000) return
+      const kind = config.soundOnError && lastOutcome === 'error' ? 'error' : 'success'
+      sound.play(kind)
+    } catch (error) {
+      log.warn(`stay-awake: notification sound failed: ${describe(error)}`)
+    }
+  }
+
+  const sync = () => {
+    const working = activity.hasWork(config)
+    if (working && !wasWorking) {
+      workStartedAt = clockNow()
+      lastOutcome = 'ok'
+    }
+    if (!working && wasWorking) {
+      maybeRing(clockNow() - workStartedAt)
+      pendingUserSound = false
+      lastOutcome = 'ok'
+    }
+    wasWorking = working
+    controller.update(activity.counts(config))
+  }
 
   if (!supported) {
     log.warn(`stay-awake: no power backend on "${platform}"; the plugin is a no-op here`)
@@ -114,6 +149,14 @@ export function start(ctx, rawConfig, deps = {}) {
         sync()
       }),
       ctx.on('session/event', (session, event) => {
+        if (event?.type === 'user/message') {
+          pendingUserSound = true
+          return
+        }
+        if (event?.type === 'turn/end') {
+          if (SOUND_ERROR_KINDS.has(event.data?.reason?.kind)) lastOutcome = 'error'
+          return
+        }
         if (config.includeMaintenance !== true) return
         if (event?.type === 'compaction/start') {
           activity.openMaintenance(session.id, event.data?.compactionId)
@@ -206,6 +249,7 @@ export function start(ctx, rawConfig, deps = {}) {
     const handler = createStatusHandler({
       controller,
       activity,
+      sound,
       config,
       platform,
       version: VERSION,

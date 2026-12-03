@@ -7,7 +7,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.1.1-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.2.0-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
 </p>
@@ -29,6 +29,15 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 | 维护期 | 会话事件 `compaction/start` → `compaction/end` | 手动 `/compact` 时 `Agent.status` 误报 idle |
 
 判定为纯函数：`wanted = enabled && (会话 + 维护期 + 后台任务 > 0)`。全局只持有一个系统电源断言。
+
+## 任务结束提示音
+
+任务跑完会响一声，不用盯着屏幕——声音在**运行 DSH 的这台机器**上播放，窗口最小化也听得到。
+
+- 一次「工作段」（从有工作到全部结束）只响一次，含后台任务与多会话。
+- 成功用 `Glass`，失败/中断用 `Basso`，不同结果听得出区别。
+- 短于 20 秒的任务不响；goal/定时任务等自主轮次不响，避免连响。
+- 弹层里可开关、可点「试听」；音效/音量/最短时长在 `cordis.patch.yml` 配置。
 
 ## 释放与自愈
 
@@ -55,7 +64,7 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 
 **前置条件**：DSH 0.2.x（Desktop 或 `dsh web`）。插件零第三方运行时依赖，不需要 Node 工具链。
 
-已发布到 npm：[`@laraveladmin/dsh-stay-awake@0.1.1`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+已发布到 npm：[`@laraveladmin/dsh-stay-awake@0.2.0`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### 方式一：从 npm 安装（推荐）
 
@@ -113,6 +122,13 @@ plugin_manager action: install_bundle target: @laraveladmin/dsh-stay-awake
     reconcileSeconds: 60         # 对账间隔，0 = 关闭
     maxMaintenanceMinutes: 120   # 维护期括号的最长有效期
     caffeinatePath: /usr/bin/caffeinate   # 仅 macOS，高级覆盖
+    sound: true                  # 任务结束提示音（弹层开关）
+    soundOnError: true           # 失败/中断用不同音效
+    soundMinSeconds: 20          # 短于该时长不响，0 = 都响
+    soundOnlyUserTasks: true     # 只响用户发起的任务，自主轮次不响
+    soundVolume: 1               # 0~3，macOS/Linux 生效
+    successSound: ''             # 自定义完成音文件（绝对路径）
+    errorSound: ''               # 自定义失败音文件
 ```
 
 非法值会回落到默认值并记一条 warning，不会导致插件加载失败。
@@ -134,6 +150,7 @@ plugin_manager action: install_bundle target: @laraveladmin/dsh-stay-awake
 |---|---|
 | 总开关 | 关掉后立即释放断言，不再自动保持 |
 | 允许屏幕休眠 | 开 = 只防系统休眠；关 = 连屏幕一起保持 |
+| 完成提示音 | 任务结束响一声；旁边「试听」可立即验证 |
 | 临时保持 | 30 分钟 / 2 小时 / 取消，用于临时不想让机器睡 |
 | 状态区 | 活跃源、范围、后端、已持续时长、错误原因 |
 | 底部 | 高级参数在哪改、源码链接、版本号 |

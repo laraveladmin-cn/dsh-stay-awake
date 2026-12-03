@@ -138,6 +138,7 @@ function createRig(overrides = {}) {
   const clock = createClock()
   const power = createFakePower()
   const jobs = createFakeJobs()
+  const sound = { calls: [], play(kind) { sound.calls.push(kind); return true } }
   const agents = [{ id: 's1', status: 'idle' }]
   const ctx = createFakeContext({ agents, jobs })
   start(
@@ -147,11 +148,12 @@ function createRig(overrides = {}) {
       reconcileSeconds: 0,
       includeBackgroundJobs: true,
       includeMaintenance: true,
+      soundMinSeconds: 0,
       ...overrides,
     },
-    { power, statePath: false, now: clock.now, setTimer: clock.setTimeout, clearTimer: clock.clearTimeout },
+    { power, sound, statePath: false, now: clock.now, setTimer: clock.setTimeout, clearTimer: clock.clearTimeout },
   )
-  return { clock, power, jobs, agents, ctx }
+  return { clock, power, jobs, agents, ctx, sound }
 }
 
 test('a running agent acquires one assertion', () => {
@@ -268,4 +270,59 @@ test('an unsupported platform degrades to a no-op instead of crashing', () => {
   )
   // No backend on this platform: nothing is acquired, nothing throws.
   assert.equal(power.handles.length, 0)
+})
+
+test('a user-initiated work segment rings exactly once', () => {
+  const { agents, ctx, sound } = createRig()
+  const session = { id: 's1' }
+  ctx.emit('session/event', session, { type: 'user/message', data: {} })
+  agents[0].status = 'running'
+  ctx.emit('agent/status', { agent: agents[0], status: 'running' })
+  agents[0].status = 'idle'
+  ctx.emit('agent/status', { agent: agents[0], status: 'idle' })
+  assert.deepEqual(sound.calls, ['success'])
+})
+
+test('an autonomous segment stays silent', () => {
+  const { agents, ctx, sound } = createRig()
+  agents[0].status = 'running'
+  ctx.emit('agent/status', { agent: agents[0], status: 'running' })
+  agents[0].status = 'idle'
+  ctx.emit('agent/status', { agent: agents[0], status: 'idle' })
+  assert.deepEqual(sound.calls, [])
+})
+
+test('a failed turn rings the error sound', () => {
+  const { agents, ctx, sound } = createRig()
+  const session = { id: 's1' }
+  ctx.emit('session/event', session, { type: 'user/message', data: {} })
+  agents[0].status = 'running'
+  ctx.emit('agent/status', { agent: agents[0], status: 'running' })
+  ctx.emit('session/event', session, { type: 'turn/end', data: { turn: 1, reason: { kind: 'error', error: {} } } })
+  agents[0].status = 'idle'
+  ctx.emit('agent/status', { agent: agents[0], status: 'idle' })
+  assert.deepEqual(sound.calls, ['error'])
+})
+
+test('a disabled sound switch stays silent', () => {
+  const { agents, ctx, sound } = createRig({ sound: false })
+  const session = { id: 's1' }
+  ctx.emit('session/event', session, { type: 'user/message', data: {} })
+  agents[0].status = 'running'
+  ctx.emit('agent/status', { agent: agents[0], status: 'running' })
+  agents[0].status = 'idle'
+  ctx.emit('agent/status', { agent: agents[0], status: 'idle' })
+  assert.deepEqual(sound.calls, [])
+})
+
+test('a segment shorter than soundMinSeconds stays silent', async () => {
+  const { clock, agents, ctx, sound } = createRig({ soundMinSeconds: 20 })
+  const session = { id: 's1' }
+  ctx.emit('session/event', session, { type: 'user/message', data: {} })
+  agents[0].status = 'running'
+  ctx.emit('agent/status', { agent: agents[0], status: 'running' })
+  await clock.advance(5_000)
+  agents[0].status = 'idle'
+  ctx.emit('agent/status', { agent: agents[0], status: 'idle' })
+  assert.deepEqual(sound.calls, [])
 })

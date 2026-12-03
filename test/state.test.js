@@ -64,3 +64,13 @@ test('a failed save reports an error instead of throwing', () => {
   assert.equal(result.ok, false)
   assert.equal(typeof result.error, 'string')
 })
+
+test('the sound preference round-trips', () => {
+  const { dir, path } = tempStatePath()
+  try {
+    saveState(path, { sound: false })
+    assert.deepEqual(loadState(path), { state: { sound: false }, warning: null })
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})

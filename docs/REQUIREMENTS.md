@@ -101,6 +101,7 @@ DSH 执行长任务（长构建、训练、下载、批量重构、多轮自主�
 | 断言 | 操作系统层面阻止休眠的持有物（caffeinate 子进程、Windows holder 进程、systemd-inhibit 会话） |
 | 范围 | `system`（只防系统休眠，允许息屏）或 `display`（连屏幕一起防） |
 | 防抖窗口 | 工作信号消失后延迟释放的时间窗，用于避免回合间隙误释放 |
+| 工作段 | 从「有工作」到「无工作」的一段连续区间；提示音按工作段触发，一段只响一次 |
 
 ---
 
@@ -211,12 +212,19 @@ wanted = config.enabled && hasWork
 | `batteryPolicy` | `'always' \| 'ac'` | `'always'` | `ac` = 仅插电时持有 |
 | `minBatteryPercent` | number | `0` | 低于该电量释放，0 = 不限制（P2） |
 | `caffeinatePath` | string | `/usr/bin/caffeinate` | 高级覆盖 |
+| `sound` | boolean | `true` | 任务结束提示音（弹层开关） |
+| `soundOnError` | boolean | `true` | 失败/中断用不同音效 |
+| `soundMinSeconds` | number | `20` | 短于该时长不响，0 = 都响 |
+| `soundOnlyUserTasks` | boolean | `true` | 只响用户发起的任务，自主轮次不响 |
+| `successSound` | string | 平台默认 | 自定义完成音文件（绝对路径） |
+| `errorSound` | string | 平台默认 | 自定义失败音文件 |
+| `soundVolume` | number | `1` | 0~3，macOS/Linux 生效；Windows 不支持 |
 
 配置经 DSH `Config`（Schemastery）在 `cordis.patch.yml` 覆盖；UI 侧的临时开关（P1）写入独立状态文件，不污染 patch 层。
 
 **FR-6.1** Loader 行 id 固定为 `stay-awake`，包名 `@laraveladmin/dsh-stay-awake`。用户 patch 层按 id 覆盖 `config`，插件升级不丢配置；id 一经发布不得更改。
 
-**FR-6.2** 状态文件固定为 `~/.dsh/plugin-data/dsh-stay-awake/state.json`（目录名去掉 npm scope，避免路径分隔符）；只存 UI 的临时开关与手动保持截止时间，**配置永远以 patch 层为准**，不得把配置回写进状态文件。
+**FR-6.2** 状态文件固定为 `~/.dsh/plugin-data/dsh-stay-awake/state.json`（目录名去掉 npm scope，避免路径分隔符）；只存 UI 可改的偏好（`enabled`、`scope`、`sound`），**其余配置以 patch 层为准**，不得把配置回写进状态文件。
 
 **FR-6.3** 配置校验：非法值（负延时、越界枚举、非数字）回落到默认值并记一条 warning；任何配置错误都不得导致拒绝加载。
 
@@ -238,6 +246,38 @@ wanted = config.enabled && hasWork
 | FR-8.3 | 点击：临时保持 30 分钟（不受 `enabled` 影响，到时自动释放） |
 | FR-8.4 | 不提供设置面板；设置走 `Config`（避免双份状态源） |
 | FR-8.5 | 指示器状态必须来自 Host（经同源 fetch 路由），不得在客户端自行推断 |
+
+### FR-10 任务结束提示音
+
+目标：用户离开电脑时，任务结束能"听见"，不必回来看屏幕。
+
+| 序号 | 规则 |
+|---|---|
+| FR-10.1 | 触发点为**全局工作段结束边沿**：`hasWork` 由 true 变 false 的那一刻（与电源断言的判定同源），一次工作段只响一次 |
+| FR-10.2 | 工作段包含会话、维护期、后台任务；因此「后台构建跑完」会响，「会话先空闲但后台仍在跑」不响 |
+| FR-10.3 | 多会话并发只在全部结束时响一次；子代理 / workflow 子任务不单独响 |
+| FR-10.4 | 仅响**用户发起的任务**：连接 `session/event` 的 `user/message` 置位待响标记，工作段结束时消费；goal/定时任务等自主轮次不响（`soundOnlyUserTasks`，默认 true） |
+| FR-10.5 | 最短任务时长 `soundMinSeconds`（默认 20 秒）：短于该时长的工作段不响，避免快速问答打断 |
+| FR-10.6 | 成功与失败区分音效：工作段内最后一次 `turn/end` 的 `reason.kind ∈ {error, aborted, interrupted, blocked}` 用错误音，否则用完成音 |
+| FR-10.7 | **宿主端播放**（不依赖浏览器自动播放策略，DSH 窗口最小化/后台也能响）：macOS `afplay`、Windows `System.Media.SystemSounds`、Linux `paplay`（不可用时静默降级） |
+| FR-10.8 | 播放必须异步、不阻塞事件循环；子进程 `unref`，5 秒未结束则忽略；同一秒内最多播放一次 |
+| FR-10.9 | 播放失败（无播放器、无音频文件、静音）只记日志，不弹错、不影响其它功能 |
+| FR-10.10 | 支持试听：弹层「试听」调用宿主立即播放一次完成音，用于确认设备与音量 |
+| FR-10.11 | 弹层只放「完成提示音」开关；音效文件、音量、最短时长、是否只响用户任务走 `cordis.patch.yml` |
+| FR-10.12 | `sound` 开关与 `enabled`/`scope` 一样持久化到状态文件，重启后保持 |
+
+| FR-10.13 | 插件总开关 `enabled=false` 时不响（用户明确关掉了整套防护） |
+| FR-10.14 | 「试听」不受 `sound` 开关与 `enabled` 限制，任何时候都能验证设备与音量 |
+
+平台默认音效：
+
+| 平台 | 完成音 | 失败音 | 说明 |
+|---|---|---|---|
+| macOS | `/System/Library/Sounds/Glass.aiff` | `/System/Library/Sounds/Basso.aiff` | 播放器 `afplay`，支持 `-v` 音量 |
+| Windows | `SystemSounds.Asterisk` | `SystemSounds.Hand` | PowerShell 调用，无音量参数 |
+| Linux | `/usr/share/sounds/freedesktop/stereo/complete.oga` | `dialog-error.oga` | `paplay`；文件缺失则静默 |
+
+**边界说明**：系统静音、耳机未佩戴、音频设备切走时用户听不到，插件无法感知；DSH 跑在远程主机时声音在远端播放（本插件只作用于运行 Host 的机器）。
 
 ### FR-9 生命周期
 
@@ -273,6 +313,11 @@ wanted = config.enabled && hasWork
 | 17 | 持有中关闭总开关，会话仍在跑 | 无（`enabled=false`） | 立即释放，不等防抖 | P0 | AC-13 |
 | 18 | 同时装了其它防休眠插件 | 两个断言并存 | 互不干扰、不误杀对方进程 | P1 | AC-14 |
 | 19 | 工作流脚本的纯计算阶段（无活跃 agent） | 无信号 | 可能释放（已知盲区，文档披露） | — | 已知限制 |
+| 20 | 用户发起的任务跑完（≥20s） | 工作段结束 | 响完成音 1 次 | P0 | AC-15 |
+| 21 | 任务失败/中断 | 工作段结束 | 响失败音 | P0 | AC-16 |
+| 22 | 关闭提示音开关 | — | 不响 | P0 | AC-17 |
+| 23 | 后台构建跑完（会话早已空闲） | 工作段结束 | 响完成音 | P0 | AC-18 |
+| 24 | goal/定时任务自主轮次结束 | 工作段结束 | 不响（`soundOnlyUserTasks`） | P0 | AC-19 |
 
 ---
 
@@ -389,6 +434,12 @@ Idle ──wanted──▶ Holding ──!wanted──▶ Releasing ──超时
 | AC-12 | 卸载 | 插件管理器中卸载 | 断言立即消失；无残留进程 |
 | AC-13 | 持有中 | 关闭 `enabled`（会话仍在跑） | ≤ 2s 内释放，不走防抖 |
 | AC-14 | 与其它防休眠插件共存 | 两者同时持有 | 断言并存、互不影响；卸载任一方不误杀对方进程 |
+| AC-15 | 提示音开启 | 用户发起的 ≥20 秒任务跑完 | 听到一次完成音，控制台/日志无异常 |
+| AC-16 | 提示音开启 | 任务中按停止或触发错误结束 | 听到失败音（与完成音不同） |
+| AC-17 | 关闭弹层「完成提示音」 | 跑完一个任务 | 没有声音 |
+| AC-18 | 提示音开启 | `run_in_background` 的 30 秒任务跑完 | 响一次，且不早于后台进程结束 |
+| AC-19 | 提示音开启，`soundOnlyUserTasks` | 自主轮次（goal）结束 | 不响 |
+| AC-20 | 无播放器/静音环境 | 任务结束 | 无异常抛出，插件其余功能正常 |
 
 平台归属：**AC-1 ~ AC-14 在 macOS 上由作者逐条真机验收**；Windows / Linux 先以单元测试与命令生成验证，真机验收由使用者或 CI 补充（见 §14.3）。
 
@@ -461,7 +512,7 @@ pgrep -fl "caffeinate -i -w"
 
 ---
 
-## 15. v0.1.0 实现与需求的差异（2026-12-03）
+## 15. 实现与需求的差异（截至 0.2.0）
 
 | 需求 | 状态 | 说明 |
 |---|---|---|
@@ -469,14 +520,15 @@ pgrep -fl "caffeinate -i -w"
 | FR-1.2 维护期 | ✅ 实现，逻辑测试覆盖 | 事件接线由 `test/wiring.test.js` 验证；真机需用户手动 `/compact` 观察 |
 | FR-1.3 后台任务 | ✅ 实现，逻辑测试覆盖 | `ctx.jobs` 事件 + `jobs.list(sessionId)` 对账；真机需用户在 agent idle 时跑后台任务观察 |
 | FR-1.4 计划任务 | ❌ 未实现 | 仍为 P2 |
+| FR-10 任务结束提示音 | ✅ 实现 | 工作段结束边沿触发、成功/失败区分、最短时长、仅用户任务、宿主端播放、弹层开关 + 试听；开关持久化 |
 | FR-2 释放判定 | ✅ 实现并真机验证 | 防抖释放、竞争重算、禁用立即释放 |
 | FR-3 三平台后端 | macOS ✅ 真机；Windows / Linux ✅ 实现 + 单测 | Windows/Linux 电源效果未真机验证 |
 | FR-4.2 `scope` 热切换 | ✅ 实现 | 弹层切换时先起新断言再停旧的；改 `cordis.patch.yml` 的 scope 仍需要插件重载 |
 | FR-5 兜底与自愈 | ✅ 实现并真机验证 | 失败退避在真机用 `kill` 断言进程验证过 |
 | FR-6 配置 | ✅ 除 `batteryPolicy` / `minBatteryPercent` | 两项未实现，也未暴露，避免"配置了却不生效" |
-| FR-6.2 状态文件 | ✅ 实现 | `~/.dsh/plugin-data/dsh-stay-awake/state.json`，只存弹层里的 enabled/scope；原子写（tmp+rename），损坏或非法值回落默认并记 warning |
+| FR-6.2 状态文件 | ✅ 实现 | `~/.dsh/plugin-data/dsh-stay-awake/state.json`，只存弹层里的 enabled/scope/sound；原子写（tmp+rename），损坏或非法值回落默认并记 warning |
 | FR-7 可观测 | 🟡 部分 | 有内存环形日志与 `/api/stay-awake` 状态；无日志导出 |
-| FR-8 UI | ✅ 可交互指示器 + 设置弹层（中英双语） | 点击状态栏「守夜」打开 `shell.overlay` 弹层：总开关、允许屏幕休眠、临时保持（30 分钟 / 2 小时 / 取消）、状态详情、源码链接；面板与指示器共享单例状态，一个页面只有一个轮询 |
+| FR-8 UI | ✅ 可交互指示器 + 设置弹层（中英双语） | 点击状态栏「守夜」打开 `shell.overlay` 弹层：总开关、允许屏幕休眠、完成提示音（含试听）、临时保持（30 分钟 / 2 小时 / 取消）、状态详情、源码链接；面板与指示器共享单例状态，一个页面只有一个轮询 |
 | FR-9 生命周期 | ✅ 实现并真机验证 | 禁用即释放、重新启用即重取、宿主 SIGKILL 不残留 |
 
 **配置优先级**：`cordis.patch.yml` 提供默认值，弹层改过的 `enabled` / `scope` 以状态文件为准；其余参数（防抖、兜底时长、对账间隔等）只能改 patch。

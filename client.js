@@ -59,6 +59,8 @@ window.__ModuleLoader__.load({
       'panel.hold30': '30 分钟',
       'panel.hold120': '2 小时',
       'panel.holdCancel': '取消',
+      'panel.sound': '完成提示音',
+      'panel.testSound': '试听',
       'panel.holdDisabled': '总开关关闭时无法临时保持',
       'panel.holdLeft': '剩余',
       'panel.saved': '已保存',
@@ -104,6 +106,8 @@ window.__ModuleLoader__.load({
       'panel.hold30': '30 min',
       'panel.hold120': '2 h',
       'panel.holdCancel': 'Cancel',
+      'panel.sound': 'Completion sound',
+      'panel.testSound': 'Test',
       'panel.holdDisabled': 'Enable the plugin first to hold',
       'panel.holdLeft': 'left',
       'panel.saved': 'Saved',
@@ -327,6 +331,7 @@ window.__ModuleLoader__.load({
       const allowDisplaySleep = (status === null ? 'system' : status.scope) === 'system'
       const busy = snapshot.busy === true
       const staleHost = status !== null && status.protocol !== 2
+      const soundOn = status === null ? true : status.sound !== false
       const counts = status && status.counts ? status.counts : { agents: 0, maintenance: 0, jobs: 0 }
       const holdLeft = status && typeof status.manualUntil === 'number' && status.manualUntil > Date.now()
         ? status.manualUntil - Date.now()
@@ -423,6 +428,26 @@ window.__ModuleLoader__.load({
               'aria-label': t('panel.allowDisplaySleep'),
               disabled: busy || unreachable,
               onClick: () => act({ action: 'set-scope', scope: allowDisplaySleep ? 'display' : 'system' }),
+            }),
+          ),
+          h(
+            'div',
+            { className: 'dsa-row' },
+            h('span', { className: 'dsa-grow' }, t('panel.sound')),
+            h('button', {
+              type: 'button',
+              className: 'dsa-button',
+              disabled: busy || unreachable,
+              onClick: () => act({ action: 'test-sound' }),
+            }, t('panel.testSound')),
+            h('button', {
+              type: 'button',
+              className: 'dsa-switch',
+              role: 'switch',
+              'aria-checked': soundOn,
+              'aria-label': t('panel.sound'),
+              disabled: busy || unreachable,
+              onClick: () => act({ action: 'set-sound', enabled: !soundOn }),
             }),
           ),
         ),

@@ -97,6 +97,18 @@
 - 包上存在一个 `0.0.0-stage` 占位版本（发布流程产生），`latest` 指向 0.1.0、不影响安装；npm 禁止 bypass-2FA token 执行 unpublish，需带 2FA 的手动操作才能清理。
 - README 中的图片已改为 Gitee raw 绝对地址，保证 npm 包页面上也能正常显示（npmjs 不解析仓库相对路径）。
 
+## 0.2.0 任务结束提示音（2026-12-03）
+
+- 自动化测试：75 个单测/接线测试（新增 19 项），覆盖
+  - 播放命令生成：macOS `afplay`（Glass/Basso、音量、自定义文件）、Windows `SystemSounds`、Linux `paplay`、不支持平台返回 null；
+  - 播放器：1 秒节流、spawn 抛错静默返回 false、不支持平台不 spawn；
+  - 接线：用户任务结束响一次、自主轮次不响、失败回合用错误音、关闭开关不响、短于 `soundMinSeconds` 不响；
+  - 配置/状态/路由：新增 sound 字段的默认值、钳制、持久化与 `set-sound` / `test-sound` 动作。
+- 真机（macOS）：`createSound().play('success')` 返回 true，系统中出现
+  `64593 /usr/bin/afplay /System/Library/Sounds/Glass.aiff` 进程，说明命令拼装、系统音效文件与调度链路可用；
+  实际能否听见取决于音量与音频输出设备（用户确认）。
+- 未验证：Windows `SystemSounds` 与 Linux `paplay` 未在真机验证；新开关在亮/暗主题下的观感需目视确认。
+
 ## 未验证（明确记录，不代替验证）
 
 | ID / 项 | 原因 | 何时可验 |

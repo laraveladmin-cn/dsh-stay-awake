@@ -24,10 +24,12 @@ function createFakeController() {
 function createHandler(overrides = {}) {
   const controller = overrides.controller ?? createFakeController()
   const changes = []
+  const played = []
   const handler = createStatusHandler({
     controller,
     activity: { counts: () => ({ agents: 0, maintenance: 0, jobs: 0 }) },
-    config: { scope: 'system', releaseDelayMs: 30_000, maxHoldHours: 8 },
+    sound: { play: (kind) => played.push(kind) },
+    config: { scope: 'system', releaseDelayMs: 30_000, maxHoldHours: 8, sound: true, soundMinSeconds: 20 },
     platform: 'darwin',
     version: '0.1.0',
     backend: 'caffeinate',
@@ -35,7 +37,7 @@ function createHandler(overrides = {}) {
     onChange: () => changes.push('changed'),
     ...overrides.handler,
   })
-  return { handler, controller, changes }
+  return { handler, controller, changes, played }
 }
 
 function post(handler, body) {
@@ -91,4 +93,26 @@ test('unknown actions and bad payloads are rejected', async () => {
   assert.equal((await post(handler, { action: 'set-enabled' })).status, 400)
   assert.equal((await post(handler, null)).status, 400)
   assert.deepEqual(controller.calls, [])
+})
+
+test('set-sound toggles the preference and persists', async () => {
+  const { handler, changes } = createHandler()
+  const response = await post(handler, { action: 'set-sound', enabled: false })
+  assert.equal(response.status, 200)
+  assert.equal((await response.json()).sound, false)
+  assert.deepEqual(changes, ['changed'])
+})
+
+test('set-sound rejects a non-boolean payload', async () => {
+  const { handler, changes } = createHandler()
+  assert.equal((await post(handler, { action: 'set-sound', enabled: 'yes' })).status, 400)
+  assert.deepEqual(changes, [])
+})
+
+test('test-sound plays without persisting or changing state', async () => {
+  const { handler, played, changes } = createHandler()
+  const response = await post(handler, { action: 'test-sound' })
+  assert.equal(response.status, 200)
+  assert.deepEqual(played, ['success'])
+  assert.deepEqual(changes, [])
 })

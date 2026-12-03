@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 356" width="380" height="356" role="img" aria-label="设置弹层示意">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 376" width="380" height="376" role="img" aria-label="设置弹层示意">
   <style>
     .bg{fill:#eef0f3}
     .panel{fill:#ffffff}
@@ -12,8 +12,8 @@
     .btntext{font-size:11px;fill:#3c4149}
   </style>
 
-  <rect class="bg" width="380" height="356"/>
-  <rect class="panel" x="10" y="10" width="360" height="336" rx="12"/>
+  <rect class="bg" width="380" height="376"/>
+  <rect class="panel" x="10" y="10" width="360" height="356" rx="12"/>
 
   <!-- header: same status line as the collapsed indicator -->
   <g transform="translate(24,26)">
@@ -34,32 +34,38 @@
 
   <!-- toggles -->
   <g class="t">
-    <text class="label" x="24" y="186">总开关</text>
-    <rect x="320" y="174" width="34" height="18" rx="9" fill="#22c55e"/>
-    <circle cx="345" cy="183" r="6" fill="#ffffff"/>
+    <text class="label" x="24" y="182">总开关</text>
+    <rect x="320" y="170" width="34" height="18" rx="9" fill="#22c55e"/>
+    <circle cx="345" cy="179" r="6" fill="#ffffff"/>
 
-    <text class="label" x="24" y="212">允许屏幕休眠</text>
-    <text class="sub" x="24" y="226">只防系统休眠，屏幕按系统设置熄灭</text>
-    <rect x="320" y="200" width="34" height="18" rx="9" fill="#22c55e"/>
-    <circle cx="345" cy="209" r="6" fill="#ffffff"/>
+    <text class="label" x="24" y="208">允许屏幕休眠</text>
+    <text class="sub" x="24" y="222">只防系统休眠，屏幕按系统设置熄灭</text>
+    <rect x="320" y="196" width="34" height="18" rx="9" fill="#22c55e"/>
+    <circle cx="345" cy="205" r="6" fill="#ffffff"/>
+
+    <text class="label" x="24" y="246">完成提示音</text>
+    <rect class="btn" x="244" y="233" width="60" height="22" rx="8"/>
+    <text class="btntext" x="274" y="248" text-anchor="middle">试听</text>
+    <rect x="320" y="234" width="34" height="18" rx="9" fill="#22c55e"/>
+    <circle cx="345" cy="243" r="6" fill="#ffffff"/>
   </g>
 
   <!-- hold row -->
   <g class="t">
-    <text class="sub" x="24" y="256">临时保持</text>
-    <rect class="btn" x="24" y="264" width="64" height="22" rx="8"/>
-    <text class="btntext" x="56" y="279" text-anchor="middle">30 分钟</text>
-    <rect class="btn" x="94" y="264" width="58" height="22" rx="8"/>
-    <text class="btntext" x="123" y="279" text-anchor="middle">2 小时</text>
-    <rect class="btn" x="158" y="264" width="50" height="22" rx="8"/>
-    <text class="btntext" x="183" y="279" text-anchor="middle">取消</text>
+    <text class="sub" x="24" y="274">临时保持</text>
+    <rect class="btn" x="24" y="282" width="64" height="22" rx="8"/>
+    <text class="btntext" x="56" y="297" text-anchor="middle">30 分钟</text>
+    <rect class="btn" x="94" y="282" width="58" height="22" rx="8"/>
+    <text class="btntext" x="123" y="297" text-anchor="middle">2 小时</text>
+    <rect class="btn" x="158" y="282" width="50" height="22" rx="8"/>
+    <text class="btntext" x="183" y="297" text-anchor="middle">取消</text>
   </g>
 
   <!-- footer: advanced hint + repo icon + npm version -->
   <g class="t">
-    <text class="sub" x="24" y="316">防抖、兜底时长等高级参数在 cordis.patch.yml 中配置</text>
-    <path d="M306 306 l-3.4 3.6 3.4 3.6 M313 306 l3.4 3.6 -3.4 3.6"
+    <text class="sub" x="24" y="332">防抖、兜底时长、音效等高级参数在 cordis.patch.yml 中配置</text>
+    <path d="M306 322 l-3.4 3.6 3.4 3.6 M313 322 l3.4 3.6 -3.4 3.6"
           fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <text class="sub" x="322" y="316" fill="#6b7280">v0.1.0</text>
+    <text class="sub" x="322" y="332" fill="#6b7280">v0.2.0</text>
   </g>
 </svg>

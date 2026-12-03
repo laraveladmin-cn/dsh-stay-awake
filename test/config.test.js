@@ -40,3 +40,23 @@ test('empty caffeinate path falls back', () => {
   assert.equal(config.caffeinatePath, DEFAULTS.caffeinatePath)
   assert.equal(warnings.length, 1)
 })
+
+test('sound defaults are enabled and tunable', () => {
+  const { config } = normalizeConfig(undefined)
+  assert.equal(config.sound, true)
+  assert.equal(config.soundOnError, true)
+  assert.equal(config.soundMinSeconds, 20)
+  assert.equal(config.soundOnlyUserTasks, true)
+  assert.equal(config.soundVolume, 1)
+})
+
+test('sound values are clamped and custom files accepted', () => {
+  const { config } = normalizeConfig({
+    soundVolume: 9,
+    soundMinSeconds: -3,
+    successSound: ' /tmp/a.aiff ',
+  })
+  assert.equal(config.soundVolume, 3)
+  assert.equal(config.soundMinSeconds, 0)
+  assert.equal(config.successSound, '/tmp/a.aiff')
+})
