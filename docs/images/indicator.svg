@@ -10,6 +10,7 @@
   <g transform="translate(258,46)">
     <path d="M9 1.5a6 6 0 1 0 3.7 9A4.9 4.9 0 0 1 9 1.5z" fill="#22c55e" transform="scale(1.1)"/>
     <text x="17" y="16" font-family="PingFang SC, Noto Sans SC, Helvetica, Arial, sans-serif" font-size="12" fill="#9aa0a8">守夜 · 保持中</text>
+    <circle cx="104" cy="11" r="2.6" fill="#22c55e"/>
   </g>
 
   <line x1="300" y1="40" x2="300" y2="30" stroke="#c9ced6"/>
