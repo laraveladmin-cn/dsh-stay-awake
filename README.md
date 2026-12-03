@@ -7,7 +7,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.2.7-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.2.8-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
 </p>
@@ -51,11 +51,11 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 
 **状态栏指示器**（输入框下方，`activity` / `usage` 之后）：
 
-![状态栏指示器示意](https://gitee.com/laravel-admin/dsh-stay-awake/raw/main/docs/images/indicator.svg)
+![状态栏指示器示意](https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/docs/images/indicator.svg)
 
 **设置弹层**（点击指示器展开）：
 
-![设置弹层示意](https://gitee.com/laravel-admin/dsh-stay-awake/raw/main/docs/images/panel.svg)
+![设置弹层示意](https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/docs/images/panel.svg)
 
 > 以上为按实际布局绘制的**示意图**，实际配色随 DSH 亮/暗主题变化；文字与控件与实现一致。
 > 真实截图需要在本机 GUI 中截取，仓库暂未收录。
@@ -64,7 +64,7 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 
 **前置条件**：DSH 0.2.x（Desktop 或 `dsh web`）。插件零第三方运行时依赖，不需要 Node 工具链。
 
-已发布到 npm：[`@laraveladmin/dsh-stay-awake@0.2.7`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+已发布到 npm：[`@laraveladmin/dsh-stay-awake@0.2.8`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### 方式一：从 npm 安装（推荐）
 

@@ -7,7 +7,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.2.7-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.2.8-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
 </p>
@@ -51,11 +51,11 @@ A short alert when a task finishes, played on the machine that runs the DSH host
 
 **Composer status-bar indicator** (below the input, after the shipped `activity` and `usage` entries):
 
-![Status-bar indicator](https://gitee.com/laravel-admin/dsh-stay-awake/raw/main/docs/images/indicator.svg)
+![Status-bar indicator](https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/docs/images/indicator.svg)
 
 **Settings panel** (click the indicator):
 
-![Settings panel](https://gitee.com/laravel-admin/dsh-stay-awake/raw/main/docs/images/panel.svg)
+![Settings panel](https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/docs/images/panel.svg)
 
 > These are **schematics** drawn from the real layout; the palette follows the active DSH theme and the wording and controls match the implementation. Real screenshots have to be captured from a running GUI and are not bundled yet.
 
@@ -63,7 +63,7 @@ A short alert when a task finishes, played on the machine that runs the DSH host
 
 **Requirements**: DSH 0.2.x (Desktop or `dsh web`). The plugin has no third-party runtime dependencies and needs no Node toolchain.
 
-Published on npm: [`@laraveladmin/dsh-stay-awake@0.2.7`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+Published on npm: [`@laraveladmin/dsh-stay-awake@0.2.8`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### Option 1 — install from npm (recommended)
 

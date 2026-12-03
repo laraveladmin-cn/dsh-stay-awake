@@ -1,5 +1,13 @@
 # 变更记录 · Changelog
 
+## 0.2.8 — 2026-12-03
+
+### 文档
+
+- 新增 GitHub 镜像仓库：https://github.com/laraveladmin-cn/dsh-stay-awake
+- README 配图改用 jsDelivr 绝对地址（GitHub / Gitee / npm 三个页面都能正常显示）
+- 顶部导航补「GitHub 镜像」入口
+
 ## 0.2.7 — 2026-12-03
 
 ### 新功能
