@@ -1,5 +1,17 @@
 # 变更记录 · Changelog
 
+## 0.2.1 — 2026-12-03
+
+### 修复
+
+- 设置弹层改为**锚定在状态栏触发点上方弹出**（CSS anchor positioning，DSH 自身的统计弹层用同一机制），
+  桌面端右侧、窄屏自动翻转；不再固定在窗口底部居中，避免与其它功能点交互不一致。
+- 弹层表面改用 DSH 浮动面板的统一 token：`--dsw-specific-menu` 背景 + `--dsw-menu-backdrop-filter` +
+  `--dsw-elevation-prominent` 阴影 + `--dsw-radius-lg` 圆角 + 16px 内边距，标题/字段排版对齐宿主弹层。
+- 状态栏触发点改为与 `activity` / `usage` 一致的 pill 样式（`--dsw-radius-sm`、`1px 8px` 内边距、
+  `label-tertiary` 文字、hover/展开态 `--dsw-alias-interactive-bg-hover` 背景）。
+- 多语言：中英字典逐键核对（42 键、双向对称、无硬编码文案、英文无中文残留），清理 3 个失效键。
+
 ## 0.2.0 — 2026-12-03
 
 ### 新功能

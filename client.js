@@ -34,14 +34,11 @@ window.__ModuleLoader__.load({
       'state.failed': '异常',
       'state.disabled': '已关闭',
       'state.unknown': '状态未知',
-      'detail.state': '状态',
       'detail.backend': '后端',
       'detail.scope': '范围',
       'detail.sources': '活跃源',
       'detail.since': '已持续',
       'detail.error': '原因',
-      'detail.version': '版本',
-      'link.repo': '查看源码',
       'sources.agents': '会话',
       'sources.maintenance': '维护',
       'sources.jobs': '后台任务',
@@ -81,14 +78,11 @@ window.__ModuleLoader__.load({
       'state.failed': 'Error',
       'state.disabled': 'Off',
       'state.unknown': 'Unknown',
-      'detail.state': 'State',
       'detail.backend': 'Backend',
       'detail.scope': 'Scope',
       'detail.sources': 'Sources',
       'detail.since': 'Held for',
       'detail.error': 'Reason',
-      'detail.version': 'Version',
-      'link.repo': 'View source',
       'sources.agents': 'Agents',
       'sources.maintenance': 'Maintenance',
       'sources.jobs': 'Jobs',
@@ -120,40 +114,52 @@ window.__ModuleLoader__.load({
     }
 
     const CSS = `
-.dsa-panel{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);width:min(360px,calc(100vw - 24px));box-sizing:border-box;background:var(--dsw-alias-bg-overlay);color:var(--dsw-alias-label-primary);border-radius:12px;padding:10px 12px;z-index:80;pointer-events:auto;font-size:calc(var(--dsh-content-font-size-secondary,13px) - 1px);line-height:calc(19px + var(--dsh-content-font-delta-secondary,0px))}
-.dsa-head{display:flex;align-items:center;gap:8px}
-.dsa-sub{color:var(--dsw-alias-label-secondary);font-size:calc(var(--dsh-content-font-size-secondary,13px) - 2px)}
-.dsa-close{margin-left:auto;border:0;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer;font-size:16px;line-height:1;padding:2px 4px;border-radius:6px}
-.dsa-close:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
-.dsa-box{margin-top:8px}
-.dsa-grid{display:grid;grid-template-columns:auto 1fr;gap:2px 12px}
-.dsa-key{color:var(--dsw-alias-label-secondary)}
-.dsa-val{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsa-pill{box-sizing:border-box;border-radius:var(--dsw-radius-sm);max-width:100%;color:var(--dsw-alias-label-tertiary);font:inherit;font-variant-numeric:tabular-nums;line-height:inherit;white-space:nowrap;background:0 0;border:none;align-items:center;gap:6px;padding:1px 8px;display:inline-flex;cursor:pointer;anchor-name:--dsh-stay-awake-panel}
+.dsa-pill[aria-expanded="true"]{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary)}
+@media (hover:hover){.dsa-pill:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary)}}
+.dsa-pill:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
+.dsa-pill svg{flex:none;width:14px;height:14px}
+.dsa-label{text-overflow:ellipsis;min-width:0;overflow:hidden}
+.dsa-panel{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:1100;box-sizing:border-box;border:0;border-radius:var(--dsw-radius-lg);background:var(--dsw-specific-menu);backdrop-filter:var(--dsw-menu-backdrop-filter);--dsw-elevation-stroke-color:var(--dsw-alias-border-l1);box-shadow:var(--dsw-elevation-prominent);color:var(--dsw-alias-label-secondary);width:max-content;min-width:min(300px,100vw - 24px);max-width:min(440px,100vw - 24px);max-height:calc(100dvh - 24px);overflow:hidden auto;margin:0;padding:16px;font-size:12px;line-height:18px;cursor:default;pointer-events:auto;text-align:left}
+@supports (position-anchor: --dsh-stay-awake-panel){
+.dsa-panel{position-anchor:--dsh-stay-awake-panel;top:max(12px, var(--dsh-frame-overlay-top,12px));bottom:max(12px, calc(anchor(top) + 8px));left:max(12px, anchor(left));right:12px;transform:none;position-try-fallbacks:flip-block, flip-inline;max-height:calc(100dvh - 12px - max(12px, var(--dsh-frame-overlay-top,12px)))}
+}
+.dsa-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:8px;color:var(--dsw-alias-label-primary);font-weight:500}
+.dsa-head-label{display:inline-flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsa-head-label svg{flex:none;width:14px;height:14px}
+.dsa-head-value{display:inline-flex;align-items:center;gap:8px;color:var(--dsw-alias-label-tertiary);font-weight:400;flex:none}
+.dsa-state{font-variant-numeric:tabular-nums}
+.dsa-close{border:0;background:0 0;color:var(--dsw-alias-label-tertiary);cursor:pointer;font:inherit;line-height:1;padding:2px 4px;border-radius:var(--dsw-radius-sm);margin-right:-4px}
+.dsa-close:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary)}
+.dsa-rule{border-top:.5px solid var(--dsw-alias-border-l2);margin:0 0 10px}
+.dsa-grid{display:grid;grid-template-columns:minmax(76px,auto) minmax(0,1fr);gap:6px 16px;margin:0}
+.dsa-key{color:var(--dsw-alias-label-tertiary);margin:0;min-width:0}
+.dsa-val{color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;text-align:right;margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsa-section{margin-top:14px;padding-top:12px;border-top:.5px solid var(--dsw-alias-border-l2)}
+.dsa-row{display:flex;align-items:center;gap:12px;min-height:24px}
+.dsa-row+.dsa-row{margin-top:6px}
 .dsa-grow{flex:1 1 auto;min-width:0}
-.dsa-row{display:flex;align-items:center;gap:10px;padding:4px 0}
-.dsa-switch{flex:0 0 auto;width:34px;height:18px;border-radius:9px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-state-idle-primary);position:relative;cursor:pointer;padding:0}
+.dsa-sub{color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:16px}
+.dsa-switch{flex:0 0 auto;width:34px;height:18px;border-radius:9px;border:0;background:var(--dsw-alias-state-idle-primary);position:relative;cursor:pointer;padding:0;transition:background .15s ease}
 .dsa-switch::after{content:'';position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--dsw-alias-bg-base);transition:transform .15s ease}
-.dsa-switch[aria-checked="true"]{background:var(--dsw-alias-state-success-primary);border-color:var(--dsw-alias-state-success-primary)}
+.dsa-switch[aria-checked="true"]{background:var(--dsw-alias-state-success-primary)}
 .dsa-switch[aria-checked="true"]::after{transform:translateX(16px)}
 .dsa-switch:disabled{opacity:.5;cursor:default}
-.dsa-actions{display:flex;gap:6px;flex-wrap:wrap;padding-top:2px}
-.dsa-button{border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);border-radius:8px;padding:3px 10px;cursor:pointer;font:inherit}
-.dsa-button:hover{background:var(--dsw-alias-bg-layer-2)}
+.dsa-switch:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
+.dsa-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.dsa-button{border:0;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);border-radius:var(--dsw-radius-sm);padding:4px 10px;cursor:pointer;font:inherit;line-height:16px}
+.dsa-button:hover{background:var(--dsw-alias-interactive-bg-hover)}
 .dsa-button:disabled{opacity:.5;cursor:default}
-.dsa-button:focus-visible,.dsa-switch:focus-visible,.dsa-close:focus-visible,.dsa-link:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
-.dsa-note{color:var(--dsw-alias-label-secondary);font-size:calc(var(--dsh-content-font-size-secondary,13px) - 2px);margin-top:6px}
+.dsa-button:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
+.dsa-note{color:var(--dsw-alias-label-tertiary);margin-top:8px}
 .dsa-error{color:var(--dsw-alias-state-error-primary)}
-.dsa-foot{display:flex;gap:10px;align-items:center;margin-top:10px;color:var(--dsw-alias-label-secondary);font-size:calc(var(--dsh-content-font-size-secondary,13px) - 2px)}
-.dsa-foot .dsa-spacer{flex:1 1 auto}
-.dsa-icon-link{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;color:var(--dsw-alias-label-secondary);text-decoration:none}
-.dsa-icon-link:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
-.dsa-version{color:var(--dsw-alias-label-secondary);text-decoration:none}
-.dsa-version:hover{color:var(--dsw-alias-label-primary);text-decoration:underline}
-.dsa-link{color:var(--dsw-alias-brand-primary);text-decoration:none}
-.dsa-link:hover{text-decoration:underline}
-.dsa-line{display:inline-flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;font-size:calc(var(--dsh-content-font-size-secondary,13px) - 1px);line-height:calc(20px + var(--dsh-content-font-delta-secondary,0px))}
-.dsa-indicator{display:inline-flex;align-items:center;min-width:0;flex:0 1 auto;background:transparent;border:0;padding:0;font:inherit;cursor:pointer;border-radius:6px}
-.dsa-indicator:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
+.dsa-foot{display:flex;gap:10px;align-items:center;margin-top:14px;padding-top:10px;border-top:.5px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:16px}
+.dsa-foot .dsa-grow{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsa-icon-link{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:var(--dsw-radius-sm);color:var(--dsw-alias-label-tertiary);text-decoration:none;flex:none}
+.dsa-icon-link:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary)}
+.dsa-icon-link:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
+.dsa-version{color:var(--dsw-alias-label-tertiary);text-decoration:none;flex:none;font-variant-numeric:tabular-nums}
+.dsa-version:hover{color:var(--dsw-alias-label-secondary);text-decoration:underline}
 `
 
     function createStore() {
@@ -296,10 +302,6 @@ window.__ModuleLoader__.load({
     function Indicator({ store, t }) {
       const snapshot = useStore(store)
       const view = classify(snapshot.status, snapshot.failures)
-      const color = toneColor(view.tone)
-      const textColor = view.tone === 'error'
-        ? 'var(--dsw-alias-state-error-primary)'
-        : 'var(--dsw-alias-label-secondary)'
       return h(
         React.Fragment,
         null,
@@ -308,13 +310,13 @@ window.__ModuleLoader__.load({
           'button',
           {
             type: 'button',
-            className: 'dsa-indicator dsa-root',
+            className: 'dsa-pill dsa-root',
             'aria-expanded': snapshot.open === true,
             'aria-haspopup': 'dialog',
-            style: { color: textColor },
             onClick: () => store.toggle(),
           },
-          h(StatusLine, { t, view, color }),
+          h(Moon, { key: 'icon', color: toneColor(view.tone) }),
+          h('span', { key: 'label', className: 'dsa-label' }, `${t('brand')} · ${t(`state.${view.key}`)}`),
         ),
       )
     }
@@ -329,9 +331,9 @@ window.__ModuleLoader__.load({
       const unreachable = status === null || failures >= UNKNOWN_AFTER_FAILURES
       const enabled = status === null ? true : status.enabled !== false
       const allowDisplaySleep = (status === null ? 'system' : status.scope) === 'system'
+      const soundOn = status === null ? true : status.sound !== false
       const busy = snapshot.busy === true
       const staleHost = status !== null && status.protocol !== 2
-      const soundOn = status === null ? true : status.sound !== false
       const counts = status && status.counts ? status.counts : { agents: 0, maintenance: 0, jobs: 0 }
       const holdLeft = status && typeof status.manualUntil === 'number' && status.manualUntil > Date.now()
         ? status.manualUntil - Date.now()
@@ -358,7 +360,6 @@ window.__ModuleLoader__.load({
       if (!open) return null
 
       const rows = [
-        [t('detail.state'), t(`state.${view.key}`)],
         [t('detail.sources'), `${t('sources.agents')} ${counts.agents ?? 0} · ${t('sources.maintenance')} ${counts.maintenance ?? 0} · ${t('sources.jobs')} ${counts.jobs ?? 0}`],
         [t('detail.scope'), allowDisplaySleep ? t('scope.system') : t('scope.display')],
         [t('detail.backend'), status && status.backend ? status.backend : t('unit.none')],
@@ -370,6 +371,16 @@ window.__ModuleLoader__.load({
       const reason = status !== null && !unreachable ? errorText(t, status) : null
       if (reason !== null) rows.push([t('detail.error'), reason])
 
+      const switchOf = (checked, onClick, label, extraDisabled = false) => h('button', {
+        type: 'button',
+        className: 'dsa-switch',
+        role: 'switch',
+        'aria-checked': checked,
+        'aria-label': label,
+        disabled: busy || unreachable || extraDisabled,
+        onClick,
+      })
+
       return h(
         'div',
         { className: 'dsa-panel', role: 'dialog', 'aria-label': t('brand') },
@@ -377,41 +388,47 @@ window.__ModuleLoader__.load({
         h(
           'div',
           { className: 'dsa-head', key: 'head' },
-          h(StatusLine, { key: 'line', t, view, color: toneColor(view.tone) }),
-          h('button', {
-            type: 'button',
-            className: 'dsa-close',
-            title: t('panel.close'),
-            'aria-label': t('panel.close'),
-            onClick: () => store.close(),
-          }, '×'),
+          h(
+            'span',
+            { className: 'dsa-head-label' },
+            h(Moon, { key: 'icon', color: toneColor(view.tone) }),
+            t('brand'),
+          ),
+          h(
+            'span',
+            { className: 'dsa-head-value' },
+            h('span', { className: 'dsa-state' }, t(`state.${view.key}`)),
+            h('button', {
+              type: 'button',
+              className: 'dsa-close',
+              title: t('panel.close'),
+              'aria-label': t('panel.close'),
+              onClick: () => store.close(),
+            }, '×'),
+          ),
         ),
+        h('div', { className: 'dsa-rule', key: 'rule' }),
+        staleHost || snapshot.notice === 'stale'
+          ? h('div', { className: 'dsa-note dsa-error', key: 'stale' }, t('panel.staleHost'))
+          : null,
+        unreachable
+          ? h('div', { className: 'dsa-note dsa-error', key: 'unreachable' }, t('hint.unreachable'))
+          : h(
+              'dl',
+              { className: 'dsa-grid', key: 'grid' },
+              rows.flatMap(([key, value], index) => [
+                h('dt', { key: `k${index}`, className: 'dsa-key' }, key),
+                h('dd', { key: `v${index}`, className: 'dsa-val', title: value }, value),
+              ]),
+            ),
         h(
           'div',
-          { className: 'dsa-box', key: 'status' },
-          unreachable
-            ? h('div', { className: 'dsa-note dsa-error' }, t('hint.unreachable'))
-            : h('div', { className: 'dsa-grid' }, rows.flatMap(([key, value], index) => [
-                h('div', { key: `k${index}`, className: 'dsa-key' }, key),
-                h('div', { key: `v${index}`, className: 'dsa-val', title: value }, value),
-              ])),
-        ),
-        h(
-          'div',
-          { className: 'dsa-box', key: 'toggles' },
+          { className: 'dsa-section', key: 'switches' },
           h(
             'div',
             { className: 'dsa-row' },
             h('span', { className: 'dsa-grow' }, t('panel.enabled')),
-            h('button', {
-              type: 'button',
-              className: 'dsa-switch',
-              role: 'switch',
-              'aria-checked': enabled,
-              'aria-label': t('panel.enabled'),
-              disabled: busy || unreachable,
-              onClick: () => act({ action: 'set-enabled', enabled: !enabled }),
-            }),
+            switchOf(enabled, () => act({ action: 'set-enabled', enabled: !enabled }), t('panel.enabled')),
           ),
           h(
             'div',
@@ -420,15 +437,7 @@ window.__ModuleLoader__.load({
               h('div', null, t('panel.allowDisplaySleep')),
               h('div', { className: 'dsa-sub' }, t('panel.allowDisplaySleepHint')),
             ),
-            h('button', {
-              type: 'button',
-              className: 'dsa-switch',
-              role: 'switch',
-              'aria-checked': allowDisplaySleep,
-              'aria-label': t('panel.allowDisplaySleep'),
-              disabled: busy || unreachable,
-              onClick: () => act({ action: 'set-scope', scope: allowDisplaySleep ? 'display' : 'system' }),
-            }),
+            switchOf(allowDisplaySleep, () => act({ action: 'set-scope', scope: allowDisplaySleep ? 'display' : 'system' }), t('panel.allowDisplaySleep')),
           ),
           h(
             'div',
@@ -440,60 +449,44 @@ window.__ModuleLoader__.load({
               disabled: busy || unreachable,
               onClick: () => act({ action: 'test-sound' }),
             }, t('panel.testSound')),
-            h('button', {
-              type: 'button',
-              className: 'dsa-switch',
-              role: 'switch',
-              'aria-checked': soundOn,
-              'aria-label': t('panel.sound'),
-              disabled: busy || unreachable,
-              onClick: () => act({ action: 'set-sound', enabled: !soundOn }),
-            }),
+            switchOf(soundOn, () => act({ action: 'set-sound', enabled: !soundOn }), t('panel.sound')),
           ),
         ),
         h(
           'div',
-          { className: 'dsa-box', key: 'hold' },
+          { className: 'dsa-section', key: 'hold' },
           h('div', { className: 'dsa-sub' }, t('panel.hold')),
           h(
             'div',
             { className: 'dsa-actions' },
             h('button', {
-              type: 'button',
-              className: 'dsa-button',
+              type: 'button', className: 'dsa-button',
               disabled: busy || unreachable || !enabled,
               title: enabled ? undefined : t('panel.holdDisabled'),
               onClick: () => act({ action: 'hold', minutes: 30 }),
             }, t('panel.hold30')),
             h('button', {
-              type: 'button',
-              className: 'dsa-button',
+              type: 'button', className: 'dsa-button',
               disabled: busy || unreachable || !enabled,
               title: enabled ? undefined : t('panel.holdDisabled'),
               onClick: () => act({ action: 'hold', minutes: 120 }),
             }, t('panel.hold120')),
-            holdLeft === null
-              ? null
-              : h('button', {
-                  type: 'button',
-                  className: 'dsa-button',
-                  disabled: busy || unreachable,
-                  onClick: () => act({ action: 'cancel-hold' }),
-                }, t('panel.holdCancel')),
+            holdLeft === null ? null : h('button', {
+              type: 'button', className: 'dsa-button',
+              disabled: busy || unreachable,
+              onClick: () => act({ action: 'cancel-hold' }),
+            }, t('panel.holdCancel')),
           ),
           snapshot.notice === 'saved'
             ? h('div', { className: 'dsa-note' }, t('panel.saved'))
             : snapshot.notice === 'failed'
-              ? h('div', { className: 'dsa-note dsa-error' }, t('panel.saveFailed'))
+              ? h('div', { className: 'dsa-note dsa-error' }, `${t('panel.saveFailed')}${snapshot.noticeStatus ? ` (${snapshot.noticeStatus})` : ''}`)
               : null,
         ),
         h(
           'div',
           { className: 'dsa-foot', key: 'foot' },
-          h('span', {
-            className: 'dsa-grow',
-            style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-          }, t('panel.advanced')),
+          h('span', { className: 'dsa-grow', title: t('panel.advanced') }, t('panel.advanced')),
           h('a', {
             className: 'dsa-icon-link',
             href: REPO_URL,

@@ -111,6 +111,20 @@
 - **已发布 npm 0.2.0**：`dist-tags.latest = 0.2.0`，`dist.shasum = 219c56e84bc0c48023586967974638333e2eb2d1`；从干净的已提交工作树重建的 tarball 与该 shasum 完全一致，解包内容与 npm 拉取包逐文件相同；对发布包做冒烟：用户消息 → running → idle 触发一次 `success` 音效调用（SMOKE OK）。
 - 未验证：Windows `SystemSounds` 与 Linux `paplay` 未在真机验证；新开关在亮/暗主题下的观感需目视确认；实际听觉（音量/输出设备）需用户确认。
 
+## 0.2.1 界面统一与多语言核对（2026-12-03）
+
+- **弹层位置与外观对齐宿主**：改用 CSS anchor positioning（DSH 内置统计弹层 `mR10tW_panel` 用的同一机制），
+  面板锚定在状态栏触发点上方 `anchor(top) + 8px`，`@supports` 不支持时回退到窗口底部居中；
+  表面改为 `--dsw-specific-menu` + `--dsw-menu-backdrop-filter` + `--dsw-elevation-prominent` +
+  `--dsw-radius-lg` + 16px 内边距，标题、分隔线、`dl` 字段网格与字段右对齐方式均照搬宿主样式。
+- **触发点对齐**：改为宿主 dock pill 同款样式（`--dsw-radius-sm`、`1px 8px` 内边距、`label-tertiary` 文字、
+  hover 与 `aria-expanded` 时的 `--dsw-alias-interactive-bg-hover` 背景、14px 图标、6px 间距）。
+- **多语言核对**：中英字典各 41 键、顺序与键集合完全一致，无缺失键、无未使用键、无空值、
+  英文值无中文残留；组件内无字典外的可见文案（CJK 扫描为空）；插件管理器标题/描述由 `locale/zh.json`、
+  `locale/en.json` 提供。DSH 仅内置 zh/en，其它语言按 DSH 回退链落到英文。
+- **自动化**：75 个单测/接线测试保持全绿；`npm pack` 产物 24 个文件。
+- 未验证：弹层实际锚定位置与观感需刷新页面后目视确认（本会话无浏览器控制权）。
+
 ## 未验证（明确记录，不代替验证）
 
 | ID / 项 | 原因 | 何时可验 |
