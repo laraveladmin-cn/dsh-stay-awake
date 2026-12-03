@@ -12,7 +12,7 @@
 
 ```bash
 node scripts/build-index.mjs        # 由 package.json 生成 market/index.json
-node --test test/*.test.js          # 79 项；含索引与 manifest 的一致性检查
+node --test test/*.test.js          # 81 项；含索引与 manifest 的一致性检查
 npm pack --dry-run                  # 确认 market/index.json、assets/icon-180.png 都在包里
 ```
 
