@@ -1,5 +1,16 @@
 # 变更记录 · Changelog
 
+## 0.2.7 — 2026-12-03
+
+### 新功能
+
+- 随包发布插件市场索引 `market/index.json`（format 1，已用 DSH 自带 `dsh-plugin-market-index` 校验器验证），
+  用户把它作为索引源添加到 Discover 后即可搜索与安装：
+  `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json`
+- `package.json` 声明 `engines.dsh: >=0.2.0`，市场可据此显示兼容性并阻止过旧版本安装。
+- 新增 `scripts/build-index.mjs` 由 manifest 生成索引，`test/market-index.test.js` 防止索引与包版本漂移。
+- README 中英文补充 Discover 安装步骤（含 npmmirror 备用索引地址）。
+
 ## 0.2.6 — 2026-12-03
 
 ### 文档

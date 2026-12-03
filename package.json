@@ -1,6 +1,6 @@
 {
   "name": "@laraveladmin/dsh-stay-awake",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "description": "DeepSeek Harness plugin that keeps the machine awake only while unattended work runs.",
   "keywords": [
     "dsh-plugin",
@@ -32,6 +32,7 @@
     "lib",
     "cordis.patch.yml",
     "locale/*.json",
+    "market",
     "docs",
     "icon.svg",
     "README.md",
@@ -41,7 +42,8 @@
   ],
   "scripts": {
     "test": "node --test test/*.test.js",
-    "test:integration": "node --test test/integration/*.test.js"
+    "test:integration": "node --test test/integration/*.test.js",
+    "index": "node scripts/build-index.mjs"
   },
   "dsh": {
     "bundle": {
@@ -58,5 +60,8 @@
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
+  },
+  "engines": {
+    "dsh": ">=0.2.0"
   }
 }

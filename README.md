@@ -7,7 +7,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.2.6-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.2.7-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
 </p>
@@ -64,7 +64,7 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 
 **前置条件**：DSH 0.2.x（Desktop 或 `dsh web`）。插件零第三方运行时依赖，不需要 Node 工具链。
 
-已发布到 npm：[`@laraveladmin/dsh-stay-awake@0.2.6`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+已发布到 npm：[`@laraveladmin/dsh-stay-awake@0.2.7`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### 方式一：从 npm 安装（推荐）
 
@@ -76,7 +76,23 @@ plugin_manager action: install_bundle target: @laraveladmin/dsh-stay-awake
 
 然后**刷新会话页面**（macOS `Cmd + R`，Windows `Ctrl + R`），输入框下方状态栏出现 `☾ 守夜 · …` 即安装成功。
 
-### 方式二：DSH 界面安装（从本地源码目录）
+### 方式二：从 Discover 安装（自建索引源）
+
+DSH 默认不带任何索引源。添加本项目随 npm 包发布的索引文件后，就能在 **Discover** 里搜索并安装：
+
+1. 打开 **插件（Plugins）** → **更多** → **实验性插件**，打开「自定义插件索引」。
+2. 切到 **Discover** → **添加索引源**，粘贴：
+
+   ```text
+   https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json
+   ```
+
+3. 搜索「守夜」或 `dsh-stay-awake`，选择版本安装。
+
+> 索引是插件市场的 format 1 文档，已用 DSH 自带校验器验证。国内网络若访问 jsDelivr 不稳，可把版本号写死用备用地址：
+> `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.2.7/files/market/index.json`
+
+### 方式三：DSH 界面安装（从本地源码目录）
 
 想自己改代码、或暂时不用 npm 时：
 
@@ -90,7 +106,7 @@ plugin_manager action: install_bundle target: @laraveladmin/dsh-stay-awake
 3. 点 **添加插件（Add plugin）**，选择克隆下来的目录（必须是含 `package.json` 的那一层）。
 4. 安装完成后**刷新会话页面**（macOS `Cmd + R`，Windows `Ctrl + R`）。
 
-### 方式三：让 AI 帮你装
+### 方式四：让 AI 帮你装
 
 把这句话发给 DSH 里的 AI：
 
@@ -196,6 +212,8 @@ systemd-inhibit --list
 **挡不住的**（任何用户态方案都一样）：合盖休眠、手动点「睡眠」、低电量强制睡眠、企业 MDM 策略。macOS 合盖时要继续跑，只能靠「插电 + 外接显示器」进入合盖模式。WSL 内只能约束 WSL，管不到 Windows 宿主。
 
 **验证范围**：macOS 为作者真机验收平台（逐条证据见 [验证记录](https://gitee.com/laravel-admin/dsh-stay-awake/blob/main/docs/VERIFICATION.md)）；Windows / Linux 提供实现与单元测试，电源效果需在对应真机用上面的命令确认。发布说明不会用「已实现」代替「已验证」。
+
+**兼容性声明**：`package.json` 声明 `engines.dsh: >=0.2.0`，插件市场据此显示兼容性；低于该版本的 DSH 会被拒绝安装。
 
 **本地写入**：只写一个状态文件 `~/.dsh/plugin-data/dsh-stay-awake/state.json`（弹层里的两个偏好），不碰系统电源计划、不申请提权、不联网、不读取会话内容。
 

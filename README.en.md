@@ -7,7 +7,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.2.6-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.2.7-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
 </p>
@@ -63,7 +63,7 @@ A short alert when a task finishes, played on the machine that runs the DSH host
 
 **Requirements**: DSH 0.2.x (Desktop or `dsh web`). The plugin has no third-party runtime dependencies and needs no Node toolchain.
 
-Published on npm: [`@laraveladmin/dsh-stay-awake@0.2.6`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+Published on npm: [`@laraveladmin/dsh-stay-awake@0.2.7`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### Option 1 — install from npm (recommended)
 
@@ -75,7 +75,23 @@ plugin_manager action: install_bundle target: @laraveladmin/dsh-stay-awake
 
 Then **reload the session page** (`Cmd + R` on macOS, `Ctrl + R` on Windows); the `☾ Stay awake · …` indicator appears in the composer status bar.
 
-### Option 2 — install from the DSH UI (local source directory)
+### Option 2 — install from Discover (self-hosted index)
+
+DSH ships no index source. Add the index file this npm package publishes and the plugin shows up in **Discover**:
+
+1. Open **Plugins** → **More** → **Experimental plugins** and switch on **Custom plugin indexes**.
+2. Open **Discover** → **Add index source** and paste:
+
+   ```text
+   https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json
+   ```
+
+3. Search for "Stay awake" or `dsh-stay-awake` and install a version.
+
+> The index is a plugin-market format 1 document validated with DSH's own validator. If jsDelivr is slow on your network, pin the version through the npmmirror mirror:
+> `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.2.7/files/market/index.json`
+
+### Option 3 — install from the DSH UI (local source directory)
 
 Use this when you want to modify the code or prefer not to use npm:
 
@@ -89,7 +105,7 @@ Use this when you want to modify the code or prefer not to use npm:
 3. Choose **Add plugin** and pick the cloned directory (the one containing `package.json`).
 4. After installation, **reload the session page** (`Cmd + R` on macOS, `Ctrl + R` on Windows).
 
-### Option 3 — ask the agent to install it
+### Option 4 — ask the agent to install it
 
 Send this to the agent in DSH:
 
@@ -193,6 +209,8 @@ systemd-inhibit --list
 **What no user-space tool can block**: lid-close sleep, manual sleep, critical-battery sleep, and MDM policies. On macOS a closed lid keeps running only through clamshell mode (power plus an external display). Inside WSL the plugin can only inhibit the distribution, not the Windows host.
 
 **Verification scope**: macOS is the author's real-hardware acceptance platform; see the [verification record](https://gitee.com/laravel-admin/dsh-stay-awake/blob/main/docs/VERIFICATION.md) (Chinese) for per-case evidence. Windows and Linux ship with implementations and unit tests, but their power effect must be confirmed on the corresponding machine. A release note will never present "implemented" as "verified".
+
+**Compatibility**: `package.json` declares `engines.dsh: >=0.2.0`, which the plugin market uses for its compatibility badge; older DSH versions are refused.
 
 **Local writes**: exactly one state file, `~/.dsh/plugin-data/dsh-stay-awake/state.json` (the two panel preferences). It does not modify system power plans, request privileges, use the network, or read session content.
 
