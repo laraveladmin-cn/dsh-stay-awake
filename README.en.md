@@ -38,6 +38,18 @@ The rule is a pure function: `wanted = enabled && (agents + maintenance + jobs >
 - **Retry ladder**: an unexpected assertion exit retries with 1s → 60s backoff, never gives up, and logs once per failure round.
 - **Reconciliation**: every 60 seconds the live registry corrects the state, covering missed events and plugin reloads.
 
+## Interface
+
+**Composer status-bar indicator** (below the input, after the shipped `activity` and `usage` entries):
+
+![Status-bar indicator](docs/images/indicator.svg)
+
+**Settings panel** (click the indicator):
+
+![Settings panel](docs/images/panel.svg)
+
+> These are **schematics** drawn from the real layout; the palette follows the active DSH theme and the wording and controls match the implementation. Real screenshots have to be captured from a running GUI and are not bundled yet.
+
 ## Install
 
 **Requirements**: DSH 0.2.x (Desktop or `dsh web`). The plugin has no third-party runtime dependencies and needs no Node toolchain.
