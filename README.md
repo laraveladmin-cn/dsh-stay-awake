@@ -99,7 +99,7 @@ systemd-inhibit --list
 
 **挡不住的**（任何用户态方案都一样）：合盖休眠、手动点「睡眠」、低电量强制睡眠、企业 MDM 策略。macOS 合盖时要继续跑，只能靠「插电 + 外接显示器」进入合盖模式。WSL 内只能约束 WSL，管不到 Windows 宿主。
 
-**验证范围**：macOS 为作者真机验收平台；Windows / Linux 提供实现与单元测试，电源效果需在对应真机用上面的命令确认。发布说明不会用「已实现」代替「已验证」。
+**验证范围**：macOS 为作者真机验收平台（逐条证据见 [docs/VERIFICATION.md](docs/VERIFICATION.md)）；Windows / Linux 提供实现与单元测试，电源效果需在对应真机用上面的命令确认。发布说明不会用「已实现」代替「已验证」。
 
 **不做的**：不修改系统电源计划、不申请提权、不联网、不读取会话内容、不写任何本地文件（状态全在内存，重启即重置）。
 
@@ -111,7 +111,8 @@ systemd-inhibit --list
 ## 开发
 
 ```bash
-node --test test/*.test.js    # 30 个单元测试，无需 DSH 运行时
+node --test test/*.test.js              # 37 个单元 + 接线测试，无需 DSH 运行时
+node --test test/integration/*.test.js  # macOS 真机集成测试（真实 caffeinate + 内核账本）
 ```
 
 代码结构：
@@ -126,7 +127,9 @@ lib/platform.js   三平台命令行生成（纯函数）
 lib/power.js      断言进程生命周期
 lib/server.js     同源状态路由
 docs/REQUIREMENTS.md  需求规格与验收标准
-test/             单元测试
+docs/VERIFICATION.md  真机验证记录与未验证项
+test/             单元测试与接线测试
+test/integration/ 真机集成测试（macOS）
 ```
 
 ---

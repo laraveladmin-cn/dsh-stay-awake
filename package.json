@@ -28,7 +28,8 @@
     "icon.svg"
   ],
   "scripts": {
-    "test": "node --test test/"
+    "test": "node --test test/*.test.js",
+    "test:integration": "node --test test/integration/*.test.js"
   },
   "dsh": {
     "bundle": { "patch": "./cordis.patch.yml" },

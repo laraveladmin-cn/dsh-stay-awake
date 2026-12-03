@@ -38,6 +38,18 @@ export const inject = ['agents']
  * @param {Record<string, unknown> | undefined} rawConfig
  */
 export function apply(ctx, rawConfig) {
+  return start(ctx, rawConfig, {})
+}
+
+/**
+ * Activation body. `deps` is a test seam: production leaves it empty, tests
+ * inject a fake power backend and a deterministic clock.
+ *
+ * @param {import('@deepseek-ai/cordis').Context} ctx
+ * @param {Record<string, unknown> | undefined} rawConfig
+ * @param {{ power?: object, now?: () => number, setTimer?: Function, clearTimer?: Function }} deps
+ */
+export function start(ctx, rawConfig, deps = {}) {
   const { config, warnings } = normalizeConfig(rawConfig)
   const log = createLog()
   for (const warning of warnings) log.warn(warning)
@@ -47,8 +59,16 @@ export function apply(ctx, rawConfig) {
   const supported = backend !== null
 
   const activity = createActivity()
-  const power = createPower({ platform, config, log })
-  const controller = createController({ config, power, log, supported })
+  const power = deps.power ?? createPower({ platform, config, log })
+  const controller = createController({
+    config,
+    power,
+    log,
+    supported,
+    now: deps.now,
+    setTimer: deps.setTimer,
+    clearTimer: deps.clearTimer,
+  })
 
   const sync = () => controller.update(activity.counts(config))
 
