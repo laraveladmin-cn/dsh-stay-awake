@@ -1,5 +1,15 @@
 # 变更记录 · Changelog
 
+## 0.2.9 — 2026-12-03
+
+### 元数据（为社区目录收录做准备）
+
+- `package.json` 的 `repository` / `homepage` / `bugs` 指向 GitHub 仓库：社区目录要求 npm 包的
+  `repository` 回指被收录的仓库，否则两者不会关联（也没有下载量统计）。
+- 新增 `assets/icon-180.png`：180×180 位图，社区市场卡片图标只接受 GitHub 托管的位图（不收 SVG）。
+- 新增 `market/awesome-dsh-plugin-entry.yml`：向 awesome-dsh-plugin 提交用的条目草稿（一个插件一个文件）。
+- 市场索引重新生成，`repository` 字段改为 GitHub 地址。
+
 ## 0.2.8 — 2026-12-03
 
 ### 文档

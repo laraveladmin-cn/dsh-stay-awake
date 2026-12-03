@@ -26,7 +26,7 @@ if (!Number.isInteger(publishTimestamp) || publishTimestamp <= 0) {
 
 const PACKAGE = manifest.name
 const UNPINNED = `https://cdn.jsdelivr.net/npm/${PACKAGE}`
-const repositoryUrl = 'https://gitee.com/laravel-admin/dsh-stay-awake'
+const repositoryUrl = (manifest.repository?.url ?? '').replace(/^git\+/, '')
 
 const index = {
   format: 1,

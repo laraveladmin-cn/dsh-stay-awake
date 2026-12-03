@@ -33,9 +33,9 @@
       },
       "icon": "https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/icon.svg",
       "author": "laraveladmin",
-      "homepage": "https://gitee.com/laravel-admin/dsh-stay-awake",
+      "homepage": "https://github.com/laraveladmin-cn/dsh-stay-awake.git",
       "repository": {
-        "url": "https://gitee.com/laravel-admin/dsh-stay-awake"
+        "url": "https://github.com/laraveladmin-cn/dsh-stay-awake.git"
       },
       "metadata": {
         "category": "desktop",
@@ -51,8 +51,8 @@
       },
       "versions": [
         {
-          "version": "0.2.8",
-          "publishTimestamp": 1796274155,
+          "version": "0.2.9",
+          "publishTimestamp": 1796277872,
           "source": {
             "type": "npm"
           },

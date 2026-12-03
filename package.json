@@ -1,6 +1,6 @@
 {
   "name": "@laraveladmin/dsh-stay-awake",
-  "version": "0.2.8",
+  "version": "0.2.9",
   "description": "DeepSeek Harness plugin that keeps the machine awake only while unattended work runs.",
   "keywords": [
     "dsh-plugin",
@@ -13,11 +13,11 @@
   "author": "laraveladmin",
   "repository": {
     "type": "git",
-    "url": "git+https://gitee.com/laravel-admin/dsh-stay-awake.git"
+    "url": "git+https://github.com/laraveladmin-cn/dsh-stay-awake.git"
   },
-  "homepage": "https://gitee.com/laravel-admin/dsh-stay-awake",
+  "homepage": "https://github.com/laraveladmin-cn/dsh-stay-awake",
   "bugs": {
-    "url": "https://gitee.com/laravel-admin/dsh-stay-awake/issues"
+    "url": "https://github.com/laraveladmin-cn/dsh-stay-awake/issues"
   },
   "type": "module",
   "exports": {
@@ -38,7 +38,8 @@
     "README.md",
     "README.en.md",
     "LICENSE",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "assets"
   ],
   "scripts": {
     "test": "node --test test/*.test.js",
