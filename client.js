@@ -4,6 +4,17 @@ window.__ModuleLoader__.load({
     const React = require('react')
     const h = React.createElement
 
+    // Package-owned stylesheet insertion; falls back to an inline <style> node
+    // when this client version does not expose the builtin.
+    const stylesheet = (() => {
+      try {
+        const candidate = require('styles')
+        return candidate && typeof candidate.insert === 'function' ? candidate : null
+      } catch {
+        return null
+      }
+    })()
+
     const NS = 'stay-awake'
     const ROUTE = '/api/stay-awake'
     const REPO_URL = 'https://gitee.com/laravel-admin/dsh-stay-awake'
@@ -243,16 +254,21 @@ window.__ModuleLoader__.load({
         ? 'var(--dsw-alias-state-error-primary)'
         : 'var(--dsw-alias-label-secondary)'
       return h(
-        'button',
-        {
-          type: 'button',
-          className: 'dsa-indicator dsa-root',
-          'aria-expanded': snapshot.open === true,
-          'aria-haspopup': 'dialog',
-          style: { color: textColor },
-          onClick: () => store.toggle(),
-        },
-        h(StatusLine, { t, view, color }),
+        React.Fragment,
+        null,
+        stylesheet === null ? h('style', { key: 'css' }, CSS) : null,
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'dsa-indicator dsa-root',
+            'aria-expanded': snapshot.open === true,
+            'aria-haspopup': 'dialog',
+            style: { color: textColor },
+            onClick: () => store.toggle(),
+          },
+          h(StatusLine, { t, view, color }),
+        ),
       )
     }
 
@@ -307,7 +323,7 @@ window.__ModuleLoader__.load({
       return h(
         'div',
         { className: 'dsa-panel', role: 'dialog', 'aria-label': t('brand') },
-        h('style', { key: 'css' }, CSS),
+        stylesheet === null ? h('style', { key: 'css' }, CSS) : null,
         h(
           'div',
           { className: 'dsa-head', key: 'head' },
@@ -443,6 +459,10 @@ window.__ModuleLoader__.load({
             }
           }
         }, 'stay-awake: dictionaries')
+
+        if (stylesheet !== null) {
+          ctx.effect(() => stylesheet.insert(CSS), 'stay-awake: styles')
+        }
 
         const store = createStore()
 
