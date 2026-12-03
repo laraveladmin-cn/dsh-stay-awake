@@ -1,0 +1,93 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import { createStatusHandler } from '../lib/server.js'
+
+function createFakeController() {
+  const calls = []
+  const status = { enabled: true, state: 'idle', holding: false, scope: 'system', sources: {} }
+  return {
+    calls,
+    status: () => ({ ...status }),
+    hold(minutes) {
+      calls.push(['hold', minutes])
+    },
+    cancelHold() {
+      calls.push(['cancel-hold'])
+    },
+    configure(patch) {
+      calls.push(['configure', patch])
+    },
+  }
+}
+
+function createHandler(overrides = {}) {
+  const controller = overrides.controller ?? createFakeController()
+  const changes = []
+  const handler = createStatusHandler({
+    controller,
+    activity: { counts: () => ({ agents: 0, maintenance: 0, jobs: 0 }) },
+    config: { scope: 'system', releaseDelayMs: 30_000, maxHoldHours: 8 },
+    platform: 'darwin',
+    version: '0.1.0',
+    backend: 'caffeinate',
+    verify: 'pmset -g assertions',
+    onChange: () => changes.push('changed'),
+    ...overrides.handler,
+  })
+  return { handler, controller, changes }
+}
+
+function post(handler, body) {
+  return handler(new Request('http://127.0.0.1/api/stay-awake', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  }))
+}
+
+test('GET returns the status payload', async () => {
+  const { handler } = createHandler()
+  const response = await handler(new Request('http://127.0.0.1/api/stay-awake'))
+  assert.equal(response.status, 200)
+  const body = await response.json()
+  assert.equal(body.ok, true)
+  assert.equal(body.backend, 'caffeinate')
+  assert.equal(body.version, '0.1.0')
+})
+
+test('set-enabled toggles and persists', async () => {
+  const { handler, controller, changes } = createHandler()
+  const response = await post(handler, { action: 'set-enabled', enabled: false })
+  assert.equal(response.status, 200)
+  assert.deepEqual(controller.calls, [['configure', { enabled: false }]])
+  assert.deepEqual(changes, ['changed'])
+})
+
+test('set-scope validates the value', async () => {
+  const { handler, controller, changes } = createHandler()
+  const bad = await post(handler, { action: 'set-scope', scope: 'everything' })
+  assert.equal(bad.status, 400)
+  assert.deepEqual(controller.calls, [])
+
+  const good = await post(handler, { action: 'set-scope', scope: 'display' })
+  assert.equal(good.status, 200)
+  assert.deepEqual(controller.calls, [['configure', { scope: 'display' }]])
+  assert.equal(changes.length, 1)
+})
+
+test('hold and cancel-hold do not persist', async () => {
+  const { handler, controller, changes } = createHandler()
+  await post(handler, { action: 'hold', minutes: 30 })
+  await post(handler, { action: 'cancel-hold' })
+  assert.deepEqual(controller.calls, [['hold', 30], ['cancel-hold']])
+  assert.deepEqual(changes, [])
+})
+
+test('unknown actions and bad payloads are rejected', async () => {
+  const { handler, controller } = createHandler()
+  assert.equal((await post(handler, { action: 'nope' })).status, 400)
+  assert.equal((await post(handler, { action: 'set-enabled' })).status, 400)
+  assert.equal((await post(handler, null)).status, 400)
+  assert.deepEqual(controller.calls, [])
+})

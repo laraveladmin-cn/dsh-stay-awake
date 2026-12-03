@@ -106,8 +106,21 @@ Invalid values fall back to their defaults with a warning; a bad config never bl
 ### Check the state
 
 - The label reads one of: holding, not holding, releasing, error, unknown.
-- Hover for active sources (agents / maintenance / jobs), backend, scope, hold duration and version.
-- Click the "Stay awake" name to open the source repository.
+- Click it to open the settings panel with active sources (agents / maintenance / jobs), scope, backend, hold duration, error reason and version.
+
+### Settings panel
+
+Clicking the icon or the "Stay awake" label opens a panel at the bottom of the window:
+
+| Control | Effect |
+|---|---|
+| Enabled | Turning it off releases the assertion immediately |
+| Allow display sleep | On = block system sleep only; off = keep the screen on too |
+| Hold for | 30 min / 2 h / cancel, for temporary keeps |
+| Status block | Active sources, scope, backend, hold duration, error reason |
+| Footer | Where advanced options live, source link, version |
+
+The **enabled** and **display** preferences are stored in `~/.dsh/plugin-data/dsh-stay-awake/state.json` and survive a restart; everything else stays in `cordis.patch.yml` (the patch layer is the default, the panel overrides it). Press `Esc` or click outside to close.
 
 ### Change the configuration
 
@@ -123,7 +136,7 @@ Remove the bundle from the Plugins page; the assertion is released with it and n
 
 ## Verify
 
-The indicator sits in the composer status bar, after the shipped `activity` and `usage` entries. It reports one of: holding, not holding, releasing, error, unknown (host unreachable), or off. Hover it for active sources, backend, hold duration and version. The indicator is read-only in v0.1.
+The indicator sits in the composer status bar, after the shipped `activity` and `usage` entries. It reports one of: holding, not holding, releasing, error, unknown (host unreachable), or off. **Click it to open the settings panel.**
 
 ```bash
 # macOS: exactly one assertion while working, no output when idle
@@ -147,7 +160,7 @@ systemd-inhibit --list
 
 **Verification scope**: macOS is the author's real-hardware acceptance platform; see the [verification record](docs/VERIFICATION.md) (Chinese) for per-case evidence. Windows and Linux ship with implementations and unit tests, but their power effect must be confirmed on the corresponding machine. A release note will never present "implemented" as "verified".
 
-**What it deliberately does not do**: modify system power plans, request privileges, use the network, read session content, or write any local file (all state is in memory and resets on restart).
+**Local writes**: exactly one state file, `~/.dsh/plugin-data/dsh-stay-awake/state.json` (the two panel preferences). It does not modify system power plans, request privileges, use the network, or read session content.
 
 ## Internationalization
 
@@ -158,7 +171,7 @@ systemd-inhibit --list
 ## Development
 
 ```bash
-node --test test/*.test.js              # 39 unit and wiring tests, no DSH runtime needed
+node --test test/*.test.js              # 53 unit and wiring tests, no DSH runtime needed
 node --test test/integration/*.test.js  # macOS integration tests (real caffeinate + kernel ledger)
 ```
 

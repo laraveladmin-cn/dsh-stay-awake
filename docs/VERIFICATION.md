@@ -14,7 +14,7 @@
 
 | 测试 | 结果 | 覆盖 |
 |---|---|---|
-| `node --test test/*.test.js` | **39 passed** | 配置校验、活跃源记账、三平台命令生成、状态机（防抖/重建/退避/禁用/不支持平台） |
+| `node --test test/*.test.js` | **53 passed** | 配置校验、活跃源记账、三平台命令生成、状态机（防抖/重建/退避/禁用/不支持平台/scope 重建）、状态文件读写与损坏回落、状态路由动作 |
 | `node --test test/integration/macos-assertion.test.js` | **2 passed** | 真实 `caffeinate` 生成内核断言并释放；`SIGKILL` 宿主后断言自动消失 |
 
 ## 真机验收
@@ -46,6 +46,11 @@
 - 外层与文案加 `minWidth: 0` / `text-overflow: ellipsis`，避免窄屏撑出输入框；
 - SVG 填充改用 style 传主题 token；补 `role="status"` / `aria-live`。
 
+第二版（可交互弹层）新增，均未目视验证：
+- 点击指示器打开 `shell.overlay` 弹层，Esc / 点外部关闭，`role="dialog"`；
+- 面板内总开关、允许屏幕休眠、临时保持三个动作走 `POST /api/stay-awake`；
+- 全页只保留一个轮询（此前每个会话各一个）。
+
 **视觉渲染仍需人工确认**：亮/暗主题、390px 窄屏、调大内容字号后的观感，均未经人眼验证。
 
 ## 未验证（明确记录，不代替验证）
@@ -58,7 +63,8 @@
 | AC-9 不支持平台（真机） | 本机为 macOS，无法构造；逻辑已由接线测试覆盖（注入 `platform: 'aix'` 时不持有、不抛错） | Linux 容器/CI |
 | AC-10 电池策略 | P1 未实现 | — |
 | AC-11 运行中切换 `scope` | P1 未实现热切换（配置需重载） | — |
-| UI 指示器渲染 | 需要浏览器刷新后目视确认 | 用户刷新页面查看 |
+| UI 指示器与设置弹层渲染/交互 | 需要浏览器刷新后目视确认 | 用户刷新页面点击「守夜」查看 |
+| 弹层开关 → 状态文件落盘 | 需要真实点击一次 | 点击后检查 `~/.dsh/plugin-data/dsh-stay-awake/state.json` |
 | Windows 电源效果 | 无 Windows 真机；仅单测与命令生成验证 | 用户在 Windows 上 `powercfg /requests` |
 | Linux 电源效果 | 无 Linux 真机；仅单测与命令生成验证 | 用户在 Linux 上 `systemd-inhibit --list` |
 

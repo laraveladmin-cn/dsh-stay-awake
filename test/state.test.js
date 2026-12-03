@@ -1,0 +1,66 @@
+import assert from 'node:assert/strict'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import test from 'node:test'
+
+import { defaultStatePath, loadState, sanitizeState, saveState } from '../lib/state.js'
+
+function tempStatePath() {
+  const dir = mkdtempSync(join(tmpdir(), 'dsh-stay-awake-'))
+  return { dir, path: join(dir, 'nested', 'state.json') }
+}
+
+test('the default path lives under the DSH plugin-data directory', () => {
+  assert.match(defaultStatePath(), /\.dsh[\\/]plugin-data[\\/]dsh-stay-awake[\\/]state\.json$/)
+})
+
+test('a missing file means defaults without a warning', () => {
+  const { dir, path } = tempStatePath()
+  try {
+    assert.deepEqual(loadState(path), { state: {}, warning: null })
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('corrupt JSON falls back to defaults with a warning', () => {
+  const { dir, path } = tempStatePath()
+  try {
+    writeFileSync(path.replace('/nested/', '/'), '{ not json')
+    const loaded = loadState(path.replace('/nested/', '/'))
+    assert.deepEqual(loaded.state, {})
+    assert.match(loaded.warning, /not valid JSON/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('unknown fields and invalid types are dropped', () => {
+  assert.deepEqual(
+    sanitizeState({ enabled: 'yes', scope: 'everything', extra: 1 }),
+    {},
+  )
+  assert.deepEqual(
+    sanitizeState({ enabled: false, scope: 'display' }),
+    { enabled: false, scope: 'display' },
+  )
+})
+
+test('save then load round-trips and creates the directory', () => {
+  const { dir, path } = tempStatePath()
+  try {
+    assert.deepEqual(saveState(path, { enabled: false, scope: 'display' }), { ok: true })
+    const raw = JSON.parse(readFileSync(path, 'utf8'))
+    assert.equal(raw.version, 1)
+    assert.deepEqual(loadState(path), { state: { enabled: false, scope: 'display' }, warning: null })
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('a failed save reports an error instead of throwing', () => {
+  const result = saveState('/dev/null/state.json', { enabled: true })
+  assert.equal(result.ok, false)
+  assert.equal(typeof result.error, 'string')
+})

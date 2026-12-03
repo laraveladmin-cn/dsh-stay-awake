@@ -474,10 +474,12 @@ pgrep -fl "caffeinate -i -w"
 | FR-4.2 `scope` 热切换 | ❌ 未实现 | `scope` 在激活时读取，切换需重载配置 |
 | FR-5 兜底与自愈 | ✅ 实现并真机验证 | 失败退避在真机用 `kill` 断言进程验证过 |
 | FR-6 配置 | ✅ 除 `batteryPolicy` / `minBatteryPercent` | 两项未实现，也未暴露，避免"配置了却不生效" |
-| FR-6.2 状态文件 | ❌ 未实现 | v0.1 UI 只读、无持久状态；未写任何本地文件 |
+| FR-6.2 状态文件 | ✅ 实现 | `~/.dsh/plugin-data/dsh-stay-awake/state.json`，只存弹层里的 enabled/scope；原子写（tmp+rename），损坏或非法值回落默认并记 warning |
 | FR-7 可观测 | 🟡 部分 | 有内存环形日志与 `/api/stay-awake` 状态；无日志导出 |
-| FR-8 UI | ✅ 只读指示器（中英双语） | 无点击交互、无设置面板；`POST /api/stay-awake` 的 `hold` 动作已实现但界面未接 |
+| FR-8 UI | ✅ 可交互指示器 + 设置弹层（中英双语） | 点击状态栏「守夜」打开 `shell.overlay` 弹层：总开关、允许屏幕休眠、临时保持（30 分钟 / 2 小时 / 取消）、状态详情、源码链接；面板与指示器共享单例状态，一个页面只有一个轮询 |
 | FR-9 生命周期 | ✅ 实现并真机验证 | 禁用即释放、重新启用即重取、宿主 SIGKILL 不残留 |
+
+**配置优先级**：`cordis.patch.yml` 提供默认值，弹层改过的 `enabled` / `scope` 以状态文件为准；其余参数（防抖、兜底时长、对账间隔等）只能改 patch。
 
 **刻意偏差**：未声明 `Config` schema（不引入 schemastery），因此插件管理器没有配置表单，配置只从 `cordis.patch.yml` 生效；代价是少一个图形配置入口，收益是零第三方依赖、安装不会因依赖解析失败。
 

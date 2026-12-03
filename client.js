@@ -21,16 +21,14 @@ window.__ModuleLoader__.load({
       'state.failed': '异常',
       'state.disabled': '已关闭',
       'state.unknown': '状态未知',
-      'detail.title': '守夜',
       'detail.state': '状态',
       'detail.backend': '后端',
       'detail.scope': '范围',
       'detail.sources': '活跃源',
       'detail.since': '已持续',
-      'detail.manual': '手动保持剩余',
       'detail.error': '原因',
       'detail.version': '版本',
-      'link.repo': '打开代码仓库',
+      'link.repo': '查看源码',
       'sources.agents': '会话',
       'sources.maintenance': '维护',
       'sources.jobs': '后台任务',
@@ -41,6 +39,20 @@ window.__ModuleLoader__.load({
       'error.exited': '电源断言被意外终止，正在重试',
       'error.backend': '无法启动电源断言后端',
       'error.unsupported': '当前平台没有可用的电源后端',
+      'panel.subtitle': '保持电脑不休眠',
+      'panel.enabled': '总开关',
+      'panel.allowDisplaySleep': '允许屏幕休眠',
+      'panel.allowDisplaySleepHint': '开启后只防系统休眠，屏幕按系统设置熄灭',
+      'panel.hold': '临时保持',
+      'panel.hold30': '30 分钟',
+      'panel.hold120': '2 小时',
+      'panel.holdCancel': '取消',
+      'panel.holdLeft': '剩余',
+      'panel.saved': '已保存',
+      'panel.saveFailed': '保存失败，请重试',
+      'panel.close': '关闭',
+      'panel.advanced': '防抖、兜底时长等高级参数在 profile 的 cordis.patch.yml 中配置',
+      'panel.repo': 'MIT 开源 · 查看源码',
     }
 
     const EN = {
@@ -52,16 +64,14 @@ window.__ModuleLoader__.load({
       'state.failed': 'Error',
       'state.disabled': 'Off',
       'state.unknown': 'Unknown',
-      'detail.title': 'Stay awake',
       'detail.state': 'State',
       'detail.backend': 'Backend',
       'detail.scope': 'Scope',
       'detail.sources': 'Sources',
       'detail.since': 'Held for',
-      'detail.manual': 'Manual hold left',
       'detail.error': 'Reason',
       'detail.version': 'Version',
-      'link.repo': 'Open the source repository',
+      'link.repo': 'View source',
       'sources.agents': 'Agents',
       'sources.maintenance': 'Maintenance',
       'sources.jobs': 'Jobs',
@@ -72,68 +82,81 @@ window.__ModuleLoader__.load({
       'error.exited': 'The power assertion exited unexpectedly; retrying',
       'error.backend': 'Could not start the power assertion backend',
       'error.unsupported': 'No power backend is available on this platform',
+      'panel.subtitle': 'Keep this machine awake',
+      'panel.enabled': 'Enabled',
+      'panel.allowDisplaySleep': 'Allow display sleep',
+      'panel.allowDisplaySleepHint': 'Only system sleep is blocked; the screen follows the OS setting',
+      'panel.hold': 'Hold for',
+      'panel.hold30': '30 min',
+      'panel.hold120': '2 h',
+      'panel.holdCancel': 'Cancel',
+      'panel.holdLeft': 'left',
+      'panel.saved': 'Saved',
+      'panel.saveFailed': 'Could not save, please retry',
+      'panel.close': 'Close',
+      'panel.advanced': 'Debounce, hold cap and other advanced options live in the profile cordis.patch.yml',
+      'panel.repo': 'MIT licensed · view source',
     }
 
-    function useLocaleRevision(locale) {
-      const [, bump] = React.useState(0)
-      React.useEffect(() => {
-        try {
-          return locale.subscribe(() => bump((value) => value + 1))
-        } catch {
-          return undefined
-        }
-      }, [locale])
+    const CSS = `
+.dsa-panel{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);width:min(360px,calc(100vw - 24px));box-sizing:border-box;background:var(--dsw-alias-bg-overlay);color:var(--dsw-alias-label-primary);border:1px solid var(--dsw-alias-border-l1);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:12px 14px;z-index:80;pointer-events:auto;font-size:calc(var(--dsh-content-font-size-secondary,13px) - 1px);line-height:calc(19px + var(--dsh-content-font-delta-secondary,0px))}
+.dsa-head{display:flex;align-items:center;gap:8px;margin-bottom:2px}
+.dsa-title{font-weight:600}
+.dsa-sub{color:var(--dsw-alias-label-secondary);font-size:calc(var(--dsh-content-font-size-secondary,13px) - 2px)}
+.dsa-close{margin-left:auto;border:0;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer;font-size:16px;line-height:1;padding:2px 4px;border-radius:6px}
+.dsa-close:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
+.dsa-box{border-top:1px solid var(--dsw-alias-border-l1);margin-top:8px;padding-top:8px}
+.dsa-grid{display:grid;grid-template-columns:auto 1fr;gap:2px 12px}
+.dsa-key{color:var(--dsw-alias-label-secondary)}
+.dsa-val{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsa-grow{flex:1 1 auto;min-width:0}
+.dsa-row{display:flex;align-items:center;gap:10px;padding:4px 0}
+.dsa-switch{flex:0 0 auto;width:34px;height:18px;border-radius:9px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-state-idle-primary);position:relative;cursor:pointer;padding:0}
+.dsa-switch::after{content:'';position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--dsw-alias-bg-base);transition:transform .15s ease}
+.dsa-switch[aria-checked="true"]{background:var(--dsw-alias-state-success-primary);border-color:var(--dsw-alias-state-success-primary)}
+.dsa-switch[aria-checked="true"]::after{transform:translateX(16px)}
+.dsa-switch:disabled{opacity:.5;cursor:default}
+.dsa-actions{display:flex;gap:6px;flex-wrap:wrap;padding-top:2px}
+.dsa-button{border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);border-radius:8px;padding:3px 10px;cursor:pointer;font:inherit}
+.dsa-button:hover{background:var(--dsw-alias-bg-layer-2)}
+.dsa-button:disabled{opacity:.5;cursor:default}
+.dsa-button:focus-visible,.dsa-switch:focus-visible,.dsa-close:focus-visible,.dsa-link:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
+.dsa-note{color:var(--dsw-alias-label-secondary);font-size:calc(var(--dsh-content-font-size-secondary,13px) - 2px);margin-top:6px}
+.dsa-error{color:var(--dsw-alias-state-error-primary)}
+.dsa-foot{display:flex;gap:10px;align-items:center;border-top:1px solid var(--dsw-alias-border-l1);margin-top:8px;padding-top:8px;color:var(--dsw-alias-label-secondary);font-size:calc(var(--dsh-content-font-size-secondary,13px) - 2px)}
+.dsa-foot .dsa-spacer{flex:1 1 auto}
+.dsa-link{color:var(--dsw-alias-brand-primary);text-decoration:none}
+.dsa-link:hover{text-decoration:underline}
+.dsa-indicator{display:inline-flex;align-items:center;gap:6px;min-width:0;flex:0 1 auto;background:transparent;border:0;padding:0;font:inherit;cursor:pointer;white-space:nowrap;border-radius:6px}
+.dsa-indicator:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
+`
+
+    function createStore() {
+      let state = { open: false, status: null, failures: 0, busy: false, notice: null, localeRevision: 0 }
+      const listeners = new Set()
+      const store = {
+        get: () => state,
+        set(patch) {
+          state = { ...state, ...patch }
+          for (const listener of [...listeners]) listener()
+        },
+        subscribe(listener) {
+          listeners.add(listener)
+          return () => listeners.delete(listener)
+        },
+        toggle() {
+          store.set({ open: !state.open, notice: null })
+        },
+        close() {
+          if (state.open) store.set({ open: false })
+        },
+      }
+      return store
     }
 
-    /** Poll the host route with backoff; never let a stale value claim "holding". */
-    function useStatus() {
-      const [snapshot, setSnapshot] = React.useState({ status: null, failures: 0 })
-      React.useEffect(() => {
-        let cancelled = false
-        let timer = null
-        let delay = POLL_MIN_MS
-
-        async function poll() {
-          if (cancelled) return
-          if (globalThis.document?.visibilityState === 'hidden') {
-            timer = globalThis.setTimeout(poll, POLL_MAX_MS)
-            return
-          }
-          try {
-            const response = await globalThis.fetch(ROUTE, {
-              credentials: 'same-origin',
-              headers: { accept: 'application/json' },
-            })
-            if (!response.ok) throw new Error(`HTTP ${response.status}`)
-            const value = await response.json()
-            if (cancelled) return
-            delay = POLL_MIN_MS
-            setSnapshot({ status: value, failures: 0 })
-          } catch {
-            if (cancelled) return
-            delay = Math.min(Math.max(delay * 2, POLL_MIN_MS), POLL_MAX_MS)
-            setSnapshot((previous) => ({ status: previous.status, failures: previous.failures + 1 }))
-          }
-          if (cancelled) return
-          timer = globalThis.setTimeout(poll, delay)
-        }
-
-        poll()
-
-        const onVisibility = () => {
-          if (globalThis.document?.visibilityState !== 'visible') return
-          if (timer !== null) globalThis.clearTimeout(timer)
-          delay = POLL_MIN_MS
-          poll()
-        }
-        globalThis.document?.addEventListener('visibilitychange', onVisibility)
-
-        return () => {
-          cancelled = true
-          if (timer !== null) globalThis.clearTimeout(timer)
-          globalThis.document?.removeEventListener('visibilitychange', onVisibility)
-        }
-      }, [])
+    function useStore(store) {
+      const [snapshot, setSnapshot] = React.useState(store.get())
+      React.useEffect(() => store.subscribe(() => setSnapshot(store.get())), [store])
       return snapshot
     }
 
@@ -170,30 +193,6 @@ window.__ModuleLoader__.load({
       return typeof status.lastError === 'string' && status.lastError !== '' ? status.lastError : null
     }
 
-    function tooltip(t, status, failures, view) {
-      if (status === null || failures >= UNKNOWN_AFTER_FAILURES) {
-        return [t('brand'), t('hint.unreachable')].join('\n')
-      }
-      const counts = status.counts ?? { agents: 0, maintenance: 0, jobs: 0 }
-      const lines = [
-        t('brand'),
-        `${t('detail.state')}: ${t(`state.${view.key}`)}`,
-        `${t('detail.backend')}: ${status.backend ?? t('unit.none')}`,
-        `${t('detail.scope')}: ${status.scope === 'display' ? t('scope.display') : t('scope.system')}`,
-        `${t('detail.sources')}: ${t('sources.agents')} ${counts.agents ?? 0} · ${t('sources.maintenance')} ${counts.maintenance ?? 0} · ${t('sources.jobs')} ${counts.jobs ?? 0}`,
-      ]
-      if (typeof status.since === 'number' && status.since > 0) {
-        lines.push(`${t('detail.since')}: ${formatDuration(Date.now() - status.since)}`)
-      }
-      if (typeof status.manualUntil === 'number' && status.manualUntil > Date.now()) {
-        lines.push(`${t('detail.manual')}: ${formatDuration(status.manualUntil - Date.now())}`)
-      }
-      const reason = errorText(t, status)
-      if (reason !== null) lines.push(`${t('detail.error')}: ${reason}`)
-      if (typeof status.version === 'string') lines.push(`v${status.version}`)
-      return lines.join('\n')
-    }
-
     function Moon({ color }) {
       return h(
         'svg',
@@ -211,33 +210,214 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function Indicator({ store, t }) {
+      const snapshot = useStore(store)
+      const view = classify(snapshot.status, snapshot.failures)
+      const color = toneColor(view.tone)
+      const textColor = view.tone === 'error'
+        ? 'var(--dsw-alias-state-error-primary)'
+        : 'var(--dsw-alias-label-secondary)'
+      return h(
+        'button',
+        {
+          type: 'button',
+          className: 'dsa-indicator dsa-root',
+          'aria-expanded': snapshot.open === true,
+          'aria-haspopup': 'dialog',
+          style: { color: textColor, fontSize: 'calc(var(--dsh-content-font-size-secondary, 13px) - 1px)', lineHeight: 'calc(20px + var(--dsh-content-font-delta-secondary, 0px))' },
+          onClick: () => store.toggle(),
+        },
+        h(Moon, { key: 'icon', color }),
+        h('span', { key: 'label', style: { overflow: 'hidden', textOverflow: 'ellipsis' } }, `${t('brand')} · ${t(`state.${view.key}`)}`),
+        view.tone === 'idle'
+          ? null
+          : h('span', {
+              key: 'dot',
+              'aria-hidden': true,
+              style: { width: '5px', height: '5px', borderRadius: '50%', background: color, flex: '0 0 auto' },
+            }),
+      )
+    }
+
+    function Panel({ store, t, act }) {
+      const snapshot = useStore(store)
+      const open = snapshot.open === true
+      const status = snapshot.status
+      const failures = snapshot.failures
+      const view = classify(status, failures)
+      const unreachable = status === null || failures >= UNKNOWN_AFTER_FAILURES
+      const enabled = status === null ? true : status.enabled !== false
+      const allowDisplaySleep = (status === null ? 'system' : status.scope) === 'system'
+      const busy = snapshot.busy === true
+      const counts = status && status.counts ? status.counts : { agents: 0, maintenance: 0, jobs: 0 }
+      const holdLeft = status && typeof status.manualUntil === 'number' && status.manualUntil > Date.now()
+        ? status.manualUntil - Date.now()
+        : null
+
+      React.useEffect(() => {
+        if (!open) return undefined
+        const onKey = (event) => {
+          if (event.key === 'Escape') store.close()
+        }
+        const onPointerDown = (event) => {
+          const target = event.target
+          if (target && typeof target.closest === 'function' && (target.closest('.dsa-panel') || target.closest('.dsa-root'))) return
+          store.close()
+        }
+        globalThis.document?.addEventListener('keydown', onKey)
+        globalThis.document?.addEventListener('mousedown', onPointerDown, true)
+        return () => {
+          globalThis.document?.removeEventListener('keydown', onKey)
+          globalThis.document?.removeEventListener('mousedown', onPointerDown, true)
+        }
+      }, [open, store])
+
+      if (!open) return null
+
+      const rows = [
+        [t('detail.state'), t(`state.${view.key}`)],
+        [t('detail.sources'), `${t('sources.agents')} ${counts.agents ?? 0} · ${t('sources.maintenance')} ${counts.maintenance ?? 0} · ${t('sources.jobs')} ${counts.jobs ?? 0}`],
+        [t('detail.scope'), allowDisplaySleep ? t('scope.system') : t('scope.display')],
+        [t('detail.backend'), status && status.backend ? status.backend : t('unit.none')],
+      ]
+      if (status && typeof status.since === 'number' && status.since > 0) {
+        rows.push([t('detail.since'), formatDuration(Date.now() - status.since)])
+      }
+      if (holdLeft !== null) rows.push([t('panel.hold'), `${t('panel.holdLeft')} ${formatDuration(holdLeft)}`])
+      const reason = status !== null && !unreachable ? errorText(t, status) : null
+      if (reason !== null) rows.push([t('detail.error'), reason])
+
+      return h(
+        'div',
+        { className: 'dsa-panel', role: 'dialog', 'aria-label': t('brand') },
+        h('style', { key: 'css' }, CSS),
+        h(
+          'div',
+          { className: 'dsa-head', key: 'head' },
+          h(Moon, { color: toneColor(view.tone) }),
+          h('div', { className: 'dsa-grow' },
+            h('div', { className: 'dsa-title' }, t('brand')),
+            h('div', { className: 'dsa-sub' }, t('panel.subtitle')),
+          ),
+          h('button', {
+            type: 'button',
+            className: 'dsa-close',
+            title: t('panel.close'),
+            'aria-label': t('panel.close'),
+            onClick: () => store.close(),
+          }, '×'),
+        ),
+        h(
+          'div',
+          { className: 'dsa-box', key: 'status' },
+          unreachable
+            ? h('div', { className: 'dsa-note dsa-error' }, t('hint.unreachable'))
+            : h('div', { className: 'dsa-grid' }, rows.flatMap(([key, value], index) => [
+                h('div', { key: `k${index}`, className: 'dsa-key' }, key),
+                h('div', { key: `v${index}`, className: 'dsa-val', title: value }, value),
+              ])),
+        ),
+        h(
+          'div',
+          { className: 'dsa-box', key: 'toggles' },
+          h(
+            'div',
+            { className: 'dsa-row' },
+            h('span', { className: 'dsa-grow' }, t('panel.enabled')),
+            h('button', {
+              type: 'button',
+              className: 'dsa-switch',
+              role: 'switch',
+              'aria-checked': enabled,
+              'aria-label': t('panel.enabled'),
+              disabled: busy || unreachable,
+              onClick: () => act({ action: 'set-enabled', enabled: !enabled }),
+            }),
+          ),
+          h(
+            'div',
+            { className: 'dsa-row' },
+            h('span', { className: 'dsa-grow' },
+              h('div', null, t('panel.allowDisplaySleep')),
+              h('div', { className: 'dsa-sub' }, t('panel.allowDisplaySleepHint')),
+            ),
+            h('button', {
+              type: 'button',
+              className: 'dsa-switch',
+              role: 'switch',
+              'aria-checked': allowDisplaySleep,
+              'aria-label': t('panel.allowDisplaySleep'),
+              disabled: busy || unreachable,
+              onClick: () => act({ action: 'set-scope', scope: allowDisplaySleep ? 'display' : 'system' }),
+            }),
+          ),
+        ),
+        h(
+          'div',
+          { className: 'dsa-box', key: 'hold' },
+          h('div', { className: 'dsa-sub' }, t('panel.hold')),
+          h(
+            'div',
+            { className: 'dsa-actions' },
+            h('button', {
+              type: 'button',
+              className: 'dsa-button',
+              disabled: busy || unreachable,
+              onClick: () => act({ action: 'hold', minutes: 30 }),
+            }, t('panel.hold30')),
+            h('button', {
+              type: 'button',
+              className: 'dsa-button',
+              disabled: busy || unreachable,
+              onClick: () => act({ action: 'hold', minutes: 120 }),
+            }, t('panel.hold120')),
+            holdLeft === null
+              ? null
+              : h('button', {
+                  type: 'button',
+                  className: 'dsa-button',
+                  disabled: busy || unreachable,
+                  onClick: () => act({ action: 'cancel-hold' }),
+                }, t('panel.holdCancel')),
+          ),
+          snapshot.notice === 'saved'
+            ? h('div', { className: 'dsa-note' }, t('panel.saved'))
+            : snapshot.notice === 'failed'
+              ? h('div', { className: 'dsa-note dsa-error' }, t('panel.saveFailed'))
+              : null,
+        ),
+        h(
+          'div',
+          { className: 'dsa-foot', key: 'foot' },
+          h('span', { className: 'dsa-grow' }, t('panel.advanced')),
+          h('a', {
+            className: 'dsa-link',
+            href: REPO_URL,
+            target: '_blank',
+            rel: 'noreferrer noopener',
+            title: t('panel.repo'),
+          }, '↗'),
+          h('span', null, status && typeof status.version === 'string' ? `v${status.version}` : ''),
+        ),
+      )
+    }
+
     return {
       inject: ['slots', 'locale'],
       apply(ctx) {
         const t = ctx.locale.bind(NS)
 
-        const registerDictionaries = () => {
+        ctx.effect(() => {
           const disposers = []
           try {
-            // Atomic form: both baseline locales register in one call.
             disposers.push(ctx.locale.register(NS, { zh: ZH, en: EN }))
-            return () => {
-              for (const dispose of disposers) {
-                try {
-                  dispose()
-                } catch {
-                  // best effort
-                }
-              }
-            }
           } catch {
-            // Older clients: fall back to per-locale registration, independently.
-          }
-          for (const [locale, dict] of [['zh', ZH], ['en', EN]]) {
-            try {
-              disposers.push(ctx.locale.register(NS, locale, dict))
-            } catch {
-              // A duplicate owner is not fatal; the remaining locale still renders.
+            for (const [locale, dict] of [['zh', ZH], ['en', EN]]) {
+              try {
+                disposers.push(ctx.locale.register(NS, locale, dict))
+              } catch {
+                // A duplicate owner is not fatal.
+              }
             }
           }
           return () => {
@@ -249,86 +429,98 @@ window.__ModuleLoader__.load({
               }
             }
           }
-        }
+        }, 'stay-awake: dictionaries')
 
-        if (typeof ctx.effect === 'function') ctx.effect(registerDictionaries)
-        else registerDictionaries()
+        const store = createStore()
 
-        function Indicator() {
-          useLocaleRevision(ctx.locale)
-          const { status, failures } = useStatus()
-          const view = classify(status, failures)
-          const color = toneColor(view.tone)
-          const textColor = view.tone === 'error'
-            ? 'var(--dsw-alias-state-error-primary)'
-            : 'var(--dsw-alias-label-secondary)'
+        ctx.effect(() => {
+          try {
+            return ctx.locale.subscribe(() => store.set({ localeRevision: store.get().localeRevision + 1 }))
+          } catch {
+            return undefined
+          }
+        }, 'stay-awake: locale')
 
-          return h(
-            'span',
-            {
-              role: 'status',
-              'aria-live': 'polite',
-              title: tooltip(t, status, failures, view),
-              style: {
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                minWidth: 0,
-                flex: '0 1 auto',
-                color: textColor,
-                fontSize: 'calc(var(--dsh-content-font-size-secondary, 13px) - 1px)',
-                lineHeight: 'calc(20px + var(--dsh-content-font-delta-secondary, 0px))',
-                whiteSpace: 'nowrap',
-                userSelect: 'none',
-                cursor: 'default',
-              },
-            },
-            h(Moon, { key: 'icon', color }),
-            h(
-              'span',
-              {
-                key: 'label',
-                style: { overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 },
-              },
-              h(
-                'a',
-                {
-                  key: 'brand',
-                  href: REPO_URL,
-                  target: '_blank',
-                  rel: 'noreferrer noopener',
-                  title: t('link.repo'),
-                  onClick: (event) => event.stopPropagation(),
-                  style: {
-                    color: 'inherit',
-                    textDecoration: 'none',
-                    cursor: 'pointer',
-                  },
-                },
-                t('brand'),
-              ),
-              ` · ${t(`state.${view.key}`)}`,
-            ),
-            view.tone === 'idle'
-              ? null
-              : h('span', {
-                  key: 'dot',
-                  'aria-hidden': true,
-                  style: {
-                    width: '5px',
-                    height: '5px',
-                    borderRadius: '50%',
-                    background: color,
-                    flex: '0 0 auto',
-                  },
-                }),
-          )
+        // One poller for the whole page: several sessions share one state.
+        ctx.effect(() => {
+          let cancelled = false
+          let timer = null
+          let delay = POLL_MIN_MS
+
+          async function poll() {
+            if (cancelled) return
+            if (globalThis.document?.visibilityState === 'hidden') {
+              timer = globalThis.setTimeout(poll, POLL_MAX_MS)
+              return
+            }
+            try {
+              const response = await globalThis.fetch(ROUTE, {
+                credentials: 'same-origin',
+                headers: { accept: 'application/json' },
+              })
+              if (!response.ok) throw new Error(`HTTP ${response.status}`)
+              const value = await response.json()
+              if (cancelled) return
+              delay = POLL_MIN_MS
+              store.set({ status: value, failures: 0 })
+            } catch {
+              if (cancelled) return
+              delay = Math.min(Math.max(delay * 2, POLL_MIN_MS), POLL_MAX_MS)
+              store.set({ failures: store.get().failures + 1 })
+            }
+            if (cancelled) return
+            timer = globalThis.setTimeout(poll, delay)
+          }
+
+          poll()
+
+          const onVisibility = () => {
+            if (globalThis.document?.visibilityState !== 'visible') return
+            if (timer !== null) globalThis.clearTimeout(timer)
+            delay = POLL_MIN_MS
+            poll()
+          }
+          globalThis.document?.addEventListener('visibilitychange', onVisibility)
+
+          return () => {
+            cancelled = true
+            if (timer !== null) globalThis.clearTimeout(timer)
+            globalThis.document?.removeEventListener('visibilitychange', onVisibility)
+          }
+        }, 'stay-awake: status polling')
+
+        async function act(body) {
+          store.set({ busy: true, notice: null })
+          try {
+            const response = await globalThis.fetch(ROUTE, {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'content-type': 'application/json', accept: 'application/json' },
+              body: JSON.stringify(body),
+            })
+            if (!response.ok) throw new Error(`HTTP ${response.status}`)
+            const value = await response.json()
+            store.set({ status: value, failures: 0, busy: false, notice: 'saved' })
+          } catch {
+            store.set({ busy: false, notice: 'failed' })
+          }
         }
 
         ctx.slots.inject('conversation.composer.dock', () =>
           ctx.slots.register(
             { name: 'conversation.composer.dock', id: 'stay-awake', order: 20 },
-            Indicator,
+            function DockIndicator() {
+              return h(Indicator, { store, t })
+            },
+          ),
+        )
+
+        ctx.slots.inject('shell.overlay', () =>
+          ctx.slots.register(
+            { name: 'shell.overlay', id: 'stay-awake-panel', order: 40 },
+            function StayAwakePanel() {
+              return h(Panel, { store, t, act })
+            },
           ),
         )
       },

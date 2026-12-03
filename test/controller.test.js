@@ -190,3 +190,37 @@ test('manual hold keeps the assertion without any source', async () => {
   await clock.advance(5000)
   assert.equal(controller.status().state, 'holding')
 })
+
+test('disabling releases immediately, bypassing the debounce', () => {
+  const { power, controller } = createRig()
+  controller.update(WORKING)
+  assert.equal(power.handles[0].expected, false)
+
+  controller.configure({ enabled: false })
+  assert.equal(power.handles[0].expected, true)
+  assert.equal(controller.status().state, 'idle')
+  assert.equal(controller.status().enabled, false)
+})
+
+test('enabling again re-acquires while work is still present', () => {
+  const { power, controller } = createRig({ config: { enabled: false } })
+  controller.update(WORKING)
+  assert.equal(power.handles.length, 0)
+
+  controller.configure({ enabled: true })
+  assert.equal(power.handles.length, 1)
+  assert.equal(controller.status().state, 'holding')
+})
+
+test('changing the scope rebuilds the assertion (new first, old stopped)', () => {
+  const { power, controller } = createRig()
+  controller.update(WORKING)
+  assert.equal(power.handles.length, 1)
+
+  controller.configure({ scope: 'display' })
+  assert.equal(power.handles.length, 2)
+  assert.equal(power.handles[0].expected, true)
+  assert.equal(power.handles[1].scope, 'display')
+  assert.equal(power.handles[1].expected, false)
+  assert.equal(controller.status().scope, 'display')
+})

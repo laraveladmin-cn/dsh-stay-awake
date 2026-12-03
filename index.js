@@ -15,12 +15,13 @@
 import { readFileSync } from 'node:fs'
 
 import { createActivity } from './lib/activity.js'
-import { normalizeConfig } from './lib/config.js'
+import { applyState, normalizeConfig } from './lib/config.js'
 import { createController } from './lib/controller.js'
 import { createLog } from './lib/log.js'
 import { backendName, verifyCommand } from './lib/platform.js'
 import { createPower } from './lib/power.js'
 import { createStatusHandler } from './lib/server.js'
+import { defaultStatePath, loadState, saveState } from './lib/state.js'
 
 const ROUTE = '/api/stay-awake'
 
@@ -47,12 +48,25 @@ export function apply(ctx, rawConfig) {
  *
  * @param {import('@deepseek-ai/cordis').Context} ctx
  * @param {Record<string, unknown> | undefined} rawConfig
- * @param {{ power?: object, platform?: string, now?: () => number, setTimer?: Function, clearTimer?: Function }} deps
+ * @param {{ power?: object, platform?: string, statePath?: string | false, now?: () => number, setTimer?: Function, clearTimer?: Function }} deps
  */
 export function start(ctx, rawConfig, deps = {}) {
-  const { config, warnings } = normalizeConfig(rawConfig)
+  const normalized = normalizeConfig(rawConfig)
   const log = createLog()
-  for (const warning of warnings) log.warn(warning)
+  for (const warning of normalized.warnings) log.warn(warning)
+
+  // Launcher-owned preferences (popover switches) are persisted next to the
+  // profile; the patch layer remains the default for everything else.
+  const statePath = deps.statePath ?? defaultStatePath()
+  const loaded = deps.statePath === false ? { state: {}, warning: null } : loadState(statePath)
+  if (loaded.warning !== null) log.warn(`stay-awake: ${loaded.warning}`)
+  const config = applyState(normalized.config, loaded.state)
+
+  const persist = () => {
+    if (deps.statePath === false) return
+    const result = saveState(statePath, { enabled: config.enabled, scope: config.scope })
+    if (!result.ok) log.warn(`stay-awake: could not persist settings: ${result.error}`)
+  }
 
   const platform = deps.platform ?? process.platform
   const backend = backendName(platform)
@@ -197,6 +211,7 @@ export function start(ctx, rawConfig, deps = {}) {
       version: VERSION,
       backend,
       verify: verifyCommand(platform),
+      onChange: persist,
     })
     scope.effect(() => {
       let dispose

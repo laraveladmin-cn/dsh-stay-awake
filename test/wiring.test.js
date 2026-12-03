@@ -149,7 +149,7 @@ function createRig(overrides = {}) {
       includeMaintenance: true,
       ...overrides,
     },
-    { power, now: clock.now, setTimer: clock.setTimeout, clearTimer: clock.clearTimeout },
+    { power, statePath: false, now: clock.now, setTimer: clock.setTimeout, clearTimer: clock.clearTimeout },
   )
   return { clock, power, jobs, agents, ctx }
 }
@@ -221,7 +221,7 @@ test('reconcile adopts an agent that was already running at load', () => {
   start(
     ctx,
     { releaseDelayMs: 0, reconcileSeconds: 0 },
-    { power, now: clock.now, setTimer: clock.setTimeout, clearTimer: clock.clearTimeout },
+    { power, statePath: false, now: clock.now, setTimer: clock.setTimeout, clearTimer: clock.clearTimeout },
   )
   assert.equal(power.handles.length, 1)
 })
@@ -235,7 +235,7 @@ test('a disabled plugin never acquires', () => {
   start(
     ctx,
     { enabled: false, reconcileSeconds: 0 },
-    { power, now: clock.now, setTimer: clock.setTimeout, clearTimer: clock.clearTimeout },
+    { power, statePath: false, now: clock.now, setTimer: clock.setTimeout, clearTimer: clock.clearTimeout },
   )
   assert.equal(power.handles.length, 0)
 })
@@ -264,7 +264,7 @@ test('an unsupported platform degrades to a no-op instead of crashing', () => {
   start(
     ctx,
     { reconcileSeconds: 0, releaseDelayMs: 0 },
-    { power, platform: 'aix', now: clock.now, setTimer: clock.setTimeout, clearTimer: clock.clearTimeout },
+    { power, platform: 'aix', statePath: false, now: clock.now, setTimer: clock.setTimeout, clearTimer: clock.clearTimeout },
   )
   // No backend on this platform: nothing is acquired, nothing throws.
   assert.equal(power.handles.length, 0)
