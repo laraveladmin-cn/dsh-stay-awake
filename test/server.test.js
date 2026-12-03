@@ -52,6 +52,7 @@ test('GET returns the status payload', async () => {
   assert.equal(response.status, 200)
   const body = await response.json()
   assert.equal(body.ok, true)
+  assert.equal(body.protocol, 2)
   assert.equal(body.backend, 'caffeinate')
   assert.equal(body.version, '0.1.0')
 })

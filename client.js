@@ -60,6 +60,7 @@ window.__ModuleLoader__.load({
       'panel.holdLeft': '剩余',
       'panel.saved': '已保存',
       'panel.saveFailed': '保存失败，请重试',
+      'panel.staleHost': '宿主端未加载最新版本：请在插件页禁用再启用「守夜」，或重启 DSH',
       'panel.close': '关闭',
       'panel.advanced': '防抖、兜底时长等高级参数在 profile 的 cordis.patch.yml 中配置',
       'panel.repo': 'MIT 开源 · 查看源码',
@@ -102,6 +103,7 @@ window.__ModuleLoader__.load({
       'panel.holdLeft': 'left',
       'panel.saved': 'Saved',
       'panel.saveFailed': 'Could not save, please retry',
+      'panel.staleHost': 'The host half is running an older build: disable and re-enable Stay awake in Plugins, or restart DSH',
       'panel.close': 'Close',
       'panel.advanced': 'Debounce, hold cap and other advanced options live in the profile cordis.patch.yml',
       'panel.repo': 'MIT licensed · view source',
@@ -161,6 +163,16 @@ window.__ModuleLoader__.load({
         },
       }
       return store
+    }
+
+    /** Re-render once per second while the panel is open (live countdown). */
+    function useTick(active) {
+      const [, bump] = React.useState(0)
+      React.useEffect(() => {
+        if (!active) return undefined
+        const timer = globalThis.setInterval(() => bump((value) => value + 1), 1000)
+        return () => globalThis.clearInterval(timer)
+      }, [active])
     }
 
     function useStore(store) {
@@ -275,6 +287,7 @@ window.__ModuleLoader__.load({
     function Panel({ store, t, act }) {
       const snapshot = useStore(store)
       const open = snapshot.open === true
+      useTick(open)
       const status = snapshot.status
       const failures = snapshot.failures
       const view = classify(status, failures)
@@ -282,6 +295,7 @@ window.__ModuleLoader__.load({
       const enabled = status === null ? true : status.enabled !== false
       const allowDisplaySleep = (status === null ? 'system' : status.scope) === 'system'
       const busy = snapshot.busy === true
+      const staleHost = status !== null && status.protocol !== 2
       const counts = status && status.counts ? status.counts : { agents: 0, maintenance: 0, jobs: 0 }
       const holdLeft = status && typeof status.manualUntil === 'number' && status.manualUntil > Date.now()
         ? status.manualUntil - Date.now()
@@ -523,7 +537,8 @@ window.__ModuleLoader__.load({
         }, 'stay-awake: status polling')
 
         async function act(body) {
-          store.set({ busy: true, notice: null })
+          store.set({ busy: true, notice: null, noticeStatus: null })
+          let statusCode = 'network'
           try {
             const response = await globalThis.fetch(ROUTE, {
               method: 'POST',
@@ -531,11 +546,21 @@ window.__ModuleLoader__.load({
               headers: { 'content-type': 'application/json', accept: 'application/json' },
               body: JSON.stringify(body),
             })
-            if (!response.ok) throw new Error(`HTTP ${response.status}`)
+            statusCode = String(response.status)
+            if (!response.ok) {
+              let reason = null
+              try {
+                reason = (await response.json())?.error ?? null
+              } catch {
+                reason = null
+              }
+              throw new Error(reason === 'invalid-action' ? 'stale-host' : `HTTP ${response.status}`)
+            }
             const value = await response.json()
-            store.set({ status: value, failures: 0, busy: false, notice: 'saved' })
-          } catch {
-            store.set({ busy: false, notice: 'failed' })
+            store.set({ status: value, failures: 0, busy: false, notice: 'saved', noticeStatus: null })
+          } catch (error) {
+            const stale = error instanceof Error && error.message === 'stale-host'
+            store.set({ busy: false, notice: stale ? 'stale' : 'failed', noticeStatus: statusCode })
           }
         }
 
