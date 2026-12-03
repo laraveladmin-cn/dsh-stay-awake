@@ -167,6 +167,42 @@
   `unreachable`、`!enabled` 这类语义禁用保留。
 - 自动化：81 项单测/接线测试全绿（纯前端改动，无新增用例）。
 
+## 0.3.0 断网自动重试（2026-12-03）
+
+### 实现依据（读的是当前安装的 DSH 源码，不是猜的）
+
+- `dsh-api-session-controller/src/index.ts`：`prompt()` 对 `content.length === 0` 构造
+  `source.kind = 'retry'` 的用户消息；`commands.ts` 的空内容分支要求
+  `continuation.stateOf(session).ending !== null`、`mode === 'queue'`、inbox 无待处理人类消息，
+  否则抛 `session/agent-busy`。这就是界面「重试」按钮的后端语义。
+- `dsh-api-session-controller/src/continuation.ts`：可续跑投影的三个条件（人类输入被接纳、
+  `assistant/attempt` 未产出成功消息、`turn/end` 错误码属于
+  `RATE_LIMIT/SERVER/TIMEOUT/TRANSPORT/EMPTY_RESPONSE/STREAM_CLOSED`）。本插件 `lib/resume.js`
+  按同样条件从 `session/event` 本地折叠，不依赖投影服务。
+- `dsh-llm-retry`：DSH 自带 5 次退避重试覆盖 `TRANSPORT/TIMEOUT`；本功能接手「5 次仍失败」之后。
+
+### 本轮验证过的
+
+- 真机 TCP 探测：`probeTcp({ host: 'api.deepseek.com', port: 443 })` 返回 `true`（19ms）；
+  不存在的域名与本地关闭端口均返回 `false`，说明成功/失败两条路径都真的跑通。
+- 自动化测试 81 → **102 项全绿**，新增 16 项覆盖：失败判定状态机（成功轮、`aborted`/`blocked`/
+  `interrupted`/`max-tokens`、非网络错误码、无人类输入）、retry 消息计入「已接纳」、每故障 3 次上限、
+  用户消息重置预算、60 分钟窗口过期、拒绝后清除、`probeTcp` 三种结果、调度器（探测通过才重试、
+  探测失败不重试、拒绝态、开关关闭不探测、关闭清队列）。
+- 配置校验：默认值（开、`TRANSPORT/TIMEOUT`、`api.deepseek.com:443`、15s、60min、3 次）与非法值
+  钳制/回退均有测试；`state.json` 新增 `autoResume` 的读写测试。
+- 宿主协议 3：回包 `autoResume` / `resume` 字段与 `set-auto-resume` 动作有测试；客户端字典中英各 51 键、
+  键集合一致、无空值、英文无 CJK 残留；全部文件 `node --check` 通过。
+
+### 未验证（需真机与真实故障）
+
+| 项 | 原因 | 何时可验 |
+|---|---|---|
+| AC-21 合盖断网 → 唤醒恢复后自动续跑 | 需要真实合盖断网 + 宿主重启加载新代码；本会话无法模拟（也无法在本进程内重启宿主） | 用户重启 DSH 后合盖实测；观察对话中出现 retry 消息、弹层显示「已自动重试」 |
+| AC-22 网络长期不恢复 | 同上 | 断开 Wi-Fi 后观察「等待网络恢复…」 |
+| AC-24 连续 3 次失败后停止 | 需要稳定的失败环境 | 断网状态下等三次调度 |
+| `sessionController.prompt` 从插件调用 | 只在真实宿主里才有该服务；已在源码层面确认服务合同与空内容分支，但未真机调用 | 用户实测 AC-21 时一并验证 |
+
 ## 未验证（明确记录，不代替验证）
 
 | ID / 项 | 原因 | 何时可验 |

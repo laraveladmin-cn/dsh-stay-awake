@@ -22,6 +22,8 @@ window.__ModuleLoader__.load({
     const NPM_URL = `https://www.npmjs.com/package/${PACKAGE_NAME}/v/`
     const POLL_MIN_MS = 3000
     const POLL_MAX_MS = 60000
+    // Host protocol this client understands: 3 adds the auto-resume switch.
+    const PROTOCOL = 3
     // A protection indicator must never claim "holding" while it cannot prove it.
     const UNKNOWN_AFTER_FAILURES = 2
 
@@ -64,6 +66,12 @@ window.__ModuleLoader__.load({
       'panel.testSound': '试听',
       'panel.testPlayed': '试听已播放',
       'panel.testUnavailable': '试听失败：没有可用的播放器',
+      'panel.autoResume': '断网自动重试',
+      'panel.autoResumeHint': '网络恢复后自动重试因断网失败的那一轮',
+      'panel.resumeWaiting': '等待网络恢复…',
+      'panel.resumeRetrying': '正在自动重试…',
+      'panel.resumeFailed': '自动重试未成功',
+      'panel.resumeRetried': '已自动重试（网络已恢复）',
       'panel.holdDisabled': '总开关关闭时无法临时保持',
       'panel.holdLeft': '剩余',
       'panel.saved': '已保存',
@@ -113,6 +121,12 @@ window.__ModuleLoader__.load({
       'panel.testSound': 'Test',
       'panel.testPlayed': 'Test sound played',
       'panel.testUnavailable': 'Test failed: no player found',
+      'panel.autoResume': 'Retry after reconnect',
+      'panel.autoResumeHint': 'Retry the turn that failed offline once the network is back',
+      'panel.resumeWaiting': 'Waiting for the network…',
+      'panel.resumeRetrying': 'Retrying automatically…',
+      'panel.resumeFailed': 'Automatic retry did not go through',
+      'panel.resumeRetried': 'Retried after the network came back',
       'panel.holdDisabled': 'Enable the plugin first to hold',
       'panel.holdLeft': 'left',
       'panel.saved': 'Saved',
@@ -284,6 +298,8 @@ window.__ModuleLoader__.load({
       if (notice === null || notice === undefined || notice === 'stale') return null
       if (notice === 'testPlayed') return { text: `\u2713 ${t('panel.testPlayed')}` }
       if (notice === 'testUnavailable') return { text: t('panel.testUnavailable'), tone: 'error' }
+      if (notice === 'resumeRetried') return { text: `\u2713 ${t('panel.resumeRetried')}` }
+      if (notice === 'resumeFailed') return { text: t('panel.resumeFailed'), tone: 'error' }
       if (notice === 'failed') {
         return {
           text: `${t('panel.saveFailed')}${snapshot.noticeStatus ? ` (${snapshot.noticeStatus})` : ''}`,
@@ -399,7 +415,9 @@ window.__ModuleLoader__.load({
       const enabled = status === null ? true : status.enabled !== false
       const allowDisplaySleep = (status === null ? 'system' : status.scope) === 'system'
       const soundOn = status === null ? true : status.sound !== false
-      const staleHost = status !== null && status.protocol !== 2
+      const autoResumeOn = status === null ? true : status.autoResume !== false
+      const resume = status !== null && status.resume !== null && typeof status.resume === 'object' ? status.resume : null
+      const staleHost = status !== null && status.protocol !== PROTOCOL
       const counts = status && status.counts ? status.counts : { agents: 0, maintenance: 0, jobs: 0 }
       const holdLeft = status && typeof status.manualUntil === 'number' && status.manualUntil > Date.now()
         ? status.manualUntil - Date.now()
@@ -424,6 +442,16 @@ window.__ModuleLoader__.load({
       }, [open, store])
 
       if (!open) return null
+
+      const resumeHint = resume === null
+        ? t('panel.autoResumeHint')
+        : resume.state === 'waiting'
+          ? t('panel.resumeWaiting')
+          : resume.state === 'retrying'
+            ? t('panel.resumeRetrying')
+            : resume.state === 'failed'
+              ? t('panel.resumeFailed')
+              : t('panel.autoResumeHint')
 
       const backend = backendInfo(t, status)
       const rows = [
@@ -508,6 +536,15 @@ window.__ModuleLoader__.load({
               onClick: () => act({ action: 'test-sound' }),
             }, t('panel.testSound')),
             switchOf(soundOn, () => act({ action: 'set-sound', enabled: !soundOn }), t('panel.sound')),
+          ),
+          h(
+            'div',
+            { className: 'dsa-row' },
+            h('span', { className: 'dsa-grow' },
+              h('div', null, t('panel.autoResume')),
+              h('div', { className: 'dsa-sub' }, resumeHint),
+            ),
+            switchOf(autoResumeOn, () => act({ action: 'set-auto-resume', enabled: !autoResumeOn }), t('panel.autoResume')),
           ),
         ),
         h(
@@ -643,8 +680,17 @@ window.__ModuleLoader__.load({
               const value = await response.json()
               if (cancelled) return
               delay = POLL_MIN_MS
-              const clearStale = store.get().notice === 'stale' && value.protocol === 2
+              const before = store.get().status
+              const clearStale = store.get().notice === 'stale' && value.protocol === PROTOCOL
               store.set({ status: value, failures: 0, ...(clearStale ? { notice: null, noticeStatus: null } : {}) })
+              // The host performs the retry on its own clock, so the only way
+              // to report it is a transition between two polls.
+              const was = before && before.resume ? before.resume : null
+              const now = value && value.resume ? value.resume : null
+              if (was !== null && now !== null && was.state !== now.state) {
+                if (was.state !== 'retrying' && now.state === 'idle' && now.retries > was.retries) flashNotice('resumeRetried', null)
+                else if (was.state !== 'failed' && now.state === 'failed') flashNotice('resumeFailed', null)
+              }
             } catch {
               if (cancelled) return
               delay = Math.min(Math.max(delay * 2, POLL_MIN_MS), POLL_MAX_MS)

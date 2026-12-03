@@ -45,6 +45,10 @@ test('unknown fields and invalid types are dropped', () => {
     sanitizeState({ enabled: false, scope: 'display' }),
     { enabled: false, scope: 'display' },
   )
+  assert.deepEqual(
+    sanitizeState({ autoResume: false, sound: true }),
+    { sound: true, autoResume: false },
+  )
 })
 
 test('save then load round-trips and creates the directory', () => {

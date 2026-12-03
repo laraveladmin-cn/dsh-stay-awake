@@ -40,6 +40,17 @@ A short alert when a task finishes, played on the machine that runs the DSH host
 - Segments shorter than 20 seconds stay silent; autonomous goal/scheduled rounds stay silent.
 - Toggle and a "Test" button live in the settings panel; sound files, volume and the minimum duration live in `cordis.patch.yml`.
 
+## Retry after reconnect
+
+A closed lid drops the connection under a running turn: DSH retries `TRANSPORT` / `TIMEOUT` five times with backoff, then stops and waits for you to press Retry. This feature **presses that button for you once the network is back**.
+
+- **Trigger**: a turn ended with a network-class failure (default `TRANSPORT` / `TIMEOUT`) after you had sent input and a model request had actually been attempted. User aborts, approval waits, rate limits and server errors never trigger it.
+- **When it fires**: every 15 seconds the plugin makes a **TCP connection probe** to `api.deepseek.com:443` — handshake only, no request data, no session content read. The retry happens on the first successful probe. Timers are suspended during host sleep, so after a wake it simply keeps waiting until Wi-Fi is really up.
+- **How it retries**: exactly like the Retry button — an **empty `retry` message** re-runs the failed step. No text is injected into the conversation and completed tool calls are not replayed.
+- **Budget**: at most **3** automatic retries per failure, valid for **60 minutes**. A message you send yourself, or a later successful turn, resets the budget. Subagent sessions are left alone (their parent owns the failure).
+- **Off means off**: switching the panel toggle off clears the queue immediately; a host restart does not keep pending retries.
+- **Dependency**: needs DSH's `sessionController` service (present in Desktop and Web). Without it the feature degrades silently — keep-awake and the sound keep working.
+
 ## Behaviour
 
 - **Release debounce** (30s): the last work item ending does not release immediately; a new turn inside the window cancels it.
@@ -164,6 +175,13 @@ Override the row by id in the profile's `cordis.patch.yml`:
     soundVolume: 1               # 0-3, macOS/Linux
     successSound: ''             # custom completion file (absolute path)
     errorSound: ''               # custom failure file
+    autoResume: true             # retry after reconnect (panel toggle)
+    autoResumeCodes: [TRANSPORT, TIMEOUT]   # failure codes that trigger it
+    autoResumeProbeHost: api.deepseek.com   # probe target (TCP, no data sent)
+    autoResumeProbePort: 443
+    autoResumeProbeIntervalMs: 15000        # probe interval
+    autoResumeWindowMinutes: 60             # how long a failure stays retryable
+    autoResumeMaxAttempts: 3                # automatic retries per failure
 ```
 
 Invalid values fall back to their defaults with a warning; a bad config never blocks loading.
@@ -186,6 +204,7 @@ Clicking the icon or the "Stay awake" label opens a panel **above the status bar
 | Enabled | Turning it off releases the assertion immediately |
 | Allow display sleep | On = block system sleep only; off = keep the screen on too |
 | Completion sound | One chime when a task ends; the Test button verifies it |
+| Retry after reconnect | Retry the turn that failed offline once the network is back (on by default) |
 | Hold for | 30 min / 2 h / cancel, for temporary keeps |
 | Status block | Active sources, scope, backend, hold duration, error reason |
 | Footer | Where advanced options live, source link, version |
@@ -232,7 +251,7 @@ systemd-inhibit --list
 
 **Compatibility**: `package.json` declares `engines.dsh: >=0.2.0`, which the plugin market uses for its compatibility badge; older DSH versions are refused.
 
-**Local writes**: exactly one state file, `~/.dsh/plugin-data/dsh-stay-awake/state.json` (the two panel preferences). It does not modify system power plans, request privileges, use the network, or read session content.
+**Local writes and network**: exactly one state file, `~/.dsh/plugin-data/dsh-stay-awake/state.json` (the panel preferences). It does not modify system power plans, request privileges, read session content, or use the network for update checks. The one outbound action is the **TCP reachability probe** (default `api.deepseek.com:443`, handshake only, no data) while Retry after reconnect is enabled; turning that toggle off stops it.
 
 ## Internationalization
 

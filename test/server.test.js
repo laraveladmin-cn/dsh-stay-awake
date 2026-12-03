@@ -29,7 +29,7 @@ function createHandler(overrides = {}) {
     controller,
     activity: { counts: () => ({ agents: 0, maintenance: 0, jobs: 0 }) },
     sound: { play: (kind) => { played.push(kind); return true } },
-    config: { scope: 'system', releaseDelayMs: 30_000, maxHoldHours: 8, sound: true, soundMinSeconds: 20 },
+    config: { scope: 'system', releaseDelayMs: 30_000, maxHoldHours: 8, sound: true, soundMinSeconds: 20, autoResume: true },
     platform: 'darwin',
     version: '0.1.0',
     backend: 'caffeinate',
@@ -54,7 +54,7 @@ test('GET returns the status payload', async () => {
   assert.equal(response.status, 200)
   const body = await response.json()
   assert.equal(body.ok, true)
-  assert.equal(body.protocol, 2)
+  assert.equal(body.protocol, 3)
   assert.equal(body.backend, 'caffeinate')
   assert.equal(body.version, '0.1.0')
 })
@@ -93,6 +93,27 @@ test('unknown actions and bad payloads are rejected', async () => {
   assert.equal((await post(handler, { action: 'set-enabled' })).status, 400)
   assert.equal((await post(handler, null)).status, 400)
   assert.deepEqual(controller.calls, [])
+})
+
+test('set-auto-resume toggles the preference and reaches the runner', async () => {
+  const setEnabled = []
+  const { handler, changes } = createHandler({
+    handler: { autoResume: { view: () => ({ state: 'idle' }), setEnabled: (enabled) => setEnabled.push(enabled) } },
+  })
+  const before = await (await handler(new Request('http://127.0.0.1/api/stay-awake'))).json()
+  assert.equal(before.autoResume, true)
+  assert.equal(before.resume.state, 'idle')
+  const response = await post(handler, { action: 'set-auto-resume', enabled: false })
+  assert.equal(response.status, 200)
+  assert.equal((await response.json()).autoResume, false)
+  assert.deepEqual(setEnabled, [false])
+  assert.deepEqual(changes, ['changed'])
+})
+
+test('set-auto-resume rejects a non-boolean payload', async () => {
+  const { handler, changes } = createHandler()
+  assert.equal((await post(handler, { action: 'set-auto-resume', enabled: 'yes' })).status, 400)
+  assert.deepEqual(changes, [])
 })
 
 test('set-sound toggles the preference and persists', async () => {

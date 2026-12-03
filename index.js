@@ -12,14 +12,17 @@
  * the machine awake forever.
  */
 
+import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 
 import { createActivity } from './lib/activity.js'
+import { createAutoResume } from './lib/auto-resume.js'
 import { applyState, normalizeConfig } from './lib/config.js'
 import { createController } from './lib/controller.js'
 import { createLog } from './lib/log.js'
 import { backendName, verifyCommand } from './lib/platform.js'
 import { createPower } from './lib/power.js'
+import { createResumeTracker } from './lib/resume.js'
 import { createStatusHandler } from './lib/server.js'
 import { createSound } from './lib/sound.js'
 import { defaultStatePath, loadState, saveState } from './lib/state.js'
@@ -65,7 +68,12 @@ export function start(ctx, rawConfig, deps = {}) {
 
   const persist = () => {
     if (deps.statePath === false) return
-    const result = saveState(statePath, { enabled: config.enabled, scope: config.scope, sound: config.sound })
+    const result = saveState(statePath, {
+      enabled: config.enabled,
+      scope: config.scope,
+      sound: config.sound,
+      autoResume: config.autoResume,
+    })
     if (!result.ok) log.warn(`stay-awake: could not persist settings: ${result.error}`)
   }
 
@@ -105,6 +113,47 @@ export function start(ctx, rawConfig, deps = {}) {
       log.warn(`stay-awake: notification sound failed: ${describe(error)}`)
     }
   }
+
+  // ---- automatic retry of a turn that died with the network ----
+  const resumeTracker = createResumeTracker({
+    codes: config.autoResumeCodes,
+    maxAttempts: config.autoResumeMaxAttempts,
+    windowMs: config.autoResumeWindowMinutes * 60_000,
+    now: clockNow,
+  })
+
+  /**
+   * Press DSH's own retry door: an empty prompt becomes a `retry`-source user
+   * message and re-runs the failed step, exactly like the Retry button. The
+   * host refuses it with `session/agent-busy` when the turn is no longer
+   * retryable, so a stale decision fails closed.
+   */
+  async function retryTurn(sessionId) {
+    const sessionController = ctx.get('sessionController')
+    if (sessionController === undefined || sessionController === null
+      || typeof sessionController.prompt !== 'function') {
+      return { ok: false, reason: 'session-controller-unavailable' }
+    }
+    try {
+      await sessionController.prompt({
+        requestId: randomUUID(),
+        sessionId,
+        mode: 'queue',
+        content: [],
+      }, AbortSignal.timeout(20_000))
+      return { ok: true }
+    } catch (error) {
+      return { ok: false, reason: describe(error) }
+    }
+  }
+
+  const autoResume = createAutoResume({
+    tracker: resumeTracker,
+    config,
+    log,
+    retry: retryTurn,
+    now: clockNow,
+  })
 
   const sync = () => {
     const working = activity.hasWork(config)
@@ -149,6 +198,11 @@ export function start(ctx, rawConfig, deps = {}) {
         sync()
       }),
       ctx.on('session/event', (session, event) => {
+        // Subagent sessions are not resumed automatically: their parent owns
+        // the failure and retrying a child out of band would fork the work.
+        if (session?.header?.parentSession === undefined && session?.header?.origin !== 'subagent') {
+          resumeTracker.observe(session.id, event)
+        }
         if (event?.type === 'user/message') {
           pendingUserSound = true
           return
@@ -237,6 +291,18 @@ export function start(ctx, rawConfig, deps = {}) {
     sync()
   }
 
+  // The runner schedules its own probes (default every 15 s) and only acts when
+  // the tracker says a turn is retryable; the tick itself is cheap.
+  ctx.effect(() => {
+    const timer = setInterval(() => {
+      Promise.resolve(autoResume.tick()).catch((error) => {
+        log.warn(`stay-awake: auto-resume tick failed: ${describe(error)}`)
+      })
+    }, 5_000)
+    if (typeof timer.unref === 'function') timer.unref()
+    return () => clearInterval(timer)
+  }, 'stay-awake: auto-resume')
+
   if (config.reconcileSeconds > 0) {
     ctx.effect(() => {
       const timer = setInterval(reconcile, config.reconcileSeconds * 1000)
@@ -255,6 +321,7 @@ export function start(ctx, rawConfig, deps = {}) {
       version: VERSION,
       backend,
       verify: verifyCommand(platform),
+      autoResume,
       onChange: persist,
     })
     scope.effect(() => {

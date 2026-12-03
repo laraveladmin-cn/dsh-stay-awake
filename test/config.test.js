@@ -60,3 +60,41 @@ test('sound values are clamped and custom files accepted', () => {
   assert.equal(config.soundMinSeconds, 0)
   assert.equal(config.successSound, '/tmp/a.aiff')
 })
+
+test('auto-resume defaults on and only watches network failures', () => {
+  const { config, warnings } = normalizeConfig(undefined)
+  assert.equal(config.autoResume, true)
+  assert.deepEqual(config.autoResumeCodes, ['TRANSPORT', 'TIMEOUT'])
+  assert.equal(config.autoResumeProbeHost, 'api.deepseek.com')
+  assert.equal(config.autoResumeProbePort, 443)
+  assert.equal(config.autoResumeProbeIntervalMs, 15_000)
+  assert.equal(config.autoResumeWindowMinutes, 60)
+  assert.equal(config.autoResumeMaxAttempts, 3)
+  assert.deepEqual(warnings, [])
+})
+
+test('auto-resume values are validated and clamped', () => {
+  const { config, warnings } = normalizeConfig({
+    autoResume: 'yes',
+    autoResumeCodes: [' timeouts ', ''],
+    autoResumeProbeHost: '  ',
+    autoResumeProbePort: 99_999,
+    autoResumeProbeIntervalMs: 10,
+    autoResumeWindowMinutes: 0,
+    autoResumeMaxAttempts: 42,
+  })
+  assert.equal(config.autoResume, true)
+  assert.deepEqual(config.autoResumeCodes, ['TIMEOUTS'])
+  assert.equal(config.autoResumeProbeHost, 'api.deepseek.com')
+  assert.equal(config.autoResumeProbePort, 65_535)
+  assert.equal(config.autoResumeProbeIntervalMs, 1_000)
+  assert.equal(config.autoResumeWindowMinutes, 1)
+  assert.equal(config.autoResumeMaxAttempts, 10)
+  assert.equal(warnings.length, 7)
+})
+
+test('an empty failure-code list falls back to the network defaults', () => {
+  const { config, warnings } = normalizeConfig({ autoResumeCodes: [] })
+  assert.deepEqual(config.autoResumeCodes, ['TRANSPORT', 'TIMEOUT'])
+  assert.equal(warnings.length, 1)
+})

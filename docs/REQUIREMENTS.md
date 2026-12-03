@@ -257,8 +257,24 @@ wanted = config.enabled && hasWork
 | FR-11.2 | 从 Git 安装的用户更新到新的固定 commit；从本地目录（`link:`）安装的用户 `git pull` 即更新，没有版本概念，也不会出现更新提示 |
 | FR-11.3 | Discover 索引源随每次发布更新；**首选 GitHub raw 地址**（推送即生效），jsDelivr 作为备用并在发布流程中主动 purge（无版本 URL 有 CDN 缓存，不 purge 会长期读到旧索引） |
 | FR-11.4 | 更新不得影响用户配置：`cordis.patch.yml` 的 config 与 `state.json` 保留；当前版本在弹层底部显示 |
-| FR-11.5 | 插件**不联网检查更新**（与 NFR-4 的"不联网"一致），更新检测完全交给 DSH |
+| FR-11.5 | 插件**不联网检查更新**，更新检测完全交给 DSH；唯一的网络动作是 FR-12 的 TCP 可达性探测，与更新检查无关 |
 | FR-11.6 | 发布流程固定为：改版本 → 重建索引 → 全量测试 → 提交 → 双远端推送 → `npm publish` → purge CDN → 校验（见 `docs/RELEASING.md`） |
+
+### FR-12 断网自动重试
+
+目标：合盖休眠导致的那一轮断网失败，在用户回到电脑、网络恢复后自动续跑，不需要用户手动点「重试」。
+
+| 序号 | 规则 |
+|---|---|
+| FR-12.1 | 判定复用 DSH 自身的可续跑语义：本轮以 `turn/end reason.kind = error` 结束，错误码属于网络类集合（默认 `TRANSPORT`、`TIMEOUT`，可由 `autoResumeCodes` 扩展），且本轮存在被接纳的人类输入（`user/message`，`source.kind = user` 且内容非空）与一次失败的模型请求（`assistant/attempt` 之后没有成功的 `assistant/message`） |
+| FR-12.2 | 不触发的情形：用户主动中断（`aborted`）、等待审批（`blocked`）、`interrupted`、`max-tokens`、限流/服务端错误（默认码集之外的错误码） |
+| FR-12.3 | 只处理普通会话：`header.parentSession` 存在或 `header.origin = subagent` 的子代理会话不参与，由父会话负责 |
+| FR-12.4 | 触发前必须由 **TCP 探测**确认网络可达：间隔 `autoResumeProbeIntervalMs`（默认 15s），目标 `autoResumeProbeHost:Port`（默认 `api.deepseek.com:443`），只做三次握手，不发送任何数据、不读取会话内容 |
+| FR-12.5 | 重试方式等价于界面「重试」按钮：调用宿主 `sessionController.prompt`，`content: []`（产生 `retry` 来源的空消息），`mode: queue`；宿主返回 `session/agent-busy` 时视为不可续跑并清除等待 |
+| FR-12.6 | 预算：每个会话每次故障最多 `autoResumeMaxAttempts`（默认 3）次，`autoResumeWindowMinutes`（默认 60）分钟内有效；用户自己发消息或该轮成功完成会重置预算 |
+| FR-12.7 | 失败受理、宿主缺少 `sessionController`、探测持续失败都只记日志并在弹层状态区提示，不影响保活与提示音 |
+| FR-12.8 | 弹层提供「断网自动重试」开关（默认开，写入 `state.json`）；关闭立即清空等待队列；宿主重启不保留待重试队列 |
+| FR-12.9 | 状态可见：`/api/stay-awake` 回包附带 `autoResume` 与 `resume { state, retries, lastSentAt, failure }`，客户端在弹层开关下方显示「等待网络恢复… / 正在自动重试… / 自动重试未成功」，并复用底部状态行提示「已自动重试」；协议版本升到 3 |
 
 ### FR-10 任务结束提示音
 
@@ -405,7 +421,7 @@ Idle ──wanted──▶ Holding ──!wanted──▶ Releasing ──超时
 | NFR-1 | 零第三方运行时依赖，零 native 模块 |
 | NFR-2 | 空闲开销：事件驱动 + 60s 对账，无高频轮询；稳态 CPU 占用可忽略，常驻内存增量 < 5MB |
 | NFR-3 | 加载开销 < 50ms；acquire 延迟 < 500ms（Windows PowerShell 冷启动例外） |
-| NFR-4 | 隐私：不联网、不读取会话内容/提示词/文件内容；唯一本地写入是插件自己的状态文件 |
+| NFR-4 | 隐私：不读取会话内容/提示词/文件内容；唯一本地写入是插件自己的状态文件；唯一外发动作是开启「断网自动重试」后对配置主机的 TCP 连接探测（只建连、不发数据，可关闭）。插件不联网检查更新 |
 | NFR-5 | 兼容：不声明 `engines.dsh`；缺 `agents`/`jobs` 等服务时按可用性降级，不得阻塞启动 |
 | NFR-6 | 可测：判定与状态机为纯逻辑，可注入时钟与 spawn；平台命令生成可单测 |
 | NFR-7 | 安全：不修改系统电源计划，不申请提权，不写系统目录 |
@@ -453,6 +469,10 @@ Idle ──wanted──▶ Holding ──!wanted──▶ Releasing ──超时
 | AC-18 | 提示音开启 | `run_in_background` 的 30 秒任务跑完 | 响一次，且不早于后台进程结束 |
 | AC-19 | 提示音开启，`soundOnlyUserTasks` | 自主轮次（goal）结束 | 不响 |
 | AC-20 | 无播放器/静音环境 | 任务结束 | 无异常抛出，插件其余功能正常 |
+| AC-21 | 断网自动重试开启 | 任务中合盖休眠 → 唤醒、网络恢复 | 15–30s 内该轮自动续跑（对话中出现一条 retry 用户消息），无需手动点重试 |
+| AC-22 | 断网自动重试开启 | 网络始终未恢复 | 不重试；弹层状态显示「等待网络恢复…」；恢复后才重试 |
+| AC-23 | 断网自动重试开启 | 用户主动停止回合 → 关闭网络再恢复 | 不触发自动重试 |
+| AC-24 | 断网自动重试开启 | 连续 3 次重试仍失败 | 停止，弹层显示「自动重试未成功」，不再尝试 |
 
 平台归属：**AC-1 ~ AC-14 在 macOS 上由作者逐条真机验收**；Windows / Linux 先以单元测试与命令生成验证，真机验收由使用者或 CI 补充（见 §14.3）。
 
@@ -534,6 +554,7 @@ pgrep -fl "caffeinate -i -w"
 | FR-1.3 后台任务 | ✅ 实现，逻辑测试覆盖 | `ctx.jobs` 事件 + `jobs.list(sessionId)` 对账；真机需用户在 agent idle 时跑后台任务观察 |
 | FR-1.4 计划任务 | ❌ 未实现 | 仍为 P2 |
 | FR-11 更新与发布运维 | ✅ 流程落地 | 更新由 DSH 插件管理器负责（registry 安装可一键更新、失败回滚）；索引首选 GitHub raw，jsDelivr 发布后 purge；发布清单见 docs/RELEASING.md |
+| FR-12 断网自动重试 | ✅ 实现 | TCP 探测后调用宿主 `sessionController.prompt` 空内容 retry；失败码集合、探测目标、预算均可配置；真实合盖断网场景需用户在真机验收（见 VERIFICATION） |
 | FR-10 任务结束提示音 | ✅ 实现 | 工作段结束边沿触发、成功/失败区分、最短时长、仅用户任务、宿主端播放、弹层开关 + 试听；开关持久化 |
 | FR-2 释放判定 | ✅ 实现并真机验证 | 防抖释放、竞争重算、禁用立即释放 |
 | FR-3 三平台后端 | macOS ✅ 真机；Windows / Linux ✅ 实现 + 单测 | Windows/Linux 电源效果未真机验证 |

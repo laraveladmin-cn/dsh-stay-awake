@@ -1,0 +1,250 @@
+import assert from 'node:assert/strict'
+import { EventEmitter } from 'node:events'
+import test from 'node:test'
+
+import { createAutoResume } from '../lib/auto-resume.js'
+import { probeTcp } from '../lib/probe.js'
+import { createResumeTracker } from '../lib/resume.js'
+
+const log = { warn() {}, info() {} }
+
+/** The event sequence of one turn that started from a user message and died. */
+function failedTurn(code = 'TRANSPORT') {
+  return [
+    { type: 'turn/start', seq: 1, data: { turn: 1 } },
+    { type: 'user/message', seq: 2, surfaceOp: 'append', data: { source: { kind: 'user' }, content: [{ type: 'text', text: 'run the tests' }] } },
+    { type: 'step/start', seq: 3, data: { turn: 1, step: 1 } },
+    { type: 'assistant/attempt', seq: 4, data: { turn: 1, step: 1, stream: [] } },
+    { type: 'turn/end', seq: 5, data: { turn: 1, reason: { kind: 'error', error: { code, message: 'connection lost' } } } },
+  ]
+}
+
+function feed(tracker, sessionId, events) {
+  for (const event of events) tracker.observe(sessionId, event)
+}
+
+test('a turn that lost the connection becomes retryable', () => {
+  const tracker = createResumeTracker()
+  feed(tracker, 's1', failedTurn())
+  const pending = tracker.pending()
+  assert.equal(pending.length, 1)
+  assert.equal(pending[0].sessionId, 's1')
+  assert.equal(pending[0].attempts, 0)
+})
+
+test('a completed turn is not retryable', () => {
+  const tracker = createResumeTracker()
+  feed(tracker, 's1', [
+    { type: 'turn/start', seq: 1, data: { turn: 1 } },
+    { type: 'user/message', seq: 2, surfaceOp: 'append', data: { source: { kind: 'user' }, content: [{ type: 'text', text: 'hi' }] } },
+    { type: 'assistant/message', seq: 3, data: { turn: 1, step: 1, message: {}, stream: [] } },
+    { type: 'turn/end', seq: 4, data: { turn: 1, reason: { kind: 'completed' } } },
+  ])
+  assert.deepEqual(tracker.pending(), [])
+})
+
+test('a successful attempt clears the failed-attempt flag', () => {
+  const tracker = createResumeTracker()
+  feed(tracker, 's1', [
+    { type: 'turn/start', seq: 1, data: { turn: 1 } },
+    { type: 'user/message', seq: 2, surfaceOp: 'append', data: { source: { kind: 'user' }, content: [{ type: 'text', text: 'hi' }] } },
+    { type: 'assistant/attempt', seq: 3, data: { turn: 1, step: 1, stream: [] } },
+    { type: 'assistant/message', seq: 4, data: { turn: 1, step: 1, message: {}, stream: [] } },
+    { type: 'turn/end', seq: 5, data: { turn: 1, reason: { kind: 'error', error: { code: 'TRANSPORT' } } } },
+  ])
+  assert.deepEqual(tracker.pending(), [])
+})
+
+test('non-network endings and non-network codes are ignored', () => {
+  for (const reason of [
+    { kind: 'aborted', reason: { kind: 'user' } },
+    { kind: 'blocked' },
+    { kind: 'interrupted' },
+    { kind: 'max-tokens' },
+    { kind: 'error', error: { code: 'RATE_LIMIT' } },
+  ]) {
+    const tracker = createResumeTracker()
+    feed(tracker, 's1', [
+      { type: 'turn/start', seq: 1, data: { turn: 1 } },
+      { type: 'user/message', seq: 2, surfaceOp: 'append', data: { source: { kind: 'user' }, content: [{ type: 'text', text: 'hi' }] } },
+      { type: 'assistant/attempt', seq: 3, data: { turn: 1, step: 1, stream: [] } },
+      { type: 'turn/end', seq: 4, data: { turn: 1, reason } },
+    ])
+    assert.deepEqual(tracker.pending(), [], JSON.stringify(reason))
+  }
+})
+
+test('an agent-started turn without a human message is not retryable', () => {
+  const tracker = createResumeTracker()
+  feed(tracker, 's1', [
+    { type: 'turn/start', seq: 1, data: { turn: 1 } },
+    { type: 'assistant/attempt', seq: 2, data: { turn: 1, step: 1, stream: [] } },
+    { type: 'turn/end', seq: 3, data: { turn: 1, reason: { kind: 'error', error: { code: 'TRANSPORT' } } } },
+  ])
+  assert.deepEqual(tracker.pending(), [])
+})
+
+test('the host retry message itself counts as admitted input, so a second loss can retry again', () => {
+  const tracker = createResumeTracker({ maxAttempts: 3 })
+  feed(tracker, 's1', failedTurn())
+  tracker.recordSend('s1')
+  assert.deepEqual(tracker.pending(), [], 'closed until the retried turn fails')
+  feed(tracker, 's1', [
+    { type: 'turn/start', seq: 6, data: { turn: 2 } },
+    { type: 'user/message', seq: 7, surfaceOp: 'append', data: { source: { kind: 'retry' }, content: [] } },
+    { type: 'assistant/attempt', seq: 8, data: { turn: 2, step: 1, stream: [] } },
+    { type: 'turn/end', seq: 9, data: { turn: 2, reason: { kind: 'error', error: { code: 'TIMEOUT' } } } },
+  ])
+  const pending = tracker.pending()
+  assert.equal(pending.length, 1)
+  assert.equal(pending[0].attempts, 1)
+})
+
+test('the attempt cap stops an endless retry loop', () => {
+  const tracker = createResumeTracker({ maxAttempts: 2 })
+  let seq = 0
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    seq += 1
+    feed(tracker, 's1', [
+      { type: 'turn/start', seq: seq++, data: { turn: attempt } },
+      { type: 'user/message', seq: seq++, surfaceOp: 'append', data: { source: { kind: attempt === 0 ? 'user' : 'retry' }, content: attempt === 0 ? [{ type: 'text', text: 'go' }] : [] } },
+      { type: 'assistant/attempt', seq: seq++, data: { turn: attempt, step: 1, stream: [] } },
+      { type: 'turn/end', seq: seq++, data: { turn: attempt, reason: { kind: 'error', error: { code: 'TRANSPORT' } } } },
+    ])
+    if (tracker.pending().length === 0) break
+    tracker.recordSend('s1')
+  }
+  assert.equal(tracker.stats().sent, 2)
+  assert.deepEqual(tracker.pending(), [])
+})
+
+test('a real user message starts a new episode and resets the attempt budget', () => {
+  const tracker = createResumeTracker({ maxAttempts: 1 })
+  feed(tracker, 's1', failedTurn())
+  tracker.recordSend('s1')
+  assert.equal(tracker.pending().length, 0)
+
+  feed(tracker, 's1', [
+    { type: 'turn/start', seq: 6, data: { turn: 2 } },
+    { type: 'user/message', seq: 7, surfaceOp: 'append', data: { source: { kind: 'user' }, content: [{ type: 'text', text: 'try again' }] } },
+    { type: 'assistant/attempt', seq: 8, data: { turn: 2, step: 1, stream: [] } },
+    { type: 'turn/end', seq: 9, data: { turn: 2, reason: { kind: 'error', error: { code: 'TRANSPORT' } } } },
+  ])
+  const pending = tracker.pending()
+  assert.equal(pending.length, 1)
+  assert.equal(pending[0].attempts, 0)
+})
+
+test('a stale failure falls out of the window', () => {
+  let now = 1_000
+  const tracker = createResumeTracker({ windowMs: 60_000, now: () => now })
+  feed(tracker, 's1', failedTurn())
+  assert.equal(tracker.pending().length, 1)
+  now += 61_000
+  assert.deepEqual(tracker.pending(), [])
+})
+
+test('a rejection forgets the pending retry', () => {
+  const tracker = createResumeTracker()
+  feed(tracker, 's1', failedTurn())
+  tracker.recordRejected('s1', 'session/agent-busy')
+  assert.deepEqual(tracker.pending(), [])
+  assert.equal(tracker.stats().lastResult, 'failed')
+})
+
+test('probeTcp resolves true on connect and false on error or throw', async () => {
+  const connect = () => {
+    const socket = new EventEmitter()
+    socket.setTimeout = () => {}
+    socket.destroy = () => {}
+    setImmediate(() => socket.emit('connect'))
+    return socket
+  }
+  assert.equal(await probeTcp({ host: 'h', port: 1, createConnection: connect }), true)
+
+  const failing = () => {
+    const socket = new EventEmitter()
+    socket.setTimeout = () => {}
+    socket.destroy = () => {}
+    setImmediate(() => socket.emit('error', new Error('ENETUNREACH')))
+    return socket
+  }
+  assert.equal(await probeTcp({ host: 'h', port: 1, createConnection: failing }), false)
+
+  assert.equal(await probeTcp({ host: 'h', port: 1, createConnection: () => { throw new Error('bad') } }), false)
+})
+
+function runner(overrides = {}) {
+  const tracker = overrides.tracker ?? createResumeTracker({ maxAttempts: 3 })
+  const config = {
+    autoResume: true,
+    autoResumeProbeHost: 'api.deepseek.com',
+    autoResumeProbePort: 443,
+    autoResumeProbeIntervalMs: 0,
+    autoResumeWindowMinutes: 60,
+    autoResumeMaxAttempts: 3,
+    ...overrides.config,
+  }
+  const calls = []
+  const instance = createAutoResume({
+    tracker,
+    config,
+    log,
+    probe: overrides.probe ?? (async () => true),
+    retry: overrides.retry ?? (async (sessionId) => {
+      calls.push(sessionId)
+      return { ok: true }
+    }),
+  })
+  return { tracker, config, calls, instance }
+}
+
+test('the runner retries once the probe says the network is back', async () => {
+  const { tracker, calls, instance } = runner()
+  feed(tracker, 's1', failedTurn())
+  await instance.tick()
+  assert.deepEqual(calls, ['s1'])
+  assert.equal(tracker.pending().length, 0)
+  assert.equal(instance.view().state, 'idle')
+  assert.equal(instance.view().retries, 1)
+})
+
+test('the runner does not retry while the network is still down', async () => {
+  const { tracker, calls, instance } = runner({ probe: async () => false })
+  feed(tracker, 's1', failedTurn())
+  await instance.tick()
+  assert.deepEqual(calls, [])
+  assert.equal(instance.view().state, 'waiting')
+})
+
+test('the runner reports a rejection without leaking the pending retry', async () => {
+  const { tracker, instance } = runner({ retry: async () => ({ ok: false, reason: 'session/agent-busy' }) })
+  feed(tracker, 's1', failedTurn())
+  await instance.tick()
+  assert.equal(instance.view().state, 'failed')
+  assert.equal(instance.view().failure, 'session/agent-busy')
+  assert.deepEqual(tracker.pending(), [])
+})
+
+test('a disabled runner never probes', async () => {
+  let probed = 0
+  const { tracker, instance } = runner({
+    config: { autoResume: false },
+    probe: async () => {
+      probed += 1
+      return true
+    },
+  })
+  feed(tracker, 's1', failedTurn())
+  await instance.tick()
+  assert.equal(probed, 0)
+  assert.equal(instance.view().state, 'idle')
+  assert.equal(instance.view().enabled, false)
+})
+
+test('disabling the runner clears the pending retry', () => {
+  const { tracker, instance } = runner()
+  feed(tracker, 's1', failedTurn())
+  instance.setEnabled(false)
+  assert.deepEqual(tracker.pending(), [])
+})
