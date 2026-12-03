@@ -31,14 +31,16 @@ Most existing plugins equate "a task" with "a session in the running state". DSH
 
 The rule is a pure function: `wanted = enabled && (agents + maintenance + jobs > 0)`. Exactly one system power assertion is held process-wide.
 
-## Completion sound
+## Sounds
 
-A short alert when a task finishes, played on the machine that runs the DSH host — it reaches you even when the window is minimised.
+Three moments each get one cue, played on the machine that runs the DSH host — they reach you even when the window is minimised.
 
-- One chime per work segment (from work starting to everything finishing), including background jobs and multiple sessions.
-- `Glass` for success, `Basso` for failures/interrupts.
-- Segments shorter than 20 seconds stay silent; autonomous goal/scheduled rounds stay silent.
-- Toggle and a "Test" button live in the settings panel; sound files, volume and the minimum duration live in `cordis.patch.yml`.
+- **Done**: one chime per work segment (from work starting to everything finishing), including background jobs and multiple sessions. `Glass` by default.
+- **Failed**: the turn ended with an error or an interrupt. `Basso` by default.
+- **Your turn**: the agent asked a question (`ask_user_question`) or a tool call waits for approval — rings immediately. `Ping` by default. This is the only cue that can fire while the turn is still open; without it the agent would wait for you in silence.
+- Segments shorter than 20 seconds stay silent; autonomous goal/scheduled rounds stay silent (questions and approvals still ring).
+- The panel's **Sounds** master switch covers all three; three small buttons (Done / Error / Alert) audition each cue.
+- Sound files, volume, the minimum duration and whether questions ring live in `cordis.patch.yml`.
 
 ## Retry after reconnect
 
@@ -168,10 +170,12 @@ Override the row by id in the profile's `cordis.patch.yml`:
     reconcileSeconds: 60         # reconciliation interval, 0 = disabled
     maxMaintenanceMinutes: 120   # longest a maintenance bracket may stay open
     caffeinatePath: /usr/bin/caffeinate   # macOS only, advanced override
-    sound: true                  # completion sound (panel toggle)
+    sound: true                  # sounds master switch (panel toggle)
     soundOnError: true           # different sound for failures
     soundMinSeconds: 20          # stay silent below this duration, 0 = always
     soundOnlyUserTasks: true     # ignore autonomous rounds
+    soundOnQuestion: true        # ring when a question/approval waits (no separate toggle)
+    questionSound: ''            # custom "your turn" sound file (absolute path)
     soundVolume: 1               # 0-3, macOS/Linux
     successSound: ''             # custom completion file (absolute path)
     errorSound: ''               # custom failure file
@@ -203,7 +207,7 @@ Clicking the icon or the "Stay awake" label opens a panel **above the status bar
 |---|---|
 | Enabled | Turning it off releases the assertion immediately |
 | Allow display sleep | On = block system sleep only; off = keep the screen on too |
-| Completion sound | One chime when a task ends; the Test button verifies it |
+| Sounds | One cue when a task ends, fails, or needs your answer; three buttons audition each |
 | Retry after reconnect | Retry the turn that failed offline once the network is back (on by default) |
 | Hold for | 30 min / 2 h / cancel, for temporary keeps |
 | Status block | Active sources, scope, backend, hold duration, error reason |
@@ -255,8 +259,9 @@ systemd-inhibit --list
 
 ## Internationalization
 
-- The composer indicator follows the active DSH locale, with built-in Simplified Chinese and English; other locales fall back to English.
-- The plugin manager title and description are localized as well (`locale/zh.json`, `locale/en.json`).
+- The indicator and panel follow the active DSH locale with three complete dictionaries: **Simplified Chinese, Traditional Chinese and English**; other locales fall back to English.
+- DSH ships Simplified Chinese only, so the plugin registers 「繁體中文」 through `ctx.locale.addLanguage` (id `zh-Hant`, falling back to `zh`): plugin copy becomes fully Traditional while the rest of the GUI falls back to Simplified and stays readable.
+- The plugin manager title and description are localized as well (`locale/zh.json`, `locale/zh-Hant.json`, `locale/en.json`).
 - Repository documentation: [简体中文](https://gitee.com/laravel-admin/dsh-stay-awake/blob/main/README.md) / [English](https://gitee.com/laravel-admin/dsh-stay-awake/blob/main/README.en.md).
 
 ## Development

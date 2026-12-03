@@ -111,3 +111,21 @@ test('a forced play bypasses the throttle for the manual test button', () => {
   assert.equal(sound.play('success', { force: true }), true, 'force skips the throttle')
   assert.equal(calls.length, 2)
 })
+
+test('macOS question cue uses Ping so it cannot be confused with done or failed', () => {
+  const launch = buildSoundCommand({ platform: 'darwin', kind: 'question', config: { soundVolume: 1 } })
+  assert.equal(launch.command, '/usr/bin/afplay')
+  assert.deepEqual(launch.args, ['/System/Library/Sounds/Ping.aiff'])
+})
+
+test('a custom question sound overrides the default', () => {
+  const launch = buildSoundCommand({ platform: 'darwin', kind: 'question', config: { questionSound: '/tmp/ding.aiff' } })
+  assert.deepEqual(launch.args, ['/tmp/ding.aiff'])
+})
+
+test('windows and linux map the question cue', () => {
+  const win = buildSoundCommand({ platform: 'win32', kind: 'question', config: {} })
+  assert.match(win.args.at(-1), /SystemSounds\]::Question\.Play/)
+  const linux = buildSoundCommand({ platform: 'linux', kind: 'question', config: {} })
+  assert.deepEqual(linux.args.slice(0, 1), ['/usr/share/sounds/freedesktop/stereo/message.oga'])
+})

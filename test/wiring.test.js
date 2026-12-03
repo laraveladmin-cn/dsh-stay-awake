@@ -326,3 +326,27 @@ test('a segment shorter than soundMinSeconds stays silent', async () => {
   ctx.emit('agent/status', { agent: agents[0], status: 'idle' })
   assert.deepEqual(sound.calls, [])
 })
+
+test('a question or approval request rings the distinct question cue once', () => {
+  const { ctx, sound } = createRig()
+  let answered = 0
+  const next = () => {
+    answered += 1
+    return Promise.resolve('answered')
+  }
+  ctx.emit('user-questions/request', { questions: [] }, next)
+  ctx.emit('approval/request', { tool: 'bash' }, next)
+  assert.deepEqual(sound.calls, ['question', 'question'])
+  assert.equal(answered, 2, 'the waterfall must continue untouched')
+})
+
+test('the question cue follows the sound switch and never breaks the waterfall', () => {
+  const { ctx, sound } = createRig({ sound: false })
+  let answered = 0
+  const next = () => {
+    answered += 1
+  }
+  ctx.emit('user-questions/request', {}, next)
+  assert.deepEqual(sound.calls, [])
+  assert.equal(answered, 1)
+})

@@ -62,8 +62,11 @@ window.__ModuleLoader__.load({
       'panel.hold30': '30 分钟',
       'panel.hold120': '2 小时',
       'panel.holdCancel': '取消',
-      'panel.sound': '完成提示音',
+      'panel.sound': '提示音',
       'panel.testSound': '试听',
+      'panel.testSuccess': '完成',
+      'panel.testError': '失败',
+      'panel.testQuestion': '提醒',
       'panel.testPlayed': '试听已播放',
       'panel.testUnavailable': '试听失败：没有可用的播放器',
       'panel.autoResume': '断网自动重试',
@@ -117,8 +120,11 @@ window.__ModuleLoader__.load({
       'panel.hold30': '30 min',
       'panel.hold120': '2 h',
       'panel.holdCancel': 'Cancel',
-      'panel.sound': 'Completion sound',
+      'panel.sound': 'Sounds',
       'panel.testSound': 'Test',
+      'panel.testSuccess': 'Done',
+      'panel.testError': 'Error',
+      'panel.testQuestion': 'Alert',
       'panel.testPlayed': 'Test sound played',
       'panel.testUnavailable': 'Test failed: no player found',
       'panel.autoResume': 'Retry after reconnect',
@@ -135,6 +141,64 @@ window.__ModuleLoader__.load({
       'panel.advanced': 'Debounce, hold cap and other advanced options live in the profile cordis.patch.yml',
       'panel.repo': 'Open the source repository',
       'panel.npm': 'View this version on npm',
+    }
+
+    const ZHT = {
+      'brand': '守夜',
+      'state.connecting': '連線中',
+      'state.idle': '未保持',
+      'state.releasing': '釋放中',
+      'state.holding': '保持中',
+      'state.failed': '異常',
+      'state.disabled': '已關閉',
+      'state.unknown': '狀態未知',
+      'detail.backend': '後端',
+      'detail.scope': '範圍',
+      'detail.sources': '作用中來源',
+      'detail.since': '已持續',
+      'detail.error': '原因',
+      'sources.agents': '會話',
+      'sources.maintenance': '維護',
+      'sources.jobs': '背景工作',
+      'scope.system': '僅系統',
+      'scope.display': '含螢幕',
+      'unit.none': '無',
+      'hint.unreachable': '無法連線宿主狀態服務，DSH 可能正在重新啟動',
+      'error.exited': '電源斷言被意外終止，正在重試',
+      'error.backend': '無法啟動電源斷言後端',
+      'error.unsupported': '目前平台沒有可用的電源後端',
+      'error.unknown': '電源斷言發生未知錯誤',
+      'backend.caffeinate': 'macOS 系統喚醒（caffeinate）',
+      'backend.setthreadexecutionstate': 'Windows 執行狀態鎖',
+      'backend.systemd-inhibit': 'systemd 抑制鎖',
+      'panel.enabled': '總開關',
+      'panel.allowDisplaySleep': '允許螢幕休眠',
+      'panel.allowDisplaySleepHint': '開啟後只防止系統休眠，螢幕依系統設定熄滅',
+      'panel.hold': '臨時保持',
+      'panel.hold30': '30 分鐘',
+      'panel.hold120': '2 小時',
+      'panel.holdCancel': '取消',
+      'panel.sound': '提示音',
+      'panel.testSound': '試聽',
+      'panel.testSuccess': '完成',
+      'panel.testError': '失敗',
+      'panel.testQuestion': '提醒',
+      'panel.testPlayed': '試聽已播放',
+      'panel.testUnavailable': '試聽失敗：沒有可用的播放程式',
+      'panel.autoResume': '斷網自動重試',
+      'panel.autoResumeHint': '網路恢復後自動重試因斷網失敗的那一輪',
+      'panel.resumeWaiting': '等待網路恢復…',
+      'panel.resumeRetrying': '正在自動重試…',
+      'panel.resumeFailed': '自動重試未成功',
+      'panel.resumeRetried': '已自動重試（網路已恢復）',
+      'panel.holdDisabled': '總開關關閉時無法臨時保持',
+      'panel.holdLeft': '剩餘',
+      'panel.saved': '已儲存',
+      'panel.saveFailed': '儲存失敗，請重試',
+      'panel.staleHost': '宿主端未載入最新版本：請在外掛頁面停用再啟用「守夜」，或重新啟動 DSH',
+      'panel.advanced': '防抖、兜底時長等進階參數在 profile 的 cordis.patch.yml 中設定',
+      'panel.repo': '開啟程式碼倉庫',
+      'panel.npm': '在 npm 查看此版本',
     }
 
     const CSS = `
@@ -176,6 +240,11 @@ window.__ModuleLoader__.load({
 .dsa-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .dsa-button{border:0;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);border-radius:var(--dsw-radius-sm);padding:4px 10px;cursor:pointer;font:inherit;line-height:16px}
 .dsa-button:active:not(:disabled){background:var(--dsw-alias-interactive-bg-hover)}
+.dsa-choices{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-layer-2);flex:none}
+.dsa-choice{border:0;background:0 0;border-radius:calc(var(--dsw-radius-sm) - 1px);padding:2px 6px;color:var(--dsw-alias-label-secondary);font:inherit;font-size:11px;line-height:14px;cursor:pointer}
+@media (hover:hover){.dsa-choice:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}}
+.dsa-choice:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
+.dsa-choice:disabled{opacity:.5;cursor:default}
 .dsa-button:hover{background:var(--dsw-alias-interactive-bg-hover)}
 .dsa-button:disabled{opacity:.5;cursor:default}
 .dsa-button:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
@@ -529,12 +598,24 @@ window.__ModuleLoader__.load({
             'div',
             { className: 'dsa-row' },
             h('span', { className: 'dsa-grow' }, t('panel.sound')),
-            h('button', {
-              type: 'button',
-              className: 'dsa-button',
-              disabled: unreachable,
-              onClick: () => act({ action: 'test-sound' }),
-            }, t('panel.testSound')),
+            h(
+              'span',
+              {
+                className: 'dsa-choices',
+                role: 'group',
+                'aria-label': t('panel.testSound'),
+                title: t('panel.testSound'),
+              },
+              [['success', 'panel.testSuccess'], ['error', 'panel.testError'], ['question', 'panel.testQuestion']]
+                .map(([kind, key]) => h('button', {
+                  key: kind,
+                  type: 'button',
+                  className: 'dsa-choice',
+                  disabled: unreachable,
+                  title: `${t('panel.testSound')} · ${t(key)}`,
+                  onClick: () => act({ action: 'test-sound', kind }),
+                }, t(key))),
+            ),
             switchOf(soundOn, () => act({ action: 'set-sound', enabled: !soundOn }), t('panel.sound')),
           ),
           h(
@@ -621,12 +702,25 @@ window.__ModuleLoader__.load({
       apply(ctx) {
         const t = ctx.locale.bind(NS)
 
+        // DSH ships Simplified Chinese but not Traditional; a language pack may
+        // extend the catalog. Falling back to `zh` means the rest of the GUI
+        // stays readable, and only this plugin's copy switches to 繁體中文.
+        ctx.effect(() => {
+          try {
+            return ctx.locale.addLanguage({ id: 'zh-Hant', label: '繁體中文', fallback: 'zh' })
+          } catch {
+            // Already contributed (another language pack, or a reload): the
+            // dictionary registration below is what actually matters.
+            return () => {}
+          }
+        }, 'stay-awake: zh-Hant language')
+
         ctx.effect(() => {
           const disposers = []
           try {
-            disposers.push(ctx.locale.register(NS, { zh: ZH, en: EN }))
+            disposers.push(ctx.locale.register(NS, { zh: ZH, en: EN, 'zh-Hant': ZHT }))
           } catch {
-            for (const [locale, dict] of [['zh', ZH], ['en', EN]]) {
+            for (const [locale, dict] of [['zh', ZH], ['en', EN], ['zh-Hant', ZHT]]) {
               try {
                 disposers.push(ctx.locale.register(NS, locale, dict))
               } catch {

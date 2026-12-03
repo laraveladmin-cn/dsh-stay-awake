@@ -185,14 +185,20 @@
 
 - 真机 TCP 探测：`probeTcp({ host: 'api.deepseek.com', port: 443 })` 返回 `true`（19ms）；
   不存在的域名与本地关闭端口均返回 `false`，说明成功/失败两条路径都真的跑通。
-- 自动化测试 81 → **102 项全绿**，新增 16 项覆盖：失败判定状态机（成功轮、`aborted`/`blocked`/
+- 自动化测试 81 → **109 项全绿**，新增 28 项覆盖：失败判定状态机（成功轮、`aborted`/`blocked`/
   `interrupted`/`max-tokens`、非网络错误码、无人类输入）、retry 消息计入「已接纳」、每故障 3 次上限、
   用户消息重置预算、60 分钟窗口过期、拒绝后清除、`probeTcp` 三种结果、调度器（探测通过才重试、
-  探测失败不重试、拒绝态、开关关闭不探测、关闭清队列）。
+  探测失败不重试、拒绝态、开关关闭不探测、关闭清队列）、提问/审批提醒（两个 waterfall 事件各响一次且
+  `next()` 照常继续、声音开关关闭时不响）、三种试听音效（成功/失败/提醒的 `kind` 回包，未知 kind 400）、
+  macOS/Windows/Linux 三平台提醒音命令映射与自定义文件覆盖。
 - 配置校验：默认值（开、`TRANSPORT/TIMEOUT`、`api.deepseek.com:443`、15s、60min、3 次）与非法值
   钳制/回退均有测试；`state.json` 新增 `autoResume` 的读写测试。
-- 宿主协议 3：回包 `autoResume` / `resume` 字段与 `set-auto-resume` 动作有测试；客户端字典中英各 51 键、
-  键集合一致、无空值、英文无 CJK 残留；全部文件 `node --check` 通过。
+- 宿主协议 3：回包 `autoResume` / `resume` 字段与 `set-auto-resume` 动作有测试；客户端字典
+  简中/繁中/英文各 54 键、键集合一致、无空值、英文无 CJK 残留；全部文件 `node --check` 通过。
+- 提醒音依据的是宿主 Event 合同（`user-questions/request`、`approval/request` 均为 waterfall），
+  监听器旁路调用 `next()`，由接线测试证明不吞请求。
+- 繁体中文通过 `ctx.locale.addLanguage({ id: 'zh-Hant', label: '繁體中文', fallback: 'zh' })` 贡献；
+  该接口在 DSH 客户端 locale 服务合同里存在（`addLanguage`：回退目标必须已注册、链必须终结于英文）。
 
 ### 未验证（需真机与真实故障）
 
@@ -202,6 +208,8 @@
 | AC-22 网络长期不恢复 | 同上 | 断开 Wi-Fi 后观察「等待网络恢复…」 |
 | AC-24 连续 3 次失败后停止 | 需要稳定的失败环境 | 断网状态下等三次调度 |
 | `sessionController.prompt` 从插件调用 | 只在真实宿主里才有该服务；已在源码层面确认服务合同与空内容分支，但未真机调用 | 用户实测 AC-21 时一并验证 |
+| 提问/审批提醒音实际听感 | 需要宿主重启加载新代码并真实触发一次 `ask_user_question` 或审批；本进程内无法重启宿主 | 用户重启后提问一次即可确认 |
+| 繁体中文在 DSH 语言列表中出现并可选中 | `addLanguage` 注册成功后由 DSH 的「语言」设置行渲染，本会话无浏览器控制权 | 重启后在 设置 → 语言 中查看「繁體中文」 |
 
 ## 未验证（明确记录，不代替验证）
 

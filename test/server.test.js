@@ -139,6 +139,21 @@ test('test-sound plays without persisting or changing state', async () => {
   assert.equal((await response.json()).testSound, 'played')
 })
 
+test('test-sound can audition the error and question cues', async () => {
+  const { handler, played } = createHandler()
+  const error = await post(handler, { action: 'test-sound', kind: 'error' })
+  assert.equal((await error.json()).testSound, 'played')
+  const question = await post(handler, { action: 'test-sound', kind: 'question' })
+  assert.equal((await question.json()).testSound, 'played')
+  assert.deepEqual(played, ['error', 'question'])
+})
+
+test('test-sound rejects an unknown cue', async () => {
+  const { handler, played } = createHandler()
+  assert.equal((await post(handler, { action: 'test-sound', kind: 'explosion' })).status, 400)
+  assert.deepEqual(played, [])
+})
+
 test('test-sound reports when no player could be spawned', async () => {
   const played = []
   const { handler } = createHandler({ handler: { sound: { play: (kind) => { played.push(kind); return false } } } })

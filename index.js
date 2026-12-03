@@ -155,6 +155,21 @@ export function start(ctx, rawConfig, deps = {}) {
     now: clockNow,
   })
 
+  // ---- "your turn": the agent is waiting for an answer or an approval ----
+  /**
+   * These two are waterfall events, so the listener asks for a sound and then
+   * hands the request back untouched. Ringing is best effort: a missing player
+   * or a closed sound switch must never affect the question itself.
+   */
+  const ringQuestion = () => {
+    try {
+      if (!config.enabled || !config.sound || config.soundOnQuestion !== true) return
+      sound.play('question')
+    } catch (error) {
+      log.warn(`stay-awake: question sound failed: ${describe(error)}`)
+    }
+  }
+
   const sync = () => {
     const working = activity.hasWork(config)
     if (working && !wasWorking) {
@@ -231,6 +246,30 @@ export function start(ctx, rawConfig, deps = {}) {
       }
     }
   }, 'stay-awake: activity sources')
+
+  ctx.effect(() => {
+    const listen = (name) => {
+      try {
+        return ctx.on(name, (_payload, next) => {
+          ringQuestion()
+          return typeof next === 'function' ? next() : undefined
+        })
+      } catch (error) {
+        log.warn(`stay-awake: could not subscribe to ${name}: ${describe(error)}`)
+        return () => {}
+      }
+    }
+    const disposers = [listen('user-questions/request'), listen('approval/request')]
+    return () => {
+      for (const dispose of disposers) {
+        try {
+          dispose()
+        } catch {
+          // Unloading is best effort.
+        }
+      }
+    }
+  }, 'stay-awake: question sound')
 
   const jobs = ctx.get('jobs')
   if (jobs !== undefined && jobs !== null && config.includeBackgroundJobs) {

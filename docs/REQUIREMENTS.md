@@ -291,20 +291,23 @@ wanted = config.enabled && hasWork
 | FR-10.7 | **宿主端播放**（不依赖浏览器自动播放策略，DSH 窗口最小化/后台也能响）：macOS `afplay`、Windows `System.Media.SystemSounds`、Linux `paplay`（不可用时静默降级） |
 | FR-10.8 | 播放必须异步、不阻塞事件循环；子进程 `unref`，5 秒未结束则忽略；同一秒内最多播放一次 |
 | FR-10.9 | 播放失败（无播放器、无音频文件、静音）只记日志，不弹错、不影响其它功能 |
-| FR-10.10 | 支持试听：弹层「试听」调用宿主立即播放一次完成音，用于确认设备与音量 |
-| FR-10.11 | 弹层只放「完成提示音」开关；音效文件、音量、最短时长、是否只响用户任务走 `cordis.patch.yml` |
+| FR-10.10 | 支持试听：弹层提供「完成 / 失败 / 提醒」三个小按钮，分别调用宿主播放对应音效，用于确认设备与音量 |
+| FR-10.11 | 弹层只放一个「提示音」总开关（覆盖完成/失败/提醒三种）；音效文件、音量、最短时长、是否只响用户任务、是否提醒提问走 `cordis.patch.yml` |
 | FR-10.12 | `sound` 开关与 `enabled`/`scope` 一样持久化到状态文件，重启后保持 |
 
 | FR-10.13 | 插件总开关 `enabled=false` 时不响（用户明确关掉了整套防护） |
 | FR-10.14 | 「试听」不受 `sound` 开关与 `enabled` 限制，任何时候都能验证设备与音量 |
+| FR-10.15 | **需要你回答时响一声**：监听 waterfall 事件 `user-questions/request`（`ask_user_question`）与 `approval/request`（工具审批），旁路调用 `next()` 不干扰原流程，播放第三种音效（`Ping` / `SystemSounds.Question` / `message.oga`）；这是唯一在回合未结束时也会响的提示音 |
+| FR-10.16 | 提醒音受 `sound` 总开关与 `soundOnQuestion`（默认 true）控制，不受 `soundOnlyUserTasks` 影响（自主轮次提问也要人回答）；1 秒节流防连响；播放失败只记日志，绝不打断问答 |
+| FR-10.17 | 试听请求带 `kind ∈ {success, error, question}`，宿主据此播放对应音效；未知 kind 返回 400 |
 
 平台默认音效：
 
-| 平台 | 完成音 | 失败音 | 说明 |
-|---|---|---|---|
-| macOS | `/System/Library/Sounds/Glass.aiff` | `/System/Library/Sounds/Basso.aiff` | 播放器 `afplay`，支持 `-v` 音量 |
-| Windows | `SystemSounds.Asterisk` | `SystemSounds.Hand` | PowerShell 调用，无音量参数 |
-| Linux | `/usr/share/sounds/freedesktop/stereo/complete.oga` | `dialog-error.oga` | `paplay`；文件缺失则静默 |
+| 平台 | 完成音 | 失败音 | 提醒音 | 说明 |
+|---|---|---|---|---|
+| macOS | `/System/Library/Sounds/Glass.aiff` | `/System/Library/Sounds/Basso.aiff` | `/System/Library/Sounds/Ping.aiff` | 播放器 `afplay`，支持 `-v` 音量 |
+| Windows | `SystemSounds.Asterisk` | `SystemSounds.Hand` | `SystemSounds.Question` | PowerShell 调用，无音量参数 |
+| Linux | `/usr/share/sounds/freedesktop/stereo/complete.oga` | `dialog-error.oga` | `message.oga` | `paplay`；文件缺失则静默 |
 
 **边界说明**：系统静音、耳机未佩戴、音频设备切走时用户听不到，插件无法感知；DSH 跑在远程主机时声音在远端播放（本插件只作用于运行 Host 的机器）。
 
@@ -555,7 +558,7 @@ pgrep -fl "caffeinate -i -w"
 | FR-1.4 计划任务 | ❌ 未实现 | 仍为 P2 |
 | FR-11 更新与发布运维 | ✅ 流程落地 | 更新由 DSH 插件管理器负责（registry 安装可一键更新、失败回滚）；索引首选 GitHub raw，jsDelivr 发布后 purge；发布清单见 docs/RELEASING.md |
 | FR-12 断网自动重试 | ✅ 实现 | TCP 探测后调用宿主 `sessionController.prompt` 空内容 retry；失败码集合、探测目标、预算均可配置；真实合盖断网场景需用户在真机验收（见 VERIFICATION） |
-| FR-10 任务结束提示音 | ✅ 实现 | 工作段结束边沿触发、成功/失败区分、最短时长、仅用户任务、宿主端播放、弹层开关 + 试听；开关持久化 |
+| FR-10 提示音 | ✅ 实现 | 工作段结束（完成/失败）+ 需要你回答（提问/审批）三类音效、最短时长、仅用户任务、宿主端播放、弹层总开关 + 三种试听、提醒音配置；开关持久化 |
 | FR-2 释放判定 | ✅ 实现并真机验证 | 防抖释放、竞争重算、禁用立即释放 |
 | FR-3 三平台后端 | macOS ✅ 真机；Windows / Linux ✅ 实现 + 单测 | Windows/Linux 电源效果未真机验证 |
 | FR-4.2 `scope` 热切换 | ✅ 实现 | 弹层切换时先起新断言再停旧的；改 `cordis.patch.yml` 的 scope 仍需要插件重载 |
@@ -563,7 +566,7 @@ pgrep -fl "caffeinate -i -w"
 | FR-6 配置 | ✅ 除 `batteryPolicy` / `minBatteryPercent` | 两项未实现，也未暴露，避免"配置了却不生效" |
 | FR-6.2 状态文件 | ✅ 实现 | `~/.dsh/plugin-data/dsh-stay-awake/state.json`，只存弹层里的 enabled/scope/sound；原子写（tmp+rename），损坏或非法值回落默认并记 warning |
 | FR-7 可观测 | 🟡 部分 | 有内存环形日志与 `/api/stay-awake` 状态；无日志导出 |
-| FR-8 UI | ✅ 可交互指示器 + 设置弹层（中英双语） | 点击状态栏「守夜」打开 `shell.overlay` 弹层：总开关、允许屏幕休眠、完成提示音（含试听）、临时保持（30 分钟 / 2 小时 / 取消）、状态详情、源码链接；面板与指示器共享单例状态，一个页面只有一个轮询 |
+| FR-8 UI | ✅ 可交互指示器 + 设置弹层（简中/繁中/英文） | 点击状态栏「守夜」打开 `shell.overlay` 弹层：总开关、允许屏幕休眠、提示音（含完成/失败/提醒三种试听）、断网自动重试、临时保持（30 分钟 / 2 小时 / 取消）、状态详情、源码链接；面板与指示器共享单例状态，一个页面只有一个轮询 |
 | FR-9 生命周期 | ✅ 实现并真机验证 | 禁用即释放、重新启用即重取、宿主 SIGKILL 不残留 |
 
 **配置优先级**：`cordis.patch.yml` 提供默认值，弹层改过的 `enabled` / `scope` 以状态文件为准；其余参数（防抖、兜底时长、对账间隔等）只能改 patch。
