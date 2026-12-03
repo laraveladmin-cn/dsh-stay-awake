@@ -2,12 +2,12 @@
 
 **DeepSeek Harness 插件：只在「无人值守但仍需继续的工作」存在时保持机器不休眠，工作结束自动释放。**
 
-[简体中文](README.md) · [English](README.en.md) · [仓库](https://gitee.com/laravel-admin/dsh-stay-awake)
+[简体中文](https://gitee.com/laravel-admin/dsh-stay-awake/blob/main/README.md) · [English](https://gitee.com/laravel-admin/dsh-stay-awake/blob/main/README.en.md) · [仓库](https://gitee.com/laravel-admin/dsh-stay-awake)
 
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.1.0-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.1.1-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
 </p>
@@ -55,7 +55,7 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 
 **前置条件**：DSH 0.2.x（Desktop 或 `dsh web`）。插件零第三方运行时依赖，不需要 Node 工具链。
 
-已发布到 npm：[`@laraveladmin/dsh-stay-awake@0.1.0`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+已发布到 npm：[`@laraveladmin/dsh-stay-awake@0.1.1`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### 方式一：从 npm 安装（推荐）
 
@@ -178,7 +178,7 @@ systemd-inhibit --list
 
 **挡不住的**（任何用户态方案都一样）：合盖休眠、手动点「睡眠」、低电量强制睡眠、企业 MDM 策略。macOS 合盖时要继续跑，只能靠「插电 + 外接显示器」进入合盖模式。WSL 内只能约束 WSL，管不到 Windows 宿主。
 
-**验证范围**：macOS 为作者真机验收平台（逐条证据见 [验证记录](docs/VERIFICATION.md)）；Windows / Linux 提供实现与单元测试，电源效果需在对应真机用上面的命令确认。发布说明不会用「已实现」代替「已验证」。
+**验证范围**：macOS 为作者真机验收平台（逐条证据见 [验证记录](https://gitee.com/laravel-admin/dsh-stay-awake/blob/main/docs/VERIFICATION.md)）；Windows / Linux 提供实现与单元测试，电源效果需在对应真机用上面的命令确认。发布说明不会用「已实现」代替「已验证」。
 
 **本地写入**：只写一个状态文件 `~/.dsh/plugin-data/dsh-stay-awake/state.json`（弹层里的两个偏好），不碰系统电源计划、不申请提权、不联网、不读取会话内容。
 
@@ -186,7 +186,7 @@ systemd-inhibit --list
 
 - 状态栏指示器跟随 DSH 当前语言，内置简体中文与英文，其余语言回退到英文。
 - 插件管理器中的标题与说明同样提供中英文（`locale/zh.json`、`locale/en.json`）。
-- 仓库文档：[简体中文](README.md) / [English](README.en.md)。
+- 仓库文档：[简体中文](https://gitee.com/laravel-admin/dsh-stay-awake/blob/main/README.md) / [English](https://gitee.com/laravel-admin/dsh-stay-awake/blob/main/README.en.md)。
 
 ## 开发
 
@@ -223,4 +223,4 @@ npm publish                                        # package.json 已配置 publ
 
 ## 许可证
 
-本项目以 [MIT](LICENSE) 协议开源：可自由使用、修改、分发与商用，保留版权与许可声明即可。
+本项目以 [MIT](https://gitee.com/laravel-admin/dsh-stay-awake/blob/main/LICENSE) 协议开源：可自由使用、修改、分发与商用，保留版权与许可声明即可。

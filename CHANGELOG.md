@@ -1,5 +1,12 @@
 # 变更记录 · Changelog
 
+## 0.1.1 — 2026-12-03
+
+### 修复
+
+- npm 包页面上的相对链接（语言切换 `README.en.md`、`LICENSE`、`docs/VERIFICATION.md`）在 npmjs 上解析错误，
+  点击「English」会跳到不存在的 npm 路径；现全部改为 Gitee 绝对地址，中英文文档、许可证与验证记录均可直接打开。
+
 ## 0.1.0 — 2026-12-03
 
 首个版本。

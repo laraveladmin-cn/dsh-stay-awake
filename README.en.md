@@ -2,12 +2,12 @@
 
 **A DeepSeek Harness plugin that keeps the machine awake only while unattended work is still running, then releases automatically.**
 
-[简体中文](README.md) · [English](README.en.md) · [Repository](https://gitee.com/laravel-admin/dsh-stay-awake)
+[简体中文](https://gitee.com/laravel-admin/dsh-stay-awake/blob/main/README.md) · [English](https://gitee.com/laravel-admin/dsh-stay-awake/blob/main/README.en.md) · [Repository](https://gitee.com/laravel-admin/dsh-stay-awake)
 
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.1.0-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.1.1-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
 </p>
@@ -54,7 +54,7 @@ The rule is a pure function: `wanted = enabled && (agents + maintenance + jobs >
 
 **Requirements**: DSH 0.2.x (Desktop or `dsh web`). The plugin has no third-party runtime dependencies and needs no Node toolchain.
 
-Published on npm: [`@laraveladmin/dsh-stay-awake@0.1.0`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+Published on npm: [`@laraveladmin/dsh-stay-awake@0.1.1`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### Option 1 — install from npm (recommended)
 
@@ -175,7 +175,7 @@ systemd-inhibit --list
 
 **What no user-space tool can block**: lid-close sleep, manual sleep, critical-battery sleep, and MDM policies. On macOS a closed lid keeps running only through clamshell mode (power plus an external display). Inside WSL the plugin can only inhibit the distribution, not the Windows host.
 
-**Verification scope**: macOS is the author's real-hardware acceptance platform; see the [verification record](docs/VERIFICATION.md) (Chinese) for per-case evidence. Windows and Linux ship with implementations and unit tests, but their power effect must be confirmed on the corresponding machine. A release note will never present "implemented" as "verified".
+**Verification scope**: macOS is the author's real-hardware acceptance platform; see the [verification record](https://gitee.com/laravel-admin/dsh-stay-awake/blob/main/docs/VERIFICATION.md) (Chinese) for per-case evidence. Windows and Linux ship with implementations and unit tests, but their power effect must be confirmed on the corresponding machine. A release note will never present "implemented" as "verified".
 
 **Local writes**: exactly one state file, `~/.dsh/plugin-data/dsh-stay-awake/state.json` (the two panel preferences). It does not modify system power plans, request privileges, use the network, or read session content.
 
@@ -183,7 +183,7 @@ systemd-inhibit --list
 
 - The composer indicator follows the active DSH locale, with built-in Simplified Chinese and English; other locales fall back to English.
 - The plugin manager title and description are localized as well (`locale/zh.json`, `locale/en.json`).
-- Repository documentation: [简体中文](README.md) / [English](README.en.md).
+- Repository documentation: [简体中文](https://gitee.com/laravel-admin/dsh-stay-awake/blob/main/README.md) / [English](https://gitee.com/laravel-admin/dsh-stay-awake/blob/main/README.en.md).
 
 ## Development
 
@@ -220,4 +220,4 @@ npm publish                                        # package.json sets publishCo
 
 ## License
 
-Released under the [MIT](LICENSE) license: use, modify, redistribute and sell freely, as long as the copyright and permission notice are retained.
+Released under the [MIT](https://gitee.com/laravel-admin/dsh-stay-awake/blob/main/LICENSE) license: use, modify, redistribute and sell freely, as long as the copyright and permission notice are retained.
