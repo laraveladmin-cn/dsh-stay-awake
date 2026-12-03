@@ -188,7 +188,7 @@ window.__ModuleLoader__.load({
 `
 
     function createStore() {
-      let state = { open: false, status: null, failures: 0, busy: false, notice: null, localeRevision: 0 }
+      let state = { open: false, status: null, failures: 0, notice: null, localeRevision: 0 }
       const listeners = new Set()
       const store = {
         get: () => state,
@@ -399,7 +399,6 @@ window.__ModuleLoader__.load({
       const enabled = status === null ? true : status.enabled !== false
       const allowDisplaySleep = (status === null ? 'system' : status.scope) === 'system'
       const soundOn = status === null ? true : status.sound !== false
-      const busy = snapshot.busy === true
       const staleHost = status !== null && status.protocol !== 2
       const counts = status && status.counts ? status.counts : { agents: 0, maintenance: 0, jobs: 0 }
       const holdLeft = status && typeof status.manualUntil === 'number' && status.manualUntil > Date.now()
@@ -447,7 +446,7 @@ window.__ModuleLoader__.load({
         role: 'switch',
         'aria-checked': checked,
         'aria-label': label,
-        disabled: busy || unreachable || extraDisabled,
+        disabled: unreachable || extraDisabled,
         onClick,
       })
 
@@ -505,7 +504,7 @@ window.__ModuleLoader__.load({
             h('button', {
               type: 'button',
               className: 'dsa-button',
-              disabled: busy || unreachable,
+              disabled: unreachable,
               onClick: () => act({ action: 'test-sound' }),
             }, t('panel.testSound')),
             switchOf(soundOn, () => act({ action: 'set-sound', enabled: !soundOn }), t('panel.sound')),
@@ -520,19 +519,19 @@ window.__ModuleLoader__.load({
             { className: 'dsa-actions' },
             h('button', {
               type: 'button', className: 'dsa-button',
-              disabled: busy || unreachable || !enabled,
+              disabled: unreachable || !enabled,
               title: enabled ? undefined : t('panel.holdDisabled'),
               onClick: () => act({ action: 'hold', minutes: 30 }),
             }, t('panel.hold30')),
             h('button', {
               type: 'button', className: 'dsa-button',
-              disabled: busy || unreachable || !enabled,
+              disabled: unreachable || !enabled,
               title: enabled ? undefined : t('panel.holdDisabled'),
               onClick: () => act({ action: 'hold', minutes: 120 }),
             }, t('panel.hold120')),
             holdLeft === null ? null : h('button', {
               type: 'button', className: 'dsa-button',
-              disabled: busy || unreachable,
+              disabled: unreachable,
               onClick: () => act({ action: 'cancel-hold' }),
             }, t('panel.holdCancel')),
           ),
@@ -697,7 +696,6 @@ window.__ModuleLoader__.load({
         }
 
         async function act(body) {
-          store.set({ busy: true, notice: null, noticeStatus: null })
           let statusCode = 'network'
           try {
             const response = await globalThis.fetch(ROUTE, {
@@ -717,11 +715,10 @@ window.__ModuleLoader__.load({
               throw new Error(reason === 'invalid-action' ? 'stale-host' : `HTTP ${response.status}`)
             }
             const value = await response.json()
-            store.set({ status: value, failures: 0, busy: false })
+            store.set({ status: value, failures: 0 })
             flashNotice(noticeFor(body, value), null)
           } catch (error) {
             const stale = error instanceof Error && error.message === 'stale-host'
-            store.set({ busy: false })
             flashNotice(stale ? 'stale' : 'failed', statusCode)
           }
         }
