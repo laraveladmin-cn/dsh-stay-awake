@@ -62,6 +62,8 @@ window.__ModuleLoader__.load({
       'panel.holdCancel': '取消',
       'panel.sound': '完成提示音',
       'panel.testSound': '试听',
+      'panel.testPlayed': '试听已播放',
+      'panel.testUnavailable': '试听失败：当前系统没有可用的提示音播放器',
       'panel.holdDisabled': '总开关关闭时无法临时保持',
       'panel.holdLeft': '剩余',
       'panel.saved': '已保存',
@@ -109,6 +111,8 @@ window.__ModuleLoader__.load({
       'panel.holdCancel': 'Cancel',
       'panel.sound': 'Completion sound',
       'panel.testSound': 'Test',
+      'panel.testPlayed': 'Test sound played',
+      'panel.testUnavailable': 'Test sound failed: no audio player on this system',
       'panel.holdDisabled': 'Enable the plugin first to hold',
       'panel.holdLeft': 'left',
       'panel.saved': 'Saved',
@@ -255,6 +259,25 @@ window.__ModuleLoader__.load({
         return { text: t('error.unknown'), raw: status.lastError }
       }
       return null
+    }
+
+    /**
+     * One transient line under the switches. `stale` is rendered next to the
+     * status grid instead — it is about the host build, not about an action.
+     */
+    function noticeOf(t, snapshot) {
+      const notice = snapshot.notice
+      if (notice === null || notice === undefined || notice === 'stale') return null
+      if (notice === 'testPlayed') return h('div', { className: 'dsa-note' }, t('panel.testPlayed'))
+      if (notice === 'testUnavailable') return h('div', { className: 'dsa-note dsa-error' }, t('panel.testUnavailable'))
+      if (notice === 'failed') {
+        return h(
+          'div',
+          { className: 'dsa-note dsa-error' },
+          `${t('panel.saveFailed')}${snapshot.noticeStatus ? ` (${snapshot.noticeStatus})` : ''}`,
+        )
+      }
+      return h('div', { className: 'dsa-note' }, t('panel.saved'))
     }
 
     function Moon({ color }) {
@@ -472,6 +495,7 @@ window.__ModuleLoader__.load({
             }, t('panel.testSound')),
             switchOf(soundOn, () => act({ action: 'set-sound', enabled: !soundOn }), t('panel.sound')),
           ),
+          noticeOf(t, snapshot),
         ),
         h(
           'div',
@@ -498,11 +522,6 @@ window.__ModuleLoader__.load({
               onClick: () => act({ action: 'cancel-hold' }),
             }, t('panel.holdCancel')),
           ),
-          snapshot.notice === 'saved'
-            ? h('div', { className: 'dsa-note' }, t('panel.saved'))
-            : snapshot.notice === 'failed'
-              ? h('div', { className: 'dsa-note dsa-error' }, `${t('panel.saveFailed')}${snapshot.noticeStatus ? ` (${snapshot.noticeStatus})` : ''}`)
-              : null,
         ),
         h(
           'div',
@@ -627,13 +646,25 @@ window.__ModuleLoader__.load({
         let noticeTimer = null
         function flashNotice(notice, noticeStatus) {
           if (noticeTimer !== null) globalThis.clearTimeout(noticeTimer)
+          noticeTimer = null
           store.set({ notice, noticeStatus })
-          if (notice === 'saved') {
+          // `stale` and `failed` stay until the next action; everything else is
+          // an acknowledgement of a click and clears itself.
+          if (notice !== 'stale' && notice !== 'failed') {
             noticeTimer = globalThis.setTimeout(() => {
               noticeTimer = null
               store.set({ notice: null, noticeStatus: null })
             }, 2500)
           }
+        }
+
+        /**
+         * `test-sound` answers with whether a player was spawned, so the note
+         * says what happened instead of claiming a preference was saved.
+         */
+        function noticeFor(body, value) {
+          if (body?.action !== 'test-sound') return 'saved'
+          return value?.testSound === 'unavailable' ? 'testUnavailable' : 'testPlayed'
         }
 
         async function act(body) {
@@ -658,7 +689,7 @@ window.__ModuleLoader__.load({
             }
             const value = await response.json()
             store.set({ status: value, failures: 0, busy: false })
-            flashNotice('saved', null)
+            flashNotice(noticeFor(body, value), null)
           } catch (error) {
             const stale = error instanceof Error && error.message === 'stale-host'
             store.set({ busy: false })

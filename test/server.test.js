@@ -28,7 +28,7 @@ function createHandler(overrides = {}) {
   const handler = createStatusHandler({
     controller,
     activity: { counts: () => ({ agents: 0, maintenance: 0, jobs: 0 }) },
-    sound: { play: (kind) => played.push(kind) },
+    sound: { play: (kind) => { played.push(kind); return true } },
     config: { scope: 'system', releaseDelayMs: 30_000, maxHoldHours: 8, sound: true, soundMinSeconds: 20 },
     platform: 'darwin',
     version: '0.1.0',
@@ -115,4 +115,14 @@ test('test-sound plays without persisting or changing state', async () => {
   assert.equal(response.status, 200)
   assert.deepEqual(played, ['success'])
   assert.deepEqual(changes, [])
+  assert.equal((await response.json()).testSound, 'played')
+})
+
+test('test-sound reports when no player could be spawned', async () => {
+  const played = []
+  const { handler } = createHandler({ handler: { sound: { play: (kind) => { played.push(kind); return false } } } })
+  const response = await post(handler, { action: 'test-sound' })
+  assert.equal(response.status, 200)
+  assert.deepEqual(played, ['success'])
+  assert.equal((await response.json()).testSound, 'unavailable')
 })

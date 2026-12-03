@@ -91,3 +91,23 @@ test('an unsupported platform never spawns', () => {
   assert.equal(sound.play('success'), false)
   assert.equal(spawned, 0)
 })
+
+test('a forced play bypasses the throttle for the manual test button', () => {
+  let now = 0
+  const calls = []
+  const sound = createSound({
+    platform: 'darwin',
+    config: { soundVolume: 1 },
+    log,
+    now: () => now,
+    spawn: (command) => {
+      calls.push(command)
+      return { on() {}, unref() {} }
+    },
+  })
+
+  assert.equal(sound.play('success'), true)
+  assert.equal(sound.play('success'), false, 'still throttled without force')
+  assert.equal(sound.play('success', { force: true }), true, 'force skips the throttle')
+  assert.equal(calls.length, 2)
+})
