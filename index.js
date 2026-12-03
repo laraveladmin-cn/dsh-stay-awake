@@ -1,0 +1,235 @@
+/**
+ * Stay awake — a DeepSeek Harness plugin that holds a system power assertion
+ * only while unattended work is still running:
+ *
+ *   - agent turns that are actually running (`agent/status`);
+ *   - the maintenance bracket of a manual `/compact` (session events
+ *     `compaction/start` .. `compaction/end`, while `Agent.status` reports idle);
+ *   - live background jobs (`ctx.jobs`), which keep running after the agent idles.
+ *
+ * The assertion is released after a debounce window once no source remains, and
+ * every process it spawns is bound to this host process so a crash cannot pin
+ * the machine awake forever.
+ */
+
+import { readFileSync } from 'node:fs'
+
+import { createActivity } from './lib/activity.js'
+import { normalizeConfig } from './lib/config.js'
+import { createController } from './lib/controller.js'
+import { createLog } from './lib/log.js'
+import { backendName, verifyCommand } from './lib/platform.js'
+import { createPower } from './lib/power.js'
+import { createStatusHandler } from './lib/server.js'
+
+const ROUTE = '/api/stay-awake'
+
+let VERSION = '0.0.0'
+try {
+  VERSION = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version
+} catch {
+  // A packaged copy without package.json still works; the version is cosmetic.
+}
+
+export const inject = ['agents']
+
+/**
+ * @param {import('@deepseek-ai/cordis').Context} ctx
+ * @param {Record<string, unknown> | undefined} rawConfig
+ */
+export function apply(ctx, rawConfig) {
+  const { config, warnings } = normalizeConfig(rawConfig)
+  const log = createLog()
+  for (const warning of warnings) log.warn(warning)
+
+  const platform = process.platform
+  const backend = backendName(platform)
+  const supported = backend !== null
+
+  const activity = createActivity()
+  const power = createPower({ platform, config, log })
+  const controller = createController({ config, power, log, supported })
+
+  const sync = () => controller.update(activity.counts(config))
+
+  if (!supported) {
+    log.warn(`stay-awake: no power backend on "${platform}"; the plugin is a no-op here`)
+  }
+
+  ctx.effect(() => () => controller.dispose(), 'stay-awake: assertion')
+
+  ctx.effect(() => {
+    const disposers = [
+      ctx.on('agent/status', (payload) => {
+        const agent = payload?.agent
+        if (agent === undefined) return
+        activity.setAgent(agent.id, payload.status === 'running')
+        sync()
+      }),
+      ctx.on('agent/created', (payload) => {
+        const agent = payload?.agent
+        if (agent === undefined) return
+        const status = statusOf(ctx, agent)
+        if (status !== undefined) activity.setAgent(agent.id, status === 'running')
+        sync()
+      }),
+      ctx.on('agent/disposed', (payload) => {
+        const agent = payload?.agent
+        if (agent === undefined) return
+        activity.removeAgent(agent.id)
+        sync()
+      }),
+      ctx.on('session/event', (session, event) => {
+        if (config.includeMaintenance !== true) return
+        if (event?.type === 'compaction/start') {
+          activity.openMaintenance(session.id, event.data?.compactionId)
+          sync()
+        } else if (event?.type === 'compaction/end') {
+          activity.closeMaintenance(session.id, event.data?.compactionId)
+          sync()
+        }
+      }),
+    ]
+    return () => {
+      for (const dispose of disposers) {
+        try {
+          dispose()
+        } catch {
+          // Unloading is best effort.
+        }
+      }
+    }
+  }, 'stay-awake: activity sources')
+
+  const jobs = ctx.get('jobs')
+  if (jobs !== undefined && jobs !== null && config.includeBackgroundJobs) {
+    ctx.effect(() => {
+      try {
+        return jobs.events.subscribe({ owners: 'all' }, (event) => {
+          const job = event?.job
+          if (job === undefined || job === null) return
+          if (event.type === 'settled' || event.type === 'removed') activity.removeJob(job.id)
+          else activity.setJob(job.id, job.status)
+          sync()
+        })
+      } catch (error) {
+        log.warn(`stay-awake: could not subscribe to background jobs: ${describe(error)}`)
+        return () => {}
+      }
+    }, 'stay-awake: background jobs')
+  }
+
+  function reconcile() {
+    try {
+      const live = new Set()
+      for (const agent of ctx.agents.list()) {
+        if (agent === undefined || agent === null) continue
+        live.add(agent.id)
+        const status = statusOf(ctx, agent)
+        if (status !== undefined) activity.setAgent(agent.id, status === 'running')
+      }
+      for (const id of activity.agentIds()) {
+        if (!live.has(id)) activity.removeAgent(id)
+      }
+    } catch (error) {
+      log.warn(`stay-awake: agent reconcile failed: ${describe(error)}`)
+    }
+
+    if (jobs !== undefined && jobs !== null && config.includeBackgroundJobs) {
+      const seen = new Set()
+      try {
+        for (const view of jobs.list()) {
+          seen.add(view.id)
+          activity.setJob(view.id, view.status)
+        }
+        for (const id of activity.agentIds()) {
+          for (const view of jobs.list(id)) {
+            seen.add(view.id)
+            activity.setJob(view.id, view.status)
+          }
+        }
+      } catch (error) {
+        log.warn(`stay-awake: job reconcile failed: ${describe(error)}`)
+      }
+      for (const id of activity.jobIds()) {
+        if (!seen.has(id)) activity.removeJob(id)
+      }
+    }
+
+    activity.pruneMaintenance(config.maxMaintenanceMinutes)
+    sync()
+  }
+
+  if (config.reconcileSeconds > 0) {
+    ctx.effect(() => {
+      const timer = setInterval(reconcile, config.reconcileSeconds * 1000)
+      if (typeof timer.unref === 'function') timer.unref()
+      return () => clearInterval(timer)
+    }, 'stay-awake: reconcile')
+  }
+
+  ctx.inject(['connection'], (scope) => {
+    const handler = createStatusHandler({
+      controller,
+      activity,
+      config,
+      platform,
+      version: VERSION,
+      backend,
+      verify: verifyCommand(platform),
+    })
+    scope.effect(() => {
+      let dispose
+      try {
+        dispose = scope.connection.fetch.register({
+          path: ROUTE,
+          methods: ['GET', 'POST'],
+          requestBody: 'buffered',
+          fetch: handler,
+        })
+      } catch (error) {
+        log.warn(`stay-awake: could not register ${ROUTE}: ${describe(error)}`)
+        return () => {}
+      }
+      return () => {
+        try {
+          Promise.resolve(dispose()).catch(() => {})
+        } catch {
+          // Unloading is best effort.
+        }
+      }
+    }, 'stay-awake: status route')
+  })
+
+  // A plugin loaded while a turn is already running has no event to replay.
+  reconcile()
+  log.info(`stay-awake ${VERSION} active on ${platform} (${backend ?? 'no backend'})`)
+}
+
+/**
+ * Read an agent's running state without trusting one internal shape.
+ * `Agent.status` reports `idle` during maintenance; an open turn is the
+ * fallback for a future version that drops the getter.
+ */
+function statusOf(ctx, agent) {
+  try {
+    const status = agent.status
+    if (status === 'running' || status === 'idle') return status
+  } catch {
+    // Fall through to the turn-boundary probe.
+  }
+  try {
+    const session = agent.session
+    if (session === undefined || session === null) return undefined
+    const boundary = ctx.agents.turnBoundaryOf(session)
+    if (boundary?.openTurnStartSeq !== null && boundary?.openTurnStartSeq !== undefined) return 'running'
+    return 'idle'
+  } catch {
+    return undefined
+  }
+}
+
+function describe(error) {
+  if (error instanceof Error) return error.message
+  return String(error)
+}

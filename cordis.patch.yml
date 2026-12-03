@@ -1,0 +1,3 @@
+- insert:
+    - id: stay-awake
+      name: '@laraveladmin/dsh-stay-awake'
