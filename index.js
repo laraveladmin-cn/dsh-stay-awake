@@ -175,6 +175,29 @@ export function start(ctx, rawConfig, deps = {}) {
     }
   }
 
+  /**
+   * A single short cue is easy to miss when the user is away from the screen,
+   * so the alert repeats while the question or approval is still unanswered and
+   * stops the moment it is answered (the waterfall result settles).
+   * @returns {() => void} stop the repeats
+   */
+  function startQuestionReminder() {
+    ringQuestion()
+    const repeatMs = Number(config.questionRepeatSeconds) * 1_000
+    const maxMs = Number(config.questionRepeatMaxMinutes) * 60_000
+    if (!(repeatMs > 0) || !(maxMs > 0) || typeof setInterval !== 'function') return () => {}
+    const deadline = clockNow() + maxMs
+    const timer = setInterval(() => {
+      if (clockNow() >= deadline) {
+        clearInterval(timer)
+        return
+      }
+      ringQuestion()
+    }, repeatMs)
+    if (typeof timer.unref === 'function') timer.unref()
+    return () => clearInterval(timer)
+  }
+
   const sync = () => {
     const working = activity.hasWork(config)
     if (working && !wasWorking) {
@@ -259,9 +282,13 @@ export function start(ctx, rawConfig, deps = {}) {
   ctx.effect(() => {
     const listen = (name) => {
       try {
-        return ctx.on(name, (_payload, next) => {
-          ringQuestion()
-          return typeof next === 'function' ? next() : undefined
+        return ctx.on(name, async (_payload, next) => {
+          const stop = startQuestionReminder()
+          try {
+            return typeof next === 'function' ? await next() : undefined
+          } finally {
+            stop()
+          }
         })
       } catch (error) {
         log.warn(`stay-awake: could not subscribe to ${name}: ${describe(error)}`)

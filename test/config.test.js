@@ -93,6 +93,17 @@ test('auto-resume values are validated and clamped', () => {
   assert.equal(warnings.length, 7)
 })
 
+test('the question reminder repeats with sane defaults and clamps', () => {
+  const { config } = normalizeConfig(undefined)
+  assert.equal(config.soundOnQuestion, true)
+  assert.equal(config.questionRepeatSeconds, 20)
+  assert.equal(config.questionRepeatMaxMinutes, 10)
+
+  const clamped = normalizeConfig({ questionRepeatSeconds: -5, questionRepeatMaxMinutes: 999_999 }).config
+  assert.equal(clamped.questionRepeatSeconds, 0)
+  assert.equal(clamped.questionRepeatMaxMinutes, 24 * 60)
+})
+
 test('an empty failure-code list falls back to the network defaults', () => {
   const { config, warnings } = normalizeConfig({ autoResumeCodes: [] })
   assert.deepEqual(config.autoResumeCodes, ['TRANSPORT', 'TIMEOUT'])

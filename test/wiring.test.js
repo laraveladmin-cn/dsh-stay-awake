@@ -414,6 +414,23 @@ test('a question or approval request rings the distinct question cue once', () =
   assert.equal(answered, 2, 'the waterfall must continue untouched')
 })
 
+test('the question cue repeats until the question is answered', async () => {
+  const { ctx, sound } = createRig({ questionRepeatSeconds: 0.02 })
+  let release
+  const pending = new Promise((resolve) => {
+    release = resolve
+  })
+  ctx.emit('user-questions/request', {}, () => pending)
+  await new Promise((resolve) => setTimeout(resolve, 90))
+  const whilePending = sound.calls.length
+  assert.ok(whilePending >= 3, `expected repeated cues while unanswered, got ${whilePending}`)
+  release('answered')
+  await new Promise((resolve) => setTimeout(resolve, 40))
+  const afterAnswer = sound.calls.length
+  await new Promise((resolve) => setTimeout(resolve, 80))
+  assert.equal(sound.calls.length, afterAnswer, 'the reminder stops once answered')
+})
+
 test('the question cue follows the sound switch and never breaks the waterfall', () => {
   const { ctx, sound } = createRig({ sound: false })
   let answered = 0
