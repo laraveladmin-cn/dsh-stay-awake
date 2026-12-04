@@ -245,18 +245,28 @@ export function start(ctx, rawConfig, deps = {}) {
       agents = []
     }
     let pending = false
+    let warned = false
     for (const agent of agents) {
       const session = agent?.session
       if (session === undefined || session === null) continue
       try {
-        const state = await sessionController.state({ sessionId: session.id })
+        // The read cancels through this signal (`signal.throwIfAborted()` is the
+        // first statement of the Host implementation) — omitting it made every
+        // read throw, and the old catch swallowed that into "nothing pending".
+        const state = await sessionController.state({ sessionId: session.id }, AbortSignal.timeout(3_000))
         const input = Array.isArray(state?.pendingInput) ? state.pendingInput : []
         if (input.includes('question') || input.includes('approval') || input.includes('other')) {
           pending = true
           break
         }
-      } catch {
-        // A cold or disposed session answers nothing; keep looking at the rest.
+      } catch (error) {
+        // A cold or disposed session answers nothing; keep looking at the rest,
+        // but leave a trace so a systematic failure is not silent — once per
+        // poll, not once per session.
+        if (!warned) {
+          warned = true
+          log.warn(`stay-awake: pending-input read failed: ${describe(error)}`)
+        }
       }
     }
     setAttention(pending)

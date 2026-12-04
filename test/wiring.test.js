@@ -99,7 +99,8 @@ function createFakeSessionController() {
   const pending = new Map()
   return {
     pending,
-    async state({ sessionId }) {
+    async state({ sessionId }, signal) {
+      if (signal === undefined) throw new TypeError('state requires an AbortSignal')
       return {
         cursor: 0,
         active: true,

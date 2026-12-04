@@ -1,5 +1,17 @@
 # 变更记录 · Changelog
 
+## 0.3.5 — 2026-12-03
+
+### 修复
+
+- **提问/审批提醒音依然不响**：0.3.4 改用 `sessionController.state()` 轮询，但漏了它的第二个参数
+  `AbortSignal`——宿主实现第一行就是 `signal.throwIfAborted()`，所以每次读取都抛 TypeError，又被
+  `catch {}` 吞掉，结果永远是「没有待回答」。现在传入 `AbortSignal.timeout(3000)`，并对读取失败记一条
+  warning（每次轮询最多一条），不再静默失败。
+- 接线测试的 fake `state()` 现在强制要求 signal，防止同类遗漏再次悄悄回归。
+- 单测保持 **120 全绿**。
+
+
 ## 0.3.4 — 2026-12-03
 
 ### 修复

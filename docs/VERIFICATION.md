@@ -271,6 +271,17 @@
   115 → **120 全绿**。
 - 未验证：真实 UI 上「提问时能听到 Ping、回答后停止」与真实 goal 结束那一声，需要重启宿主后实测。
 
+## 0.3.5 补上 state() 必需的 AbortSignal（2026-12-03）
+
+- **现场**：0.3.4 装上后重启，提问时仍然没有声音。
+- **根因**：`dsh-api-session-controller` 的 `state(request, signal)` 最终进入 `readState(sessionId, signal)`，
+  第一行就是 `signal.throwIfAborted()`；0.3.4 的轮询只传了 `{ sessionId }`，于是每次读取都抛
+  `TypeError`，而 `catch {}` 把它当成「会话读不到」，`pending` 永远为假。
+- **改法**：每次读取传 `AbortSignal.timeout(3_000)`；失败时记一条 warning（每次轮询最多一条），
+  不再静默吞掉错误。接线测试的 fake `state()` 也改为对缺失 signal 抛错，锁死这个回归点。
+- 自动化：120 项保持全绿。
+- 未验证：真实提问时是否听到 Ping，需再次重启宿主后实测。
+
 ## 未验证（明确记录，不代替验证）
 
 | ID / 项 | 原因 | 何时可验 |
