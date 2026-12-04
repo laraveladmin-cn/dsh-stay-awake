@@ -36,7 +36,7 @@ The rule is a pure function: `wanted = enabled && (agents + maintenance + jobs >
 Three moments each get one cue, played on the machine that runs the DSH host — they reach you even when the window is minimised.
 
 - **Done**: one chime per work segment (from work starting to everything finishing), including background jobs and multiple sessions. `Glass` by default.
-- **Failed**: the turn ended with an error or an interrupt. `Basso` by default.
+- **Failed**: only when the turn **really errored** (`error`). A stop you pressed, a rejected approval, a subagent wound down by its parent, `max-tokens` or `forked` do not count; when a work segment contains several turns, the **last ordinary-session turn** decides, so a retried success no longer rings the failure cue.
 - **Your turn**: the agent asked a question (`ask_user_question`) or a tool call waits for approval — rings immediately. `Ping` by default. This is the only cue that can fire while the turn is still open; without it the agent would wait for you in silence.
 - Segments shorter than 20 seconds stay silent; autonomous goal/scheduled rounds stay silent (questions and approvals still ring).
 - The panel's **Sounds** master switch covers all three; three small buttons (Done / Error / Alert) audition each cue.

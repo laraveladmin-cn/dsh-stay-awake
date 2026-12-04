@@ -100,7 +100,12 @@ export function start(ctx, rawConfig, deps = {}) {
   let workStartedAt = 0
   let pendingUserSound = false
   let lastOutcome = 'ok'
-  const SOUND_ERROR_KINDS = new Set(['error', 'aborted', 'interrupted', 'blocked'])
+  // Only a real failure is a failure for the person listening. DSH's own chat
+  // view shows no failure row for `aborted` (user stop, parent cleanup),
+  // `blocked` (a guard rejected a step), `max-tokens` or `forked`; those are
+  // routine endings, and treating them as errors made successful work ring the
+  // failure cue.
+  const SOUND_ERROR_KINDS = new Set(['error'])
 
   function maybeRing(durationMs) {
     try {
@@ -213,17 +218,21 @@ export function start(ctx, rawConfig, deps = {}) {
         sync()
       }),
       ctx.on('session/event', (session, event) => {
-        // Subagent sessions are not resumed automatically: their parent owns
-        // the failure and retrying a child out of band would fork the work.
-        if (session?.header?.parentSession === undefined && session?.header?.origin !== 'subagent') {
-          resumeTracker.observe(session.id, event)
-        }
+        // Subagent sessions are not resumed automatically (their parent owns
+        // the work) and are not part of the sound decision: their turns are
+        // routinely closed by the parent, which used to look like a failure.
+        const ordinary = session?.header?.parentSession === undefined && session?.header?.origin !== 'subagent'
+        if (ordinary) resumeTracker.observe(session.id, event)
         if (event?.type === 'user/message') {
-          pendingUserSound = true
+          // A subagent's internal prompt is not a task the user started, so it
+          // must not make a background completion audible.
+          if (ordinary) pendingUserSound = true
           return
         }
         if (event?.type === 'turn/end') {
-          if (SOUND_ERROR_KINDS.has(event.data?.reason?.kind)) lastOutcome = 'error'
+          // The *last* ordinary turn decides the cue: a failure the user then
+          // retried into a success must not keep the failure sound.
+          if (ordinary) lastOutcome = SOUND_ERROR_KINDS.has(event.data?.reason?.kind) ? 'error' : 'ok'
           return
         }
         if (config.includeMaintenance !== true) return

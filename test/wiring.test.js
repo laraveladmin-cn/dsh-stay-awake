@@ -304,6 +304,80 @@ test('a failed turn rings the error sound', () => {
   assert.deepEqual(sound.calls, ['error'])
 })
 
+test('a subagent failure never turns a successful parent into a failure cue', () => {
+  const { agents, ctx, sound } = createRig()
+  const main = { id: 's1' }
+  const child = { id: 's2', header: { parentSession: 's1' } }
+  ctx.emit('session/event', main, { type: 'user/message', data: {} })
+  agents[0].status = 'running'
+  ctx.emit('agent/status', { agent: agents[0], status: 'running' })
+  // The parent finished its turn and drained its child: a routine child abort.
+  ctx.emit('session/event', child, { type: 'user/message', data: {} })
+  ctx.emit('session/event', child, { type: 'turn/end', data: { turn: 1, reason: { kind: 'aborted', reason: { kind: 'parent' } } } })
+  ctx.emit('session/event', main, { type: 'turn/end', data: { turn: 1, reason: { kind: 'completed' } } })
+  agents[0].status = 'idle'
+  ctx.emit('agent/status', { agent: agents[0], status: 'idle' })
+  assert.deepEqual(sound.calls, ['success'])
+})
+
+test('internal endings without a failure row do not ring the failure cue', () => {
+  for (const reason of [
+    { kind: 'blocked' },
+    { kind: 'aborted', reason: { kind: 'user' } },
+    { kind: 'interrupted' },
+    { kind: 'max-tokens' },
+    { kind: 'forked' },
+  ]) {
+    const { agents, ctx, sound } = createRig()
+    const session = { id: 's1' }
+    ctx.emit('session/event', session, { type: 'user/message', data: {} })
+    agents[0].status = 'running'
+    ctx.emit('agent/status', { agent: agents[0], status: 'running' })
+    ctx.emit('session/event', session, { type: 'turn/end', data: { turn: 1, reason } })
+    agents[0].status = 'idle'
+    ctx.emit('agent/status', { agent: agents[0], status: 'idle' })
+    assert.deepEqual(sound.calls, ['success'], JSON.stringify(reason))
+  }
+})
+
+test('the last ordinary turn decides the cue', () => {
+  {
+    const { agents, ctx, sound } = createRig()
+    const session = { id: 's1' }
+    ctx.emit('session/event', session, { type: 'user/message', data: {} })
+    agents[0].status = 'running'
+    ctx.emit('agent/status', { agent: agents[0], status: 'running' })
+    ctx.emit('session/event', session, { type: 'turn/end', data: { turn: 1, reason: { kind: 'error', error: { code: 'TRANSPORT' } } } })
+    ctx.emit('session/event', session, { type: 'turn/end', data: { turn: 2, reason: { kind: 'completed' } } })
+    agents[0].status = 'idle'
+    ctx.emit('agent/status', { agent: agents[0], status: 'idle' })
+    assert.deepEqual(sound.calls, ['success'], 'a retried success replaces the earlier failure')
+  }
+  {
+    const { agents, ctx, sound } = createRig()
+    const session = { id: 's1' }
+    ctx.emit('session/event', session, { type: 'user/message', data: {} })
+    agents[0].status = 'running'
+    ctx.emit('agent/status', { agent: agents[0], status: 'running' })
+    ctx.emit('session/event', session, { type: 'turn/end', data: { turn: 1, reason: { kind: 'completed' } } })
+    ctx.emit('session/event', session, { type: 'turn/end', data: { turn: 2, reason: { kind: 'error', error: {} } } })
+    agents[0].status = 'idle'
+    ctx.emit('agent/status', { agent: agents[0], status: 'idle' })
+    assert.deepEqual(sound.calls, ['error'], 'a failure after the last success is the cue')
+  }
+})
+
+test('a subagent prompt is not a user task', () => {
+  const { agents, ctx, sound } = createRig()
+  const child = { id: 's2', header: { parentSession: 's1' } }
+  ctx.emit('session/event', child, { type: 'user/message', data: {} })
+  agents[0].status = 'running'
+  ctx.emit('agent/status', { agent: agents[0], status: 'running' })
+  agents[0].status = 'idle'
+  ctx.emit('agent/status', { agent: agents[0], status: 'idle' })
+  assert.deepEqual(sound.calls, [], 'soundOnlyUserTasks ignores subagent prompts')
+})
+
 test('a disabled sound switch stays silent', () => {
   const { agents, ctx, sound } = createRig({ sound: false })
   const session = { id: 's1' }
