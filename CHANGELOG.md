@@ -1,5 +1,22 @@
 # 变更记录 · Changelog
 
+## 0.3.4 — 2026-12-03
+
+### 修复
+
+- **提问/审批提醒音根本没响**：根因是 waterfall 监听顺序。Web 桥（`dsh-api-remotes`）在本插件之前注册，
+  而它的监听器回答了问题后**不会调用 `next()`**，所以注册在其后的监听器永远不执行。改用宿主
+  `sessionController.state().pendingInput`（含 `question` / `approval` / `other`）每 1.5 秒轮询一次——
+  本地读取、不联网、与监听顺序无关；状态清空后立即停止重复提醒。
+- **手动停止不再响完成音**：`aborted`（用户按停止/父级取消）、`blocked`、`interrupted`、`max-tokens`、
+  `forked` 一律静音；只有 `completed` 响完成音、`error` 响失败音。你在键盘前按的停止不需要"过来看看"。
+- **目标（goal）不再逐阶段响**：goal 处于 armed 状态时阶段完成静音；activation 解除后的整段结束才响一次
+  （响哪一声取决于最后那个回合是完成还是出错）。中途的提问/审批提醒不受影响。
+- 新增配置 `questionPollMs`（默认 1500，最小 200）。
+- 测试 115 → **120 全绿**（轮询检测 question/approval、子代理会话提问、重复与停止、手动停止静音、
+  goal 阶段静音与结束响一次、goal 中途提问照响）。
+
+
 ## 0.3.3 — 2026-12-03
 
 ### 改进

@@ -36,8 +36,10 @@ The rule is a pure function: `wanted = enabled && (agents + maintenance + jobs >
 Three moments each get one cue, played on the machine that runs the DSH host — they reach you even when the window is minimised.
 
 - **Done**: one chime per work segment (from work starting to everything finishing), including background jobs and multiple sessions. `Glass` by default.
+- **You pressed stop**: silent. You are at the keyboard, and a "done" chime would be a lie.
+- **Goals / autonomous work**: stage completions stay silent; the whole goal rings once when it disarms; a question or approval in the middle still rings.
 - **Failed**: only when the turn **really errored** (`error`). A stop you pressed, a rejected approval, a subagent wound down by its parent, `max-tokens` or `forked` do not count; when a work segment contains several turns, the **last ordinary-session turn** decides, so a retried success no longer rings the failure cue.
-- **Your turn**: the agent asked a question (`ask_user_question`) or a tool call waits for approval — rings immediately, `Ping` by default. This is the only cue that can fire while the turn is still open; without it the agent would wait for you in silence. One short cue is easy to miss, so it **repeats every 20 seconds until you answer** (capped at 10 minutes) and stops the moment the question is answered.
+- **Your turn**: the agent asked a question (`ask_user_question`) or a tool call waits for approval — rings immediately, `Ping` by default. This is the only cue that can fire while the turn is still open; without it the agent would wait for you in silence. It is detected by reading the Host's `sessionState.pendingInput` every 1.5 seconds (local, no network). One short cue is easy to miss, so it **repeats every 20 seconds until you answer** (capped at 10 minutes) and stops the moment the question is answered.
 - Segments shorter than 20 seconds stay silent; autonomous goal/scheduled rounds stay silent (questions and approvals still ring).
 - The panel's **Sounds** master switch covers all three; three small buttons (Done / Error / Alert) audition each cue.
 - Sound files, volume, the minimum duration and whether questions ring live in `cordis.patch.yml`.
@@ -178,6 +180,7 @@ Override the row by id in the profile's `cordis.patch.yml`:
     questionSound: ''            # custom "your turn" sound file (absolute path)
     questionRepeatSeconds: 20    # repeat the cue while unanswered, 0 = once
     questionRepeatMaxMinutes: 10 # longest repeat window
+    questionPollMs: 1500         # how often pending human input is checked
     soundVolume: 1               # 0-3, macOS/Linux
     successSound: ''             # custom completion file (absolute path)
     errorSound: ''               # custom failure file

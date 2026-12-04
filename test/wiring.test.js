@@ -95,7 +95,23 @@ function createFakeJobs() {
   }
 }
 
-function createFakeContext({ agents, jobs }) {
+function createFakeSessionController() {
+  const pending = new Map()
+  return {
+    pending,
+    async state({ sessionId }) {
+      return {
+        cursor: 0,
+        active: true,
+        running: true,
+        queue: null,
+        pendingInput: pending.get(sessionId) ?? [],
+      }
+    },
+  }
+}
+
+function createFakeContext({ agents, jobs, sessionController }) {
   const handlers = new Map()
   const disposers = []
   return {
@@ -110,7 +126,9 @@ function createFakeContext({ agents, jobs }) {
       return dispose
     },
     get(name) {
-      return name === 'jobs' ? jobs : undefined
+      if (name === 'jobs') return jobs
+      if (name === 'sessionController') return sessionController
+      return undefined
     },
     inject() {},
     agents: {
@@ -138,9 +156,10 @@ function createRig(overrides = {}) {
   const clock = createClock()
   const power = createFakePower()
   const jobs = createFakeJobs()
+  const sessionController = createFakeSessionController()
   const sound = { calls: [], play(kind) { sound.calls.push(kind); return true } }
-  const agents = [{ id: 's1', status: 'idle' }]
-  const ctx = createFakeContext({ agents, jobs })
+  const agents = [{ id: 's1', status: 'idle', session: { id: 's1' } }]
+  const ctx = createFakeContext({ agents, jobs, sessionController })
   start(
     ctx,
     {
@@ -149,11 +168,12 @@ function createRig(overrides = {}) {
       includeBackgroundJobs: true,
       includeMaintenance: true,
       soundMinSeconds: 0,
+      questionPollMs: 250,
       ...overrides,
     },
     { power, sound, statePath: false, now: clock.now, setTimer: clock.setTimeout, clearTimer: clock.clearTimeout },
   )
-  return { clock, power, jobs, agents, ctx, sound }
+  return { clock, power, jobs, agents, ctx, sound, sessionController }
 }
 
 test('a running agent acquires one assertion', () => {
@@ -320,7 +340,7 @@ test('a subagent failure never turns a successful parent into a failure cue', ()
   assert.deepEqual(sound.calls, ['success'])
 })
 
-test('internal endings without a failure row do not ring the failure cue', () => {
+test('internal endings without a failure row stay silent', () => {
   for (const reason of [
     { kind: 'blocked' },
     { kind: 'aborted', reason: { kind: 'user' } },
@@ -336,7 +356,7 @@ test('internal endings without a failure row do not ring the failure cue', () =>
     ctx.emit('session/event', session, { type: 'turn/end', data: { turn: 1, reason } })
     agents[0].status = 'idle'
     ctx.emit('agent/status', { agent: agents[0], status: 'idle' })
-    assert.deepEqual(sound.calls, ['success'], JSON.stringify(reason))
+    assert.deepEqual(sound.calls, [], JSON.stringify(reason))
   }
 })
 
@@ -401,43 +421,95 @@ test('a segment shorter than soundMinSeconds stays silent', async () => {
   assert.deepEqual(sound.calls, [])
 })
 
-test('a question or approval request rings the distinct question cue once', () => {
-  const { ctx, sound } = createRig()
-  let answered = 0
-  const next = () => {
-    answered += 1
-    return Promise.resolve('answered')
-  }
-  ctx.emit('user-questions/request', { questions: [] }, next)
-  ctx.emit('approval/request', { tool: 'bash' }, next)
-  assert.deepEqual(sound.calls, ['question', 'question'])
-  assert.equal(answered, 2, 'the waterfall must continue untouched')
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+test('a pending question or approval rings the distinct question cue once', async () => {
+  const { sound, sessionController } = createRig()
+  sessionController.pending.set('s1', ['question'])
+  await wait(350)
+  assert.deepEqual(sound.calls, ['question'])
+
+  sessionController.pending.delete('s1')
+  await wait(350)
+  sessionController.pending.set('s1', ['approval'])
+  await wait(350)
+  assert.deepEqual(sound.calls, ['question', 'question'], 'the approval waits too')
 })
 
-test('the question cue repeats until the question is answered', async () => {
-  const { ctx, sound } = createRig({ questionRepeatSeconds: 0.02 })
-  let release
-  const pending = new Promise((resolve) => {
-    release = resolve
-  })
-  ctx.emit('user-questions/request', {}, () => pending)
-  await new Promise((resolve) => setTimeout(resolve, 90))
+test('a pending input in a subagent session rings as well', async () => {
+  const { agents, sound, sessionController, ctx } = createRig()
+  agents.push({ id: 's2', status: 'idle', session: { id: 's2' }, header: { parentSession: 's1' } })
+  sessionController.pending.set('s2', ['question'])
+  await wait(350)
+  assert.deepEqual(sound.calls, ['question'])
+  assert.ok(ctx)
+})
+
+test('the question cue repeats while input is still pending and stops when it clears', async () => {
+  const { sound, sessionController } = createRig({ questionRepeatSeconds: 0.02 })
+  sessionController.pending.set('s1', ['question'])
+  await wait(420)
   const whilePending = sound.calls.length
-  assert.ok(whilePending >= 3, `expected repeated cues while unanswered, got ${whilePending}`)
-  release('answered')
-  await new Promise((resolve) => setTimeout(resolve, 40))
-  const afterAnswer = sound.calls.length
-  await new Promise((resolve) => setTimeout(resolve, 80))
-  assert.equal(sound.calls.length, afterAnswer, 'the reminder stops once answered')
+  assert.ok(whilePending >= 3, `expected repeated cues while pending, got ${whilePending}`)
+  sessionController.pending.delete('s1')
+  await wait(320)
+  const afterClear = sound.calls.length
+  await wait(320)
+  assert.equal(sound.calls.length, afterClear, 'the reminder stops once the state clears')
 })
 
-test('the question cue follows the sound switch and never breaks the waterfall', () => {
-  const { ctx, sound } = createRig({ sound: false })
-  let answered = 0
-  const next = () => {
-    answered += 1
-  }
-  ctx.emit('user-questions/request', {}, next)
-  assert.deepEqual(sound.calls, [])
-  assert.equal(answered, 1)
+test('a goal keeps its stage completions silent', () => {
+  const { agents, ctx, sound } = createRig()
+  const session = { id: 's1' }
+  ctx.emit('goal/activation-changed', { sessionId: 's1', goal: { id: 'g1', revision: 1, activation: 'armed' } })
+  ctx.emit('session/event', session, { type: 'user/message', data: {} })
+  agents[0].status = 'running'
+  ctx.emit('agent/status', { agent: agents[0], status: 'running' })
+  ctx.emit('session/event', session, { type: 'turn/end', data: { turn: 1, reason: { kind: 'completed' } } })
+  agents[0].status = 'idle'
+  ctx.emit('agent/status', { agent: agents[0], status: 'idle' })
+  assert.deepEqual(sound.calls, [], 'an armed goal is not a finished task')
 })
+
+test('a disarmed goal rings once when its work ends', () => {
+  const { agents, ctx, sound } = createRig()
+  const session = { id: 's1' }
+  ctx.emit('goal/activation-changed', { sessionId: 's1', goal: { id: 'g1', revision: 1, activation: 'armed' } })
+  agents[0].status = 'running'
+  ctx.emit('agent/status', { agent: agents[0], status: 'running' })
+  ctx.emit('goal/activation-changed', { sessionId: 's1' })
+  ctx.emit('session/event', session, { type: 'turn/end', data: { turn: 1, reason: { kind: 'completed' } } })
+  agents[0].status = 'idle'
+  ctx.emit('agent/status', { agent: agents[0], status: 'idle' })
+  assert.deepEqual(sound.calls, ['success'], 'goal finished is heard exactly once')
+})
+
+test('a question raised mid-goal still rings', async () => {
+  const { ctx, sound, sessionController } = createRig()
+  ctx.emit('goal/activation-changed', { sessionId: 's1', goal: { id: 'g1', revision: 1, activation: 'armed' } })
+  sessionController.pending.set('s1', ['question'])
+  await wait(350)
+  assert.deepEqual(sound.calls, ['question'])
+})
+
+test('a manually stopped turn ends the segment silently', () => {
+  const { agents, ctx, sound } = createRig()
+  const session = { id: 's1' }
+  ctx.emit('session/event', session, { type: 'user/message', data: {} })
+  agents[0].status = 'running'
+  ctx.emit('agent/status', { agent: agents[0], status: 'running' })
+  ctx.emit('session/event', session, { type: 'turn/end', data: { turn: 1, reason: { kind: 'aborted', reason: { kind: 'user' } } } })
+  agents[0].status = 'idle'
+  ctx.emit('agent/status', { agent: agents[0], status: 'idle' })
+  assert.deepEqual(sound.calls, [], 'you stopped it, so nothing to announce')
+})
+
+test('the question cue follows the sound switch', async () => {
+  const { sound, sessionController } = createRig({ sound: false })
+  sessionController.pending.set('s1', ['question'])
+  await wait(350)
+  assert.deepEqual(sound.calls, [])
+})
+

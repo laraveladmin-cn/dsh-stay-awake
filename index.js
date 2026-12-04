@@ -99,20 +99,33 @@ export function start(ctx, rawConfig, deps = {}) {
   let wasWorking = false
   let workStartedAt = 0
   let pendingUserSound = false
-  let lastOutcome = 'ok'
-  // Only a real failure is a failure for the person listening. DSH's own chat
-  // view shows no failure row for `aborted` (user stop, parent cleanup),
-  // `blocked` (a guard rejected a step), `max-tokens` or `forked`; those are
-  // routine endings, and treating them as errors made successful work ring the
-  // failure cue.
-  const SOUND_ERROR_KINDS = new Set(['error'])
+  /**
+   * How this segment ended: `done` rings the completion cue, `error` the failure
+   * cue, and `silent` rings nothing. A stop you pressed, a blocked guard, a
+   * `max-tokens` or `forked` ending are neither success nor failure, so they
+   * must not claim "done" — DSH's own chat view shows no failure row for them
+   * either.
+   */
+  let lastEnding = 'done'
+  /** Session that produced `lastEnding`; a goal there silences its stage edges. */
+  let lastEndingSession = null
+  /** Sessions whose goal is armed (the autonomous loop keeps running turns). */
+  const goalSessions = new Set()
+  /** A goal disarmed during this segment: its completion rings once at the end. */
+  let goalJustFinished = false
 
   function maybeRing(durationMs) {
     try {
       if (!config.enabled || !config.sound) return
-      if (config.soundOnlyUserTasks && !pendingUserSound) return
+      if (lastEnding === 'silent') return
+      // A goal continues turn after turn; its stage edges stay silent and only
+      // the segment after the disarm rings, so "goal finished" is heard once.
+      const goalRunning = lastEndingSession !== null && goalSessions.has(lastEndingSession)
+      if (goalRunning && !goalJustFinished) return
+      const goalEnded = goalJustFinished
+      if (!goalEnded && config.soundOnlyUserTasks && !pendingUserSound) return
       if (config.soundMinSeconds > 0 && durationMs < config.soundMinSeconds * 1000) return
-      const kind = config.soundOnError && lastOutcome === 'error' ? 'error' : 'success'
+      const kind = config.soundOnError && lastEnding === 'error' ? 'error' : 'success'
       sound.play(kind)
     } catch (error) {
       log.warn(`stay-awake: notification sound failed: ${describe(error)}`)
@@ -162,9 +175,12 @@ export function start(ctx, rawConfig, deps = {}) {
 
   // ---- "your turn": the agent is waiting for an answer or an approval ----
   /**
-   * These two are waterfall events, so the listener asks for a sound and then
-   * hands the request back untouched. Ringing is best effort: a missing player
-   * or a closed sound switch must never affect the question itself.
+   * Why this polls instead of listening to the waterfall events: the web
+   * bridge that answers `user-questions/request` / `approval/request` is
+   * registered before this plugin, and a waterfall listener that answers does
+   * not call `next()`, so a later listener never runs. The Host's passive
+   * `sessionState.pendingInput` carries exactly the same fact and does not
+   * depend on listener order.
    */
   const ringQuestion = () => {
     try {
@@ -175,39 +191,121 @@ export function start(ctx, rawConfig, deps = {}) {
     }
   }
 
+  let attentionTimer = null
+  let attentionSince = 0
+  let attentionActive = false
+
+  function stopAttentionRepeats() {
+    if (attentionTimer !== null && typeof clearInterval === 'function') clearInterval(attentionTimer)
+    attentionTimer = null
+  }
+
   /**
-   * A single short cue is easy to miss when the user is away from the screen,
-   * so the alert repeats while the question or approval is still unanswered and
-   * stops the moment it is answered (the waterfall result settles).
-   * @returns {() => void} stop the repeats
+   * A single short cue is easy to miss while the user is away, so the alert
+   * repeats while anything still waits for a human and stops the moment the
+   * state clears.
+   * @param {boolean} active
    */
-  function startQuestionReminder() {
+  function setAttention(active) {
+    if (active === attentionActive) return
+    attentionActive = active
+    if (!active) {
+      attentionSince = 0
+      stopAttentionRepeats()
+      return
+    }
+    attentionSince = clockNow()
     ringQuestion()
     const repeatMs = Number(config.questionRepeatSeconds) * 1_000
     const maxMs = Number(config.questionRepeatMaxMinutes) * 60_000
-    if (!(repeatMs > 0) || !(maxMs > 0) || typeof setInterval !== 'function') return () => {}
-    const deadline = clockNow() + maxMs
-    const timer = setInterval(() => {
-      if (clockNow() >= deadline) {
-        clearInterval(timer)
+    if (!(repeatMs > 0) || !(maxMs > 0) || typeof setInterval !== 'function') return
+    stopAttentionRepeats()
+    attentionTimer = setInterval(() => {
+      if (clockNow() - attentionSince >= maxMs) {
+        stopAttentionRepeats()
         return
       }
       ringQuestion()
     }, repeatMs)
-    if (typeof timer.unref === 'function') timer.unref()
-    return () => clearInterval(timer)
+    if (typeof attentionTimer.unref === 'function') attentionTimer.unref()
   }
+
+  async function pollHumanInput() {
+    if (!config.enabled || !config.sound || config.soundOnQuestion !== true) {
+      setAttention(false)
+      return
+    }
+    const sessionController = ctx.get('sessionController')
+    if (sessionController === undefined || sessionController === null
+      || typeof sessionController.state !== 'function') return
+    let agents = []
+    try {
+      agents = ctx.agents.list()
+    } catch {
+      agents = []
+    }
+    let pending = false
+    for (const agent of agents) {
+      const session = agent?.session
+      if (session === undefined || session === null) continue
+      try {
+        const state = await sessionController.state({ sessionId: session.id })
+        const input = Array.isArray(state?.pendingInput) ? state.pendingInput : []
+        if (input.includes('question') || input.includes('approval') || input.includes('other')) {
+          pending = true
+          break
+        }
+      } catch {
+        // A cold or disposed session answers nothing; keep looking at the rest.
+      }
+    }
+    setAttention(pending)
+  }
+
+  ctx.effect(() => {
+    const timer = setInterval(() => {
+      Promise.resolve(pollHumanInput()).catch(() => {})
+    }, Number(config.questionPollMs) || 1_500)
+    if (typeof timer.unref === 'function') timer.unref()
+    return () => {
+      clearInterval(timer)
+      setAttention(false)
+    }
+  }, 'stay-awake: human attention')
+
+  // A goal keeps the turn loop going; its disarm is the moment the whole
+  // autonomous run is over, so that segment may ring even without a user prompt.
+  ctx.effect(() => {
+    try {
+      return ctx.on('goal/activation-changed', (payload) => {
+        const sessionId = payload?.sessionId
+        if (typeof sessionId !== 'string') return
+        if (payload?.goal?.activation === 'armed') {
+          goalSessions.add(sessionId)
+          return
+        }
+        if (goalSessions.delete(sessionId)) goalJustFinished = true
+      })
+    } catch (error) {
+      log.warn(`stay-awake: could not subscribe to goal/activation-changed: ${describe(error)}`)
+      return () => {}
+    }
+  }, 'stay-awake: goal activation')
 
   const sync = () => {
     const working = activity.hasWork(config)
     if (working && !wasWorking) {
       workStartedAt = clockNow()
-      lastOutcome = 'ok'
+      lastEnding = 'done'
+      lastEndingSession = null
+      goalJustFinished = false
     }
     if (!working && wasWorking) {
       maybeRing(clockNow() - workStartedAt)
       pendingUserSound = false
-      lastOutcome = 'ok'
+      lastEnding = 'done'
+      lastEndingSession = null
+      goalJustFinished = false
     }
     wasWorking = working
     controller.update(activity.counts(config))
@@ -255,7 +353,11 @@ export function start(ctx, rawConfig, deps = {}) {
         if (event?.type === 'turn/end') {
           // The *last* ordinary turn decides the cue: a failure the user then
           // retried into a success must not keep the failure sound.
-          if (ordinary) lastOutcome = SOUND_ERROR_KINDS.has(event.data?.reason?.kind) ? 'error' : 'ok'
+          if (ordinary) {
+            const kind = event.data?.reason?.kind
+            lastEnding = kind === 'error' ? 'error' : kind === 'completed' ? 'done' : 'silent'
+            lastEndingSession = session?.id ?? null
+          }
           return
         }
         if (config.includeMaintenance !== true) return
@@ -278,34 +380,6 @@ export function start(ctx, rawConfig, deps = {}) {
       }
     }
   }, 'stay-awake: activity sources')
-
-  ctx.effect(() => {
-    const listen = (name) => {
-      try {
-        return ctx.on(name, async (_payload, next) => {
-          const stop = startQuestionReminder()
-          try {
-            return typeof next === 'function' ? await next() : undefined
-          } finally {
-            stop()
-          }
-        })
-      } catch (error) {
-        log.warn(`stay-awake: could not subscribe to ${name}: ${describe(error)}`)
-        return () => {}
-      }
-    }
-    const disposers = [listen('user-questions/request'), listen('approval/request')]
-    return () => {
-      for (const dispose of disposers) {
-        try {
-          dispose()
-        } catch {
-          // Unloading is best effort.
-        }
-      }
-    }
-  }, 'stay-awake: question sound')
 
   const jobs = ctx.get('jobs')
   if (jobs !== undefined && jobs !== null && config.includeBackgroundJobs) {

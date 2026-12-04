@@ -253,6 +253,24 @@
 - 关于「重启后试听点两次才出声」：定位为宿主重启后路由注册完成前的初始化窗口（首次点击落空），
   不是试听逻辑需要两次；`test-sound` 始终以 `force: true` 绕过节流。
 
+## 0.3.4 提醒音改用状态轮询、停止静音、目标只响结束（2026-12-03）
+
+- **现场**：用户报告「有问题要回答时根本没有声音」。排查结论（读源码）：
+  - `dsh-api-remotes` 用 `ctx.on` 注册 `user-questions/request` / `approval/request` 的 forwarder，它在
+    `dsh.profile.bundles` 里排在 bundle 顺序的前面（base → web-app → 本插件），因此先于本插件注册；
+  - waterfall 的语义是监听器调用 `next()` 才继续下一位，而 Web 桥把问题转发给浏览器并**直接返回答案**，
+    不再调用 `next()` → 注册在其后的本插件监听器**永远不会执行**。这解释了「试听有声音、提问没声音」。
+- **改法**：轮询宿主 `sessionController.state({ sessionId }).pendingInput`，它由宿主自己根据
+  `approval/request` / `user-questions/request` 维护（`dsh-api-session-controller/src/state/controller.ts`），
+  与监听顺序无关；默认 1.5 秒一次、只读本地状态。检测到 `question|approval|other` → 响一次并每 20 秒重复，
+  状态清空立即停止。
+- **手动停止**：`aborted` / `blocked` / `interrupted` / `max-tokens` / `forked` 归为 `silent`，不再响完成音。
+- **目标（goal）**：监听 `goal/activation-changed`；armed 期间阶段完成静音，解除后的整段结束响一次
+  （成功/失败取决于最后回合），中途提问照响（不受 goal 静音影响，也不受 `soundOnlyUserTasks` 限制）。
+- 自动化：接线测试新增 5 项（轮询 question/approval、子代理会话、重复与停止、手动停止、goal 三态），
+  115 → **120 全绿**。
+- 未验证：真实 UI 上「提问时能听到 Ping、回答后停止」与真实 goal 结束那一声，需要重启宿主后实测。
+
 ## 未验证（明确记录，不代替验证）
 
 | ID / 项 | 原因 | 何时可验 |
