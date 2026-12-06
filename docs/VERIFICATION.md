@@ -388,6 +388,16 @@
 - 核对：把旧 chevron、新箭头、带底 24px 三种方案用 `qlmanage` 并排渲染，选择完整箭头 + 宿主 ghost 悬停底。
 - 未验证：弹层内的真实观感需刷新页面确认（纯客户端改动）。
 
+## 0.6.4 去掉图标按钮的原生边框（2026-12-06）
+
+- **现场**：截图显示弹层底部支持入口与捐赠页返回按钮外面有一圈带灰底的圆角边框。
+- **根因**：这两个是 `<button>`，共用 `.dsa-icon-link`（原本只写 `display/width/height/border-radius/color/text-decoration`），
+  未重置 UA 按钮样式，浏览器按默认画出 `border + ButtonFace 背景 + padding`。
+- **改法**：`.dsa-icon-link` 增加 `padding:0; border:0; background:0 0; font:inherit; cursor:pointer;
+  -webkit-appearance:none; appearance:none`；`:hover` 背景与 `:focus-visible` 焦点环不变。
+- 断言：CSS 规则内已包含上述五个重置属性；`node --check` 通过；135 项测试保持全绿。
+- 未验证：刷新页面后的实际观感（纯客户端改动，无需重启宿主）。
+
 ## 未验证（明确记录，不代替验证）
 
 | ID / 项 | 原因 | 何时可验 |
