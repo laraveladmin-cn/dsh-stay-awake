@@ -1120,7 +1120,7 @@ window.__ModuleLoader__.load({
 .dsa-grow{flex:1 1 auto;min-width:0}
 .dsa-sub{color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:16px}
 .dsa-switch{flex:0 0 auto;width:34px;height:18px;border-radius:9px;border:0;background:var(--dsw-alias-state-idle-primary);position:relative;cursor:pointer;padding:0;transition:background .15s ease}
-.dsa-switch::after{content:'';position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--dsw-alias-bg-base);transition:transform .15s ease}
+.dsa-switch::after{content:'';position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:var(--dsw-alias-bg-base);transition:transform .15s ease}
 .dsa-switch[aria-checked="true"]{background:var(--dsw-alias-state-success-primary)}
 .dsa-switch[aria-checked="true"]::after{transform:translateX(16px)}
 .dsa-switch:disabled{opacity:.5;cursor:default}
