@@ -2013,7 +2013,9 @@ window.__ModuleLoader__.load({
           style: { display: 'block' },
         },
         h('path', {
-          d: 'M4.25 2.5c-1.24 0-2.25 1.06-2.25 2.36 0 .72.29 1.4.76 1.88L8 12l5.24-5.26c.47-.48.76-1.16.76-1.88 0-1.3-1.01-2.36-2.25-2.36-1.06 0-1.98.76-2.24 1.8h-.98c-.26-1.04-1.18-1.8-2.24-1.8Z',
+          // Two mirrored cubic lobes: the earlier path ended with a flat top
+          // segment on the left, which made the glyph look tilted.
+          d: 'M8 13.4C6.2 11.9 2 8.4 2 5.3 2 3.3 3.5 1.9 5.3 1.9c1.1 0 2.1.6 2.7 1.5.6-.9 1.6-1.5 2.7-1.5C12.5 1.9 14 3.3 14 5.3c0 3.1-4.2 6.6-6 8.1Z',
           fill: 'currentColor',
         }),
       )
