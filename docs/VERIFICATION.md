@@ -502,6 +502,19 @@
   本机实际用 `afplay` 播放内置音返回 0。
 - 未验证：Windows/Linux 上的实际响度需真机确认（命令与参数已单测锁定）。
 
+## 0.8.2 音色还原 + 只提响度（2026-12-07）
+
+- **反馈**：用户只要求「调大音量」，0.8.1 却换成了自研音源，音色变了——不可接受。
+- **回退**：`lib/sound.js` 恢复系统音源（macOS `Glass`/`Basso`/`Ping`、Linux freedesktop、Windows `SystemSounds`）；
+  删除 `assets/sounds/*.wav` 与相关打包资源。
+- **响度**：macOS 新增 `amplifyDarwinCue()`：用系统自带 `afconvert` 把 `.aiff` 转成 22050Hz 单声道 WAV，
+  按峰值缩放到 `0.95 × soundVolume`（默认 0.95 满幅），结果缓存在 `$TMPDIR/dsh-stay-awake-cues/`（按源文件
+  mtime + 音量命名，复用不再转换）；实测 `Glass` 峰值 6149 → 31129（-14.5 → -0.5 dBFS，约 +14 dB），
+  波形比例保持不变；转换失败时回落到直接播放原文件（不响就静默降级，不影响保活）。Linux/Windows 保持
+  系统最大音量（`paplay --volume 65536` / `SystemSounds`），自定义音效文件不做归一化。
+- 测试：声音相关 12 项（增益/裁剪/波形比例/缓存复用/缺失回落/三平台命令/限流/强制试听）。
+- 未验证：本机只能确认命令成功与缓存电平；Windows/Linux 的实际听感需真机确认。
+
 ## 未验证（明确记录，不代替验证）
 
 | ID / 项 | 原因 | 何时可验 |

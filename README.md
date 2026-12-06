@@ -7,7 +7,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.8.1-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.8.2-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -35,12 +35,13 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 
 三种时机各响一声，不用盯着屏幕——声音在**运行 DSH 的这台机器**上播放，窗口最小化也听得到。
 
-- **音量**：三种提示音都是插件内置、**峰值归一化**的短音（不再是系统提示音——macOS 的 `Glass` 等在音乐里几乎听不见），
-  播放时取**系统最大音量**，大小完全由你调系统音量决定；`soundVolume` 默认 `1`（= 最大），设成小于 1 只会更小，
-  也可以填自定义音效文件路径（`successSound` / `errorSound` / `questionSound`）。
-- **完成**：一次「工作段」（从有工作到全部结束）结束时响一次，含后台任务与多会话。内置上升双音。
-- **失败**：只有这一轮**真的报错**（`error`）才响，内置低沉双音。你主动按停止、审批被拒、子代理被父轮次收尾、`max-tokens`/`forked` 这类结束都不算失败；一个工作段里有多个回合时，以**最后一个普通会话回合**的结果为准，重试成功不会还响失败音。
-- **需要你回答**：agent 用 `ask_user_question` 提问、或工具调用等审批时立刻响，内置中性双音——这是唯一一个「回合还没结束也响」的情况，否则它会一直静默等你。检测方式是每 1.5 秒读一次宿主的 `sessionState.pendingInput`（本地、不联网）；单声响容易被错过，所以**在你回答之前每 20 秒重复一次**（最多 10 分钟），一旦回答就立刻停。
+- **音量**：音效仍是原来的系统提示音（macOS `Glass` / `Basso` / `Ping`，Linux freedesktop，Windows 系统音），
+  音色不变；macOS 会把它**缓存成一份峰值归一化的 WAV** 再播放（实测 Glass 从约 -14.5 dBFS 提到约 -0.5 dBFS，
+  +14 dB 左右），所以是被音乐盖不住的大声版同一声音，而不是换了音源。响度交给**系统音量**；
+  `soundVolume` 默认 `1`（= 该平台上能做的最大），设更小才会更小声；自定义音效文件仍按原样播放。
+- **完成**：一次「工作段」（从有工作到全部结束）结束时响一次，含后台任务与多会话。
+- **失败**：只有这一轮**真的报错**（`error`）才响。你主动按停止、审批被拒、子代理被父轮次收尾、`max-tokens`/`forked` 这类结束都不算失败；一个工作段里有多个回合时，以**最后一个普通会话回合**的结果为准，重试成功不会还响失败音。
+- **需要你回答**：agent 用 `ask_user_question` 提问、或工具调用等审批时立刻响——这是唯一一个「回合还没结束也响」的情况，否则它会一直静默等你。检测方式是每 1.5 秒读一次宿主的 `sessionState.pendingInput`（本地、不联网）；单声响容易被错过，所以**在你回答之前每 20 秒重复一次**（最多 10 分钟），一旦回答就立刻停。
 - **你主动停止**：静音。你就在键盘前按的停止，不需要"过来看看"，也不会再误响完成音。
 - **目标（goal）/自主任务**：阶段完成保持静音；整个 goal 结束（activation 解除）后的那一整段结束才响一次；中途需要你回答/审批时照常响。
 - 短于 20 秒的任务不响；goal/定时任务等自主轮次不响，避免连响（但提问/审批仍然会提醒你）。
@@ -93,7 +94,7 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 
 **前置条件**：DSH 0.2.x（Desktop 或 `dsh web`）。插件零第三方运行时依赖，不需要 Node 工具链。
 
-已发布到 npm：[`@laraveladmin/dsh-stay-awake@0.8.1`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+已发布到 npm：[`@laraveladmin/dsh-stay-awake@0.8.2`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### 方式一：从 npm 安装（推荐）
 
@@ -120,7 +121,7 @@ DSH 默认不带任何索引源。添加本项目随 npm 包发布的索引文�
 
 > 索引是插件市场的 format 1 文档，随每次发布更新，已用 DSH 自带校验器验证。
 > 备用地址：jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json`（发布后需缓存刷新才见到新版本）；
-> 或把版本号写死：`https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.8.1/files/market/index.json`
+> 或把版本号写死：`https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.8.2/files/market/index.json`
 
 ### 方式三：DSH 界面安装（从本地源码目录）
 
@@ -200,7 +201,7 @@ DSH 默认不带任何索引源。添加本项目随 npm 包发布的索引文�
       - { id: wechat, image: https://www.laraveladmin.cn/dist/img/wxpay-2026.jpg }
       # 每个通道可选 fallbackImages：主图加载失败时按顺序尝试镜像（README 下方有说明）
     questionPollMs: 1500         # 多久查一次「是否在等你回答」
-    soundVolume: 1               # 0~3，1 = 系统最大；调小只会更小声
+    soundVolume: 1               # 0~3，1 = 最大限度（macOS 归一化系统音后播放）；调小只会更小声
     successSound: ''             # 自定义完成音文件（绝对路径，默认用内置归一化音）
     errorSound: ''               # 自定义失败音文件
     autoResume: true             # 断网自动重试（弹层开关）
