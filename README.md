@@ -7,7 +7,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.2.11-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.6.1-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -75,12 +75,14 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 
 > 以上为按实际布局绘制的**示意图**，实际配色随 DSH 亮/暗主题变化；文字与控件与实现一致。
 > 真实截图需要在本机 GUI 中截取，仓库暂未收录。
+>
+> DSH 插件页的详情页会显示 `docs/preview.svg`（无文字功能预览图，`meta.detail` 指向 `docs/DETAIL*.md`）。
 
 ## 安装
 
 **前置条件**：DSH 0.2.x（Desktop 或 `dsh web`）。插件零第三方运行时依赖，不需要 Node 工具链。
 
-已发布到 npm：[`@laraveladmin/dsh-stay-awake@0.2.11`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+已发布到 npm：[`@laraveladmin/dsh-stay-awake@0.6.1`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### 方式一：从 npm 安装（推荐）
 
@@ -107,7 +109,7 @@ DSH 默认不带任何索引源。添加本项目随 npm 包发布的索引文�
 
 > 索引是插件市场的 format 1 文档，随每次发布更新，已用 DSH 自带校验器验证。
 > 备用地址：jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json`（发布后需缓存刷新才见到新版本）；
-> 或把版本号写死：`https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.2.11/files/market/index.json`
+> 或把版本号写死：`https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.6.1/files/market/index.json`
 
 ### 方式三：DSH 界面安装（从本地源码目录）
 
@@ -219,6 +221,7 @@ DSH 默认不带任何索引源。添加本项目随 npm 包发布的索引文�
 | 允许屏幕休眠 | 开 = 只防系统休眠；关 = 连屏幕一起保持 |
 | 提示音 | 完成 / 失败 / 需要你回答时各响一声；旁边三个按钮可分别试听 |
 | 断网自动重试 | 网络恢复后自动重试因断网失败的那一轮（默认开） |
+| 界面语言 | 跟随 DSH 或单独指定插件文案语言（19 种，母语名＋当前语言译名） |
 | 临时保持 | 30 分钟 / 2 小时 / 取消，用于临时不想让机器睡 |
 | 状态区 | 活跃源、范围、后端、已持续时长、错误原因 |
 | 底部 | 高级参数在哪改、支持项目（爱心）、源码链接、版本号 |
@@ -287,16 +290,19 @@ systemd-inhibit --list
 
 ## 多语言
 
-- 状态栏指示器、弹层与插件管理器文案跟随 DSH 当前语言，内置 **18 种语言**：简体中文、繁體中文、English、日本語、한국어、Deutsch、Español、Français、Italiano、Português、Русский、Nederlands、Polski、Türkçe、हिन्दी、Bahasa Indonesia、Tiếng Việt、العربية。
-- 其中 `zh / en / ja / es / fr / de / ru / pt` 是 DSH 自带语言，切换即完整生效；`zh-Hant / ko / it / nl / pl / tr / hi / id / vi / ar` 由插件通过 `ctx.locale.addLanguage` **贡献**到语言列表（回退：繁中→简中，其余→英文）。选中这些语言时插件文案是完整母语，DSH 其余界面按回退链显示，仍然可用。
-- 翻译源文件在 `i18n/<locale>.json`（一种语言一个文件），`npm run i18n` 生成内嵌字典与 `locale/<locale>.json`；`npm test` 会校验「键集合一致、无空值、拉丁语系无中日韩残留、生成结果与源同步」。
-- **阿拉伯语按 RTL 布局**：弹层与状态栏指示器会切到 `dir="rtl"`，标签/数值/开关整行镜像、弹层从触发点右缘向左展开；`v0.4.0`、`cordis.patch.yml` 这类拉丁内容用 `dir="auto"` 保持自身方向。RTL 语言由 `i18n/<locale>.json` 的 `"rtl": true` 声明并生成。
-- **翻译为 AI 初译**，未经过母语者审校；发现措辞问题欢迎提交 PR 修改对应的 `i18n/<locale>.json` 后跑一次 `npm run i18n`。
+- 界面文案共 **19 种语言**：简体中文、繁體中文、English、日本語、한국어、Deutsch、Español、Français、Italiano、
+  Português、Русский、Nederlands、Polski、Türkçe、ไทย、हिन्दी、Bahasa Indonesia、Tiếng Việt、العربية。
+- 语言由插件自己管理（见上一节「界面语言」）：默认跟随 DSH，也可以在弹层里覆盖；**不会**再向 DSH 的全局语言
+  菜单添加语言项，也不注册共享字典，因此不会影响其它界面。
+- 翻译源为 `i18n/<locale>.json`；`npm run i18n` 生成内嵌字典；测试校验键集合一致、无空值、拉丁语系无中日韩残留。
+- **阿拉伯语按 RTL 布局**（`dir="rtl"`、逻辑对齐、弹层从触发点右缘展开）；`v0.6.1`、`cordis.patch.yml` 这类
+  拉丁内容用 `dir="auto"` 保持自身方向。
+- **翻译为 AI 初译**，未经过母语者审校；发现措辞问题欢迎提交 PR 修改对应 `i18n/<locale>.json` 后跑一次 `npm run i18n`。
 
 ## 开发
 
 ```bash
-node --test test/*.test.js              # 53 个单元 + 接线测试，无需 DSH 运行时
+node --test test/*.test.js              # 134 个单元 + 接线 + i18n 测试，无需 DSH 运行时
 node --test test/integration/*.test.js  # macOS 真机集成测试（真实 caffeinate + 内核账本）
 ```
 
@@ -304,13 +310,20 @@ node --test test/integration/*.test.js  # macOS 真机集成测试（真实 caff
 
 ```
 index.js          宿主入口：事件接线、对账、路由、生命周期
-client.js         浏览器半边：状态栏指示器（含中英文字典）
+client.js         浏览器半边：指示器 + 弹层 + 支持视图（19 语言字典由构建内嵌）
 lib/config.js     配置校验与默认值
 lib/activity.js   活跃源记账（纯数据结构）
 lib/controller.js 断言状态机（可注入时钟与 power）
 lib/platform.js   三平台命令行生成（纯函数）
 lib/power.js      断言进程生命周期
+lib/resume.js     断网可续跑判定（复刻 conversationContinuation 语义）
+lib/probe.js      TCP 可达性探测
+lib/auto-resume.js 断网恢复后的自动重试调度
 lib/server.js     同源状态路由
+i18n/             翻译源（每语言一个 JSON + 名称对照表）
+scripts/build-i18n.mjs  生成内嵌字典与 locale/<locale>.json
+docs/DETAIL*.md   插件详情页文档（一张预览图）
+docs/preview.svg  插件详情页预览图
 docs/REQUIREMENTS.md  需求规格与验收标准
 docs/VERIFICATION.md  真机验证记录与未验证项
 test/             单元测试与接线测试

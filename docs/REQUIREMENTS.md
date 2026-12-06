@@ -295,8 +295,8 @@ wanted = config.enabled && hasWork
 
 | 序号 | 规则 |
 |---|---|
-| FR-13.1 | 内置 18 种语言：zh、zh-Hant、en、ja、ko、de、es、fr、it、nl、pl、pt、ru、tr、hi、id、vi、ar；每种语言 54 条界面文案 + 1 条插件管理器标题与描述 |
-| FR-13.2 | `zh/en/ja/es/fr/de/ru/pt` 为 DSH 自带语言，直接注册字典生效；其余通过 `ctx.locale.addLanguage` 贡献语言项，回退链：`zh-Hant → zh`，其余 `→ en` |
+| FR-13.1 | 内置 19 种语言：zh、zh-Hant、en、ja、ko、de、es、fr、it、nl、pl、pt、ru、tr、hi、id、vi、ar；每种语言 54 条界面文案 + 1 条插件管理器标题与描述 |
+| FR-13.2 | 语言由插件自己解析（`LANGUAGE_IDS` + `LOCALE_ALIASES`），默认跟随 DSH、可在弹层覆盖；不再向 DSH 全局语言菜单贡献语言项，也不注册共享字典 |
 | FR-13.3 | 翻译源为 `i18n/<locale>.json`（一语言一文件，含 label/fallback/meta/strings），`npm run i18n` 生成 client.js 内嵌字典与 `locale/<locale>.json`；生成结果与源不一致时 `npm test` 失败 |
 | FR-13.4 | 词典校验：所有语言键集合与 zh 完全一致、无空值、标签唯一、回退目标必须已注册、拉丁语系文案不得残留中日韩字符 |
 | FR-13.5 | 翻译为 AI 初译并在文档中如实标注，不宣称母语者审校；修正只需改对应 JSON 并重跑生成脚本 |
@@ -600,7 +600,7 @@ pgrep -fl "caffeinate -i -w"
 | FR-11 更新与发布运维 | ✅ 流程落地 | 更新由 DSH 插件管理器负责（registry 安装可一键更新、失败回滚）；索引首选 GitHub raw，jsDelivr 发布后 purge；发布清单见 docs/RELEASING.md |
 | FR-15 支持项目 | ✅ 实现 | 弹层二级捐赠视图 + 配置驱动通道 + README 二维码章节 | 
 | FR-14 界面语言选择器 | ✅ 实现 | 弹层内 19 种语言选择，默认跟随 DSH、可插件级覆盖并持久化，方向随生效语言 | 
-| FR-13 多语言 | ✅ 实现 | 18 种语言（DSH 自带 8 种 + 插件贡献 10 种语言项），i18n JSON 为源、构建脚本生成、5 项测试校验 | 
+| FR-13 多语言 | ✅ 实现 | 19 种语言（含泰语），i18n JSON 为源、构建脚本生成、8 项测试校验；语言由弹层自管 | 
 | FR-12 断网自动重试 | ✅ 实现 | TCP 探测后调用宿主 `sessionController.prompt` 空内容 retry；失败码集合、探测目标、预算均可配置；真实合盖断网场景需用户在真机验收（见 VERIFICATION） |
 | FR-10 提示音 | ✅ 实现 | 工作段结束（完成/失败）+ 需要你回答（提问/审批）三类音效、最短时长、仅用户任务、宿主端播放、弹层总开关 + 三种试听、提醒音配置；开关持久化 |
 | FR-2 释放判定 | ✅ 实现并真机验证 | 防抖释放、竞争重算、禁用立即释放 |

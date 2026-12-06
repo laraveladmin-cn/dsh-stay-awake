@@ -2010,11 +2010,13 @@ window.__ModuleLoader__.load({
           'aria-hidden': true,
           style: { display: 'block' },
         },
+        // A symmetric outline heart; the previous path was lopsided at 14px.
         h('path', {
-          d: 'M8 13.6 2.6 8.4a3.2 3.2 0 0 1 4.5-4.5L8 4.8l.9-.9a3.2 3.2 0 0 1 4.5 4.5Z',
+          d: 'M8 13.5 3.1 8.6a3 3 0 0 1 4.2-4.2L8 5l.7-.6a3 3 0 0 1 4.2 4.2Z',
           fill: 'none',
           stroke: 'currentColor',
-          strokeWidth: 1.4,
+          strokeWidth: 1.3,
+          strokeLinecap: 'round',
           strokeLinejoin: 'round',
         }),
       )

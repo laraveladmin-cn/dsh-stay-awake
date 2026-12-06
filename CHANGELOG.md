@@ -1,5 +1,22 @@
 # 变更记录 · Changelog
 
+## 0.6.1 — 2026-12-06
+
+### 修复与文档
+
+- **支持图标重绘**：原来的心形路径在 14px 下左右不对称、看着“怪”；换成对称描边心形（`stroke` 与仓库
+  图标一致），14px 下观感正常。
+- **插件详情页**：新增 `docs/DETAIL.md` / `docs/DETAIL.zh.md` / `docs/DETAIL.zh-Hant.md`（各一行预览图）与
+  无文字预览图 `docs/preview.svg`（640×300，指示器 + 设置弹层 + 支持入口），并在 `locale/*.json` 里声明
+  `meta.detail`；DSH 插件页的详情页会显示该预览而不是回退到 README。
+- **README 全面校对（中英）**：版本徽章/安装版本/镜像地址更新到 0.6.1；新增英文版设置弹层示意图
+  `docs/images/panel.en.svg`，中文示意图 `docs/images/panel.svg` 重绘为当前布局（界面语言、三种试听、
+  断网重试、底部支持/仓库/版本）；「多语言」章节改为 19 种 + 插件自管语言 + RTL 的新机制；开发章节
+  测试数量 53 → **134**、目录结构补 `lib/resume|probe|auto-resume`、`i18n/`、`scripts/build-i18n.mjs`、
+  `docs/DETAIL*`、`docs/preview.svg`；设置弹层表格补「界面语言」一行。
+- 示意图与预览图均用 `qlmanage` 渲染核对过版面（文字不溢出、亮色可读）。
+
+
 ## 0.6.0 — 2026-12-06
 
 ### 新功能：支持项目（捐赠）

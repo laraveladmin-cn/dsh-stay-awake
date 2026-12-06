@@ -58,6 +58,18 @@ function readLocale(code) {
   const description = data?.meta?.description
   if (typeof title !== 'string' || title.trim() === '') problems.push(`i18n/${code}.json: missing meta.title`)
   if (typeof description !== 'string' || description.trim() === '') problems.push(`i18n/${code}.json: missing meta.description`)
+  const detail = data?.meta?.detail
+  if (detail !== undefined) {
+    if (typeof detail !== 'string' || !/^docs\/[A-Za-z0-9._-]+\.md$/.test(detail)) {
+      problems.push(`i18n/${code}.json: meta.detail must be a docs/*.md path`)
+    } else {
+      try {
+        readFileSync(join(ROOT, detail), 'utf8')
+      } catch {
+        problems.push(`i18n/${code}.json: meta.detail file ${detail} does not exist`)
+      }
+    }
+  }
   const strings = data?.strings
   if (strings === null || typeof strings !== 'object') {
     problems.push(`i18n/${code}.json: missing strings`)
@@ -76,7 +88,9 @@ function readLocale(code) {
     }
   }
   return {
-    code, label: data.label, fallback, meta: { title, description }, strings,
+    code, label: data.label, fallback,
+    meta: { title, description, ...(detail === undefined ? {} : { detail }) },
+    strings,
     rtl: data.rtl === true,
     aliases: Array.isArray(data.aliases) ? data.aliases.map((alias) => String(alias).toLowerCase()) : [],
   }

@@ -7,7 +7,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.2.11-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.6.1-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -71,15 +71,17 @@ A closed lid drops the connection under a running turn: DSH retries `TRANSPORT` 
 
 **Settings panel** (click the indicator):
 
-![Settings panel](https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/docs/images/panel.svg)
+![Settings panel](https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/docs/images/panel.en.svg)
 
 > These are **schematics** drawn from the real layout; the palette follows the active DSH theme and the wording and controls match the implementation. Real screenshots have to be captured from a running GUI and are not bundled yet.
+>
+> The DSH plugin page shows `docs/preview.svg` (a text-free feature preview; `meta.detail` points at `docs/DETAIL*.md`).
 
 ## Install
 
 **Requirements**: DSH 0.2.x (Desktop or `dsh web`). The plugin has no third-party runtime dependencies and needs no Node toolchain.
 
-Published on npm: [`@laraveladmin/dsh-stay-awake@0.2.11`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+Published on npm: [`@laraveladmin/dsh-stay-awake@0.6.1`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### Option 1 — install from npm (recommended)
 
@@ -106,7 +108,7 @@ DSH ships no index source. Add the index file this npm package publishes and the
 
 > The index is a plugin-market format 1 document, updated with every release and validated with DSH's own validator.
 > Alternate: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json` (its cache must be purged before it exposes a new release);
-> or a version-pinned mirror URL: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.2.11/files/market/index.json`
+> or a version-pinned mirror URL: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.6.1/files/market/index.json`
 
 ### Option 3 — install from the DSH UI (local source directory)
 
@@ -218,6 +220,7 @@ Clicking the icon or the "Stay awake" label opens a panel **above the status bar
 | Allow display sleep | On = block system sleep only; off = keep the screen on too |
 | Sounds | One cue when a task ends, fails, or needs your answer; three buttons audition each |
 | Retry after reconnect | Retry the turn that failed offline once the network is back (on by default) |
+| Interface language | Follow DSH or pin the plugin's own language (19 languages, native name plus the current one) |
 | Hold for | 30 min / 2 h / cancel, for temporary keeps |
 | Status block | Active sources, scope, backend, hold duration, error reason |
 | Footer | Where advanced options live, Support (heart), source link, version |
@@ -281,16 +284,16 @@ The panel has an **Interface language** selector as its last switch-section row:
 
 ## Internationalization
 
-- The indicator, the panel and the plugin-manager copy follow the active DSH locale and ship **18 languages**: Simplified Chinese, Traditional Chinese, English, Japanese, Korean, German, Spanish, French, Italian, Portuguese, Russian, Dutch, Polish, Turkish, Hindi, Indonesian, Vietnamese and Arabic.
-- `zh / en / ja / es / fr / de / ru / pt` are DSH's own locales, so they apply completely. `zh-Hant / ko / it / nl / pl / tr / hi / id / vi / ar` are **contributed** by the plugin through `ctx.locale.addLanguage` (Traditional Chinese falls back to Simplified, the rest to English): the plugin's copy is fully translated while the rest of the GUI follows the fallback chain.
-- Translations live in `i18n/<locale>.json` (one file per language); `npm run i18n` generates the embedded dictionaries and `locale/<locale>.json`, and `npm test` enforces an identical key set, no empty values, no CJK leftovers in Latin-script locales, and that the generated bundle matches the sources.
-- **Arabic is laid out right-to-left**: the panel and the composer indicator switch to `dir="rtl"`, rows mirror (labels, values, switches) and the panel grows from the trigger's right edge; Latin fragments such as `v0.4.0` or `cordis.patch.yml` keep their own direction through `dir="auto"`. RTL locales are declared with `"rtl": true` in `i18n/<locale>.json` and generated from it.
+- The UI ships **19 languages**: Simplified and Traditional Chinese, English, Japanese, Korean, German, Spanish, French, Italian, Portuguese, Russian, Dutch, Polish, Turkish, Thai, Hindi, Indonesian, Vietnamese and Arabic.
+- The plugin owns its language (see Interface language above): it follows the DSH locale by default and the panel can pin an override. It no longer adds languages to DSH's global menu or registers shared dictionaries, so nothing else in the GUI changes.
+- Translations live in `i18n/<locale>.json`; `npm run i18n` generates the embedded dictionaries, and tests enforce an identical key set, no empty values, no CJK leftovers in Latin-script locales, and that the generated bundle matches the sources.
+- **Arabic is right-to-left** (`dir="rtl"`, logical alignment, the panel grows from the trigger's right edge); Latin fragments such as `v0.6.1` keep their own direction through `dir="auto"`.
 - **Translations are AI-produced first drafts**, not reviewed by native speakers; corrections via a PR to the matching `i18n/<locale>.json` (then `npm run i18n`) are welcome.
 
 ## Development
 
 ```bash
-node --test test/*.test.js              # 53 unit and wiring tests, no DSH runtime needed
+node --test test/*.test.js              # 134 unit, wiring and i18n tests; no DSH runtime needed
 node --test test/integration/*.test.js  # macOS integration tests (real caffeinate + kernel ledger)
 ```
 
@@ -298,13 +301,20 @@ Layout:
 
 ```
 index.js          host entry: event wiring, reconciliation, route, lifecycle
-client.js         browser half: composer status-bar indicator with zh/en dictionaries
+client.js         browser half: indicator, panel and support view (19 dictionaries embedded by the build)
 lib/config.js     config validation and defaults
 lib/activity.js   activity bookkeeping (pure data structure)
 lib/controller.js assertion state machine (injectable clock and power)
 lib/platform.js   per-platform command generation (pure functions)
 lib/power.js      assertion process lifecycle
+lib/resume.js     network-failure retry eligibility (mirrors conversationContinuation)
+lib/probe.js      TCP reachability probe
+lib/auto-resume.js retry scheduler after the network returns
 lib/server.js     same-origin status route
+i18n/             translation sources (one JSON per locale + a name table)
+scripts/build-i18n.mjs  generates the embedded dictionaries and locale/<locale>.json
+docs/DETAIL*.md   plugin detail-page documents (one preview image)
+docs/preview.svg  plugin detail-page preview
 docs/REQUIREMENTS.md  requirements and acceptance criteria
 docs/VERIFICATION.md  real-machine verification record and known gaps
 test/             unit and wiring tests

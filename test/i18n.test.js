@@ -119,6 +119,20 @@ test('every language name is translated into every interface language', () => {
   assert.ok(client.includes('languageOptionLabel'), 'options must render native（translated）')
 })
 
+test('the plugin-detail documents are declared and exist', () => {
+  for (const code of ['en', 'zh', 'zh-Hant']) {
+    const detail = load(code).meta.detail
+    assert.equal(typeof detail, 'string', `${code} must declare meta.detail`)
+    assert.match(detail, /^docs\/[A-Za-z0-9._-]+\.md$/)
+    const doc = readFileSync(join(ROOT, detail), 'utf8').trim()
+    assert.equal(doc.split('\n').filter(Boolean).length, 1, `${detail} must be exactly one image line`)
+    assert.match(doc, /^!\[[^\]]+\]\(preview\.svg\)$/)
+    assert.ok(readFileSync(join(ROOT, 'docs', 'preview.svg'), 'utf8').includes('viewBox="0 0 640 300"'))
+  }
+  const locale = JSON.parse(readFileSync(join(ROOT, 'locale', 'en.json'), 'utf8'))
+  assert.equal(locale.meta.detail, 'docs/DETAIL.md')
+})
+
 test('right-to-left locales are declared in the data and generated', () => {
   const rtl = EXPECTED.filter((code) => load(code).rtl === true)
   assert.deepEqual(rtl, ['ar'], 'Arabic is the only RTL locale shipped today')
