@@ -260,6 +260,23 @@ wanted = config.enabled && hasWork
 | FR-11.5 | 插件**不联网检查更新**，更新检测完全交给 DSH；唯一的网络动作是 FR-12 的 TCP 可达性探测，与更新检查无关 |
 | FR-11.6 | 发布流程固定为：改版本 → 重建索引 → 全量测试 → 提交 → 双远端推送 → `npm publish` → purge CDN → 校验（见 `docs/RELEASING.md`） |
 
+### FR-18 快捷停止与恢复上次
+
+| 序号 | 规则 |
+|---|---|
+| FR-18.1 | 播放提示音时，状态栏胶囊右侧出现 ⏹ 快捷停止按钮；绝对定位、不改变胶囊宽度、不打开弹层；RTL 镜像；带 aria-label 与悬停提示 |
+| FR-18.2 | 播放结束后最多 1.5s 收起（避免短音闪烁）；播放中状态轮询加快到 400ms |
+| FR-18.3 | `test-sound` 的回包必须包含本次播放后的 `sounds.playing`（先播放再构造回包）；声音页停止按钮所在行固定预留高度，不引起跳动 |
+| FR-18.4 | 自定义音被替换/恢复默认时保留上一份副本，弹层显示「恢复上次」一键还原；协议 7，回包 `sounds.sources.*.previous` 与 `soundRestored` |
+
+### FR-19 下载走势图
+
+| 序号 | 规则 |
+|---|---|
+| FR-19.1 | `scripts/build-downloads-chart.mjs` 从 npm Downloads API 拉近 90 天数据，生成无第三方依赖的 `docs/images/downloads.svg`（裁掉开头零值前缀与未完成的最后一天） |
+| FR-19.2 | `.github/workflows/downloads-chart.yml` 每周一 03:00（北京）自动运行；有变化才提交并推送 GitHub 与 Gitee（`GITEE_TOKEN`），并 purge jsDelivr 缓存 |
+| FR-19.3 | README（中英）含「下载趋势」章节，图片走 jsDelivr(gh) 地址，标注数据来源与自动更新说明；实时数字由徽章承担 |
+
 ### FR-17 自定义提示音与停止播放
 
 目标：三类提示音可由用户在弹层里换成自己的音频文件，长音频可停止，且默认音色不被改变。
@@ -626,6 +643,8 @@ pgrep -fl "caffeinate -i -w"
 | FR-1.3 后台任务 | ✅ 实现，逻辑测试覆盖 | `ctx.jobs` 事件 + `jobs.list(sessionId)` 对账；真机需用户在 agent idle 时跑后台任务观察 |
 | FR-1.4 计划任务 | ❌ 未实现 | 仍为 P2 |
 | FR-11 更新与发布运维 | ✅ 流程落地 | 更新由 DSH 插件管理器负责（registry 安装可一键更新、失败回滚）；索引首选 GitHub raw，jsDelivr 发布后 purge；发布清单见 docs/RELEASING.md |
+| FR-19 下载走势图 | ✅ 实现 | 每周自动生成 SVG 并双端同步 | 
+| FR-18 快捷停止 | ✅ 实现 | 状态栏 ⏹、即时停止按钮、恢复上次 | 
 | FR-17 自定义提示音 | ✅ 实现 | 三类音可自选本地文件、停止播放、状态回传，协议 6 | 
 | FR-16 多语言 README | ✅ 实现 | 19 种语言文档 + 每语言示意图 + 本地化详情页，根目录仅保留中文 README | 
 | FR-15 支持项目 | ✅ 实现 | 弹层二级捐赠视图 + 配置驱动通道 + README 二维码章节 | 

@@ -86,7 +86,8 @@
     "sounds.builtin": "Ingebouwd",
     "sounds.tooLarge": "Bestand te groot (max. 5 MB)",
     "sounds.badFormat": "Niet-ondersteund audioformaat",
-    "sounds.uploadFailed": "Uploaden mislukt"
+    "sounds.uploadFailed": "Uploaden mislukt",
+    "sounds.restorePrevious": "Vorige herstellen"
   },
   "aliases": [
     "nl"

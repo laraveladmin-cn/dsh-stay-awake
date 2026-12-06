@@ -86,7 +86,8 @@
     "sounds.builtin": "內建",
     "sounds.tooLarge": "檔案過大（最大 5 MB）",
     "sounds.badFormat": "不支援的音訊格式",
-    "sounds.uploadFailed": "上傳失敗"
+    "sounds.uploadFailed": "上傳失敗",
+    "sounds.restorePrevious": "恢復上次"
   },
   "aliases": [
     "zh-hant",

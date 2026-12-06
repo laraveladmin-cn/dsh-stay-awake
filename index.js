@@ -25,7 +25,7 @@ import { backendName, verifyCommand } from './lib/platform.js'
 import { createPower } from './lib/power.js'
 import { createResumeTracker } from './lib/resume.js'
 import { createStatusHandler } from './lib/server.js'
-import { clearCustomSound, createSoundAdmin, saveCustomSound } from './lib/sound.js'
+import { clearCustomSound, createSoundAdmin, restoreCustomSound, saveCustomSound } from './lib/sound.js'
 import { defaultStatePath, loadState, saveState } from './lib/state.js'
 
 const ROUTE = '/api/stay-awake'
@@ -87,7 +87,7 @@ export function start(ctx, rawConfig, deps = {}) {
   const supported = backend !== null
 
   const activity = createActivity()
-  const sound = deps.sound ?? createSoundAdmin({ platform, config, log })
+  const sound = deps.sound ?? createSoundAdmin({ platform, config, log, dir: deps.soundsDir ?? (deps.statePath === false ? null : join(dirname(statePath), 'sounds')) })
   // Where uploaded cues live. Derived from the state file so a linked profile and
   // a packaged install use the same plugin-data directory.
   const soundsDir = deps.soundsDir !== undefined
@@ -97,6 +97,15 @@ export function start(ctx, rawConfig, deps = {}) {
   const soundsAdmin = {
     status: () => (typeof sound.status === 'function' ? { ...sound.status(), customAllowed: soundsDir !== null } : null),
     stop: () => (typeof sound.stop === 'function' ? sound.stop() : false),
+    restore: (kind) => {
+      if (soundsDir === null) return { ok: false, code: 'nostore' }
+      const restored = restoreCustomSound({ kind, dir: soundsDir })
+      if (restored.ok) {
+        config[kind === 'error' ? 'errorSound' : kind === 'question' ? 'questionSound' : 'successSound'] = restored.path
+        persist()
+      }
+      return restored
+    },
     save: ({ kind, name, data }) => {
       if (soundsDir === null) return { ok: false, code: 'nostore' }
       const saved = saveCustomSound({ platform, kind, name, data, dir: soundsDir })

@@ -86,7 +86,8 @@
     "sounds.builtin": "مدمج",
     "sounds.tooLarge": "الملف كبير جدًا (5 ميغابايت كحد أقصى)",
     "sounds.badFormat": "تنسيق صوت غير مدعوم",
-    "sounds.uploadFailed": "فشل الرفع"
+    "sounds.uploadFailed": "فشل الرفع",
+    "sounds.restorePrevious": "استعادة السابق"
   },
   "rtl": true,
   "aliases": [

@@ -86,7 +86,8 @@
     "sounds.builtin": "अंतर्निहित",
     "sounds.tooLarge": "फ़ाइल बहुत बड़ी (अधिकतम 5 MB)",
     "sounds.badFormat": "असमर्थित ऑडियो प्रारूप",
-    "sounds.uploadFailed": "अपलोड विफल"
+    "sounds.uploadFailed": "अपलोड विफल",
+    "sounds.restorePrevious": "पिछला पुनर्स्थापित करें"
   },
   "aliases": [
     "hi"

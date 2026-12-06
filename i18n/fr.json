@@ -86,7 +86,8 @@
     "sounds.builtin": "Intégré",
     "sounds.tooLarge": "Fichier trop volumineux (5 Mo max)",
     "sounds.badFormat": "Format audio non pris en charge",
-    "sounds.uploadFailed": "Échec de l'envoi"
+    "sounds.uploadFailed": "Échec de l'envoi",
+    "sounds.restorePrevious": "Restaurer la précédente"
   },
   "aliases": [
     "fr"

@@ -1,0 +1,47 @@
+name: Update npm downloads chart
+
+on:
+  schedule:
+    # Mondays 03:00 Asia/Shanghai
+    - cron: '0 19 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: downloads-chart
+  cancel-in-progress: true
+
+jobs:
+  chart:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Regenerate the chart from the npm Downloads API
+        run: node scripts/build-downloads-chart.mjs
+      - name: Commit and mirror to Gitee
+        env:
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+        run: |
+          if git diff --quiet -- docs/images/downloads.svg; then
+            echo "chart is unchanged"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/images/downloads.svg
+          git commit -m "chore: update npm downloads chart"
+          git push origin HEAD:main
+          if [ -n "$GITEE_TOKEN" ]; then
+            git push "https://oauth2:${GITEE_TOKEN}@gitee.com/laravel-admin/dsh-stay-awake.git" HEAD:main
+          else
+            echo "::warning::GITEE_TOKEN is not set; the Gitee mirror keeps the old chart"
+          fi
+      - name: Purge the jsDelivr cache
+        run: curl -fsS "https://purge.jsdelivr.net/gh/laraveladmin-cn/dsh-stay-awake@main/docs/images/downloads.svg" >/dev/null || true

@@ -22,9 +22,10 @@ window.__ModuleLoader__.load({
     const NPM_URL = `https://www.npmjs.com/package/${PACKAGE_NAME}/v/`
     const POLL_MIN_MS = 3000
     const POLL_MAX_MS = 60000
-    // Host protocol this client understands: 6 adds custom cue management (5
-    // added the donation channels, 4 the interface-language override).
-    const PROTOCOL = 6
+    // Host protocol this client understands: 7 adds restore-previous-cue (6
+    // added custom cue management, 5 the donation channels, 4 the interface
+    // language override).
+    const PROTOCOL = 7
     // A protection indicator must never claim "holding" while it cannot prove it.
     const UNKNOWN_AFTER_FAILURES = 2
 
@@ -109,7 +110,8 @@ window.__ModuleLoader__.load({
         "sounds.builtin": "内置",
         "sounds.tooLarge": "文件过大（最大 5 MB）",
         "sounds.badFormat": "不支持的音频格式",
-        "sounds.uploadFailed": "上传失败"
+        "sounds.uploadFailed": "上传失败",
+        "sounds.restorePrevious": "恢复上次"
       },
       "zh-Hant": {
         "brand": "守夜",
@@ -190,7 +192,8 @@ window.__ModuleLoader__.load({
         "sounds.builtin": "內建",
         "sounds.tooLarge": "檔案過大（最大 5 MB）",
         "sounds.badFormat": "不支援的音訊格式",
-        "sounds.uploadFailed": "上傳失敗"
+        "sounds.uploadFailed": "上傳失敗",
+        "sounds.restorePrevious": "恢復上次"
       },
       "en": {
         "brand": "Stay awake",
@@ -271,7 +274,8 @@ window.__ModuleLoader__.load({
         "sounds.builtin": "Built-in",
         "sounds.tooLarge": "File too large (max 5 MB)",
         "sounds.badFormat": "Unsupported audio format",
-        "sounds.uploadFailed": "Upload failed"
+        "sounds.uploadFailed": "Upload failed",
+        "sounds.restorePrevious": "Restore last"
       },
       "ar": {
         "brand": "ابقَ مستيقظًا",
@@ -352,7 +356,8 @@ window.__ModuleLoader__.load({
         "sounds.builtin": "مدمج",
         "sounds.tooLarge": "الملف كبير جدًا (5 ميغابايت كحد أقصى)",
         "sounds.badFormat": "تنسيق صوت غير مدعوم",
-        "sounds.uploadFailed": "فشل الرفع"
+        "sounds.uploadFailed": "فشل الرفع",
+        "sounds.restorePrevious": "استعادة السابق"
       },
       "de": {
         "brand": "Wach bleiben",
@@ -433,7 +438,8 @@ window.__ModuleLoader__.load({
         "sounds.builtin": "Integriert",
         "sounds.tooLarge": "Datei zu groß (max. 5 MB)",
         "sounds.badFormat": "Nicht unterstütztes Audioformat",
-        "sounds.uploadFailed": "Upload fehlgeschlagen"
+        "sounds.uploadFailed": "Upload fehlgeschlagen",
+        "sounds.restorePrevious": "Letztes wiederherstellen"
       },
       "es": {
         "brand": "Mantener despierto",
@@ -514,7 +520,8 @@ window.__ModuleLoader__.load({
         "sounds.builtin": "Integrado",
         "sounds.tooLarge": "Archivo demasiado grande (máx. 5 MB)",
         "sounds.badFormat": "Formato de audio no compatible",
-        "sounds.uploadFailed": "Error al subir"
+        "sounds.uploadFailed": "Error al subir",
+        "sounds.restorePrevious": "Restaurar la última"
       },
       "fr": {
         "brand": "Rester éveillé",
@@ -595,7 +602,8 @@ window.__ModuleLoader__.load({
         "sounds.builtin": "Intégré",
         "sounds.tooLarge": "Fichier trop volumineux (5 Mo max)",
         "sounds.badFormat": "Format audio non pris en charge",
-        "sounds.uploadFailed": "Échec de l'envoi"
+        "sounds.uploadFailed": "Échec de l'envoi",
+        "sounds.restorePrevious": "Restaurer la précédente"
       },
       "hi": {
         "brand": "जागते रहें",
@@ -676,7 +684,8 @@ window.__ModuleLoader__.load({
         "sounds.builtin": "अंतर्निहित",
         "sounds.tooLarge": "फ़ाइल बहुत बड़ी (अधिकतम 5 MB)",
         "sounds.badFormat": "असमर्थित ऑडियो प्रारूप",
-        "sounds.uploadFailed": "अपलोड विफल"
+        "sounds.uploadFailed": "अपलोड विफल",
+        "sounds.restorePrevious": "पिछला पुनर्स्थापित करें"
       },
       "id": {
         "brand": "Tetap bangun",
@@ -757,7 +766,8 @@ window.__ModuleLoader__.load({
         "sounds.builtin": "Bawaan",
         "sounds.tooLarge": "File terlalu besar (maks. 5 MB)",
         "sounds.badFormat": "Format audio tidak didukung",
-        "sounds.uploadFailed": "Unggahan gagal"
+        "sounds.uploadFailed": "Unggahan gagal",
+        "sounds.restorePrevious": "Pulihkan sebelumnya"
       },
       "it": {
         "brand": "Resta sveglio",
@@ -838,7 +848,8 @@ window.__ModuleLoader__.load({
         "sounds.builtin": "Integrato",
         "sounds.tooLarge": "File troppo grande (max 5 MB)",
         "sounds.badFormat": "Formato audio non supportato",
-        "sounds.uploadFailed": "Caricamento non riuscito"
+        "sounds.uploadFailed": "Caricamento non riuscito",
+        "sounds.restorePrevious": "Ripristina l'ultima"
       },
       "ja": {
         "brand": "スリープ防止",
@@ -919,7 +930,8 @@ window.__ModuleLoader__.load({
         "sounds.builtin": "内蔵",
         "sounds.tooLarge": "ファイルが大きすぎます（最大 5 MB）",
         "sounds.badFormat": "未対応の音声形式",
-        "sounds.uploadFailed": "アップロードに失敗しました"
+        "sounds.uploadFailed": "アップロードに失敗しました",
+        "sounds.restorePrevious": "前回を復元"
       },
       "ko": {
         "brand": "절전 방지",
@@ -1000,7 +1012,8 @@ window.__ModuleLoader__.load({
         "sounds.builtin": "내장",
         "sounds.tooLarge": "파일이 너무 큽니다(최대 5 MB)",
         "sounds.badFormat": "지원하지 않는 오디오 형식",
-        "sounds.uploadFailed": "업로드 실패"
+        "sounds.uploadFailed": "업로드 실패",
+        "sounds.restorePrevious": "이전 선택 복원"
       },
       "nl": {
         "brand": "Wakker blijven",
@@ -1081,7 +1094,8 @@ window.__ModuleLoader__.load({
         "sounds.builtin": "Ingebouwd",
         "sounds.tooLarge": "Bestand te groot (max. 5 MB)",
         "sounds.badFormat": "Niet-ondersteund audioformaat",
-        "sounds.uploadFailed": "Uploaden mislukt"
+        "sounds.uploadFailed": "Uploaden mislukt",
+        "sounds.restorePrevious": "Vorige herstellen"
       },
       "pl": {
         "brand": "Nie usypiaj",
@@ -1162,7 +1176,8 @@ window.__ModuleLoader__.load({
         "sounds.builtin": "Wbudowany",
         "sounds.tooLarge": "Plik za duży (maks. 5 MB)",
         "sounds.badFormat": "Nieobsługiwany format audio",
-        "sounds.uploadFailed": "Przesyłanie nie powiodło się"
+        "sounds.uploadFailed": "Przesyłanie nie powiodło się",
+        "sounds.restorePrevious": "Przywróć poprzedni"
       },
       "pt": {
         "brand": "Manter acordado",
@@ -1243,7 +1258,8 @@ window.__ModuleLoader__.load({
         "sounds.builtin": "Integrado",
         "sounds.tooLarge": "Arquivo muito grande (máx. 5 MB)",
         "sounds.badFormat": "Formato de áudio não suportado",
-        "sounds.uploadFailed": "Falha no envio"
+        "sounds.uploadFailed": "Falha no envio",
+        "sounds.restorePrevious": "Restaurar a anterior"
       },
       "ru": {
         "brand": "Не спать",
@@ -1324,7 +1340,8 @@ window.__ModuleLoader__.load({
         "sounds.builtin": "Встроенный",
         "sounds.tooLarge": "Файл слишком большой (макс. 5 МБ)",
         "sounds.badFormat": "Неподдерживаемый аудиоформат",
-        "sounds.uploadFailed": "Не удалось загрузить"
+        "sounds.uploadFailed": "Не удалось загрузить",
+        "sounds.restorePrevious": "Восстановить последний"
       },
       "th": {
         "brand": "กันหลับ",
@@ -1405,7 +1422,8 @@ window.__ModuleLoader__.load({
         "sounds.builtin": "ในตัว",
         "sounds.tooLarge": "ไฟล์ใหญ่เกินไป (สูงสุด 5 MB)",
         "sounds.badFormat": "รูปแบบเสียงไม่รองรับ",
-        "sounds.uploadFailed": "อัปโหลดไม่สำเร็จ"
+        "sounds.uploadFailed": "อัปโหลดไม่สำเร็จ",
+        "sounds.restorePrevious": "คืนค่าครั้งก่อน"
       },
       "tr": {
         "brand": "Uyanık kal",
@@ -1486,7 +1504,8 @@ window.__ModuleLoader__.load({
         "sounds.builtin": "Yerleşik",
         "sounds.tooLarge": "Dosya çok büyük (en fazla 5 MB)",
         "sounds.badFormat": "Desteklenmeyen ses biçimi",
-        "sounds.uploadFailed": "Yükleme başarısız"
+        "sounds.uploadFailed": "Yükleme başarısız",
+        "sounds.restorePrevious": "Öncekini geri yükle"
       },
       "vi": {
         "brand": "Giữ thức",
@@ -1567,7 +1586,8 @@ window.__ModuleLoader__.load({
         "sounds.builtin": "Tích hợp",
         "sounds.tooLarge": "Tệp quá lớn (tối đa 5 MB)",
         "sounds.badFormat": "Định dạng âm thanh không hỗ trợ",
-        "sounds.uploadFailed": "Tải lên thất bại"
+        "sounds.uploadFailed": "Tải lên thất bại",
+        "sounds.restorePrevious": "Khôi phục lần trước"
       }
     }
     const RTL_LOCALES = ["ar"]
@@ -2024,6 +2044,9 @@ window.__ModuleLoader__.load({
     // i18n:end
 
     const CSS = `
+.dsa-pill-wrap{position:relative;display:inline-flex;align-items:center}
+.dsa-pill-stop{position:absolute;inset-inline-end:-7px;top:50%;transform:translateY(-50%);width:16px;height:16px;padding:0;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);box-shadow:0 1px 3px rgba(0,0,0,.25);cursor:pointer;z-index:2}
+.dsa-pill-stop:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}
 .dsa-pill{box-sizing:border-box;border-radius:var(--dsw-radius-sm);max-width:100%;color:var(--dsw-alias-label-tertiary);font:inherit;font-size:calc(var(--dsh-content-font-size-secondary,13px) - 1px);line-height:calc(20px + var(--dsh-content-font-delta-secondary,0px));font-variant-numeric:tabular-nums;white-space:nowrap;background:0 0;border:none;align-items:center;gap:6px;padding:1px 8px;display:inline-flex;cursor:pointer}
 .dsa-pill[aria-expanded="true"]{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary)}
 @media (hover:hover){.dsa-pill:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary)}}
@@ -2094,14 +2117,15 @@ window.__ModuleLoader__.load({
 .dsa-tip:hover::after,.dsa-tip:focus-visible::after{opacity:1}
 @media (prefers-reduced-motion:reduce){.dsa-tip::after{transition:none}}
 .dsa-support-hint{color:var(--dsw-alias-label-tertiary);margin:0 0 8px}
-.dsa-sound-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:.5px solid var(--dsw-alias-border-l2)}
-.dsa-sound-row:last-of-type{border-bottom:0}
+.dsa-sound-row{display:flex;align-items:center;gap:8px;padding:7px 0}
+.dsa-sound-row + .dsa-sound-row{border-top:.5px solid var(--dsw-alias-border-l2)}
 .dsa-sound-info{display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-width:0}
 .dsa-sound-label{font-size:12px;color:var(--dsw-alias-label-primary)}
 .dsa-sound-name{font-size:11px;color:var(--dsw-alias-label-tertiary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dsa-playing{color:var(--dsw-alias-brand-primary)}
 .dsa-sound-actions{display:flex;gap:4px;flex:none;flex-wrap:wrap;justify-content:flex-end}
-.dsa-sound-stop{display:block;width:100%;margin:10px 0 0;text-align:center}
+.dsa-sound-stop-row{min-height:30px;display:flex;align-items:center;justify-content:center;margin-top:10px}
+.dsa-sound-stop{width:100%;text-align:center}
 .dsa-tabs{display:flex;flex-wrap:nowrap;gap:4px;margin:0 0 8px;min-height:22px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none}
 .dsa-tabs::-webkit-scrollbar{display:none}
 .dsa-tab{flex:none;white-space:nowrap;border:0;border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font:inherit;font-size:11px;line-height:16px;padding:2px 8px;cursor:pointer;transition:background-color .16s ease,color .16s ease}
@@ -2341,6 +2365,14 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function StopIcon() {
+      return h(
+        'svg',
+        { viewBox: '0 0 16 16', width: 10, height: 10, 'aria-hidden': true, style: { display: 'block' } },
+        h('rect', { x: 4, y: 4, width: 8, height: 8, rx: 2, fill: 'currentColor' }),
+      )
+    }
+
     function SpeakerIcon() {
       return h(
         'svg',
@@ -2430,36 +2462,66 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function Indicator({ store, t, rtlOf }) {
+    function Indicator({ store, t, rtlOf, act }) {
       const snapshot = useStore(store)
       const rtl = rtlOf()
       const view = classify(snapshot.status, snapshot.failures)
+      const playingAt = snapshot.status?.sounds?.playing?.startedAt ?? null
+      // The stop glyph sits outside the pill's flow, so showing/hiding it never
+      // reflows the dock. It stays a moment after the cue ends so a short chime
+      // does not make it flash.
+      const [showStop, setShowStop] = React.useState(false)
+      React.useEffect(() => {
+        if (playingAt !== null) {
+          setShowStop(true)
+          return undefined
+        }
+        const timer = globalThis.setTimeout(() => setShowStop(false), 1_500)
+        return () => globalThis.clearTimeout(timer)
+      }, [playingAt])
       return h(
         React.Fragment,
         null,
         stylesheet === null ? h('style', { key: 'css' }, CSS) : null,
         h(
-          'button',
-          {
-            type: 'button',
-            className: 'dsa-pill dsa-root',
-            'data-dsa-anchor': 'stay-awake',
-            dir: rtl ? 'rtl' : 'ltr',
-            title: t('panel.open'),
-            'aria-expanded': snapshot.open === true,
-            'aria-haspopup': 'dialog',
-            onClick: () => store.toggle(),
-          },
-          h(Moon, { key: 'icon', color: toneColor(view.tone) }),
-          h('span', { key: 'label', className: 'dsa-label' }, `${t('brand')} · ${t(`state.${view.key}`)}`),
-          view.tone === 'idle'
-            ? null
-            : h('span', {
-                key: 'dot',
-                className: 'dsa-dot',
-                'aria-hidden': true,
-                style: { background: toneColor(view.tone) },
-              }),
+          'span',
+          { className: 'dsa-pill-wrap', dir: rtl ? 'rtl' : 'ltr' },
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'dsa-pill dsa-root',
+              'data-dsa-anchor': 'stay-awake',
+              dir: rtl ? 'rtl' : 'ltr',
+              title: t('panel.open'),
+              'aria-expanded': snapshot.open === true,
+              'aria-haspopup': 'dialog',
+              onClick: () => store.toggle(),
+            },
+            h(Moon, { key: 'icon', color: toneColor(view.tone) }),
+            h('span', { key: 'label', className: 'dsa-label' }, `${t('brand')} · ${t(`state.${view.key}`)}`),
+            view.tone === 'idle'
+              ? null
+              : h('span', {
+                  key: 'dot',
+                  className: 'dsa-dot',
+                  'aria-hidden': true,
+                  style: { background: toneColor(view.tone) },
+                }),
+          ),
+          showStop
+            ? h('button', {
+                type: 'button',
+                className: 'dsa-pill-stop dsa-tip',
+                'data-tip': t('sounds.stop'),
+                title: t('sounds.stop'),
+                'aria-label': t('sounds.stop'),
+                onClick: (event) => {
+                  event.stopPropagation()
+                  act({ action: 'stop-sound' })
+                },
+              }, h(StopIcon))
+            : null,
         ),
       )
     }
@@ -2519,6 +2581,9 @@ window.__ModuleLoader__.load({
       }
       const resetCue = (kind) => {
         postSound({ action: 'reset-sound', kind }).then(() => notifyLocal('soundSaved')).catch(() => notifyLocal('soundUploadFailed'))
+      }
+      const restoreCue = (kind) => {
+        postSound({ action: 'restore-sound', kind }).then(() => notifyLocal('soundSaved')).catch(() => notifyLocal('soundUploadFailed'))
       }
       const stopCue = () => {
         postSound({ action: 'stop-sound' }).then(() => notifyLocal('soundStopped')).catch(() => notifyLocal('soundUploadFailed'))
@@ -2708,7 +2773,14 @@ window.__ModuleLoader__.load({
                         className: 'dsa-tab',
                         onClick: () => resetCue(kind),
                       }, t('sounds.reset'))
-                    : null,
+                    : source.previous
+                      ? h('button', {
+                          type: 'button',
+                          className: 'dsa-tab',
+                          title: source.previous,
+                          onClick: () => restoreCue(kind),
+                        }, t('sounds.restorePrevious'))
+                      : null,
                 ),
                 h('input', {
                   key: `file:${kind}`,
@@ -2724,13 +2796,19 @@ window.__ModuleLoader__.load({
                 }),
               )
             }),
-          playing !== null
-            ? h('button', {
-                type: 'button',
-                className: 'dsa-tab dsa-sound-stop',
-                onClick: stopCue,
-              }, t('sounds.stop'))
-            : null,
+          admin === null
+            ? null
+            : h(
+                'div',
+                { className: 'dsa-sound-stop-row', key: 'stop' },
+                playing !== null
+                  ? h('button', {
+                      type: 'button',
+                      className: 'dsa-tab dsa-sound-stop',
+                      onClick: stopCue,
+                    }, t('sounds.stop'))
+                  : null,
+              ),
           h(
             'div',
             { className: 'dsa-foot', key: 'foot' },
@@ -3232,7 +3310,7 @@ window.__ModuleLoader__.load({
               if (!response.ok) throw new Error(`HTTP ${response.status}`)
               const value = await response.json()
               if (cancelled) return
-              delay = POLL_MIN_MS
+              delay = value?.sounds?.playing ? 400 : POLL_MIN_MS
               const before = store.get().status
               const clearStale = store.get().notice === 'stale' && value.protocol === PROTOCOL
               store.set({ status: value, failures: 0, ...(clearStale ? { notice: null, noticeStatus: null } : {}) })
@@ -3326,7 +3404,7 @@ window.__ModuleLoader__.load({
           ctx.slots.register(
             { name: 'conversation.composer.dock', id: 'stay-awake', order: 20 },
             function DockIndicator() {
-              return h(Indicator, { store, t, rtlOf })
+              return h(Indicator, { store, t, rtlOf, act })
             },
           ),
         )

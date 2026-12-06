@@ -86,7 +86,8 @@
     "sounds.builtin": "Integriert",
     "sounds.tooLarge": "Datei zu groß (max. 5 MB)",
     "sounds.badFormat": "Nicht unterstütztes Audioformat",
-    "sounds.uploadFailed": "Upload fehlgeschlagen"
+    "sounds.uploadFailed": "Upload fehlgeschlagen",
+    "sounds.restorePrevious": "Letztes wiederherstellen"
   },
   "aliases": [
     "de"

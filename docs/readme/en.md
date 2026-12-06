@@ -7,7 +7,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.9.1-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.10.0-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -39,6 +39,8 @@ Three moments each get one cue, played on the machine that runs the DSH host —
 
 - **Done**: one chime per work segment (from work starting to everything finishing), including background jobs and multiple sessions. Built-in rising two-note chime at the maximum system volume.
 - **Custom cues**: panel → "Sound settings → Manage" lets you pick a local file for Done / Failed / Your turn (WAV / MP3 / M4A / OGG / AIFF / FLAC, ≤ 5 MB). The file is copied into the plugin-data directory, so moving or deleting the original does not break playback; the choice applies immediately, persists, and can be reset to the built-in cue. On macOS OGG/FLAC are converted to WAV first.
+- **Quick stop in the dock**: while a cue plays, a small ⏹ button sits at the right edge of the "Stay awake" pill; one click stops it without opening the panel and without changing the pill's width. It hides at most 1.5 s after playback so short chimes do not flicker.
+- **Restore last**: "Reset" keeps the previous custom cue; a "Restore last" button appears in its place and brings it back without picking the file again.
 - **Stopping**: only one cue plays at a time (a new one stops the previous); long cues **play to their natural end** by default and can always be stopped from the panel. Set `soundMaxSeconds` (>0) only if you want a hard cap (0 = unlimited).
 - **You pressed stop**: silent. You are at the keyboard, and a "done" chime would be a lie.
 - **Goals / autonomous work**: stage completions stay silent; the whole goal rings once when it disarms; a question or approval in the middle still rings.
@@ -90,7 +92,7 @@ The schematics above are generated per language. An actual capture of the runnin
 
 **Requirements**: DSH 0.2.x (Desktop or `dsh web`). The plugin has no third-party runtime dependencies and needs no Node toolchain.
 
-Published on npm: [`@laraveladmin/dsh-stay-awake@0.9.1`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+Published on npm: [`@laraveladmin/dsh-stay-awake@0.10.0`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### Option 1 — install from npm (recommended)
 
@@ -117,7 +119,7 @@ DSH ships no index source. Add the index file this npm package publishes and the
 
 > The index is a plugin-market format 1 document, updated with every release and validated with DSH's own validator.
 > Alternate: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json` (its cache must be purged before it exposes a new release);
-> or a version-pinned mirror URL: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.9.1/files/market/index.json`
+> or a version-pinned mirror URL: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.10.0/files/market/index.json`
 
 ### Option 3 — install from the DSH UI (local source directory)
 

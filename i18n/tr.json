@@ -86,7 +86,8 @@
     "sounds.builtin": "Yerleşik",
     "sounds.tooLarge": "Dosya çok büyük (en fazla 5 MB)",
     "sounds.badFormat": "Desteklenmeyen ses biçimi",
-    "sounds.uploadFailed": "Yükleme başarısız"
+    "sounds.uploadFailed": "Yükleme başarısız",
+    "sounds.restorePrevious": "Öncekini geri yükle"
   },
   "aliases": [
     "tr"

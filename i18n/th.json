@@ -89,6 +89,7 @@
     "sounds.builtin": "ในตัว",
     "sounds.tooLarge": "ไฟล์ใหญ่เกินไป (สูงสุด 5 MB)",
     "sounds.badFormat": "รูปแบบเสียงไม่รองรับ",
-    "sounds.uploadFailed": "อัปโหลดไม่สำเร็จ"
+    "sounds.uploadFailed": "อัปโหลดไม่สำเร็จ",
+    "sounds.restorePrevious": "คืนค่าครั้งก่อน"
   }
 }

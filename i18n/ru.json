@@ -86,7 +86,8 @@
     "sounds.builtin": "Встроенный",
     "sounds.tooLarge": "Файл слишком большой (макс. 5 МБ)",
     "sounds.badFormat": "Неподдерживаемый аудиоформат",
-    "sounds.uploadFailed": "Не удалось загрузить"
+    "sounds.uploadFailed": "Не удалось загрузить",
+    "sounds.restorePrevious": "Восстановить последний"
   },
   "aliases": [
     "ru"

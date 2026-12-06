@@ -553,6 +553,21 @@
 - 测试：`playLimitMs` 默认/120/裁剪/状态回传 + 配置默认与范围；声音与配置测试通过。
 - 未验证：真实长音频播放与手动停止需重启宿主后确认。
 
+## 0.10.0 快捷停止 / 恢复上次 / 下载走势图（2026-12-07）
+
+- **状态栏停止图标**：`Indicator` 外面包一层 `dsa-pill-wrap`，停止按钮绝对定位在胶囊右侧（`inset-inline-end:-7px`），
+  不参与布局所以胶囊宽度不变；`playing.startedAt` 驱动显隐，结束后延迟 1.5s 收起；点击 `stopPropagation` +
+  `stop-sound`，不会打开弹层；RTL 用逻辑属性镜像。
+- **试听即时显示**：服务端 `test-sound` 先 `play()` 再 `base()`（原顺序导致回包 `playing: null`）；轮询在
+  `sounds.playing` 非空时降到 400ms；声音页停止按钮放进固定 `min-height:30px` 的容器，不再撑开面板。
+- **双线**：行分隔改为相邻行 `border-top`，页脚保留单条上边框。
+- **恢复上次**：`saveCustomSound` 替换前把旧文件复制为 `<kind>.last.<ext>`；`clearCustomSound` 保留 `.last`；
+  新增 `restoreCustomSound` 与 `restore-sound` 动作，回包 `soundRestored`，协议 7。
+- **走势图**：脚本本机运行成功（90 天数据，合成 760×220 SVG，裁掉零值前缀与未完成的最后一天）；渲染核对正常；
+  新增 workflow（每周一 03:00 北京）→ 有变化才提交 → 推 GitHub 与 Gitee（`GITEE_TOKEN`）→ purge jsDelivr。
+- 未验证：Gitee 推送需你在 GitHub 仓库添加 `GITEE_TOKEN` secret；真实观感（状态栏图标、停止按钮不跳动、
+  恢复上次）需重启宿主后确认。
+
 ## 未验证（明确记录，不代替验证）
 
 | ID / 项 | 原因 | 何时可验 |

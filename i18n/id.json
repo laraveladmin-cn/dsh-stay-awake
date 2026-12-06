@@ -86,7 +86,8 @@
     "sounds.builtin": "Bawaan",
     "sounds.tooLarge": "File terlalu besar (maks. 5 MB)",
     "sounds.badFormat": "Format audio tidak didukung",
-    "sounds.uploadFailed": "Unggahan gagal"
+    "sounds.uploadFailed": "Unggahan gagal",
+    "sounds.restorePrevious": "Pulihkan sebelumnya"
   },
   "aliases": [
     "id"

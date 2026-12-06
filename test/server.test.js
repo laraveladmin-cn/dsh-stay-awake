@@ -55,7 +55,7 @@ test('GET returns the status payload', async () => {
   assert.equal(response.status, 200)
   const body = await response.json()
   assert.equal(body.ok, true)
-  assert.equal(body.protocol, 6)
+  assert.equal(body.protocol, 7)
   assert.equal(body.sounds, null)
   assert.equal(body.backend, 'caffeinate')
   assert.equal(body.version, '0.1.0')
@@ -224,6 +224,7 @@ test('custom cue management actions reach the injected admin', async () => {
     stop: () => { calls.push('stop'); return true },
     save: ({ kind, name, data }) => { calls.push(`save:${kind}:${name}:${data.length}`); return { ok: true, path: `/data/sounds/${kind}.wav` } },
     reset: (kind) => { calls.push(`reset:${kind}`); return true },
+    restore: (kind) => { calls.push(`restore:${kind}`); return { ok: true, path: `/data/sounds/${kind}.wav` } },
   }
   const { handler } = createHandler({ soundsAdmin: admin })
   const body = await (await handler(new Request('http://127.0.0.1/api/stay-awake'))).json()
@@ -236,9 +237,12 @@ test('custom cue management actions reach the injected admin', async () => {
   assert.deepEqual(calls, ['save:success:a.wav:4'])
 
   assert.equal((await post(handler, { action: 'upload-sound', kind: 'bogus', name: 'a.wav', data: '' })).status, 400)
+  const restored = await post(handler, { action: 'restore-sound', kind: 'question' })
+  assert.equal(restored.status, 200)
+  assert.equal((await restored.json()).soundRestored, true)
   assert.equal((await post(handler, { action: 'reset-sound', kind: 'question' })).status, 200)
   assert.equal((await post(handler, { action: 'stop-sound' })).status, 200)
-  assert.deepEqual(calls.slice(1), ['reset:question', 'stop'])
+  assert.deepEqual(calls.slice(1), ['restore:question', 'reset:question', 'stop'])
 })
 
 test('upload rejects an oversized or malformed payload', async () => {
@@ -248,4 +252,21 @@ test('upload rejects an oversized or malformed payload', async () => {
   const failed = await post(handler, { action: 'upload-sound', kind: 'success', name: 'a.wav', data: 'AAAA' })
   assert.equal(failed.status, 400)
   assert.equal((await failed.json()).soundError, 'size')
+})
+
+
+test('test-sound returns the playing snapshot from the same request', async () => {
+  let playing = null
+  const { handler } = createHandler({
+    handler: {
+      sound: { play: (kind) => { playing = { kind, name: 'Glass', custom: false, startedAt: 1 }; return true } },
+    },
+    soundsAdmin: { status: () => ({ playing, maxPlayMs: 0, customAllowed: true, sources: {} }) },
+  })
+  const response = await post(handler, { action: 'test-sound', kind: 'success' })
+  const body = await response.json()
+  // The spawn must happen before the payload is built, otherwise the stop
+  // control only appears on the next poll (the bug reported in 0.9.x).
+  assert.equal(body.testSound, 'played')
+  assert.equal(body.sounds.playing.kind, 'success')
 })

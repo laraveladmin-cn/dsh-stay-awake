@@ -86,7 +86,8 @@
     "sounds.builtin": "Tích hợp",
     "sounds.tooLarge": "Tệp quá lớn (tối đa 5 MB)",
     "sounds.badFormat": "Định dạng âm thanh không hỗ trợ",
-    "sounds.uploadFailed": "Tải lên thất bại"
+    "sounds.uploadFailed": "Tải lên thất bại",
+    "sounds.restorePrevious": "Khôi phục lần trước"
   },
   "aliases": [
     "vi"

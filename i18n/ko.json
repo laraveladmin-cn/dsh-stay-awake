@@ -86,7 +86,8 @@
     "sounds.builtin": "내장",
     "sounds.tooLarge": "파일이 너무 큽니다(최대 5 MB)",
     "sounds.badFormat": "지원하지 않는 오디오 형식",
-    "sounds.uploadFailed": "업로드 실패"
+    "sounds.uploadFailed": "업로드 실패",
+    "sounds.restorePrevious": "이전 선택 복원"
   },
   "aliases": [
     "ko"

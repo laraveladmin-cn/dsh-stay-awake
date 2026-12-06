@@ -7,7 +7,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.9.1-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.10.0-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -48,6 +48,9 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 - **自定义提示音**：弹层 →「提示音设置 → 管理」，可分别为「完成 / 失败 / 提醒」选择本地音频
   （WAV / MP3 / M4A / OGG / AIFF / FLAC，≤ 5 MB）；文件会复制到插件数据目录，原文件移动或删除不影响播放；
   选好后立即生效并持久化，随时可「恢复默认」。macOS 上 OGG/FLAC 会先自动转成 WAV。
+- **状态栏快捷停止**：播放中时，状态栏「守夜」胶囊右侧会出现一个 ⏹ 图标，点一下立即停止（不会打开弹层，
+  也不改变胶囊宽度）；播放结束后最多 1.5 秒收起，避免短音闪烁。
+- **恢复上次**：「恢复默认」不会丢掉刚才那份自定义音，原位置会出现「恢复上次」按钮，一键换回，不必重新选文件。
 - **停止播放**：同一时刻只播一个提示音（新的提示会先停掉正在播的那个）；长音频**默认播完为止**，
   弹层里随时可点「停止播放」；需要防呆时可设置 `soundMaxSeconds`（>0 表示最多播放多少秒，0 = 不限制）。
 - **你主动停止**：静音。你就在键盘前按的停止，不需要"过来看看"，也不会再误响完成音。
@@ -102,7 +105,7 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 
 **前置条件**：DSH 0.2.x（Desktop 或 `dsh web`）。插件零第三方运行时依赖，不需要 Node 工具链。
 
-已发布到 npm：[`@laraveladmin/dsh-stay-awake@0.9.1`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+已发布到 npm：[`@laraveladmin/dsh-stay-awake@0.10.0`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### 方式一：从 npm 安装（推荐）
 
@@ -129,7 +132,7 @@ DSH 默认不带任何索引源。添加本项目随 npm 包发布的索引文�
 
 > 索引是插件市场的 format 1 文档，随每次发布更新，已用 DSH 自带校验器验证。
 > 备用地址：jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json`（发布后需缓存刷新才见到新版本）；
-> 或把版本号写死：`https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.9.1/files/market/index.json`
+> 或把版本号写死：`https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.10.0/files/market/index.json`
 
 ### 方式三：DSH 界面安装（从本地源码目录）
 
@@ -362,6 +365,13 @@ npm publish                                        # package.json 已配置 publ
 ```
 
 `npm pack --dry-run` 可先确认打包内容（约 20 个文件，不含测试）。
+
+## 下载趋势
+
+![npm 下载趋势（近 90 天，每周自动更新）](https://cdn.jsdelivr.net/gh/laraveladmin-cn/dsh-stay-awake@main/docs/images/downloads.svg)
+
+> 数据来自 npm 官方 Downloads API，由 GitHub Actions **每周一自动重新生成并提交**（同时同步 Gitee），无需手动更新；
+> 图片走 jsDelivr，移动端/桌面端都按亮暗主题显示。实时数字看顶部月下载/总下载徽章。
 
 ## 支持项目
 

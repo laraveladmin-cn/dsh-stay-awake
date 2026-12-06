@@ -86,7 +86,8 @@
     "sounds.builtin": "内置",
     "sounds.tooLarge": "文件过大（最大 5 MB）",
     "sounds.badFormat": "不支持的音频格式",
-    "sounds.uploadFailed": "上传失败"
+    "sounds.uploadFailed": "上传失败",
+    "sounds.restorePrevious": "恢复上次"
   },
   "aliases": [
     "zh",
