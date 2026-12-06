@@ -1,37 +1,49 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { amplifyDarwinCue, amplifyWav, buildSoundCommand, createSound } from '../lib/sound.js'
+import { amplifyDarwinCue, amplifyWav, buildSoundCommand, createSound, findWavData } from '../lib/sound.js'
 
 const log = { warn() {} }
 
-/** Minimal 16-bit mono WAV around the given samples. */
-function wav(samples) {
+/** Minimal 16-bit mono WAV; `filler > 0` inserts an afconvert-style chunk before data. */
+function wav(samples, filler = 0) {
   const data = Buffer.alloc(samples.length * 2)
   samples.forEach((value, index) => data.writeInt16LE(value, index * 2))
-  const header = Buffer.alloc(44)
+  const fmt = Buffer.alloc(24)
+  fmt.write('fmt ', 0, 'ascii')
+  fmt.writeUInt32LE(16, 4)
+  fmt.writeUInt16LE(1, 8)
+  fmt.writeUInt16LE(1, 10)
+  fmt.writeUInt32LE(22_050, 12)
+  fmt.writeUInt32LE(44_100, 16)
+  fmt.writeUInt16LE(2, 20)
+  fmt.writeUInt16LE(16, 22)
+  const chunks = [fmt]
+  if (filler > 0) {
+    const pad = Buffer.alloc(8 + filler, 0x7f)
+    pad.write('FLLR', 0, 'ascii')
+    pad.writeUInt32LE(filler, 4)
+    chunks.push(pad)
+  }
+  const dataChunk = Buffer.alloc(8)
+  dataChunk.write('data', 0, 'ascii')
+  dataChunk.writeUInt32LE(data.length, 4)
+  const body = Buffer.concat([...chunks, dataChunk, data])
+  const header = Buffer.alloc(12)
   header.write('RIFF', 0, 'ascii')
-  header.writeUInt32LE(36 + data.length, 4)
+  header.writeUInt32LE(body.length + 4, 4)
   header.write('WAVE', 8, 'ascii')
-  header.write('fmt ', 12, 'ascii')
-  header.writeUInt32LE(16, 16)
-  header.writeUInt16LE(1, 20)
-  header.writeUInt16LE(1, 22)
-  header.writeUInt32LE(22_050, 24)
-  header.writeUInt32LE(44_100, 28)
-  header.writeUInt16LE(2, 32)
-  header.writeUInt16LE(16, 34)
-  header.write('data', 36, 'ascii')
-  header.writeUInt32LE(data.length, 40)
-  return Buffer.concat([header, data])
+  return Buffer.concat([header, body])
 }
 
 const peakOf = (buffer) => {
+  const data = findWavData(buffer)
+  if (data === null) return 0
   let peak = 0
-  for (let i = 44; i + 1 < buffer.length; i += 2) peak = Math.max(peak, Math.abs(buffer.readInt16LE(i)))
+  for (let i = data.offset; i + 1 < data.offset + data.length; i += 2) peak = Math.max(peak, Math.abs(buffer.readInt16LE(i)))
   return peak
 }
 
@@ -75,38 +87,56 @@ test('unsupported platforms return no command', () => {
   assert.equal(buildSoundCommand({ platform: 'aix', kind: 'success', config: {} }), null)
 })
 
-test('amplifyWav scales 16-bit samples and clips at full scale', () => {
-  const source = wav([1000, -2000, 30_000])
-  assert.deepEqual([...amplifyWav(source, 1).subarray(44)], [...source.subarray(44)])
+test('amplifyWav scales only the data chunk and clips at full scale', () => {
+  // afconvert puts a FLLR filler chunk before the samples: scaling from byte 44
+  // corrupted it and players refused the file, which is exactly the silence bug.
+  const source = wav([1000, -2000, 30_000], 100)
+  const data = findWavData(source)
+  assert.equal(data.offset, 12 + 24 + 8 + 100 + 8)
+  assert.deepEqual([...amplifyWav(source, 1)], [...source], 'gain 1 is a byte-identical copy')
   const doubled = amplifyWav(source, 2)
-  assert.equal(doubled.readInt16LE(44), 2000)
-  assert.equal(doubled.readInt16LE(46), -4000)
-  assert.equal(doubled.readInt16LE(48), 32_767, 'samples above full scale clip')
-  const halved = amplifyWav(source, 0.5)
-  assert.equal(halved.readInt16LE(44), 500)
+  assert.equal(doubled.readInt16LE(data.offset), 2000)
+  assert.equal(doubled.readInt16LE(data.offset + 2), -4000)
+  assert.equal(doubled.readInt16LE(data.offset + 4), 32_767, 'samples above full scale clip')
+  assert.deepEqual([...doubled.subarray(0, data.offset)], [...source.subarray(0, data.offset)], 'header and filler chunk untouched')
+  assert.equal(doubled.toString('ascii', data.offset - 8, data.offset - 4), 'data')
+  assert.equal(amplifyWav(source, 0.5).readInt16LE(data.offset), 500)
   assert.equal(amplifyWav(Buffer.alloc(10), 2).length, 10, 'non-WAV input passes through')
 })
 
 test('amplifyDarwinCue peak-normalises a cached copy of the system sound', () => {
   const dir = mkdtempSync(join(tmpdir(), 'dsh-cue-test-'))
+  const cache = join(dir, 'cache')
   const source = join(dir, 'Glass.aiff')
   writeFileSync(source, 'fake-aiff')
-  const quiet = wav([1000, -3000, 2000]) // peak -20.8 dBFS
+  const quiet = wav([1000, -3000, 2000], 100) // filler chunk like afconvert, peak -20.8 dBFS
   let runs = 0
   const exec = (_command, args) => {
     runs += 1
     writeFileSync(args.at(-1), quiet)
   }
-  const first = amplifyDarwinCue(source, 1, { exec })
+  const first = amplifyDarwinCue(source, 1, { exec, dir: cache })
   assert.ok(first !== null)
   assert.equal(runs, 1)
   const cached = readFileSync(first)
   assert.ok(peakOf(cached) > 30_000, `normalised peak ${peakOf(cached)} should approach full scale`)
-  const ratio = (i) => cached.readInt16LE(i) / cached.readInt16LE(46)
-  assert.ok(Math.abs(ratio(44) - quiet.readInt16LE(44) / quiet.readInt16LE(46)) < 0.01, 'waveform shape is preserved (rounding aside)')
-  const second = amplifyDarwinCue(source, 1, { exec })
+  const src = findWavData(quiet).offset
+  const dst = findWavData(cached).offset
+  assert.ok(Math.abs(cached.readInt16LE(dst) / cached.readInt16LE(dst + 2) - quiet.readInt16LE(src) / quiet.readInt16LE(src + 2)) < 0.01, 'waveform shape preserved (rounding aside)')
+  const second = amplifyDarwinCue(source, 1, { exec, dir: cache })
   assert.equal(second, first)
   assert.equal(runs, 1, 'the second call reuses the cache')
+  assert.equal(readFileSync(first).toString('ascii', 36, 40), 'FLLR', 'filler chunk survives the gain')
+  const leftovers = readdirSync(cache).filter((name) => name.endsWith('.tmp.wav'))
+  assert.deepEqual(leftovers, [], 'temporary conversion files are cleaned up')
+})
+
+test('a corrupt conversion falls back to no normalisation', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'dsh-cue-test-'))
+  const source = join(dir, 'Glass.aiff')
+  writeFileSync(source, 'fake-aiff')
+  const exec = (_command, args) => writeFileSync(args.at(-1), 'not a wav at all')
+  assert.equal(amplifyDarwinCue(source, 1, { exec, dir: join(dir, 'cache') }), null)
 })
 
 test('a missing system sound falls back to no normalisation', () => {
