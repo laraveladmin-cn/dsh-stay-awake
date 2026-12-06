@@ -1880,6 +1880,16 @@ window.__ModuleLoader__.load({
 .dsa-zoom-btn:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
 @media (prefers-reduced-motion:no-preference){.dsa-zoom-img{animation:dsa-zoom-in .14s ease-out}}
 @keyframes dsa-zoom-in{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+.dsa-view{animation-duration:.18s;animation-timing-function:cubic-bezier(.2,.7,.3,1);animation-fill-mode:both}
+.dsa-view-forward{animation-name:dsa-view-forward}
+.dsa-view-back{animation-name:dsa-view-back}
+.dsa-panel[dir="rtl"].dsa-view-forward{animation-name:dsa-view-forward-rtl}
+.dsa-panel[dir="rtl"].dsa-view-back{animation-name:dsa-view-back-rtl}
+@keyframes dsa-view-forward{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+@keyframes dsa-view-back{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+@keyframes dsa-view-forward-rtl{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+@keyframes dsa-view-back-rtl{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.dsa-view{animation:none}}
 .dsa-qr-box{display:flex;align-items:center;justify-content:center;width:196px;height:250px;border-radius:var(--dsw-radius-md);background:#fff;overflow:hidden}
 .dsa-qr{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:var(--dsw-radius-sm);background:#fff}
 .dsa-qr-swap{animation:dsa-qr-in .18s ease-out}
@@ -2208,6 +2218,9 @@ window.__ModuleLoader__.load({
       // Enlarged QR preview lives inside the app; nothing navigates to a browser
       // unless the user explicitly opens the original.
       const [zoom, setZoom] = React.useState(false)
+      // Which way the last view swap went, so enter slides from the inline end
+      // and back slides from the inline start.
+      const [viewDir, setViewDir] = React.useState('forward')
 
       // Reposition on open, on viewport changes, on composer scroll and when
       // the panel's own size changes (status rows, locale switch, notice).
@@ -2238,7 +2251,7 @@ window.__ModuleLoader__.load({
           globalThis.window?.removeEventListener('scroll', schedule, true)
           if (frame !== 0 && typeof globalThis.cancelAnimationFrame === 'function') globalThis.cancelAnimationFrame(frame)
         }
-      }, [open])
+      }, [open, snapshot.support])
       useTick(open)
       const status = snapshot.status
       const failures = snapshot.failures
@@ -2343,7 +2356,14 @@ window.__ModuleLoader__.load({
         const source = sources[Math.min(attempt, Math.max(0, sources.length - 1))]
         const panel = h(
           'div',
-          { className: 'dsa-panel', role: 'dialog', 'aria-label': t('support.title'), ref: panelRef, dir: rtl ? 'rtl' : 'ltr' },
+          {
+            className: `dsa-panel dsa-view dsa-view-${viewDir}`,
+            key: 'support-view',
+            role: 'dialog',
+            'aria-label': t('support.title'),
+            ref: panelRef,
+            dir: rtl ? 'rtl' : 'ltr',
+          },
           stylesheet === null ? h('style', { key: 'css' }, CSS) : null,
           h(
             'div',
@@ -2358,6 +2378,7 @@ window.__ModuleLoader__.load({
                 title: t('support.back'),
                 'aria-label': t('support.back'),
                 onClick: () => {
+                  setViewDir('back')
                   setZoom(false)
                   store.set({ support: false })
                 },
@@ -2484,7 +2505,14 @@ window.__ModuleLoader__.load({
 
       return h(
         'div',
-        { className: 'dsa-panel', role: 'dialog', 'aria-label': t('brand'), ref: panelRef, dir: rtl ? 'rtl' : 'ltr' },
+        {
+          className: `dsa-panel dsa-view dsa-view-${viewDir}`,
+          key: 'settings-view',
+          role: 'dialog',
+          'aria-label': t('brand'),
+          ref: panelRef,
+          dir: rtl ? 'rtl' : 'ltr',
+        },
         stylesheet === null ? h('style', { key: 'css' }, CSS) : null,
         h(
           'div',
@@ -2641,6 +2669,7 @@ window.__ModuleLoader__.load({
                 'aria-label': t('support.open'),
                 onClick: (event) => {
                   event.stopPropagation()
+                  setViewDir('forward')
                   setChannelIndex(0)
                   store.set({ support: true })
                 },

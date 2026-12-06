@@ -461,6 +461,18 @@
 - 未验证：真实观感（应当无高度跳动）需刷新页面后切换两个通道确认；图片本身宽高比不同，框内左右留白
   会有差异，这是固定框的预期取舍。
 
+## 0.7.4 捐赠页进入/返回动效（2026-12-06）
+
+- **需求**：进入捐赠二级页与返回时都要有过渡动效。
+- **实现**：Panel 内新增 `viewDir` 状态（`forward` / `back`），二维视图各自带 `key`（`support-view` /
+  `settings-view`）与 `.dsa-view-forward` / `.dsa-view-back` 类，按 key 重挂载触发 CSS 动画：
+  `opacity 0→1` + `translateX(±10px)→0`，180ms `cubic-bezier(.2,.7,.3,1)`；RTL 下用 `[dir="rtl"]`
+  镜像 keyframes；`prefers-reduced-motion: reduce` 时全部关闭。
+- **定位**：面板重挂载后 `panelRef` 指向新节点，`useLayoutEffect` 依赖加入 `snapshot.support` 使其重新
+  `placePanel` 并重新观察尺寸，避免一次错位。
+- 断言：`node --check` 通过；135 项测试全绿。
+- 未验证：动画的真实观感（进入/返回方向、是否有可感知的闪烁）需刷新后手动确认。
+
 ## 未验证（明确记录，不代替验证）
 
 | ID / 项 | 原因 | 何时可验 |
