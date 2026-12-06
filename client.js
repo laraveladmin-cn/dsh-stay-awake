@@ -1866,8 +1866,9 @@ window.__ModuleLoader__.load({
 .dsa-tip:hover::after,.dsa-tip:focus-visible::after{opacity:1}
 @media (prefers-reduced-motion:reduce){.dsa-tip::after{transition:none}}
 .dsa-support-hint{color:var(--dsw-alias-label-tertiary);margin:0 0 8px}
-.dsa-tabs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 8px}
-.dsa-tab{border:0;border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font:inherit;font-size:11px;line-height:16px;padding:2px 8px;cursor:pointer}
+.dsa-tabs{display:flex;flex-wrap:nowrap;gap:4px;margin:0 0 8px;min-height:22px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none}
+.dsa-tabs::-webkit-scrollbar{display:none}
+.dsa-tab{flex:none;white-space:nowrap;border:0;border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font:inherit;font-size:11px;line-height:16px;padding:2px 8px;cursor:pointer;transition:background-color .16s ease,color .16s ease}
 .dsa-tab[aria-selected="true"]{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}
 .dsa-tab:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
 .dsa-qr-wrap{display:flex;justify-content:center;align-items:center;margin:0 0 4px;padding:0;border:0;background:0 0;cursor:zoom-in;text-decoration:none;-webkit-appearance:none;appearance:none}
@@ -1879,7 +1880,11 @@ window.__ModuleLoader__.load({
 .dsa-zoom-btn:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
 @media (prefers-reduced-motion:no-preference){.dsa-zoom-img{animation:dsa-zoom-in .14s ease-out}}
 @keyframes dsa-zoom-in{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
-.dsa-qr{display:block;max-width:180px;max-height:240px;width:auto;height:auto;border-radius:var(--dsw-radius-sm);background:#fff}
+.dsa-qr-box{display:flex;align-items:center;justify-content:center;width:196px;height:250px;border-radius:var(--dsw-radius-md);background:#fff;overflow:hidden}
+.dsa-qr{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:var(--dsw-radius-sm);background:#fff}
+.dsa-qr-swap{animation:dsa-qr-in .18s ease-out}
+@keyframes dsa-qr-in{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.dsa-tab{transition:none}.dsa-qr-swap{animation:none}}
 .dsa-support-fallback{display:inline-block;color:var(--dsw-alias-label-secondary);text-decoration:underline;cursor:pointer;padding:12px 0}
 `
 
@@ -2403,15 +2408,15 @@ window.__ModuleLoader__.load({
                   title: t('support.enlarge'),
                   'aria-label': `${channelLabel(current)} — ${t('support.enlarge')}`,
                   onClick: () => setZoom(true),
-                }, h('img', {
-                  className: 'dsa-qr',
+                }, h('span', { className: 'dsa-qr-box' }, h('img', {
+                  className: 'dsa-qr dsa-qr-swap',
                   src: source,
                   alt: channelLabel(current),
                   loading: 'lazy',
                   decoding: 'async',
                   referrerPolicy: 'no-referrer',
                   onError: () => setQrAttempt((previous) => ({ ...previous, [current.id]: (previous[current.id] ?? 0) + 1 })),
-                })),
+                }))),
           h(
             'div',
             { className: 'dsa-foot', key: 'foot' },
