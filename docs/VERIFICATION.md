@@ -436,6 +436,19 @@
 - **i18n**：新增 `support.enlarge` / `support.close` / `support.openOriginal` × 19 语言。
 - 未验证：遮罩层与放大图的真实观感、RTL 下按钮位置需刷新页面确认（纯客户端改动）。
 
+## 0.7.2 真实效果截图（2026-12-06）
+
+- **来源**：用户提供的实际运行截图（1732×968，macOS/简体中文/亮色主题），裁出弹层与底部指示器区域（x≥824），
+  缩放到 772×823 存为 `docs/preview.png`（158,600 B，PNG）。
+- **插件详情页**：`DETAIL*.md` 每份一行图，路径改为 `preview.png`（Host 的 asset 路由支持 png，单图上限 5 MiB）。
+- **README**：中英新增「效果预览 / Screenshots」章节引用同一张图；dshmarket 的 README 预览抽取按
+  `PREVIEW_WORDS`（preview / screenshots / 效果 / 预览 / 截图 / 界面…）匹配标题、alt 与 URL，因此标题与
+  alt 都带「预览/截图」关键词，URL 为 `preview.png`。
+- **清理**：删除不再被引用的 `docs/preview.svg`；`test/i18n.test.js` 的详情文档断言改为「必须是一行
+  `preview.png` 且为真实 PNG（>20 KB）」。
+- 未验证：市场/插件页渲染出的预览效果需重启 DSH 或等市场目录刷新后确认；此外市场卡片当前显示 v0.3.5 是
+  dshmarket 自带目录快照过期，与包内容无关。
+
 ## 未验证（明确记录，不代替验证）
 
 | ID / 项 | 原因 | 何时可验 |

@@ -7,7 +7,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.7.1-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.7.2-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -63,6 +63,14 @@ A closed lid drops the connection under a running turn: DSH retries `TRANSPORT` 
 - **Retry ladder**: an unexpected assertion exit retries with 1s → 60s backoff, never gives up, and logs once per failure round.
 - **Reconciliation**: every 60 seconds the live registry corrects the state, covering missed events and plugin reloads.
 
+## Screenshots
+
+A real capture (macOS, Simplified Chinese, DSH light theme):
+
+![Settings panel screenshot: status pill, switches, sounds, retry and interface language](https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/docs/preview.png)
+
+> Captured during development (the footer shows the host version v0.6.0); the controls match 0.7.x, and the “Stay awake · holding” pill stays in the composer bar after the panel closes.
+
 ## Interface
 
 **Composer status-bar indicator** (below the input, after the shipped `activity` and `usage` entries):
@@ -81,7 +89,7 @@ A closed lid drops the connection under a running turn: DSH retries `TRANSPORT` 
 
 **Requirements**: DSH 0.2.x (Desktop or `dsh web`). The plugin has no third-party runtime dependencies and needs no Node toolchain.
 
-Published on npm: [`@laraveladmin/dsh-stay-awake@0.7.1`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+Published on npm: [`@laraveladmin/dsh-stay-awake@0.7.2`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### Option 1 — install from npm (recommended)
 
@@ -108,7 +116,7 @@ DSH ships no index source. Add the index file this npm package publishes and the
 
 > The index is a plugin-market format 1 document, updated with every release and validated with DSH's own validator.
 > Alternate: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json` (its cache must be purged before it exposes a new release);
-> or a version-pinned mirror URL: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.7.1/files/market/index.json`
+> or a version-pinned mirror URL: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.7.2/files/market/index.json`
 
 ### Option 3 — install from the DSH UI (local source directory)
 

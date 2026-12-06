@@ -126,8 +126,10 @@ test('the plugin-detail documents are declared and exist', () => {
     assert.match(detail, /^docs\/[A-Za-z0-9._-]+\.md$/)
     const doc = readFileSync(join(ROOT, detail), 'utf8').trim()
     assert.equal(doc.split('\n').filter(Boolean).length, 1, `${detail} must be exactly one image line`)
-    assert.match(doc, /^!\[[^\]]+\]\(preview\.svg\)$/)
-    assert.ok(readFileSync(join(ROOT, 'docs', 'preview.svg'), 'utf8').includes('viewBox="0 0 640 300"'))
+    assert.match(doc, /^!\[[^\]]+\]\(preview\.png\)$/)
+    const png = readFileSync(join(ROOT, 'docs', 'preview.png'))
+    assert.deepEqual([...png.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 'preview.png must be a PNG')
+    assert.ok(png.length > 20_000, 'preview.png should be the real screenshot, not a placeholder')
   }
   const locale = JSON.parse(readFileSync(join(ROOT, 'locale', 'en.json'), 'utf8'))
   assert.equal(locale.meta.detail, 'docs/DETAIL.md')

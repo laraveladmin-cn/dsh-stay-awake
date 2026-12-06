@@ -1,1 +1,1 @@
-![Stay awake's composer indicator and its settings panel](preview.svg)
+![Stay awake's settings panel over the composer, with the status pill below](preview.png)
