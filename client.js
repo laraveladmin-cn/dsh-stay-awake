@@ -2001,23 +2001,20 @@ window.__ModuleLoader__.load({
     }
 
     function HeartIcon() {
+      // Solid heart, slightly larger than the 14px line icons around it: the
+      // support entry reads as a filled glyph instead of a hollow outline.
       return h(
         'svg',
         {
           viewBox: '0 0 16 16',
-          width: 14,
-          height: 14,
+          width: 16,
+          height: 16,
           'aria-hidden': true,
           style: { display: 'block' },
         },
-        // A symmetric outline heart; the previous path was lopsided at 14px.
         h('path', {
-          d: 'M8 13.5 3.1 8.6a3 3 0 0 1 4.2-4.2L8 5l.7-.6a3 3 0 0 1 4.2 4.2Z',
-          fill: 'none',
-          stroke: 'currentColor',
-          strokeWidth: 1.3,
-          strokeLinecap: 'round',
-          strokeLinejoin: 'round',
+          d: 'M4.25 2.5c-1.24 0-2.25 1.06-2.25 2.36 0 .72.29 1.4.76 1.88L8 12l5.24-5.26c.47-.48.76-1.16.76-1.88 0-1.3-1.01-2.36-2.25-2.36-1.06 0-1.98.76-2.24 1.8h-.98c-.26-1.04-1.18-1.8-2.24-1.8Z',
+          fill: 'currentColor',
         }),
       )
     }
