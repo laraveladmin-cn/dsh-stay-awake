@@ -2528,7 +2528,8 @@ window.__ModuleLoader__.load({
           showStop
             ? h('button', {
                 type: 'button',
-                className: 'dsa-pill-stop',
+                className: 'dsa-pill-stop dsa-tip',
+                'data-tip': t('sounds.stop'),
                 title: t('sounds.stop'),
                 'aria-label': t('sounds.stop'),
                 onClick: (event) => {
@@ -2708,6 +2709,7 @@ window.__ModuleLoader__.load({
         role: 'switch',
         'aria-checked': checked,
         'aria-label': label,
+        title: label,
         disabled: unreachable || extraDisabled,
         onClick,
       })
@@ -2775,17 +2777,20 @@ window.__ModuleLoader__.load({
                   h('button', {
                     type: 'button',
                     className: 'dsa-tab',
+                    title: `${t('sounds.choose')} — ${label}`,
                     onClick: () => fileInputs.current?.[kind]?.click?.(),
                   }, t('sounds.choose')),
                   h('button', {
                     type: 'button',
                     className: 'dsa-tab',
+                    title: `${t('panel.testSound')} — ${label}`,
                     onClick: () => act({ action: 'test-sound', kind }),
                   }, t('panel.testSound')),
                   source.custom
                     ? h('button', {
                         type: 'button',
                         className: 'dsa-tab',
+                        title: `${t('sounds.reset')} — ${label}`,
                         onClick: () => resetCue(kind),
                       }, t('sounds.reset'))
                     : source.previous
@@ -2793,6 +2798,7 @@ window.__ModuleLoader__.load({
                           type: 'button',
                           className: 'dsa-tab',
                           title: source.previous,
+                          'data-tip': `${t('sounds.restorePrevious')} — ${source.previous}`,
                           onClick: () => restoreCue(kind),
                         }, t('sounds.restorePrevious'))
                       : null,
@@ -2820,6 +2826,7 @@ window.__ModuleLoader__.load({
                   ? h('button', {
                       type: 'button',
                       className: 'dsa-sound-stop-btn',
+                      title: t('sounds.stop'),
                       onClick: stopCue,
                     }, h(StopIcon), t('sounds.stop'))
                   : null,
@@ -3112,6 +3119,7 @@ window.__ModuleLoader__.load({
             h('button', {
               type: 'button',
               className: 'dsa-tab',
+              title: t('sounds.title'),
               disabled: unreachable || staleHost || status?.sounds?.customAllowed !== true,
               onClick: () => {
                 setViewDir('forward')
