@@ -2044,15 +2044,18 @@ window.__ModuleLoader__.load({
     // i18n:end
 
     const CSS = `
-.dsa-pill-wrap{position:relative;display:inline-flex;align-items:center}
-.dsa-pill-stop{position:absolute;inset-inline-start:100%;margin-inline-start:5px;top:50%;transform:translateY(-50%);width:18px;height:18px;padding:0;border:.5px solid var(--dsw-alias-border-l2);border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary);cursor:pointer;z-index:2;transition:background-color .12s ease,color .12s ease,transform .12s ease}
-.dsa-pill-stop:hover{background:var(--dsw-alias-label-secondary);color:var(--dsw-alias-bg-layer-1);transform:translateY(-50%) scale(1.06)}
+.dsa-pill-main{display:inline-flex;align-items:center;gap:6px;min-width:0;padding:0;border:0;background:0 0;font:inherit;color:inherit;cursor:pointer}
+.dsa-pill-main:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px;border-radius:var(--dsw-radius-sm)}
+.dsa-pill-main svg{flex:none;width:14px;height:14px}
+.dsa-pill-stop{flex:none;width:18px;height:18px;padding:0;border:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary);cursor:pointer;transition:background-color .12s ease,color .12s ease}
+.dsa-pill-stop:hover{background:var(--dsw-alias-label-secondary);color:var(--dsw-alias-bg-layer-1)}
 .dsa-pill-stop:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
+.dsa-pill-stop svg{width:9px;height:9px}
 .dsa-pill{box-sizing:border-box;border-radius:var(--dsw-radius-sm);max-width:100%;color:var(--dsw-alias-label-tertiary);font:inherit;font-size:calc(var(--dsh-content-font-size-secondary,13px) - 1px);line-height:calc(20px + var(--dsh-content-font-delta-secondary,0px));font-variant-numeric:tabular-nums;white-space:nowrap;background:0 0;border:none;align-items:center;gap:6px;padding:1px 8px;display:inline-flex;cursor:pointer}
-.dsa-pill[aria-expanded="true"]{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary)}
+.dsa-pill[data-expanded="true"]{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary)}
 @media (hover:hover){.dsa-pill:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary)}}
 .dsa-pill:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
-.dsa-pill svg{flex:none;width:14px;height:14px}
+.dsa-pill > svg{flex:none;width:14px;height:14px}
 .dsa-label{text-overflow:ellipsis;min-width:0;overflow:hidden}
 .dsa-dot{width:5px;height:5px;border-radius:50%;flex:none}
 .dsa-panel{position:fixed;z-index:1100;box-sizing:border-box;height:fit-content;min-height:0;border:0;border-radius:var(--dsw-radius-lg);background:var(--dsw-specific-menu);backdrop-filter:var(--dsw-menu-backdrop-filter);--dsw-elevation-stroke-color:var(--dsw-alias-border-l1);box-shadow:var(--dsw-elevation-prominent);color:var(--dsw-alias-label-secondary);width:max-content;min-width:min(300px,100vw - 24px);max-width:min(440px,100vw - 24px);max-height:calc(100dvh - 24px);overflow:hidden auto;margin:0;padding:16px;font-size:12px;line-height:18px;cursor:default;pointer-events:auto;text-align:start;visibility:hidden}
@@ -2488,35 +2491,44 @@ window.__ModuleLoader__.load({
         stylesheet === null ? h('style', { key: 'css' }, CSS) : null,
         h(
           'span',
-          { className: 'dsa-pill-wrap', dir: rtl ? 'rtl' : 'ltr' },
+          {
+            className: 'dsa-pill dsa-root',
+            'data-dsa-anchor': 'stay-awake',
+            'data-expanded': snapshot.open === true ? 'true' : 'false',
+            dir: rtl ? 'rtl' : 'ltr',
+            title: t('panel.open'),
+            onClick: () => store.toggle(),
+          },
           h(
             'button',
             {
               type: 'button',
-              className: 'dsa-pill dsa-root',
-              'data-dsa-anchor': 'stay-awake',
-              dir: rtl ? 'rtl' : 'ltr',
+              className: 'dsa-pill-main',
               title: t('panel.open'),
               'aria-expanded': snapshot.open === true,
               'aria-haspopup': 'dialog',
-              onClick: () => store.toggle(),
+              onClick: (event) => {
+                event.stopPropagation()
+                store.toggle()
+              },
             },
             h(Moon, { key: 'icon', color: toneColor(view.tone) }),
             h('span', { key: 'label', className: 'dsa-label' }, `${t('brand')} · ${t(`state.${view.key}`)}`),
-            view.tone === 'idle'
-              ? null
-              : h('span', {
-                  key: 'dot',
-                  className: 'dsa-dot',
-                  'aria-hidden': true,
-                  style: { background: toneColor(view.tone) },
-                }),
           ),
+          view.tone === 'idle'
+            ? null
+            : h('span', {
+                key: 'dot',
+                className: 'dsa-dot',
+                'aria-hidden': true,
+                style: { background: toneColor(view.tone) },
+              }),
+          // The stop control sits inside the pill, after the state dot: no
+          // floating badge outside the pill.
           showStop
             ? h('button', {
                 type: 'button',
-                className: 'dsa-pill-stop dsa-tip',
-                'data-tip': t('sounds.stop'),
+                className: 'dsa-pill-stop',
                 title: t('sounds.stop'),
                 'aria-label': t('sounds.stop'),
                 onClick: (event) => {
