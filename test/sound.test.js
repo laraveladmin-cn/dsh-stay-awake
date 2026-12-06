@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { amplifyDarwinCue, amplifyWav, buildSoundCommand, clearCustomSound, createSound, createSoundAdmin, findWavData, MAX_SOUND_BYTES, playLimitMs, saveCustomSound } from '../lib/sound.js'
+import { amplifyDarwinCue, amplifyWav, buildSoundCommand, clearCustomSound, createSound, createSoundAdmin, findWavData, MAX_SOUND_BYTES, playLimitMs, restoreCustomSound, saveCustomSound, soundStatus } from '../lib/sound.js'
 
 const log = { warn() {} }
 
@@ -234,7 +234,7 @@ test('custom cue storage validates kind, extension and size', () => {
   assert.equal(ok.ok, true)
   assert.equal(readFileSync(ok.path).length, wavBytes.length)
   assert.equal(clearCustomSound({ kind: 'success', dir }), true)
-  assert.equal(readdirSync(dir).length, 0)
+  assert.deepEqual(readdirSync(dir).sort(), ['success.last.name', 'success.last.wav'])
   assert.equal(saveCustomSound({ platform: 'linux', kind: 'nope', name: 'a.wav', data: wavBytes, dir }).code, 'kind')
   assert.equal(saveCustomSound({ platform: 'linux', kind: 'success', name: 'a.txt', data: wavBytes, dir }).code, 'ext')
   assert.equal(saveCustomSound({ platform: 'linux', kind: 'success', name: 'a.wav', data: Buffer.alloc(MAX_SOUND_BYTES + 1), dir }).code, 'size')
@@ -253,7 +253,7 @@ test('ogg/flac uploads are converted to wav on macOS', () => {
   assert.ok(result.path.endsWith('.wav'))
   assert.ok(converted.endsWith('.wav'))
   assert.equal(readFileSync(result.path).length, wav([2000], 0).length)
-  assert.deepEqual(readdirSync(dir), ['question.wav'])
+  assert.deepEqual(readdirSync(dir).sort(), ['question.name', 'question.wav'])
 })
 
 
@@ -267,4 +267,25 @@ test('cue playback is unlimited by default and capped only when configured', () 
   const capped = createSoundAdmin({ platform: 'win32', config: { soundMaxSeconds: 30 }, log, now: () => 0, spawn: () => ({ on() {}, unref() {}, kill() {} }) })
   assert.equal(capped.status().maxPlayMs, 30_000)
   assert.equal(capped.play('success'), true)
+})
+
+
+test('the original file name is shown and survives reset/restore', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'dsh-cue-name-'))
+  const wavBytes = wav([1000], 0)
+  const saved = saveCustomSound({ platform: 'linux', kind: 'success', name: '我的提示音.wav', data: wavBytes, dir })
+  assert.equal(saved.ok, true)
+  const config = { successSound: saved.path, errorSound: '', questionSound: '' }
+  const status = soundStatus({ platform: 'linux', config, active: null, dir })
+  assert.equal(status.sources.success.name, '我的提示音.wav', 'the popover shows the user file name')
+  assert.equal(status.sources.success.custom, true)
+
+  assert.equal(clearCustomSound({ kind: 'success', dir, path: saved.path }), true)
+  const afterReset = soundStatus({ platform: 'linux', config: { ...config, successSound: '' }, active: null, dir })
+  assert.equal(afterReset.sources.success.previous, '我的提示音.wav', 'the previous name is remembered')
+
+  const restored = restoreCustomSound({ kind: 'success', dir })
+  assert.equal(restored.ok, true)
+  const afterRestore = soundStatus({ platform: 'linux', config: { ...config, successSound: restored.path }, active: null, dir })
+  assert.equal(afterRestore.sources.success.name, '我的提示音.wav', 'restoring keeps the display name')
 })
