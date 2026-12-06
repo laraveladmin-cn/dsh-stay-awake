@@ -103,6 +103,20 @@ test('the payload exposes the configured donation channels', async () => {
   })
   const body = await (await handler(new Request('http://127.0.0.1/api/stay-awake'))).json()
   assert.deepEqual(body.support, [{ id: 'alipay', image: 'https://example.com/a.jpg' }])
+
+  const mirrored = createHandler({
+    handler: {
+      config: {
+        supportChannels: [{
+          id: 'wechat',
+          image: 'https://example.com/w.jpg',
+          fallbackImages: ['https://mirror.example.com/w.jpg'],
+        }],
+      },
+    },
+  })
+  const payload = await (await mirrored.handler(new Request('http://127.0.0.1/api/stay-awake'))).json()
+  assert.deepEqual(payload.support[0].fallbackImages, ['https://mirror.example.com/w.jpg'])
 })
 
 test('the payload reports the language override, defaulting to follow', async () => {

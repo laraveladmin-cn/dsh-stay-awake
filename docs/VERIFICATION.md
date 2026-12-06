@@ -408,6 +408,22 @@
   关于 x=8 对称；用 `qlmanage` 并排渲染 16px 与 32px 版本核对；示意图底部爱心同步替换。
 - 未验证：弹层内实际观感需刷新页面确认（纯客户端改动）。
 
+## 0.7.0 捐赠多源回退与微信码更新（2026-12-06）
+
+- **图片可达性实测（Globalping，5 地区）**：
+  - `laraveladmin.cn/dist/img/alipay.jpg`：CN 282ms / US 3367ms / DE 2630ms / JP 2076ms / SG 2884ms，全部 HTTP 200；
+  - jsDelivr npm 资源：CN 3192ms，US 214ms / DE 101ms / JP 495ms / SG 190ms；
+  - GitHub raw：CN 1540ms（国内常态不稳），US 271ms / DE 232ms / JP 170ms / SG 89ms；
+  - Gitee raw：CN 369ms，**US 失败**、DE 4517ms、JP 617ms、SG 1512ms。
+  结论：单一图床无法同时最优，故采用「主图 + 多镜像回退」。
+- **新微信码**：从用户截图裁出二维码卡片（904×936）压缩为 640×663 JPEG（51,497B），经 `scp root@j:
+  /var/www/laravel/laraveladmin/public/dist/img/wxpay-2026.jpg` 上传；本机与 Globalping 均 HTTP 200
+  （CN 206ms / US 1996ms / DE 1537ms / JP 4460ms / SG 1131ms）。
+- **回退实现**：配置层校验 `fallbackImages`（仅 https、非法项丢弃）；客户端把 `[image, ...fallbackImages]`
+  作为候选链，`onError` 前进，链路耗尽才显示兜底链接；切换通道会把该通道的重试计数归零。
+- **包体**：`npm pack --dry-run` 实测 73 文件、167.6KB，`assets/donate/` 未进入包（`!assets/donate`）。
+- **未验证**：镜像 URL 在推送后的实际可用性（下节补测）、面板中回退切换的真实观感。
+
 ## 未验证（明确记录，不代替验证）
 
 | ID / 项 | 原因 | 何时可验 |

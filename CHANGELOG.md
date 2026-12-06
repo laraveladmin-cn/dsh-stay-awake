@@ -1,5 +1,24 @@
 # 变更记录 · Changelog
 
+## 0.7.0 — 2026-12-06
+
+### 功能
+
+- **捐赠图片多源回退**：`supportChannels` 每项新增 `fallbackImages`（数组）。面板先取主图（你的域名），
+  加载失败按顺序尝试 Gitee raw → jsDelivr → GitHub raw 三个镜像，全部失败才显示「打开原图」链接；
+  懒加载与点击看原图不变。
+- **微信收款码更新**：旧码过期，换成新码 `https://www.laraveladmin.cn/dist/img/wxpay-2026.jpg`
+  （640×663、51KB，由截图裁出二维码卡片后压缩），国内 206ms / 美国 2.0s / 德国 1.5s / 日本 4.5s /
+  新加坡 1.1s 实测可访问。
+- **镜像不进 npm 包**：图片放仓库 `assets/donate/`，`package.json` 用 `!assets/donate` 排除；
+  实测打包仍是 73 个文件、体积不变，镜像只经 CDN 提供。
+- 新增/更新测试：默认通道带三个镜像、非法镜像被丢弃、回包透传 `fallbackImages`；135 项全绿。
+
+### 文档
+
+- README 中英：微信码地址更新，配置示例说明 `fallbackImages`；版本号同步 0.7.0。
+
+
 ## 0.6.5 — 2026-12-06
 
 ### 修复

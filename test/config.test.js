@@ -109,6 +109,8 @@ test('donation channels default to the built-in two and accept overrides', () =>
   assert.equal(config.supportChannels.length, 2)
   assert.deepEqual(config.supportChannels.map((channel) => channel.id), ['alipay', 'wechat'])
   assert.ok(config.supportChannels.every((channel) => channel.image.startsWith('https://')))
+  assert.ok(config.supportChannels.every((channel) => channel.fallbackImages.length === 3))
+  assert.ok(config.supportChannels.every((channel) => channel.fallbackImages.every((url) => url.startsWith('https://'))))
   assert.deepEqual(warnings, [])
 
   const custom = normalizeConfig({
@@ -126,6 +128,15 @@ test('donation channels default to the built-in two and accept overrides', () =>
 
   const disabled = normalizeConfig({ supportChannels: [] })
   assert.deepEqual(disabled.config.supportChannels, [])
+
+  const mirrors = normalizeConfig({
+    supportChannels: [{
+      id: 'wechat',
+      image: 'https://example.com/wechat.jpg',
+      fallbackImages: ['https://mirror.example.com/wechat.jpg', 'http://insecure.example.com/x.jpg', 42],
+    }],
+  })
+  assert.deepEqual(mirrors.config.supportChannels[0].fallbackImages, ['https://mirror.example.com/wechat.jpg'])
 })
 
 test('the interface language defaults to following DSH and validates tags', () => {

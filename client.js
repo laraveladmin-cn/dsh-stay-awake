@@ -2134,7 +2134,7 @@ window.__ModuleLoader__.load({
       // Support view: which donation channel tab is selected and which QR images
       // failed to load. Both live for the panel's lifetime, not the status poll.
       const [channelIndex, setChannelIndex] = React.useState(0)
-      const [brokenQr, setBrokenQr] = React.useState({})
+      const [qrAttempt, setQrAttempt] = React.useState({})
 
       // Reposition on open, on viewport changes, on composer scroll and when
       // the panel's own size changes (status rows, locale switch, notice).
@@ -2254,6 +2254,16 @@ window.__ModuleLoader__.load({
       if (supportMode) {
         const index = Math.min(channelIndex, Math.max(0, channels.length - 1))
         const current = channels[index] ?? null
+        // Each channel may list mirrors after its primary image (the primary is
+        // the maintainer's own host; mirrors cover a slow or blocked network).
+        // A failed load advances to the next URL instead of giving up.
+        const sourcesOf = (channel) => [channel.image]
+          .concat(Array.isArray(channel.fallbackImages) ? channel.fallbackImages : [])
+          .filter((url) => typeof url === 'string' && url.trim() !== '')
+        const sources = current === null ? [] : sourcesOf(current)
+        const attempt = current === null ? 0 : (qrAttempt[current.id] ?? 0)
+        const exhausted = current !== null && attempt >= sources.length
+        const source = sources[Math.min(attempt, Math.max(0, sources.length - 1))]
         return h(
           'div',
           { className: 'dsa-panel', role: 'dialog', 'aria-label': t('support.title'), ref: panelRef, dir: rtl ? 'rtl' : 'ltr' },
@@ -2288,7 +2298,10 @@ window.__ModuleLoader__.load({
                   role: 'tab',
                   className: 'dsa-tab',
                   'aria-selected': i === index,
-                  onClick: () => setChannelIndex(i),
+                  onClick: () => {
+                    setChannelIndex(i)
+                    setQrAttempt((previous) => ({ ...previous, [channel.id]: 0 }))
+                  },
                 }, channelLabel(channel))),
               )
             : null,
@@ -2300,7 +2313,7 @@ window.__ModuleLoader__.load({
                 target: '_blank',
                 rel: 'noreferrer noopener',
               }, t('support.imageFailed'))
-            : brokenQr[current.id] === true
+            : exhausted
               ? h('a', {
                   key: `fallback:${current.id}`,
                   className: 'dsa-support-fallback',
@@ -2309,7 +2322,7 @@ window.__ModuleLoader__.load({
                   rel: 'noreferrer noopener',
                 }, t('support.imageFailed'))
               : h('a', {
-                  key: `qr:${current.id}`,
+                  key: `qr:${current.id}:${attempt}`,
                   className: 'dsa-qr-wrap',
                   href: current.url ?? current.image,
                   target: '_blank',
@@ -2318,12 +2331,12 @@ window.__ModuleLoader__.load({
                   'aria-label': channelLabel(current),
                 }, h('img', {
                   className: 'dsa-qr',
-                  src: current.image,
+                  src: source,
                   alt: channelLabel(current),
                   loading: 'lazy',
                   decoding: 'async',
                   referrerPolicy: 'no-referrer',
-                  onError: () => setBrokenQr((previous) => ({ ...previous, [current.id]: true })),
+                  onError: () => setQrAttempt((previous) => ({ ...previous, [current.id]: (previous[current.id] ?? 0) + 1 })),
                 })),
           h(
             'div',

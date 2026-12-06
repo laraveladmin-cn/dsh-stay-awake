@@ -7,7 +7,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.6.5-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.7.0-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -81,7 +81,7 @@ A closed lid drops the connection under a running turn: DSH retries `TRANSPORT` 
 
 **Requirements**: DSH 0.2.x (Desktop or `dsh web`). The plugin has no third-party runtime dependencies and needs no Node toolchain.
 
-Published on npm: [`@laraveladmin/dsh-stay-awake@0.6.5`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+Published on npm: [`@laraveladmin/dsh-stay-awake@0.7.0`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### Option 1 — install from npm (recommended)
 
@@ -108,7 +108,7 @@ DSH ships no index source. Add the index file this npm package publishes and the
 
 > The index is a plugin-market format 1 document, updated with every release and validated with DSH's own validator.
 > Alternate: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json` (its cache must be purged before it exposes a new release);
-> or a version-pinned mirror URL: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.6.5/files/market/index.json`
+> or a version-pinned mirror URL: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.7.0/files/market/index.json`
 
 ### Option 3 — install from the DSH UI (local source directory)
 
@@ -185,7 +185,8 @@ Override the row by id in the profile's `cordis.patch.yml`:
     language: null               # interface language override, null = follow DSH
     supportChannels:             # donation channels for the panel's Support view
       - { id: alipay, image: https://www.laraveladmin.cn/dist/img/alipay.jpg }
-      - { id: wechat, image: https://www.laraveladmin.cn/dist/img/wxpay.jpeg }
+      - { id: wechat, image: https://www.laraveladmin.cn/dist/img/wxpay-2026.jpg }
+      # 每个通道可选 fallbackImages：主图加载失败时按顺序尝试镜像（README 下方有说明）
     questionPollMs: 1500         # how often pending human input is checked
     soundVolume: 1               # 0-3, macOS/Linux
     successSound: ''             # custom completion file (absolute path)
@@ -336,7 +337,7 @@ If Stay awake helps you, you can buy the author a coffee. Donations are entirely
 
 <p align="center">
   <a href="https://www.laraveladmin.cn/dist/img/alipay.jpg"><img src="https://www.laraveladmin.cn/dist/img/alipay.jpg" width="200" alt="Alipay donation QR code"></a>
-  <a href="https://www.laraveladmin.cn/dist/img/wxpay.jpeg"><img src="https://www.laraveladmin.cn/dist/img/wxpay.jpeg" width="200" alt="WeChat Pay donation QR code"></a>
+  <a href="https://www.laraveladmin.cn/dist/img/wxpay-2026.jpg"><img src="https://www.laraveladmin.cn/dist/img/wxpay-2026.jpg" width="200" alt="WeChat Pay donation QR code"></a>
 </p>
 
 > The panel has the same entry (heart icon in the footer → Support); images load only when that view is opened. Adding a payment channel is one line under `supportChannels` in `cordis.patch.yml` (`id` / `image`, optional `label` and `url`), with the tab text read from `support.channel.<id>` and falling back to `label` or `id`.
