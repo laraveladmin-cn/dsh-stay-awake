@@ -76,7 +76,17 @@
     "support.close": "Đóng",
     "support.openOriginal": "Mở bản gốc",
     "detail.alt": "Sơ đồ bảng cài đặt Stay awake",
-    "panel.advancedShort": "Tùy chọn nâng cao trong cordis.patch.yml"
+    "panel.advancedShort": "Tùy chọn nâng cao trong cordis.patch.yml",
+    "sounds.title": "Cài đặt âm thanh",
+    "sounds.manage": "Quản lý",
+    "sounds.choose": "Chọn tệp",
+    "sounds.reset": "Đặt lại",
+    "sounds.stop": "Dừng phát",
+    "sounds.playing": "Đang phát",
+    "sounds.builtin": "Tích hợp",
+    "sounds.tooLarge": "Tệp quá lớn (tối đa 5 MB)",
+    "sounds.badFormat": "Định dạng âm thanh không hỗ trợ",
+    "sounds.uploadFailed": "Tải lên thất bại"
   },
   "aliases": [
     "vi"

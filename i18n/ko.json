@@ -76,7 +76,17 @@
     "support.close": "닫기",
     "support.openOriginal": "원본 열기",
     "detail.alt": "「절전 방지」설정 패널 도식",
-    "panel.advancedShort": "고급 설정은 cordis.patch.yml 에 있습니다"
+    "panel.advancedShort": "고급 설정은 cordis.patch.yml 에 있습니다",
+    "sounds.title": "소리 설정",
+    "sounds.manage": "관리",
+    "sounds.choose": "파일 선택",
+    "sounds.reset": "기본값으로",
+    "sounds.stop": "재생 중지",
+    "sounds.playing": "재생 중",
+    "sounds.builtin": "내장",
+    "sounds.tooLarge": "파일이 너무 큽니다(최대 5 MB)",
+    "sounds.badFormat": "지원하지 않는 오디오 형식",
+    "sounds.uploadFailed": "업로드 실패"
   },
   "aliases": [
     "ko"

@@ -76,7 +76,17 @@
     "support.close": "Close",
     "support.openOriginal": "Open original",
     "detail.alt": "Stay awake settings panel schematic",
-    "panel.advancedShort": "Advanced options in cordis.patch.yml"
+    "panel.advancedShort": "Advanced options in cordis.patch.yml",
+    "sounds.title": "Sound settings",
+    "sounds.manage": "Manage",
+    "sounds.choose": "Choose file",
+    "sounds.reset": "Reset",
+    "sounds.stop": "Stop playback",
+    "sounds.playing": "Playing",
+    "sounds.builtin": "Built-in",
+    "sounds.tooLarge": "File too large (max 5 MB)",
+    "sounds.badFormat": "Unsupported audio format",
+    "sounds.uploadFailed": "Upload failed"
   },
   "aliases": [
     "en"

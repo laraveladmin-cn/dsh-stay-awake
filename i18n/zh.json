@@ -76,7 +76,17 @@
     "support.close": "关闭",
     "support.openOriginal": "打开原图",
     "detail.alt": "「守夜」设置弹层示意图",
-    "panel.advancedShort": "高级参数在 cordis.patch.yml 中配置"
+    "panel.advancedShort": "高级参数在 cordis.patch.yml 中配置",
+    "sounds.title": "提示音设置",
+    "sounds.manage": "管理",
+    "sounds.choose": "选择文件",
+    "sounds.reset": "恢复默认",
+    "sounds.stop": "停止播放",
+    "sounds.playing": "正在播放",
+    "sounds.builtin": "内置",
+    "sounds.tooLarge": "文件过大（最大 5 MB）",
+    "sounds.badFormat": "不支持的音频格式",
+    "sounds.uploadFailed": "上传失败"
   },
   "aliases": [
     "zh",

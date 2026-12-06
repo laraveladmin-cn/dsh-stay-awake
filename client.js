@@ -22,9 +22,9 @@ window.__ModuleLoader__.load({
     const NPM_URL = `https://www.npmjs.com/package/${PACKAGE_NAME}/v/`
     const POLL_MIN_MS = 3000
     const POLL_MAX_MS = 60000
-    // Host protocol this client understands: 5 adds the donation channels (4
-    // added the interface-language override, 3 the auto-resume switch).
-    const PROTOCOL = 5
+    // Host protocol this client understands: 6 adds custom cue management (5
+    // added the donation channels, 4 the interface-language override).
+    const PROTOCOL = 6
     // A protection indicator must never claim "holding" while it cannot prove it.
     const UNKNOWN_AFTER_FAILURES = 2
 
@@ -99,7 +99,17 @@ window.__ModuleLoader__.load({
         "support.close": "关闭",
         "support.openOriginal": "打开原图",
         "detail.alt": "「守夜」设置弹层示意图",
-        "panel.advancedShort": "高级参数在 cordis.patch.yml 中配置"
+        "panel.advancedShort": "高级参数在 cordis.patch.yml 中配置",
+        "sounds.title": "提示音设置",
+        "sounds.manage": "管理",
+        "sounds.choose": "选择文件",
+        "sounds.reset": "恢复默认",
+        "sounds.stop": "停止播放",
+        "sounds.playing": "正在播放",
+        "sounds.builtin": "内置",
+        "sounds.tooLarge": "文件过大（最大 5 MB）",
+        "sounds.badFormat": "不支持的音频格式",
+        "sounds.uploadFailed": "上传失败"
       },
       "zh-Hant": {
         "brand": "守夜",
@@ -170,7 +180,17 @@ window.__ModuleLoader__.load({
         "support.close": "關閉",
         "support.openOriginal": "開啟原圖",
         "detail.alt": "「守夜」設定彈層示意圖",
-        "panel.advancedShort": "進階參數在 cordis.patch.yml 中設定"
+        "panel.advancedShort": "進階參數在 cordis.patch.yml 中設定",
+        "sounds.title": "提示音設定",
+        "sounds.manage": "管理",
+        "sounds.choose": "選擇檔案",
+        "sounds.reset": "恢復預設",
+        "sounds.stop": "停止播放",
+        "sounds.playing": "正在播放",
+        "sounds.builtin": "內建",
+        "sounds.tooLarge": "檔案過大（最大 5 MB）",
+        "sounds.badFormat": "不支援的音訊格式",
+        "sounds.uploadFailed": "上傳失敗"
       },
       "en": {
         "brand": "Stay awake",
@@ -241,7 +261,17 @@ window.__ModuleLoader__.load({
         "support.close": "Close",
         "support.openOriginal": "Open original",
         "detail.alt": "Stay awake settings panel schematic",
-        "panel.advancedShort": "Advanced options in cordis.patch.yml"
+        "panel.advancedShort": "Advanced options in cordis.patch.yml",
+        "sounds.title": "Sound settings",
+        "sounds.manage": "Manage",
+        "sounds.choose": "Choose file",
+        "sounds.reset": "Reset",
+        "sounds.stop": "Stop playback",
+        "sounds.playing": "Playing",
+        "sounds.builtin": "Built-in",
+        "sounds.tooLarge": "File too large (max 5 MB)",
+        "sounds.badFormat": "Unsupported audio format",
+        "sounds.uploadFailed": "Upload failed"
       },
       "ar": {
         "brand": "ابقَ مستيقظًا",
@@ -312,7 +342,17 @@ window.__ModuleLoader__.load({
         "support.close": "إغلاق",
         "support.openOriginal": "فتح الأصل",
         "detail.alt": "مخطط لوحة إعدادات Stay awake",
-        "panel.advancedShort": "خيارات متقدمة في cordis.patch.yml"
+        "panel.advancedShort": "خيارات متقدمة في cordis.patch.yml",
+        "sounds.title": "إعدادات الصوت",
+        "sounds.manage": "إدارة",
+        "sounds.choose": "اختيار ملف",
+        "sounds.reset": "إعادة التعيين",
+        "sounds.stop": "إيقاف التشغيل",
+        "sounds.playing": "قيد التشغيل",
+        "sounds.builtin": "مدمج",
+        "sounds.tooLarge": "الملف كبير جدًا (5 ميغابايت كحد أقصى)",
+        "sounds.badFormat": "تنسيق صوت غير مدعوم",
+        "sounds.uploadFailed": "فشل الرفع"
       },
       "de": {
         "brand": "Wach bleiben",
@@ -383,7 +423,17 @@ window.__ModuleLoader__.load({
         "support.close": "Schließen",
         "support.openOriginal": "Original öffnen",
         "detail.alt": "Schematische Darstellung des Stay-awake-Panels",
-        "panel.advancedShort": "Erweiterte Optionen in cordis.patch.yml"
+        "panel.advancedShort": "Erweiterte Optionen in cordis.patch.yml",
+        "sounds.title": "Toneinstellungen",
+        "sounds.manage": "Verwalten",
+        "sounds.choose": "Datei wählen",
+        "sounds.reset": "Zurücksetzen",
+        "sounds.stop": "Wiedergabe stoppen",
+        "sounds.playing": "Wird abgespielt",
+        "sounds.builtin": "Integriert",
+        "sounds.tooLarge": "Datei zu groß (max. 5 MB)",
+        "sounds.badFormat": "Nicht unterstütztes Audioformat",
+        "sounds.uploadFailed": "Upload fehlgeschlagen"
       },
       "es": {
         "brand": "Mantener despierto",
@@ -454,7 +504,17 @@ window.__ModuleLoader__.load({
         "support.close": "Cerrar",
         "support.openOriginal": "Abrir original",
         "detail.alt": "Esquema del panel de Stay awake",
-        "panel.advancedShort": "Opciones avanzadas en cordis.patch.yml"
+        "panel.advancedShort": "Opciones avanzadas en cordis.patch.yml",
+        "sounds.title": "Ajustes de sonido",
+        "sounds.manage": "Gestionar",
+        "sounds.choose": "Elegir archivo",
+        "sounds.reset": "Restablecer",
+        "sounds.stop": "Detener reproducción",
+        "sounds.playing": "Reproduciendo",
+        "sounds.builtin": "Integrado",
+        "sounds.tooLarge": "Archivo demasiado grande (máx. 5 MB)",
+        "sounds.badFormat": "Formato de audio no compatible",
+        "sounds.uploadFailed": "Error al subir"
       },
       "fr": {
         "brand": "Rester éveillé",
@@ -525,7 +585,17 @@ window.__ModuleLoader__.load({
         "support.close": "Fermer",
         "support.openOriginal": "Ouvrir l'original",
         "detail.alt": "Schéma du panneau Stay awake",
-        "panel.advancedShort": "Options avancées dans cordis.patch.yml"
+        "panel.advancedShort": "Options avancées dans cordis.patch.yml",
+        "sounds.title": "Réglages du son",
+        "sounds.manage": "Gérer",
+        "sounds.choose": "Choisir un fichier",
+        "sounds.reset": "Réinitialiser",
+        "sounds.stop": "Arrêter la lecture",
+        "sounds.playing": "Lecture en cours",
+        "sounds.builtin": "Intégré",
+        "sounds.tooLarge": "Fichier trop volumineux (5 Mo max)",
+        "sounds.badFormat": "Format audio non pris en charge",
+        "sounds.uploadFailed": "Échec de l'envoi"
       },
       "hi": {
         "brand": "जागते रहें",
@@ -596,7 +666,17 @@ window.__ModuleLoader__.load({
         "support.close": "बंद करें",
         "support.openOriginal": "मूल खोलें",
         "detail.alt": "Stay awake सेटिंग पैनल का योजनाबद्ध चित्र",
-        "panel.advancedShort": "उन्नत विकल्प cordis.patch.yml में"
+        "panel.advancedShort": "उन्नत विकल्प cordis.patch.yml में",
+        "sounds.title": "ध्वनि सेटिंग",
+        "sounds.manage": "प्रबंधित करें",
+        "sounds.choose": "फ़ाइल चुनें",
+        "sounds.reset": "रीसेट करें",
+        "sounds.stop": "चलाना बंद करें",
+        "sounds.playing": "चल रहा है",
+        "sounds.builtin": "अंतर्निहित",
+        "sounds.tooLarge": "फ़ाइल बहुत बड़ी (अधिकतम 5 MB)",
+        "sounds.badFormat": "असमर्थित ऑडियो प्रारूप",
+        "sounds.uploadFailed": "अपलोड विफल"
       },
       "id": {
         "brand": "Tetap bangun",
@@ -667,7 +747,17 @@ window.__ModuleLoader__.load({
         "support.close": "Tutup",
         "support.openOriginal": "Buka asli",
         "detail.alt": "Skema panel pengaturan Stay awake",
-        "panel.advancedShort": "Opsi lanjutan di cordis.patch.yml"
+        "panel.advancedShort": "Opsi lanjutan di cordis.patch.yml",
+        "sounds.title": "Pengaturan suara",
+        "sounds.manage": "Kelola",
+        "sounds.choose": "Pilih file",
+        "sounds.reset": "Setel ulang",
+        "sounds.stop": "Hentikan pemutaran",
+        "sounds.playing": "Sedang diputar",
+        "sounds.builtin": "Bawaan",
+        "sounds.tooLarge": "File terlalu besar (maks. 5 MB)",
+        "sounds.badFormat": "Format audio tidak didukung",
+        "sounds.uploadFailed": "Unggahan gagal"
       },
       "it": {
         "brand": "Resta sveglio",
@@ -738,7 +828,17 @@ window.__ModuleLoader__.load({
         "support.close": "Chiudi",
         "support.openOriginal": "Apri originale",
         "detail.alt": "Schema del pannello Stay awake",
-        "panel.advancedShort": "Opzioni avanzate in cordis.patch.yml"
+        "panel.advancedShort": "Opzioni avanzate in cordis.patch.yml",
+        "sounds.title": "Impostazioni audio",
+        "sounds.manage": "Gestisci",
+        "sounds.choose": "Scegli file",
+        "sounds.reset": "Ripristina",
+        "sounds.stop": "Ferma riproduzione",
+        "sounds.playing": "In riproduzione",
+        "sounds.builtin": "Integrato",
+        "sounds.tooLarge": "File troppo grande (max 5 MB)",
+        "sounds.badFormat": "Formato audio non supportato",
+        "sounds.uploadFailed": "Caricamento non riuscito"
       },
       "ja": {
         "brand": "スリープ防止",
@@ -809,7 +909,17 @@ window.__ModuleLoader__.load({
         "support.close": "閉じる",
         "support.openOriginal": "元画像を開く",
         "detail.alt": "「守夜」設定パネルのイメージ図",
-        "panel.advancedShort": "詳細設定は cordis.patch.yml にあります"
+        "panel.advancedShort": "詳細設定は cordis.patch.yml にあります",
+        "sounds.title": "サウンド設定",
+        "sounds.manage": "管理",
+        "sounds.choose": "ファイルを選択",
+        "sounds.reset": "既定に戻す",
+        "sounds.stop": "再生を停止",
+        "sounds.playing": "再生中",
+        "sounds.builtin": "内蔵",
+        "sounds.tooLarge": "ファイルが大きすぎます（最大 5 MB）",
+        "sounds.badFormat": "未対応の音声形式",
+        "sounds.uploadFailed": "アップロードに失敗しました"
       },
       "ko": {
         "brand": "절전 방지",
@@ -880,7 +990,17 @@ window.__ModuleLoader__.load({
         "support.close": "닫기",
         "support.openOriginal": "원본 열기",
         "detail.alt": "「절전 방지」설정 패널 도식",
-        "panel.advancedShort": "고급 설정은 cordis.patch.yml 에 있습니다"
+        "panel.advancedShort": "고급 설정은 cordis.patch.yml 에 있습니다",
+        "sounds.title": "소리 설정",
+        "sounds.manage": "관리",
+        "sounds.choose": "파일 선택",
+        "sounds.reset": "기본값으로",
+        "sounds.stop": "재생 중지",
+        "sounds.playing": "재생 중",
+        "sounds.builtin": "내장",
+        "sounds.tooLarge": "파일이 너무 큽니다(최대 5 MB)",
+        "sounds.badFormat": "지원하지 않는 오디오 형식",
+        "sounds.uploadFailed": "업로드 실패"
       },
       "nl": {
         "brand": "Wakker blijven",
@@ -951,7 +1071,17 @@ window.__ModuleLoader__.load({
         "support.close": "Sluiten",
         "support.openOriginal": "Origineel openen",
         "detail.alt": "Schema van het Stay-awake-paneel",
-        "panel.advancedShort": "Geavanceerde opties in cordis.patch.yml"
+        "panel.advancedShort": "Geavanceerde opties in cordis.patch.yml",
+        "sounds.title": "Geluidsinstellingen",
+        "sounds.manage": "Beheren",
+        "sounds.choose": "Bestand kiezen",
+        "sounds.reset": "Herstellen",
+        "sounds.stop": "Afspelen stoppen",
+        "sounds.playing": "Wordt afgespeeld",
+        "sounds.builtin": "Ingebouwd",
+        "sounds.tooLarge": "Bestand te groot (max. 5 MB)",
+        "sounds.badFormat": "Niet-ondersteund audioformaat",
+        "sounds.uploadFailed": "Uploaden mislukt"
       },
       "pl": {
         "brand": "Nie usypiaj",
@@ -1022,7 +1152,17 @@ window.__ModuleLoader__.load({
         "support.close": "Zamknij",
         "support.openOriginal": "Otwórz oryginał",
         "detail.alt": "Schemat panelu Stay awake",
-        "panel.advancedShort": "Opcje zaawansowane w cordis.patch.yml"
+        "panel.advancedShort": "Opcje zaawansowane w cordis.patch.yml",
+        "sounds.title": "Ustawienia dźwięku",
+        "sounds.manage": "Zarządzaj",
+        "sounds.choose": "Wybierz plik",
+        "sounds.reset": "Przywróć domyślne",
+        "sounds.stop": "Zatrzymaj odtwarzanie",
+        "sounds.playing": "Odtwarzanie",
+        "sounds.builtin": "Wbudowany",
+        "sounds.tooLarge": "Plik za duży (maks. 5 MB)",
+        "sounds.badFormat": "Nieobsługiwany format audio",
+        "sounds.uploadFailed": "Przesyłanie nie powiodło się"
       },
       "pt": {
         "brand": "Manter acordado",
@@ -1093,7 +1233,17 @@ window.__ModuleLoader__.load({
         "support.close": "Fechar",
         "support.openOriginal": "Abrir original",
         "detail.alt": "Esquema do painel do Stay awake",
-        "panel.advancedShort": "Opções avançadas em cordis.patch.yml"
+        "panel.advancedShort": "Opções avançadas em cordis.patch.yml",
+        "sounds.title": "Configurações de som",
+        "sounds.manage": "Gerenciar",
+        "sounds.choose": "Escolher arquivo",
+        "sounds.reset": "Restaurar",
+        "sounds.stop": "Parar reprodução",
+        "sounds.playing": "Reproduzindo",
+        "sounds.builtin": "Integrado",
+        "sounds.tooLarge": "Arquivo muito grande (máx. 5 MB)",
+        "sounds.badFormat": "Formato de áudio não suportado",
+        "sounds.uploadFailed": "Falha no envio"
       },
       "ru": {
         "brand": "Не спать",
@@ -1164,7 +1314,17 @@ window.__ModuleLoader__.load({
         "support.close": "Закрыть",
         "support.openOriginal": "Открыть оригинал",
         "detail.alt": "Схема панели Stay awake",
-        "panel.advancedShort": "Дополнительные параметры в cordis.patch.yml"
+        "panel.advancedShort": "Дополнительные параметры в cordis.patch.yml",
+        "sounds.title": "Настройки звука",
+        "sounds.manage": "Управление",
+        "sounds.choose": "Выбрать файл",
+        "sounds.reset": "Сбросить",
+        "sounds.stop": "Остановить воспроизведение",
+        "sounds.playing": "Воспроизведение",
+        "sounds.builtin": "Встроенный",
+        "sounds.tooLarge": "Файл слишком большой (макс. 5 МБ)",
+        "sounds.badFormat": "Неподдерживаемый аудиоформат",
+        "sounds.uploadFailed": "Не удалось загрузить"
       },
       "th": {
         "brand": "กันหลับ",
@@ -1235,7 +1395,17 @@ window.__ModuleLoader__.load({
         "support.close": "ปิด",
         "support.openOriginal": "เปิดต้นฉบับ",
         "detail.alt": "แผนภาพแผงการตั้งค่า Stay awake",
-        "panel.advancedShort": "ตัวเลือกขั้นสูงใน cordis.patch.yml"
+        "panel.advancedShort": "ตัวเลือกขั้นสูงใน cordis.patch.yml",
+        "sounds.title": "ตั้งค่าเสียง",
+        "sounds.manage": "จัดการ",
+        "sounds.choose": "เลือกไฟล์",
+        "sounds.reset": "รีเซ็ต",
+        "sounds.stop": "หยุดเล่น",
+        "sounds.playing": "กำลังเล่น",
+        "sounds.builtin": "ในตัว",
+        "sounds.tooLarge": "ไฟล์ใหญ่เกินไป (สูงสุด 5 MB)",
+        "sounds.badFormat": "รูปแบบเสียงไม่รองรับ",
+        "sounds.uploadFailed": "อัปโหลดไม่สำเร็จ"
       },
       "tr": {
         "brand": "Uyanık kal",
@@ -1306,7 +1476,17 @@ window.__ModuleLoader__.load({
         "support.close": "Kapat",
         "support.openOriginal": "Orijinali aç",
         "detail.alt": "Stay awake ayar paneli şeması",
-        "panel.advancedShort": "Gelişmiş seçenekler cordis.patch.yml içinde"
+        "panel.advancedShort": "Gelişmiş seçenekler cordis.patch.yml içinde",
+        "sounds.title": "Ses ayarları",
+        "sounds.manage": "Yönet",
+        "sounds.choose": "Dosya seç",
+        "sounds.reset": "Sıfırla",
+        "sounds.stop": "Çalmayı durdur",
+        "sounds.playing": "Çalıyor",
+        "sounds.builtin": "Yerleşik",
+        "sounds.tooLarge": "Dosya çok büyük (en fazla 5 MB)",
+        "sounds.badFormat": "Desteklenmeyen ses biçimi",
+        "sounds.uploadFailed": "Yükleme başarısız"
       },
       "vi": {
         "brand": "Giữ thức",
@@ -1377,7 +1557,17 @@ window.__ModuleLoader__.load({
         "support.close": "Đóng",
         "support.openOriginal": "Mở bản gốc",
         "detail.alt": "Sơ đồ bảng cài đặt Stay awake",
-        "panel.advancedShort": "Tùy chọn nâng cao trong cordis.patch.yml"
+        "panel.advancedShort": "Tùy chọn nâng cao trong cordis.patch.yml",
+        "sounds.title": "Cài đặt âm thanh",
+        "sounds.manage": "Quản lý",
+        "sounds.choose": "Chọn tệp",
+        "sounds.reset": "Đặt lại",
+        "sounds.stop": "Dừng phát",
+        "sounds.playing": "Đang phát",
+        "sounds.builtin": "Tích hợp",
+        "sounds.tooLarge": "Tệp quá lớn (tối đa 5 MB)",
+        "sounds.badFormat": "Định dạng âm thanh không hỗ trợ",
+        "sounds.uploadFailed": "Tải lên thất bại"
       }
     }
     const RTL_LOCALES = ["ar"]
@@ -1904,6 +2094,14 @@ window.__ModuleLoader__.load({
 .dsa-tip:hover::after,.dsa-tip:focus-visible::after{opacity:1}
 @media (prefers-reduced-motion:reduce){.dsa-tip::after{transition:none}}
 .dsa-support-hint{color:var(--dsw-alias-label-tertiary);margin:0 0 8px}
+.dsa-sound-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:.5px solid var(--dsw-alias-border-l2)}
+.dsa-sound-row:last-of-type{border-bottom:0}
+.dsa-sound-info{display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-width:0}
+.dsa-sound-label{font-size:12px;color:var(--dsw-alias-label-primary)}
+.dsa-sound-name{font-size:11px;color:var(--dsw-alias-label-tertiary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsa-playing{color:var(--dsw-alias-brand-primary)}
+.dsa-sound-actions{display:flex;gap:4px;flex:none;flex-wrap:wrap;justify-content:flex-end}
+.dsa-sound-stop{display:block;width:100%;margin:10px 0 0;text-align:center}
 .dsa-tabs{display:flex;flex-wrap:nowrap;gap:4px;margin:0 0 8px;min-height:22px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none}
 .dsa-tabs::-webkit-scrollbar{display:none}
 .dsa-tab{flex:none;white-space:nowrap;border:0;border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font:inherit;font-size:11px;line-height:16px;padding:2px 8px;cursor:pointer;transition:background-color .16s ease,color .16s ease}
@@ -1937,7 +2135,7 @@ window.__ModuleLoader__.load({
 `
 
     function createStore() {
-      let state = { open: false, support: false, status: null, failures: 0, notice: null, localeRevision: 0 }
+      let state = { open: false, support: false, sounds: false, status: null, failures: 0, notice: null, localeRevision: 0 }
       const listeners = new Set()
       const store = {
         get: () => state,
@@ -1950,10 +2148,10 @@ window.__ModuleLoader__.load({
           return () => listeners.delete(listener)
         },
         toggle() {
-          store.set({ open: !state.open, support: false, notice: null })
+          store.set({ open: !state.open, support: false, sounds: false, notice: null })
         },
         close() {
-          if (state.open) store.set({ open: false, support: false })
+          if (state.open) store.set({ open: false, support: false, sounds: false })
         },
       }
       return store
@@ -2035,6 +2233,10 @@ window.__ModuleLoader__.load({
       if (notice === 'testUnavailable') return { text: t('panel.testUnavailable'), tone: 'error' }
       if (notice === 'resumeRetried') return { text: `\u2713 ${t('panel.resumeRetried')}` }
       if (notice === 'resumeFailed') return { text: t('panel.resumeFailed'), tone: 'error' }
+      if (notice === 'soundTooLarge') return { text: t('sounds.tooLarge'), tone: 'error' }
+      if (notice === 'soundBadFormat') return { text: t('sounds.badFormat'), tone: 'error' }
+      if (notice === 'soundUploadFailed') return { text: t('sounds.uploadFailed'), tone: 'error' }
+      if (notice === 'soundStopped') return { text: `\u2713 ${t('sounds.stop')}` }
       if (notice === 'failed') {
         return {
           text: `${t('panel.saveFailed')}${snapshot.noticeStatus ? ` (${snapshot.noticeStatus})` : ''}`,
@@ -2135,6 +2337,24 @@ window.__ModuleLoader__.load({
           // segment on the left, which made the glyph look tilted.
           d: 'M8 13.4C6.2 11.9 2 8.4 2 5.3 2 3.3 3.5 1.9 5.3 1.9c1.1 0 2.1.6 2.7 1.5.6-.9 1.6-1.5 2.7-1.5C12.5 1.9 14 3.3 14 5.3c0 3.1-4.2 6.6-6 8.1Z',
           fill: 'currentColor',
+        }),
+      )
+    }
+
+    function SpeakerIcon() {
+      return h(
+        'svg',
+        { viewBox: '0 0 16 16', width: 16, height: 16, 'aria-hidden': true, style: { display: 'block' } },
+        h('path', {
+          d: 'M3 6.2h2.1L8.4 3.6v8.8L5.1 9.8H3Z',
+          fill: 'currentColor',
+        }),
+        h('path', {
+          d: 'M10.4 5.6a3.3 3.3 0 0 1 0 4.8M12.3 4a5.7 5.7 0 0 1 0 8',
+          fill: 'none',
+          stroke: 'currentColor',
+          strokeWidth: 1.3,
+          strokeLinecap: 'round',
         }),
       )
     }
@@ -2259,6 +2479,50 @@ window.__ModuleLoader__.load({
       // Which way the last view swap went, so enter slides from the inline end
       // and back slides from the inline start.
       const [viewDir, setViewDir] = React.useState('forward')
+      // Custom cue management: one hidden file input per kind, plus direct
+      // status updates so a selection/stop is visible without waiting a poll.
+      const fileInputs = React.useRef({})
+      const applyStatus = (value) => {
+        if (value !== null && typeof value === 'object') store.set({ status: value, failures: 0 })
+      }
+      const notifyLocal = (key) => {
+        store.set({ notice: key })
+        globalThis.setTimeout(() => {
+          if (store.get().notice === key) store.set({ notice: null })
+        }, 2500)
+      }
+      const postSound = async (body) => {
+        const response = await globalThis.fetch(ROUTE, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'content-type': 'application/json', accept: 'application/json' },
+          body: JSON.stringify(body),
+        })
+        const value = await response.json().catch(() => null)
+        if (!response.ok || value === null) throw new Error('failed')
+        applyStatus(value)
+        return value
+      }
+      const uploadCue = (kind, file) => {
+        if (file.size > 5 * 1024 * 1024) return notifyLocal('soundTooLarge')
+        const ext = (file.name.match(/\.[a-z0-9]+$/i)?.[0] ?? '').toLowerCase()
+        if (!['.wav', '.mp3', '.m4a', '.ogg', '.aiff', '.aif', '.flac'].includes(ext)) return notifyLocal('soundBadFormat')
+        const reader = new globalThis.FileReader()
+        reader.onload = () => {
+          const data = String(reader.result ?? '').split(',')[1] ?? ''
+          postSound({ action: 'upload-sound', kind, name: file.name, data })
+            .then(() => notifyLocal('soundSaved'))
+            .catch(() => notifyLocal('soundUploadFailed'))
+        }
+        reader.onerror = () => notifyLocal('soundUploadFailed')
+        reader.readAsDataURL(file)
+      }
+      const resetCue = (kind) => {
+        postSound({ action: 'reset-sound', kind }).then(() => notifyLocal('soundSaved')).catch(() => notifyLocal('soundUploadFailed'))
+      }
+      const stopCue = () => {
+        postSound({ action: 'stop-sound' }).then(() => notifyLocal('soundStopped')).catch(() => notifyLocal('soundUploadFailed'))
+      }
 
       // Reposition on open, on viewport changes, on composer scroll and when
       // the panel's own size changes (status rows, locale switch, notice).
@@ -2289,7 +2553,7 @@ window.__ModuleLoader__.load({
           globalThis.window?.removeEventListener('scroll', schedule, true)
           if (frame !== 0 && typeof globalThis.cancelAnimationFrame === 'function') globalThis.cancelAnimationFrame(frame)
         }
-      }, [open, snapshot.support])
+      }, [open, snapshot.support, snapshot.sounds])
       useTick(open)
       const status = snapshot.status
       const failures = snapshot.failures
@@ -2367,6 +2631,135 @@ window.__ModuleLoader__.load({
         disabled: unreachable || extraDisabled,
         onClick,
       })
+
+      const soundsMode = snapshot.sounds === true
+      if (soundsMode) {
+        const admin = status !== null && typeof status === 'object' && status.sounds !== null && typeof status.sounds === 'object'
+          ? status.sounds
+          : null
+        const playing = admin !== null ? (admin.playing ?? null) : null
+        const sources = admin !== null && admin.sources !== null && typeof admin.sources === 'object' ? admin.sources : {}
+        const rows = [['success', t('panel.testSuccess')], ['error', t('panel.testError')], ['question', t('panel.testQuestion')]]
+        return h(
+          'div',
+          {
+            className: `dsa-panel dsa-view dsa-view-${viewDir}`,
+            key: 'sounds-view',
+            role: 'dialog',
+            'aria-label': t('sounds.title'),
+            ref: panelRef,
+            dir: rtl ? 'rtl' : 'ltr',
+          },
+          stylesheet === null ? h('style', { key: 'css' }, CSS) : null,
+          h(
+            'div',
+            { className: 'dsa-head', key: 'head' },
+            h(
+              'span',
+              { className: 'dsa-head-label', style: { gap: '6px' } },
+              h('button', {
+                type: 'button',
+                className: 'dsa-icon-link dsa-tip',
+                'data-tip': t('support.back'),
+                title: t('support.back'),
+                'aria-label': t('support.back'),
+                onClick: () => {
+                  setViewDir('back')
+                  store.set({ sounds: false })
+                },
+              }, h(BackIcon, { rtl })),
+              h(SpeakerIcon),
+              t('sounds.title'),
+            ),
+          ),
+          h('div', { className: 'dsa-rule', key: 'rule' }),
+          admin === null
+            ? h('div', { className: 'dsa-note dsa-error', key: 'unsupported' }, t('panel.staleHost'))
+            : rows.map(([kind, label]) => {
+              const source = sources[kind] ?? { custom: false, name: '' }
+              const isPlaying = playing !== null && playing.kind === kind
+              return h(
+                'div',
+                { className: 'dsa-sound-row', key: kind },
+                h(
+                  'div',
+                  { className: 'dsa-sound-info' },
+                  h('span', { className: 'dsa-sound-label' }, label),
+                  h('span', { className: 'dsa-sound-name', title: source.name },
+                    source.custom ? source.name : `${t('sounds.builtin')} · ${source.name}`,
+                    isPlaying ? h('span', { className: 'dsa-playing' }, ` · ${t('sounds.playing')}`) : null),
+                ),
+                h(
+                  'div',
+                  { className: 'dsa-sound-actions' },
+                  h('button', {
+                    type: 'button',
+                    className: 'dsa-tab',
+                    onClick: () => fileInputs.current?.[kind]?.click?.(),
+                  }, t('sounds.choose')),
+                  h('button', {
+                    type: 'button',
+                    className: 'dsa-tab',
+                    onClick: () => act({ action: 'test-sound', kind }),
+                  }, t('panel.testSound')),
+                  source.custom
+                    ? h('button', {
+                        type: 'button',
+                        className: 'dsa-tab',
+                        onClick: () => resetCue(kind),
+                      }, t('sounds.reset'))
+                    : null,
+                ),
+                h('input', {
+                  key: `file:${kind}`,
+                  type: 'file',
+                  accept: 'audio/*,.wav,.mp3,.m4a,.ogg,.aiff,.aif,.flac',
+                  style: { display: 'none' },
+                  ref: (element) => { fileInputs.current[kind] = element },
+                  onChange: (event) => {
+                    const file = event.target.files?.[0]
+                    event.target.value = ''
+                    if (file) uploadCue(kind, file)
+                  },
+                }),
+              )
+            }),
+          playing !== null
+            ? h('button', {
+                type: 'button',
+                className: 'dsa-tab dsa-sound-stop',
+                onClick: stopCue,
+              }, t('sounds.stop'))
+            : null,
+          h(
+            'div',
+            { className: 'dsa-foot', key: 'foot' },
+            h('span', { className: 'dsa-grow' }),
+            h('a', {
+              className: 'dsa-icon-link dsa-tip',
+              href: REPO_URL,
+              target: '_blank',
+              rel: 'noreferrer noopener',
+              title: t('panel.repo'),
+              'aria-label': t('panel.repo'),
+              'data-tip': t('panel.repo'),
+              onClick: (event) => event.stopPropagation(),
+            }, h(RepoIcon)),
+            status && typeof status.version === 'string'
+              ? h('a', {
+                  className: 'dsa-version',
+                  dir: 'ltr',
+                  href: `${NPM_URL}${status.version}`,
+                  target: '_blank',
+                  rel: 'noreferrer noopener',
+                  title: t('panel.npm'),
+                  'aria-label': t('panel.npm'),
+                  onClick: (event) => event.stopPropagation(),
+                }, `v${status.version}`)
+              : null,
+          ),
+        )
+      }
 
       const supportMode = snapshot.support === true
       const channels = Array.isArray(status?.support)
@@ -2622,6 +3015,20 @@ window.__ModuleLoader__.load({
           h(
             'div',
             { className: 'dsa-row' },
+            h('span', { className: 'dsa-grow' }, t('sounds.title')),
+            h('button', {
+              type: 'button',
+              className: 'dsa-tab',
+              disabled: unreachable || staleHost || status?.sounds?.customAllowed !== true,
+              onClick: () => {
+                setViewDir('forward')
+                store.set({ support: false, sounds: true })
+              },
+            }, t('sounds.manage')),
+          ),
+          h(
+            'div',
+            { className: 'dsa-row' },
             h('span', { className: 'dsa-grow' },
               h('div', null, t('panel.autoResume')),
               h('div', { className: 'dsa-sub' }, resumeHint),
@@ -2709,7 +3116,7 @@ window.__ModuleLoader__.load({
                   event.stopPropagation()
                   setViewDir('forward')
                   setChannelIndex(0)
-                  store.set({ support: true })
+                  store.set({ support: true, sounds: false })
                 },
               }, h(HeartIcon)),
           h('a', {

@@ -35,6 +35,7 @@ function createHandler(overrides = {}) {
     backend: 'caffeinate',
     verify: 'pmset -g assertions',
     onChange: () => changes.push('changed'),
+    ...(overrides.soundsAdmin === undefined ? {} : { soundsAdmin: overrides.soundsAdmin }),
     ...overrides.handler,
   })
   return { handler, controller, changes, played }
@@ -54,7 +55,8 @@ test('GET returns the status payload', async () => {
   assert.equal(response.status, 200)
   const body = await response.json()
   assert.equal(body.ok, true)
-  assert.equal(body.protocol, 5)
+  assert.equal(body.protocol, 6)
+  assert.equal(body.sounds, null)
   assert.equal(body.backend, 'caffeinate')
   assert.equal(body.version, '0.1.0')
 })
@@ -212,4 +214,38 @@ test('test-sound reports when no player could be spawned', async () => {
   assert.equal(response.status, 200)
   assert.deepEqual(played, ['success'])
   assert.equal((await response.json()).testSound, 'unavailable')
+})
+
+
+test('custom cue management actions reach the injected admin', async () => {
+  const calls = []
+  const admin = {
+    status: () => ({ playing: { kind: 'success', name: 'Glass', custom: false, startedAt: 1 }, maxPlayMs: 120_000, customAllowed: true, sources: { success: { custom: false, name: 'Glass' }, error: { custom: false, name: 'Basso' }, question: { custom: false, name: 'Ping' } } }),
+    stop: () => { calls.push('stop'); return true },
+    save: ({ kind, name, data }) => { calls.push(`save:${kind}:${name}:${data.length}`); return { ok: true, path: `/data/sounds/${kind}.wav` } },
+    reset: (kind) => { calls.push(`reset:${kind}`); return true },
+  }
+  const { handler } = createHandler({ soundsAdmin: admin })
+  const body = await (await handler(new Request('http://127.0.0.1/api/stay-awake'))).json()
+  assert.equal(body.sounds.customAllowed, true)
+  assert.equal(body.sounds.playing.kind, 'success')
+
+  const upload = await post(handler, { action: 'upload-sound', kind: 'success', name: 'a.wav', data: Buffer.from('abcd').toString('base64') })
+  assert.equal(upload.status, 200)
+  assert.equal((await upload.json()).soundUploaded, true)
+  assert.deepEqual(calls, ['save:success:a.wav:4'])
+
+  assert.equal((await post(handler, { action: 'upload-sound', kind: 'bogus', name: 'a.wav', data: '' })).status, 400)
+  assert.equal((await post(handler, { action: 'reset-sound', kind: 'question' })).status, 200)
+  assert.equal((await post(handler, { action: 'stop-sound' })).status, 200)
+  assert.deepEqual(calls.slice(1), ['reset:question', 'stop'])
+})
+
+test('upload rejects an oversized or malformed payload', async () => {
+  const { handler } = createHandler({
+    soundsAdmin: { status: () => null, stop: () => false, save: () => ({ ok: false, code: 'size' }), reset: () => true },
+  })
+  const failed = await post(handler, { action: 'upload-sound', kind: 'success', name: 'a.wav', data: 'AAAA' })
+  assert.equal(failed.status, 400)
+  assert.equal((await failed.json()).soundError, 'size')
 })

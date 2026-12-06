@@ -76,7 +76,17 @@
     "support.close": "Закрыть",
     "support.openOriginal": "Открыть оригинал",
     "detail.alt": "Схема панели Stay awake",
-    "panel.advancedShort": "Дополнительные параметры в cordis.patch.yml"
+    "panel.advancedShort": "Дополнительные параметры в cordis.patch.yml",
+    "sounds.title": "Настройки звука",
+    "sounds.manage": "Управление",
+    "sounds.choose": "Выбрать файл",
+    "sounds.reset": "Сбросить",
+    "sounds.stop": "Остановить воспроизведение",
+    "sounds.playing": "Воспроизведение",
+    "sounds.builtin": "Встроенный",
+    "sounds.tooLarge": "Файл слишком большой (макс. 5 МБ)",
+    "sounds.badFormat": "Неподдерживаемый аудиоформат",
+    "sounds.uploadFailed": "Не удалось загрузить"
   },
   "aliases": [
     "ru"

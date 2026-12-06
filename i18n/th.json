@@ -79,6 +79,16 @@
     "support.close": "ปิด",
     "support.openOriginal": "เปิดต้นฉบับ",
     "detail.alt": "แผนภาพแผงการตั้งค่า Stay awake",
-    "panel.advancedShort": "ตัวเลือกขั้นสูงใน cordis.patch.yml"
+    "panel.advancedShort": "ตัวเลือกขั้นสูงใน cordis.patch.yml",
+    "sounds.title": "ตั้งค่าเสียง",
+    "sounds.manage": "จัดการ",
+    "sounds.choose": "เลือกไฟล์",
+    "sounds.reset": "รีเซ็ต",
+    "sounds.stop": "หยุดเล่น",
+    "sounds.playing": "กำลังเล่น",
+    "sounds.builtin": "ในตัว",
+    "sounds.tooLarge": "ไฟล์ใหญ่เกินไป (สูงสุด 5 MB)",
+    "sounds.badFormat": "รูปแบบเสียงไม่รองรับ",
+    "sounds.uploadFailed": "อัปโหลดไม่สำเร็จ"
   }
 }

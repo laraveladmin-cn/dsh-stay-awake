@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { amplifyDarwinCue, amplifyWav, buildSoundCommand, createSound, findWavData } from '../lib/sound.js'
+import { amplifyDarwinCue, amplifyWav, buildSoundCommand, clearCustomSound, createSound, createSoundAdmin, findWavData, MAX_SOUND_BYTES, saveCustomSound } from '../lib/sound.js'
 
 const log = { warn() {} }
 
@@ -192,4 +192,66 @@ test('a forced play bypasses the throttle for the manual test button', () => {
   assert.equal(sound.play('success'), false, 'still throttled without force')
   assert.equal(sound.play('success', { force: true }), true, 'force skips the throttle')
   assert.equal(calls.length, 2)
+})
+
+
+test('the admin keeps one cue at a time and stops the previous one', () => {
+  const killed = []
+  let now = 1_000
+  const admin = createSoundAdmin({
+    platform: 'win32',
+    config: {},
+    log,
+    now: () => now,
+    spawn: () => ({ on() {}, unref() {}, kill: () => killed.push('kill') }),
+  })
+  assert.equal(admin.play('success'), true)
+  assert.equal(admin.status().playing.kind, 'success')
+  now += 5_000
+  assert.equal(admin.play('error'), true, 'a new cue replaces the previous one')
+  assert.equal(killed.length, 1, 'the previous player was stopped')
+  assert.equal(admin.status().playing.kind, 'error')
+  assert.equal(admin.stop(), true)
+  assert.equal(admin.status().playing, null)
+  assert.equal(admin.stop(), false, 'stopping when idle is a no-op')
+})
+
+test('the admin throttles non-forced cues but the test button bypasses it', () => {
+  let now = 0
+  const admin = createSoundAdmin({
+    platform: 'win32', config: {}, log, now: () => now,
+    spawn: () => ({ on() {}, unref() {}, kill() {} }),
+  })
+  assert.equal(admin.play('success'), true)
+  assert.equal(admin.play('success'), false, 'throttled inside one second')
+  assert.equal(admin.play('success', { force: true }), true)
+})
+
+test('custom cue storage validates kind, extension and size', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'dsh-cue-store-'))
+  const wavBytes = wav([1000], 0)
+  const ok = saveCustomSound({ platform: 'linux', kind: 'success', name: 'ding.WAV', data: wavBytes, dir })
+  assert.equal(ok.ok, true)
+  assert.equal(readFileSync(ok.path).length, wavBytes.length)
+  assert.equal(clearCustomSound({ kind: 'success', dir }), true)
+  assert.equal(readdirSync(dir).length, 0)
+  assert.equal(saveCustomSound({ platform: 'linux', kind: 'nope', name: 'a.wav', data: wavBytes, dir }).code, 'kind')
+  assert.equal(saveCustomSound({ platform: 'linux', kind: 'success', name: 'a.txt', data: wavBytes, dir }).code, 'ext')
+  assert.equal(saveCustomSound({ platform: 'linux', kind: 'success', name: 'a.wav', data: Buffer.alloc(MAX_SOUND_BYTES + 1), dir }).code, 'size')
+  assert.equal(saveCustomSound({ platform: 'linux', kind: 'success', name: 'a.wav', data: Buffer.alloc(0), dir }).code, 'empty')
+})
+
+test('ogg/flac uploads are converted to wav on macOS', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'dsh-cue-convert-'))
+  let converted = null
+  const exec = (command, args) => {
+    converted = args.at(-1)
+    writeFileSync(converted, wav([2000], 0))
+  }
+  const result = saveCustomSound({ platform: 'darwin', kind: 'question', name: 'ask.ogg', data: Buffer.from('ogg-bytes'), dir, exec })
+  assert.equal(result.ok, true)
+  assert.ok(result.path.endsWith('.wav'))
+  assert.ok(converted.endsWith('.wav'))
+  assert.equal(readFileSync(result.path).length, wav([2000], 0).length)
+  assert.deepEqual(readdirSync(dir), ['question.wav'])
 })

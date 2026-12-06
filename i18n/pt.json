@@ -76,7 +76,17 @@
     "support.close": "Fechar",
     "support.openOriginal": "Abrir original",
     "detail.alt": "Esquema do painel do Stay awake",
-    "panel.advancedShort": "Opções avançadas em cordis.patch.yml"
+    "panel.advancedShort": "Opções avançadas em cordis.patch.yml",
+    "sounds.title": "Configurações de som",
+    "sounds.manage": "Gerenciar",
+    "sounds.choose": "Escolher arquivo",
+    "sounds.reset": "Restaurar",
+    "sounds.stop": "Parar reprodução",
+    "sounds.playing": "Reproduzindo",
+    "sounds.builtin": "Integrado",
+    "sounds.tooLarge": "Arquivo muito grande (máx. 5 MB)",
+    "sounds.badFormat": "Formato de áudio não suportado",
+    "sounds.uploadFailed": "Falha no envio"
   },
   "aliases": [
     "pt"

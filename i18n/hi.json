@@ -76,7 +76,17 @@
     "support.close": "बंद करें",
     "support.openOriginal": "मूल खोलें",
     "detail.alt": "Stay awake सेटिंग पैनल का योजनाबद्ध चित्र",
-    "panel.advancedShort": "उन्नत विकल्प cordis.patch.yml में"
+    "panel.advancedShort": "उन्नत विकल्प cordis.patch.yml में",
+    "sounds.title": "ध्वनि सेटिंग",
+    "sounds.manage": "प्रबंधित करें",
+    "sounds.choose": "फ़ाइल चुनें",
+    "sounds.reset": "रीसेट करें",
+    "sounds.stop": "चलाना बंद करें",
+    "sounds.playing": "चल रहा है",
+    "sounds.builtin": "अंतर्निहित",
+    "sounds.tooLarge": "फ़ाइल बहुत बड़ी (अधिकतम 5 MB)",
+    "sounds.badFormat": "असमर्थित ऑडियो प्रारूप",
+    "sounds.uploadFailed": "अपलोड विफल"
   },
   "aliases": [
     "hi"

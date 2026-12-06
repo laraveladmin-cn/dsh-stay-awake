@@ -76,7 +76,17 @@
     "support.close": "Kapat",
     "support.openOriginal": "Orijinali aç",
     "detail.alt": "Stay awake ayar paneli şeması",
-    "panel.advancedShort": "Gelişmiş seçenekler cordis.patch.yml içinde"
+    "panel.advancedShort": "Gelişmiş seçenekler cordis.patch.yml içinde",
+    "sounds.title": "Ses ayarları",
+    "sounds.manage": "Yönet",
+    "sounds.choose": "Dosya seç",
+    "sounds.reset": "Sıfırla",
+    "sounds.stop": "Çalmayı durdur",
+    "sounds.playing": "Çalıyor",
+    "sounds.builtin": "Yerleşik",
+    "sounds.tooLarge": "Dosya çok büyük (en fazla 5 MB)",
+    "sounds.badFormat": "Desteklenmeyen ses biçimi",
+    "sounds.uploadFailed": "Yükleme başarısız"
   },
   "aliases": [
     "tr"

@@ -76,7 +76,17 @@
     "support.close": "Sluiten",
     "support.openOriginal": "Origineel openen",
     "detail.alt": "Schema van het Stay-awake-paneel",
-    "panel.advancedShort": "Geavanceerde opties in cordis.patch.yml"
+    "panel.advancedShort": "Geavanceerde opties in cordis.patch.yml",
+    "sounds.title": "Geluidsinstellingen",
+    "sounds.manage": "Beheren",
+    "sounds.choose": "Bestand kiezen",
+    "sounds.reset": "Herstellen",
+    "sounds.stop": "Afspelen stoppen",
+    "sounds.playing": "Wordt afgespeeld",
+    "sounds.builtin": "Ingebouwd",
+    "sounds.tooLarge": "Bestand te groot (max. 5 MB)",
+    "sounds.badFormat": "Niet-ondersteund audioformaat",
+    "sounds.uploadFailed": "Uploaden mislukt"
   },
   "aliases": [
     "nl"

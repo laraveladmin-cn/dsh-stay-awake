@@ -76,7 +76,17 @@
     "support.close": "關閉",
     "support.openOriginal": "開啟原圖",
     "detail.alt": "「守夜」設定彈層示意圖",
-    "panel.advancedShort": "進階參數在 cordis.patch.yml 中設定"
+    "panel.advancedShort": "進階參數在 cordis.patch.yml 中設定",
+    "sounds.title": "提示音設定",
+    "sounds.manage": "管理",
+    "sounds.choose": "選擇檔案",
+    "sounds.reset": "恢復預設",
+    "sounds.stop": "停止播放",
+    "sounds.playing": "正在播放",
+    "sounds.builtin": "內建",
+    "sounds.tooLarge": "檔案過大（最大 5 MB）",
+    "sounds.badFormat": "不支援的音訊格式",
+    "sounds.uploadFailed": "上傳失敗"
   },
   "aliases": [
     "zh-hant",

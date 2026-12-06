@@ -76,7 +76,17 @@
     "support.close": "Tutup",
     "support.openOriginal": "Buka asli",
     "detail.alt": "Skema panel pengaturan Stay awake",
-    "panel.advancedShort": "Opsi lanjutan di cordis.patch.yml"
+    "panel.advancedShort": "Opsi lanjutan di cordis.patch.yml",
+    "sounds.title": "Pengaturan suara",
+    "sounds.manage": "Kelola",
+    "sounds.choose": "Pilih file",
+    "sounds.reset": "Setel ulang",
+    "sounds.stop": "Hentikan pemutaran",
+    "sounds.playing": "Sedang diputar",
+    "sounds.builtin": "Bawaan",
+    "sounds.tooLarge": "File terlalu besar (maks. 5 MB)",
+    "sounds.badFormat": "Format audio tidak didukung",
+    "sounds.uploadFailed": "Unggahan gagal"
   },
   "aliases": [
     "id"

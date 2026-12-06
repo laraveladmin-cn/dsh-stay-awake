@@ -76,7 +76,17 @@
     "support.close": "閉じる",
     "support.openOriginal": "元画像を開く",
     "detail.alt": "「守夜」設定パネルのイメージ図",
-    "panel.advancedShort": "詳細設定は cordis.patch.yml にあります"
+    "panel.advancedShort": "詳細設定は cordis.patch.yml にあります",
+    "sounds.title": "サウンド設定",
+    "sounds.manage": "管理",
+    "sounds.choose": "ファイルを選択",
+    "sounds.reset": "既定に戻す",
+    "sounds.stop": "再生を停止",
+    "sounds.playing": "再生中",
+    "sounds.builtin": "内蔵",
+    "sounds.tooLarge": "ファイルが大きすぎます（最大 5 MB）",
+    "sounds.badFormat": "未対応の音声形式",
+    "sounds.uploadFailed": "アップロードに失敗しました"
   },
   "aliases": [
     "ja"

@@ -7,10 +7,12 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.8.3-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.9.0-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
+  <a href="https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake"><img alt="npm monthly downloads" src="https://img.shields.io/npm/dm/@laraveladmin/dsh-stay-awake"></a>
+  <a href="https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake"><img alt="npm total downloads" src="https://img.shields.io/npm/dt/@laraveladmin/dsh-stay-awake"></a>
 </p>
 
 ---
@@ -43,6 +45,11 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 - **完成**：一次「工作段」（从有工作到全部结束）结束时响一次，含后台任务与多会话。
 - **失败**：只有这一轮**真的报错**（`error`）才响。你主动按停止、审批被拒、子代理被父轮次收尾、`max-tokens`/`forked` 这类结束都不算失败；一个工作段里有多个回合时，以**最后一个普通会话回合**的结果为准，重试成功不会还响失败音。
 - **需要你回答**：agent 用 `ask_user_question` 提问、或工具调用等审批时立刻响——这是唯一一个「回合还没结束也响」的情况，否则它会一直静默等你。检测方式是每 1.5 秒读一次宿主的 `sessionState.pendingInput`（本地、不联网）；单声响容易被错过，所以**在你回答之前每 20 秒重复一次**（最多 10 分钟），一旦回答就立刻停。
+- **自定义提示音**：弹层 →「提示音设置 → 管理」，可分别为「完成 / 失败 / 提醒」选择本地音频
+  （WAV / MP3 / M4A / OGG / AIFF / FLAC，≤ 5 MB）；文件会复制到插件数据目录，原文件移动或删除不影响播放；
+  选好后立即生效并持久化，随时可「恢复默认」。macOS 上 OGG/FLAC 会先自动转成 WAV。
+- **停止播放**：同一时刻只播一个提示音（新的提示会先停掉正在播的那个）；长音频在弹层里可点「停止播放」，
+  另外最长 120 秒会自动停止。
 - **你主动停止**：静音。你就在键盘前按的停止，不需要"过来看看"，也不会再误响完成音。
 - **目标（goal）/自主任务**：阶段完成保持静音；整个 goal 结束（activation 解除）后的那一整段结束才响一次；中途需要你回答/审批时照常响。
 - 短于 20 秒的任务不响；goal/定时任务等自主轮次不响，避免连响（但提问/审批仍然会提醒你）。
@@ -95,7 +102,7 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 
 **前置条件**：DSH 0.2.x（Desktop 或 `dsh web`）。插件零第三方运行时依赖，不需要 Node 工具链。
 
-已发布到 npm：[`@laraveladmin/dsh-stay-awake@0.8.3`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+已发布到 npm：[`@laraveladmin/dsh-stay-awake@0.9.0`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### 方式一：从 npm 安装（推荐）
 
@@ -122,7 +129,7 @@ DSH 默认不带任何索引源。添加本项目随 npm 包发布的索引文�
 
 > 索引是插件市场的 format 1 文档，随每次发布更新，已用 DSH 自带校验器验证。
 > 备用地址：jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json`（发布后需缓存刷新才见到新版本）；
-> 或把版本号写死：`https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.8.3/files/market/index.json`
+> 或把版本号写死：`https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.9.0/files/market/index.json`
 
 ### 方式三：DSH 界面安装（从本地源码目录）
 

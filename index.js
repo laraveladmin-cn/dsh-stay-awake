@@ -14,6 +14,7 @@
 
 import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 
 import { createActivity } from './lib/activity.js'
 import { createAutoResume } from './lib/auto-resume.js'
@@ -24,7 +25,7 @@ import { backendName, verifyCommand } from './lib/platform.js'
 import { createPower } from './lib/power.js'
 import { createResumeTracker } from './lib/resume.js'
 import { createStatusHandler } from './lib/server.js'
-import { createSound } from './lib/sound.js'
+import { clearCustomSound, createSoundAdmin, saveCustomSound } from './lib/sound.js'
 import { defaultStatePath, loadState, saveState } from './lib/state.js'
 
 const ROUTE = '/api/stay-awake'
@@ -74,6 +75,9 @@ export function start(ctx, rawConfig, deps = {}) {
       sound: config.sound,
       autoResume: config.autoResume,
       language: config.language ?? null,
+      ...(config.successSound ? { successSound: config.successSound } : {}),
+      ...(config.errorSound ? { errorSound: config.errorSound } : {}),
+      ...(config.questionSound ? { questionSound: config.questionSound } : {}),
     })
     if (!result.ok) log.warn(`stay-awake: could not persist settings: ${result.error}`)
   }
@@ -83,7 +87,33 @@ export function start(ctx, rawConfig, deps = {}) {
   const supported = backend !== null
 
   const activity = createActivity()
-  const sound = deps.sound ?? createSound({ platform, config, log })
+  const sound = deps.sound ?? createSoundAdmin({ platform, config, log })
+  // Where uploaded cues live. Derived from the state file so a linked profile and
+  // a packaged install use the same plugin-data directory.
+  const soundsDir = deps.soundsDir !== undefined
+    ? deps.soundsDir
+    : deps.statePath === false ? null : join(dirname(statePath), 'sounds')
+
+  const soundsAdmin = {
+    status: () => (typeof sound.status === 'function' ? { ...sound.status(), customAllowed: soundsDir !== null } : null),
+    stop: () => (typeof sound.stop === 'function' ? sound.stop() : false),
+    save: ({ kind, name, data }) => {
+      if (soundsDir === null) return { ok: false, code: 'nostore' }
+      const saved = saveCustomSound({ platform, kind, name, data, dir: soundsDir })
+      if (saved.ok) {
+        config[kind === 'error' ? 'errorSound' : kind === 'question' ? 'questionSound' : 'successSound'] = saved.path
+        persist()
+      }
+      return saved
+    },
+    reset: (kind) => {
+      const key = kind === 'error' ? 'errorSound' : kind === 'question' ? 'questionSound' : 'successSound'
+      clearCustomSound({ kind, dir: soundsDir ?? '', path: config[key] ?? '' })
+      config[key] = ''
+      persist()
+      return true
+    },
+  }
   const clockNow = deps.now ?? Date.now
   const power = deps.power ?? createPower({ platform, config, log })
   const controller = createController({
@@ -483,6 +513,7 @@ export function start(ctx, rawConfig, deps = {}) {
       verify: verifyCommand(platform),
       autoResume,
       onChange: persist,
+      soundsAdmin,
     })
     scope.effect(() => {
       let dispose

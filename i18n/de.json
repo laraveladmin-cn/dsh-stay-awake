@@ -76,7 +76,17 @@
     "support.close": "Schließen",
     "support.openOriginal": "Original öffnen",
     "detail.alt": "Schematische Darstellung des Stay-awake-Panels",
-    "panel.advancedShort": "Erweiterte Optionen in cordis.patch.yml"
+    "panel.advancedShort": "Erweiterte Optionen in cordis.patch.yml",
+    "sounds.title": "Toneinstellungen",
+    "sounds.manage": "Verwalten",
+    "sounds.choose": "Datei wählen",
+    "sounds.reset": "Zurücksetzen",
+    "sounds.stop": "Wiedergabe stoppen",
+    "sounds.playing": "Wird abgespielt",
+    "sounds.builtin": "Integriert",
+    "sounds.tooLarge": "Datei zu groß (max. 5 MB)",
+    "sounds.badFormat": "Nicht unterstütztes Audioformat",
+    "sounds.uploadFailed": "Upload fehlgeschlagen"
   },
   "aliases": [
     "de"

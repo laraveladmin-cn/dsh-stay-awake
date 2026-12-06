@@ -76,7 +76,17 @@
     "support.close": "إغلاق",
     "support.openOriginal": "فتح الأصل",
     "detail.alt": "مخطط لوحة إعدادات Stay awake",
-    "panel.advancedShort": "خيارات متقدمة في cordis.patch.yml"
+    "panel.advancedShort": "خيارات متقدمة في cordis.patch.yml",
+    "sounds.title": "إعدادات الصوت",
+    "sounds.manage": "إدارة",
+    "sounds.choose": "اختيار ملف",
+    "sounds.reset": "إعادة التعيين",
+    "sounds.stop": "إيقاف التشغيل",
+    "sounds.playing": "قيد التشغيل",
+    "sounds.builtin": "مدمج",
+    "sounds.tooLarge": "الملف كبير جدًا (5 ميغابايت كحد أقصى)",
+    "sounds.badFormat": "تنسيق صوت غير مدعوم",
+    "sounds.uploadFailed": "فشل الرفع"
   },
   "rtl": true,
   "aliases": [
