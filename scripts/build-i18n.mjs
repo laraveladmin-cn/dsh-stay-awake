@@ -82,7 +82,10 @@ function readLocale(code) {
   }
 }
 
-const present = readdirSync(I18N_DIR).filter((name) => name.endsWith('.json')).map((name) => name.slice(0, -5)).sort()
+const present = readdirSync(I18N_DIR)
+  .filter((name) => name.endsWith('.json') && name !== 'language-names.json')
+  .map((name) => name.slice(0, -5)).sort()
+if (!readdirSync(I18N_DIR).includes('language-names.json')) problems.push('i18n/language-names.json is missing')
 for (const code of ORDER) {
   if (!present.includes(code)) problems.push(`i18n/${code}.json is missing`)
 }
@@ -107,6 +110,33 @@ for (const locale of locales) {
 if (problems.length > 0) {
   for (const problem of problems) console.error(`build-i18n: ${problem}`)
   process.exit(1)
+}
+
+// `languageNames[ui][target]` is the target language's name written in the
+// interface language — the `native（translated）` label the selector shows.
+let languageNames = null
+try {
+  languageNames = JSON.parse(readFileSync(join(I18N_DIR, 'language-names.json'), 'utf8'))
+} catch (error) {
+  problems.push(`i18n/language-names.json: ${error.message}`)
+}
+if (languageNames !== null) {
+  for (const ui of ORDER) {
+    const table = languageNames[ui]
+    if (table === null || typeof table !== 'object') {
+      problems.push(`i18n/language-names.json: missing table for ${ui}`)
+      continue
+    }
+    for (const target of ORDER) {
+      const value = table[target]
+      if (typeof value !== 'string' || value.trim() === '') {
+        problems.push(`i18n/language-names.json: ${ui} -> ${target} is empty`)
+      }
+    }
+    for (const key of Object.keys(table)) {
+      if (!ORDER.includes(key)) problems.push(`i18n/language-names.json: ${ui} has unknown target ${key}`)
+    }
+  }
 }
 
 const dicts = Object.fromEntries(locales.map((locale) => [locale.code, locale.strings]))
@@ -135,6 +165,7 @@ const body = [
   `    const LOCALE_ALIASES = ${JSON.stringify(aliases, null, 2).replaceAll('\n', '\n    ')}`,
   `    const LANGUAGE_IDS = ${JSON.stringify(locales.map((locale) => locale.code))}`,
   `    const LANGUAGE_LABELS = ${JSON.stringify(Object.fromEntries(locales.map((locale) => [locale.code, locale.label])), null, 2).replaceAll('\n', '\n    ')}`,
+  `    const LANGUAGE_NAMES = ${JSON.stringify(languageNames ?? {}, null, 2).replaceAll('\n', '\n    ')}`,
   '    // i18n:end',
 ].join('\n')
 

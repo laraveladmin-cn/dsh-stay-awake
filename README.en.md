@@ -270,6 +270,7 @@ The panel has an **Interface language** selector as its last switch-section row:
 - **Follow DSH** is the default: the plugin follows the DSH locale and the option shows the current one (`Follow DSH · 日本語`).
 - Picking a language **overrides** it for this plugin only — the rest of DSH keeps its own locale. The choice applies immediately and is stored in `~/.dsh/plugin-data/dsh-stay-awake/state.json`, so it survives refreshes and restarts.
 - Picking "Follow DSH" again restores the automatic behaviour.
+- Each option reads `native（current interface language）`, e.g. `English（英语）` in a Chinese UI and `简体中文（Simplified Chinese）` in an English one; the names live in `i18n/language-names.json` (full 19×19 table, aligned with hyperf-admin's `common.locales` and extended with Dutch/Polish/Thai).
 - The list comes from `i18n/<locale>.json` and ships **19 languages**: Simplified and Traditional Chinese, English, Japanese, Korean, German, Spanish, French, Italian, Portuguese, Russian, Dutch, Polish, Turkish, Thai, Hindi, Indonesian, Vietnamese and Arabic.
 - `zh-CN / zh-Hans → Simplified`, `zh-TW / zh-HK → Traditional`, other locales match by language prefix, unknown ones fall back to English.
 - Text direction follows the **effective** language: overriding to Arabic flips the panel to RTL even while the rest of DSH stays LTR.

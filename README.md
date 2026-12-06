@@ -274,6 +274,7 @@ systemd-inhibit --list
 - 也可以单独选一种语言**覆盖**：只影响「守夜」自己的文案，DSH 其余界面不变；切换立即生效并写入
   `~/.dsh/plugin-data/dsh-stay-awake/state.json`，刷新/重启后保留。
 - 选回「跟随 DSH」即恢复自动跟随。
+- 下拉选项按 `母语名（当前界面语言里的名称）` 显示，例如中文界面下是 `English（英语）`、英文界面下是 `简体中文（Simplified Chinese）`；名称数据在 `i18n/language-names.json`（19×19 全量，参考 hyperf-admin 的 `common.locales` 口径并补齐荷兰语/波兰语/泰语）。
 - 语言列表来自 `i18n/<locale>.json`，共 **19 种**：简体中文、繁體中文、English、日本語、한국어、Deutsch、
   Español、Français、Italiano、Português、Русский、Nederlands、Polski、Türkçe、ไทย、हिन्दी、Bahasa Indonesia、
   Tiếng Việt、العربية。

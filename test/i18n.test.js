@@ -26,7 +26,8 @@ function load(code) {
 }
 
 test('every shipped locale has the identical key set and no empty value', () => {
-  const files = readdirSync(I18N_DIR).filter((name) => name.endsWith('.json'))
+  const files = readdirSync(I18N_DIR)
+    .filter((name) => name.endsWith('.json') && name !== 'language-names.json')
     .map((name) => name.slice(0, -5)).sort()
   assert.deepEqual(files, EXPECTED)
 
@@ -95,6 +96,27 @@ test('locale aliases collapse every spelling onto one dictionary', () => {
   assert.ok(client.includes('const LOCALE_ALIASES = {'), 'client.js must embed the alias table')
   assert.ok(client.includes('"zh-cn": "zh"'), 'zh-CN must resolve to the Simplified dictionary')
   assert.ok(client.includes('"zh-tw": "zh-Hant"'), 'zh-TW must resolve to the Traditional dictionary')
+})
+
+test('every language name is translated into every interface language', () => {
+  const names = JSON.parse(readFileSync(join(I18N_DIR, 'language-names.json'), 'utf8'))
+  assert.deepEqual(Object.keys(names).sort(), [...DISPLAY_ORDER].sort())
+  for (const ui of DISPLAY_ORDER) {
+    const table = names[ui]
+    assert.deepEqual(Object.keys(table).sort(), [...DISPLAY_ORDER].sort(), `${ui} table`)
+    for (const target of DISPLAY_ORDER) {
+      const value = table[target]
+      assert.equal(typeof value, 'string', `${ui} -> ${target}`)
+      assert.ok(value.trim() !== '', `${ui} -> ${target} is empty`)
+    }
+  }
+  assert.equal(names.zh.en, '英语')
+  assert.equal(names.en.zh, 'Simplified Chinese')
+  assert.equal(names.en.en, 'English')
+
+  const client = readFileSync(join(ROOT, 'client.js'), 'utf8')
+  assert.ok(client.includes('const LANGUAGE_NAMES = {'), 'the name table must be embedded')
+  assert.ok(client.includes('languageOptionLabel'), 'options must render native（translated）')
 })
 
 test('right-to-left locales are declared in the data and generated', () => {
