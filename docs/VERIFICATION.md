@@ -473,6 +473,21 @@
 - 断言：`node --check` 通过；135 项测试全绿。
 - 未验证：动画的真实观感（进入/返回方向、是否有可感知的闪烁）需刷新后手动确认。
 
+## 0.8.0 多语言 README（2026-12-07）
+
+- **结构**：根 `README.md` 保留简体中文全文与 19 语言切换行（当前语言 `**加粗**`）；其余 18 种语言在
+  `docs/readme/<locale>.md`；`README.en.md` 已移入 `docs/readme/en.md`，`package.json` 的 `files` 同步移除。
+- **示意图**：`docs/images/panel.<locale>.svg` + `indicator.<locale>.svg` 共 38 张，由 `i18n/<locale>.json`
+  生成（术语与界面完全一致）；阿拉伯语 19 号镜像布局（标签右对齐、开关与下拉在左侧、底部图标顺序镜像），
+  已用 `qlmanage` 渲染核对 en/ja/ar 三个样本；长文本按估算宽度截断加省略号。
+- **详情页**：19 个 `i18n/<locale>.json` 写入 `meta.detail = docs/DETAIL.<locale>.md`，每份文档仅一行图片，
+  指向 `images/panel.<locale>.svg`；构建脚本校验路径存在。
+- **测试**：新增 `test/readme.test.js`（链接、结构、图片、声明、禁止复用中文截图），i18n 详情测试改为 19 份；
+  仍在等待翻译文档生成后第一次全量运行。
+- **打包**：`!docs/readme` 排除语言版 README，`npm pack` 实测 124 文件 / 337KB；包内保留根 README、
+  19 张示意图与 19 份 DETAIL 文档。
+- 未验证：GitHub/Gitee/npm 三端渲染 19 种语言的 README 与示意图的实际效果（需推送后目视确认）。
+
 ## 未验证（明确记录，不代替验证）
 
 | ID / 项 | 原因 | 何时可验 |

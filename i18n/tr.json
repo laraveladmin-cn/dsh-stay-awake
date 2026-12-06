@@ -4,7 +4,8 @@
   "fallback": "en",
   "meta": {
     "title": "Uyanık kal",
-    "description": "Bilgisayarı yalnızca gözetimsiz iş sürerken uyanık tutar — ajan turları, arka plan işleri ve elle sıkıştırma — sonra otomatik bırakır. Ağ kesilirse başarısız olan turu yeniden dener ve yanıtınızın ya da onayınızın gerektiğinde ayrı bir ses çalar."
+    "description": "Bilgisayarı yalnızca gözetimsiz iş sürerken uyanık tutar — ajan turları, arka plan işleri ve elle sıkıştırma — sonra otomatik bırakır. Ağ kesilirse başarısız olan turu yeniden dener ve yanıtınızın ya da onayınızın gerektiğinde ayrı bir ses çalar.",
+    "detail": "docs/DETAIL.tr.md"
   },
   "strings": {
     "brand": "Uyanık kal",
@@ -73,7 +74,9 @@
     "support.channel.wechat": "WeChat Pay",
     "support.enlarge": "Büyütmek için tıklayın",
     "support.close": "Kapat",
-    "support.openOriginal": "Orijinali aç"
+    "support.openOriginal": "Orijinali aç",
+    "detail.alt": "Stay awake ayar paneli şeması",
+    "panel.advancedShort": "Gelişmiş seçenekler cordis.patch.yml içinde"
   },
   "aliases": [
     "tr"

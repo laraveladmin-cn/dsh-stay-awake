@@ -4,7 +4,8 @@
   "fallback": "en",
   "meta": {
     "title": "Resta sveglio",
-    "description": "Mantiene la macchina sveglia solo mentre è in corso lavoro senza supervisione — turni dell'agente, attività in background e compattazione manuale — poi rilascia automaticamente. Dopo un'interruzione di rete riprova il turno fallito e un suono distinto avvisa quando serve una tua risposta o approvazione."
+    "description": "Mantiene la macchina sveglia solo mentre è in corso lavoro senza supervisione — turni dell'agente, attività in background e compattazione manuale — poi rilascia automaticamente. Dopo un'interruzione di rete riprova il turno fallito e un suono distinto avvisa quando serve una tua risposta o approvazione.",
+    "detail": "docs/DETAIL.it.md"
   },
   "strings": {
     "brand": "Resta sveglio",
@@ -73,7 +74,9 @@
     "support.channel.wechat": "WeChat Pay",
     "support.enlarge": "Clicca per ingrandire",
     "support.close": "Chiudi",
-    "support.openOriginal": "Apri originale"
+    "support.openOriginal": "Apri originale",
+    "detail.alt": "Schema del pannello Stay awake",
+    "panel.advancedShort": "Opzioni avanzate in cordis.patch.yml"
   },
   "aliases": [
     "it"

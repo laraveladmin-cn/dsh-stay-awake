@@ -2,12 +2,12 @@
 
 **A DeepSeek Harness plugin that keeps the machine awake only while unattended work is still running, then releases automatically.**
 
-[简体中文](https://gitee.com/laravel-admin/dsh-stay-awake/blob/main/README.md) · [English](https://gitee.com/laravel-admin/dsh-stay-awake/blob/main/README.en.md) · [Repository](https://gitee.com/laravel-admin/dsh-stay-awake)
+[简体中文](../README.md) · [繁體中文](zh-Hant.md) · **English** · [العربية](ar.md) · [Deutsch](de.md) · [Español](es.md) · [Français](fr.md) · [हिन्दी](hi.md) · [Bahasa Indonesia](id.md) · [Italiano](it.md) · [日本語](ja.md) · [한국어](ko.md) · [Nederlands](nl.md) · [Polski](pl.md) · [Português](pt.md) · [Русский](ru.md) · [ไทย](th.md) · [Türkçe](tr.md) · [Tiếng Việt](vi.md)
 
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.7.4-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.8.0-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -65,21 +65,18 @@ A closed lid drops the connection under a running turn: DSH retries `TRANSPORT` 
 
 ## Screenshots
 
-A real capture (macOS, Simplified Chinese, DSH light theme):
+The schematics above are generated per language. An actual capture of the running panel is in the [Chinese README](../README.md#效果预览), since the GUI was only captured in Chinese.
 
-![Settings panel screenshot: status pill, switches, sounds, retry and interface language](https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/docs/preview.png)
-
-> Captured during development (the footer shows the host version v0.6.0); the controls match 0.7.x, and the “Stay awake · holding” pill stays in the composer bar after the panel closes.
 
 ## Interface
 
 **Composer status-bar indicator** (below the input, after the shipped `activity` and `usage` entries):
 
-![Status-bar indicator](https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/docs/images/indicator.svg)
+![Status-bar indicator](../images/indicator.en.svg)
 
 **Settings panel** (click the indicator):
 
-![Settings panel](https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/docs/images/panel.en.svg)
+![Settings panel](../images/panel.en.svg)
 
 > These are **schematics** drawn from the real layout; the palette follows the active DSH theme and the wording and controls match the implementation. Real screenshots have to be captured from a running GUI and are not bundled yet.
 >
@@ -89,7 +86,7 @@ A real capture (macOS, Simplified Chinese, DSH light theme):
 
 **Requirements**: DSH 0.2.x (Desktop or `dsh web`). The plugin has no third-party runtime dependencies and needs no Node toolchain.
 
-Published on npm: [`@laraveladmin/dsh-stay-awake@0.7.4`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+Published on npm: [`@laraveladmin/dsh-stay-awake@0.8.0`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### Option 1 — install from npm (recommended)
 
@@ -116,7 +113,7 @@ DSH ships no index source. Add the index file this npm package publishes and the
 
 > The index is a plugin-market format 1 document, updated with every release and validated with DSH's own validator.
 > Alternate: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json` (its cache must be purged before it exposes a new release);
-> or a version-pinned mirror URL: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.7.4/files/market/index.json`
+> or a version-pinned mirror URL: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.8.0/files/market/index.json`
 
 ### Option 3 — install from the DSH UI (local source directory)
 

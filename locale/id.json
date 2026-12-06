@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Tetap bangun",
-    "description": "Menjaga mesin tetap bangun hanya selama ada pekerjaan tanpa pengawasan — giliran agen, tugas latar belakang, dan pemadatan manual — lalu melepasnya otomatis. Jika jaringan terputus, giliran yang gagal diulang, dan suara khusus berbunyi saat jawaban atau persetujuan Anda diperlukan."
+    "description": "Menjaga mesin tetap bangun hanya selama ada pekerjaan tanpa pengawasan — giliran agen, tugas latar belakang, dan pemadatan manual — lalu melepasnya otomatis. Jika jaringan terputus, giliran yang gagal diulang, dan suara khusus berbunyi saat jawaban atau persetujuan Anda diperlukan.",
+    "detail": "docs/DETAIL.id.md"
   }
 }

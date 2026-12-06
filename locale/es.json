@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Mantener despierto",
-    "description": "Mantiene la máquina despierta solo mientras hay trabajo sin supervisión — turnos de agente, tareas en segundo plano y compactación manual — y luego libera automáticamente. Tras un corte de red reintenta el turno que falló, y un sonido distinto avisa cuando se espera tu respuesta o aprobación."
+    "description": "Mantiene la máquina despierta solo mientras hay trabajo sin supervisión — turnos de agente, tareas en segundo plano y compactación manual — y luego libera automáticamente. Tras un corte de red reintenta el turno que falló, y un sonido distinto avisa cuando se espera tu respuesta o aprobación.",
+    "detail": "docs/DETAIL.es.md"
   }
 }

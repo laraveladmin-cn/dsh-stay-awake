@@ -4,7 +4,8 @@
   "fallback": "en",
   "meta": {
     "title": "Nie usypiaj",
-    "description": "Utrzymuje komputer w stanie aktywnym tylko wtedy, gdy trwa praca bez nadzoru — tury agenta, zadania w tle i ręczna kompakcja — a potem automatycznie zwalnia. Po utracie sieci ponawia nieudaną turę, a osobny dźwięk informuje, gdy potrzebna jest Twoja odpowiedź lub zgoda."
+    "description": "Utrzymuje komputer w stanie aktywnym tylko wtedy, gdy trwa praca bez nadzoru — tury agenta, zadania w tle i ręczna kompakcja — a potem automatycznie zwalnia. Po utracie sieci ponawia nieudaną turę, a osobny dźwięk informuje, gdy potrzebna jest Twoja odpowiedź lub zgoda.",
+    "detail": "docs/DETAIL.pl.md"
   },
   "strings": {
     "brand": "Nie usypiaj",
@@ -73,7 +74,9 @@
     "support.channel.wechat": "WeChat Pay",
     "support.enlarge": "Kliknij, aby powiększyć",
     "support.close": "Zamknij",
-    "support.openOriginal": "Otwórz oryginał"
+    "support.openOriginal": "Otwórz oryginał",
+    "detail.alt": "Schemat panelu Stay awake",
+    "panel.advancedShort": "Opcje zaawansowane w cordis.patch.yml"
   },
   "aliases": [
     "pl"

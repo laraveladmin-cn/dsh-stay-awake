@@ -2,12 +2,12 @@
 
 **DeepSeek Harness 插件：只在「无人值守但仍需继续的工作」存在时保持机器不休眠，工作结束自动释放。**
 
-[简体中文](https://gitee.com/laravel-admin/dsh-stay-awake/blob/main/README.md) · [English](https://gitee.com/laravel-admin/dsh-stay-awake/blob/main/README.en.md) · [仓库](https://gitee.com/laravel-admin/dsh-stay-awake)
+**简体中文** · [繁體中文](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/readme/zh-Hant.md) · [English](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/readme/en.md) · [العربية](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/readme/ar.md) · [Deutsch](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/readme/de.md) · [Español](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/readme/es.md) · [Français](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/readme/fr.md) · [हिन्दी](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/readme/hi.md) · [Bahasa Indonesia](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/readme/id.md) · [Italiano](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/readme/it.md) · [日本語](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/readme/ja.md) · [한국어](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/readme/ko.md) · [Nederlands](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/readme/nl.md) · [Polski](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/readme/pl.md) · [Português](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/readme/pt.md) · [Русский](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/readme/ru.md) · [ไทย](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/readme/th.md) · [Türkçe](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/readme/tr.md) · [Tiếng Việt](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/readme/vi.md)
 
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.7.4-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.8.0-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -75,11 +75,11 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 
 **状态栏指示器**（输入框下方，`activity` / `usage` 之后）：
 
-![状态栏指示器示意](https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/docs/images/indicator.svg)
+![状态栏指示器示意](https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/docs/images/indicator.zh.svg)
 
 **设置弹层**（点击指示器展开）：
 
-![设置弹层示意](https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/docs/images/panel.svg)
+![设置弹层示意](https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/docs/images/panel.zh.svg)
 
 > 以上为按实际布局绘制的**示意图**，实际配色随 DSH 亮/暗主题变化；文字与控件与实现一致。
 > 真实截图需要在本机 GUI 中截取，仓库暂未收录。
@@ -90,7 +90,7 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 
 **前置条件**：DSH 0.2.x（Desktop 或 `dsh web`）。插件零第三方运行时依赖，不需要 Node 工具链。
 
-已发布到 npm：[`@laraveladmin/dsh-stay-awake@0.7.4`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+已发布到 npm：[`@laraveladmin/dsh-stay-awake@0.8.0`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### 方式一：从 npm 安装（推荐）
 
@@ -117,7 +117,7 @@ DSH 默认不带任何索引源。添加本项目随 npm 包发布的索引文�
 
 > 索引是插件市场的 format 1 文档，随每次发布更新，已用 DSH 自带校验器验证。
 > 备用地址：jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json`（发布后需缓存刷新才见到新版本）；
-> 或把版本号写死：`https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.7.4/files/market/index.json`
+> 或把版本号写死：`https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.8.0/files/market/index.json`
 
 ### 方式三：DSH 界面安装（从本地源码目录）
 
@@ -299,6 +299,8 @@ systemd-inhibit --list
 
 ## 多语言
 
+- **README 也有 19 种语言版本**：本文件是简体中文版，其余语言在 [`docs/readme/`](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/readme)（顶部可切换）；
+  每份语言版使用该语言的界面示意图，真实截图只保留在本页「效果预览」；翻译为机器初译，以中文版为准。
 - 界面文案共 **19 种语言**：简体中文、繁體中文、English、日本語、한국어、Deutsch、Español、Français、Italiano、
   Português、Русский、Nederlands、Polski、Türkçe、ไทย、हिन्दी、Bahasa Indonesia、Tiếng Việt、العربية。
 - 语言由插件自己管理（见上一节「界面语言」）：默认跟随 DSH，也可以在弹层里覆盖；**不会**再向 DSH 的全局语言

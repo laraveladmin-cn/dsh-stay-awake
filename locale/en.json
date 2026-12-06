@@ -2,6 +2,6 @@
   "meta": {
     "title": "Stay awake",
     "description": "Keeps this machine awake only while unattended work is still running — agent turns, background jobs and manual compaction — then releases automatically, retries the turn that died while offline once the network is back, and rings a distinct cue when the agent needs your answer or an approval. The composer status bar shows whether it is holding.",
-    "detail": "docs/DETAIL.md"
+    "detail": "docs/DETAIL.en.md"
   }
 }

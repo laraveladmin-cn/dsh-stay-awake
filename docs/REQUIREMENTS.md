@@ -260,6 +260,19 @@ wanted = config.enabled && hasWork
 | FR-11.5 | 插件**不联网检查更新**，更新检测完全交给 DSH；唯一的网络动作是 FR-12 的 TCP 可达性探测，与更新检查无关 |
 | FR-11.6 | 发布流程固定为：改版本 → 重建索引 → 全量测试 → 提交 → 双远端推送 → `npm publish` → purge CDN → 校验（见 `docs/RELEASING.md`） |
 
+### FR-16 多语言 README
+
+目标：仓库根目录只保留一份 `README.md`（简体中文，npm 页面显示的那份），其余语言作为独立文档放进 `docs/readme/`。
+
+| 序号 | 规则 |
+|---|---|
+| FR-16.1 | 根 `README.md` 用一行语言切换链接指向全部 19 种语言版本（`docs/readme/<locale>.md`），当前语言加粗 |
+| FR-16.2 | 每份 `docs/readme/<locale>.md` 结构与英文源完全一致（二级标题数量相同），保留代码块、命令、URL、版本号与配置示例不改 |
+| FR-16.3 | 每份语言版使用**该语言的示意图**：`docs/images/panel.<locale>.svg` 与 `docs/images/indicator.<locale>.svg`，由 `i18n/<locale>.json` 的界面文案生成；阿拉伯语版本镜像布局 |
+| FR-16.4 | 真实截图（`docs/preview.png`，中文界面）只在中文 `README.md` 的「效果预览」中出现；其它语言说明截图位置并链接中文版，不重复放中文截图 |
+| FR-16.5 | 插件详情页细节文档按语言给出：`i18n/<locale>.json` 的 `meta.detail` 指向 `docs/DETAIL.<locale>.md`，其唯一图片为目标语言的示意 SVG |
+| FR-16.6 | 翻译为机器初译，每份语言版顶部有一行「机器翻译，以中文版为准」的本地化声明；新增语言只需加 `i18n/<locale>.json`、`docs/readme/<locale>.md`、`docs/DETAIL.<locale>.md` 与两张示意图 |
+
 ### FR-15 支持项目（捐赠）
 
 目标：在 README 与设置弹层里提供自愿赞助入口，且通道可扩展。
@@ -599,6 +612,7 @@ pgrep -fl "caffeinate -i -w"
 | FR-1.3 后台任务 | ✅ 实现，逻辑测试覆盖 | `ctx.jobs` 事件 + `jobs.list(sessionId)` 对账；真机需用户在 agent idle 时跑后台任务观察 |
 | FR-1.4 计划任务 | ❌ 未实现 | 仍为 P2 |
 | FR-11 更新与发布运维 | ✅ 流程落地 | 更新由 DSH 插件管理器负责（registry 安装可一键更新、失败回滚）；索引首选 GitHub raw，jsDelivr 发布后 purge；发布清单见 docs/RELEASING.md |
+| FR-16 多语言 README | ✅ 实现 | 19 种语言文档 + 每语言示意图 + 本地化详情页，根目录仅保留中文 README | 
 | FR-15 支持项目 | ✅ 实现 | 弹层二级捐赠视图 + 配置驱动通道 + README 二维码章节 | 
 | FR-14 界面语言选择器 | ✅ 实现 | 弹层内 19 种语言选择，默认跟随 DSH、可插件级覆盖并持久化，方向随生效语言 | 
 | FR-13 多语言 | ✅ 实现 | 19 种语言（含泰语），i18n JSON 为源、构建脚本生成、8 项测试校验；语言由弹层自管 | 

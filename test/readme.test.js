@@ -1,0 +1,43 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { existsSync, readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const ROOT = dirname(fileURLToPath(import.meta.url)) + '/..'
+const LOCALES = ['zh', 'zh-Hant', 'en', 'ar', 'de', 'es', 'fr', 'hi', 'id', 'it', 'ja', 'ko', 'nl', 'pl', 'pt', 'ru', 'th', 'tr', 'vi']
+
+const label = (code) => JSON.parse(readFileSync(join(ROOT, 'i18n', `${code}.json`), 'utf8')).label
+const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+test('the root README links every language version', () => {
+  const root = readFileSync(join(ROOT, 'README.md'), 'utf8')
+  for (const code of LOCALES) {
+    const name = label(code)
+    if (code === 'zh') {
+      assert.ok(root.includes(`**${name}**`), 'root README marks Simplified Chinese as current')
+      continue
+    }
+    // npm renders relative links badly, so the root switcher uses absolute repo URLs.
+    const link = new RegExp(`\\[${escape(name)}\\]\\(https://github\\.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/readme/${code}\\.md\\)`)
+    assert.match(root, link, `root README must link the ${code} version`)
+    assert.ok(existsSync(join(ROOT, 'docs', 'readme', `${code}.md`)), `docs/readme/${code}.md must exist`)
+  }
+})
+
+test('every translated README carries the switcher, its schematic and no broken image', () => {
+  const source = readFileSync(join(ROOT, 'docs', 'readme', 'en.md'), 'utf8')
+  const headings = (source.match(/^## /gm) ?? []).length
+  for (const code of LOCALES) {
+    if (code === 'zh') continue
+    const text = readFileSync(join(ROOT, 'docs', 'readme', `${code}.md`), 'utf8')
+    assert.ok(text.includes(`../images/panel.${code}.svg`), `${code} must reference its localized panel schematic`)
+    assert.ok(text.includes(`../images/indicator.${code}.svg`), `${code} must reference its localized indicator schematic`)
+    assert.ok(text.includes(`**${label(code)}**`), `${code} must bold its own language in the switcher`)
+    assert.ok(!text.includes('preview.png'), `${code} must not reuse the Chinese screenshot`)
+    const ownHeadings = (text.match(/^## /gm) ?? []).length
+    assert.equal(ownHeadings, headings, `${code} must keep the English section count`)
+    assert.ok(existsSync(join(ROOT, 'docs', 'images', `panel.${code}.svg`)))
+    assert.ok(existsSync(join(ROOT, 'docs', 'images', `indicator.${code}.svg`)))
+  }
+})

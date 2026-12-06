@@ -1,5 +1,23 @@
 # 变更记录 · Changelog
 
+## 0.8.0 — 2026-12-07
+
+### 文档
+
+- **README 支持 19 种语言**：根目录只保留 `README.md`（简体中文，也是 npm 页面显示的那份），其余 18 种语言
+  放进 `docs/readme/<locale>.md`；根 README 顶部一行切换链接覆盖全部语言（当前语言加粗）。
+- **每语言专属示意图**：新增 `docs/images/panel.<locale>.svg` 与 `indicator.<locale>.svg`，共 38 张，
+  文案取自该语言的界面字典（`i18n/<locale>.json`），阿拉伯语版本按 RTL 镜像；真实截图只留在中文
+  README 的「效果预览」。
+- **插件详情页按语言本地化**：19 种语言各自声明 `meta.detail` → `docs/DETAIL.<locale>.md`，详情页显示该语言
+  的示意 SVG（此前只有 en/zh/zh-Hant）。
+- 每份语言版顶部标注「机器翻译，以中文版为准」；翻译为 AI 初译，未校审。
+- 新增 `test/readme.test.js`（根 README 链接完整性、每语言文档的结构/图片/声明/无中文截图复用），
+  i18n 测试改为校验 19 份本地化详情文档；测试 135 → 137 全绿。
+- 本地化 README 作为仓库文档保留，但用 `!docs/readme` 排除出 npm 包（包内只保留根 `README.md` 与详情页
+  图片/文档），包体 124 文件 / 337KB；根 README 的语言切换与图片使用绝对地址，保证 npm 页面可点。
+
+
 ## 0.7.4 — 2026-12-06
 
 ### 界面

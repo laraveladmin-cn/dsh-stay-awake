@@ -4,7 +4,8 @@
   "fallback": "en",
   "meta": {
     "title": "Tetap bangun",
-    "description": "Menjaga mesin tetap bangun hanya selama ada pekerjaan tanpa pengawasan — giliran agen, tugas latar belakang, dan pemadatan manual — lalu melepasnya otomatis. Jika jaringan terputus, giliran yang gagal diulang, dan suara khusus berbunyi saat jawaban atau persetujuan Anda diperlukan."
+    "description": "Menjaga mesin tetap bangun hanya selama ada pekerjaan tanpa pengawasan — giliran agen, tugas latar belakang, dan pemadatan manual — lalu melepasnya otomatis. Jika jaringan terputus, giliran yang gagal diulang, dan suara khusus berbunyi saat jawaban atau persetujuan Anda diperlukan.",
+    "detail": "docs/DETAIL.id.md"
   },
   "strings": {
     "brand": "Tetap bangun",
@@ -73,7 +74,9 @@
     "support.channel.wechat": "WeChat Pay",
     "support.enlarge": "Klik untuk memperbesar",
     "support.close": "Tutup",
-    "support.openOriginal": "Buka asli"
+    "support.openOriginal": "Buka asli",
+    "detail.alt": "Skema panel pengaturan Stay awake",
+    "panel.advancedShort": "Opsi lanjutan di cordis.patch.yml"
   },
   "aliases": [
     "id"

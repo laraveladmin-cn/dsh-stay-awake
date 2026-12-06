@@ -119,20 +119,20 @@ test('every language name is translated into every interface language', () => {
   assert.ok(client.includes('languageOptionLabel'), 'options must render native（translated）')
 })
 
-test('the plugin-detail documents are declared and exist', () => {
-  for (const code of ['en', 'zh', 'zh-Hant']) {
+test('every locale declares a localized plugin-detail document', () => {
+  for (const code of EXPECTED) {
     const detail = load(code).meta.detail
-    assert.equal(typeof detail, 'string', `${code} must declare meta.detail`)
-    assert.match(detail, /^docs\/[A-Za-z0-9._-]+\.md$/)
+    assert.equal(detail, `docs/DETAIL.${code}.md`, `${code} meta.detail`)
     const doc = readFileSync(join(ROOT, detail), 'utf8').trim()
     assert.equal(doc.split('\n').filter(Boolean).length, 1, `${detail} must be exactly one image line`)
-    assert.match(doc, /^!\[[^\]]+\]\(preview\.png\)$/)
-    const png = readFileSync(join(ROOT, 'docs', 'preview.png'))
-    assert.deepEqual([...png.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 'preview.png must be a PNG')
-    assert.ok(png.length > 20_000, 'preview.png should be the real screenshot, not a placeholder')
+    assert.match(doc, new RegExp(`^!\\[[^\\]]+\\]\\(images/panel\\.${code}\\.svg\\)$`), `${detail} image`)
+    const svg = readFileSync(join(ROOT, 'docs', 'images', `panel.${code}.svg`), 'utf8')
+    assert.ok(svg.includes('<svg'), `panel.${code}.svg must exist and be an SVG`)
   }
-  const locale = JSON.parse(readFileSync(join(ROOT, 'locale', 'en.json'), 'utf8'))
-  assert.equal(locale.meta.detail, 'docs/DETAIL.md')
+  // The Chinese README keeps the real capture; it must stay a real PNG.
+  const png = readFileSync(join(ROOT, 'docs', 'preview.png'))
+  assert.deepEqual([...png.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 'preview.png must be a PNG')
+  assert.ok(png.length > 20_000, 'preview.png should be the real screenshot')
 })
 
 test('right-to-left locales are declared in the data and generated', () => {

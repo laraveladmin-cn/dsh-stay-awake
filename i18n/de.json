@@ -4,7 +4,8 @@
   "fallback": null,
   "meta": {
     "title": "Wach bleiben",
-    "description": "Hält den Rechner nur wach, solange unbeaufsichtigte Arbeit läuft — Agent-Turns, Hintergrundjobs und manuelle Kompaktierung — und gibt danach automatisch frei. Nach einem Netzausfall wird der fehlgeschlagene Durchlauf wiederholt, und ein eigener Ton meldet, wenn eine Antwort oder Freigabe nötig ist."
+    "description": "Hält den Rechner nur wach, solange unbeaufsichtigte Arbeit läuft — Agent-Turns, Hintergrundjobs und manuelle Kompaktierung — und gibt danach automatisch frei. Nach einem Netzausfall wird der fehlgeschlagene Durchlauf wiederholt, und ein eigener Ton meldet, wenn eine Antwort oder Freigabe nötig ist.",
+    "detail": "docs/DETAIL.de.md"
   },
   "strings": {
     "brand": "Wach bleiben",
@@ -73,7 +74,9 @@
     "support.channel.wechat": "WeChat Pay",
     "support.enlarge": "Klicken zum Vergrößern",
     "support.close": "Schließen",
-    "support.openOriginal": "Original öffnen"
+    "support.openOriginal": "Original öffnen",
+    "detail.alt": "Schematische Darstellung des Stay-awake-Panels",
+    "panel.advancedShort": "Erweiterte Optionen in cordis.patch.yml"
   },
   "aliases": [
     "de"

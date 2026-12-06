@@ -1,6 +1,6 @@
 {
   "name": "@laraveladmin/dsh-stay-awake",
-  "version": "0.7.4",
+  "version": "0.8.0",
   "description": "DeepSeek Harness plugin that keeps the machine awake only while unattended work runs, and retries the turn that died with the network once it is back.",
   "keywords": [
     "dsh-plugin",
@@ -35,9 +35,9 @@
     "locale/*.json",
     "market",
     "docs",
+    "!docs/readme",
     "icon.svg",
     "README.md",
-    "README.en.md",
     "LICENSE",
     "CHANGELOG.md",
     "assets",

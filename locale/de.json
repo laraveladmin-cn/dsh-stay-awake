@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Wach bleiben",
-    "description": "Hält den Rechner nur wach, solange unbeaufsichtigte Arbeit läuft — Agent-Turns, Hintergrundjobs und manuelle Kompaktierung — und gibt danach automatisch frei. Nach einem Netzausfall wird der fehlgeschlagene Durchlauf wiederholt, und ein eigener Ton meldet, wenn eine Antwort oder Freigabe nötig ist."
+    "description": "Hält den Rechner nur wach, solange unbeaufsichtigte Arbeit läuft — Agent-Turns, Hintergrundjobs und manuelle Kompaktierung — und gibt danach automatisch frei. Nach einem Netzausfall wird der fehlgeschlagene Durchlauf wiederholt, und ein eigener Ton meldet, wenn eine Antwort oder Freigabe nötig ist.",
+    "detail": "docs/DETAIL.de.md"
   }
 }

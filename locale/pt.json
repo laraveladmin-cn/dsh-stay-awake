@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Manter acordado",
-    "description": "Mantém a máquina acordada apenas enquanto há trabalho sem supervisão — turnos do agente, tarefas em segundo plano e compactação manual — e libera automaticamente depois. Se a rede cair, repete o turno que falhou, e um som distinto avisa quando precisa da sua resposta ou aprovação."
+    "description": "Mantém a máquina acordada apenas enquanto há trabalho sem supervisão — turnos do agente, tarefas em segundo plano e compactação manual — e libera automaticamente depois. Se a rede cair, repete o turno que falhou, e um som distinto avisa quando precisa da sua resposta ou aprovação.",
+    "detail": "docs/DETAIL.pt.md"
   }
 }

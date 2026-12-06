@@ -74,7 +74,9 @@
     "support.channel.wechat": "微信支付",
     "support.enlarge": "點擊放大",
     "support.close": "關閉",
-    "support.openOriginal": "開啟原圖"
+    "support.openOriginal": "開啟原圖",
+    "detail.alt": "「守夜」設定彈層示意圖",
+    "panel.advancedShort": "進階參數在 cordis.patch.yml 中設定"
   },
   "aliases": [
     "zh-hant",

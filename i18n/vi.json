@@ -4,7 +4,8 @@
   "fallback": "en",
   "meta": {
     "title": "Giữ thức",
-    "description": "Chỉ giữ máy thức khi còn công việc không người trông — lượt agent, tác vụ nền và nén thủ công — rồi tự nhả khi xong. Khi mất mạng, lượt bị lỗi được thử lại, và một âm thanh riêng báo khi cần bạn trả lời hoặc phê duyệt."
+    "description": "Chỉ giữ máy thức khi còn công việc không người trông — lượt agent, tác vụ nền và nén thủ công — rồi tự nhả khi xong. Khi mất mạng, lượt bị lỗi được thử lại, và một âm thanh riêng báo khi cần bạn trả lời hoặc phê duyệt.",
+    "detail": "docs/DETAIL.vi.md"
   },
   "strings": {
     "brand": "Giữ thức",
@@ -73,7 +74,9 @@
     "support.channel.wechat": "WeChat Pay",
     "support.enlarge": "Nhấn để phóng to",
     "support.close": "Đóng",
-    "support.openOriginal": "Mở bản gốc"
+    "support.openOriginal": "Mở bản gốc",
+    "detail.alt": "Sơ đồ bảng cài đặt Stay awake",
+    "panel.advancedShort": "Tùy chọn nâng cao trong cordis.patch.yml"
   },
   "aliases": [
     "vi"

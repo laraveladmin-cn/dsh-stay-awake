@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Rester éveillé",
-    "description": "Maintient la machine éveillée uniquement pendant du travail sans surveillance — tours d'agent, tâches de fond et compactage manuel — puis libère automatiquement. Après une coupure réseau, le tour échoué est relancé, et un son distinct signale qu'une réponse ou une autorisation est attendue."
+    "description": "Maintient la machine éveillée uniquement pendant du travail sans surveillance — tours d'agent, tâches de fond et compactage manuel — puis libère automatiquement. Après une coupure réseau, le tour échoué est relancé, et un son distinct signale qu'une réponse ou une autorisation est attendue.",
+    "detail": "docs/DETAIL.fr.md"
   }
 }

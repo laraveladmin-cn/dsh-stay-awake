@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 500" width="470" height="500" role="img" aria-label="Sơ đồ bảng cài đặt Stay awake">
+<defs><filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="14" flood-color="#0b1220" flood-opacity="0.16"/></filter></defs>
+<style>.t{font-family:"PingFang SC","Noto Sans SC","Noto Sans Arabic",Helvetica,Arial,sans-serif}.title{font-size:13px;font-weight:500;fill:#111827}.key{font-size:12px;fill:#9aa0a8}.val{font-size:12px;fill:#4b5563}.label{font-size:12px;fill:#374151}.sub{font-size:11px;fill:#9aa0a8}.chip{font-size:11px;fill:#4b5563}.foot{font-size:11px;fill:#9aa0a8}.rule{stroke:#e5e7eb;stroke-width:1}</style>
+<rect width="470" height="500" fill="#eef0f3"/>
+<rect x="30" y="30" width="410" height="30" rx="8" fill="#ffffff" stroke="#e4e6eb"/>
+<g transform="translate(149.2,36)"><path d="M9 1.5a6 6 0 1 0 3.7 9A4.9 4.9 0 0 1 9 1.5z" fill="#22c55e" transform="scale(1.05)"/>
+<text class="t" x="16" y="15" font-size="12" fill="#9aa0a8">Giữ thức · Đang giữ</text>
+<circle cx="151.7" cy="10" r="2.5" fill="#22c55e"/></g>
+<g filter="url(#sh)"><rect x="30" y="76" width="410" height="404" rx="12" fill="#ffffff"/></g>
+<path d="M56 97a6 6 0 1 0 3.7 9A4.9 4.9 0 0 1 56 97z" fill="#22c55e"/>
+<text class="t title" x="70" y="107" text-anchor="start">Giữ thức</text>
+<text class="t" x="420" y="107" font-size="12" fill="#374151" text-anchor="end">Đang giữ</text>
+<line x1="50" y1="118" x2="420" y2="118" class="rule"/>
+<text class="t key" x="50" y="136" text-anchor="start">Nguồn hoạt động</text>
+<text class="t val" x="420" y="136" text-anchor="end">Phiên 1 · Bảo trì 0 · Tác vụ nền 0</text>
+<text class="t key" x="50" y="154" text-anchor="start">Phạm vi</text>
+<text class="t val" x="420" y="154" text-anchor="end">chỉ hệ thống</text>
+<text class="t key" x="50" y="172" text-anchor="start">Backend</text>
+<text class="t val" x="420" y="172" text-anchor="end">Khóa ngủ macOS (caffeinate)</text>
+<text class="t label" x="50" y="202" text-anchor="start">Bật</text>
+<rect x="386" y="189" width="34" height="18" rx="9" fill="#22c55e"/><circle cx="408" cy="198" r="6" fill="#ffffff"/>
+<text class="t label" x="50" y="227" text-anchor="start">Cho phép màn hình ngủ</text>
+<rect x="386" y="214" width="34" height="18" rx="9" fill="#d6dbe4"/><circle cx="392" cy="223" r="6" fill="#ffffff"/>
+<text class="t sub" x="50" y="244" text-anchor="start">Chỉ chặn ngủ hệ thống; màn hình theo cài đặt OS</text>
+<text class="t label" x="50" y="267" text-anchor="start">Âm thanh</text>
+<rect x="186" y="254" width="38.64" height="18" rx="5" fill="#f2f4f8"/><text class="t chip" x="193" y="267">Xong</text>
+<rect x="230.64" y="254" width="38" height="18" rx="5" fill="#f2f4f8"/><text class="t chip" x="237.64" y="267">Lỗi</text>
+<rect x="274.64" y="254" width="63.28" height="18" rx="5" fill="#f2f4f8"/><text class="t chip" x="281.64" y="267">Nhắc nhở</text>
+<rect x="386" y="254" width="34" height="18" rx="9" fill="#22c55e"/><circle cx="408" cy="263" r="6" fill="#ffffff"/>
+<text class="t label" x="50" y="292" text-anchor="start">Thử lại sau khi kết nối lại</text>
+<rect x="386" y="279" width="34" height="18" rx="9" fill="#22c55e"/><circle cx="408" cy="288" r="6" fill="#ffffff"/>
+<text class="t sub" x="50" y="309" text-anchor="start">Thử lại lượt đã lỗi khi mất mạng khi có mạng trở lại</text>
+<text class="t label" x="50" y="332" text-anchor="start">Ngôn ngữ giao diện</text>
+<rect x="270" y="318" width="150" height="20" rx="5" fill="#f2f4f8"/>
+<text class="t chip" x="278" y="332">Theo DSH · Tiếng Vi…</text>
+<path d="M404 326l4 4 4-4" fill="none" stroke="#8b93a3" stroke-width="1.4" stroke-linecap="round"/>
+<text class="t sub" x="50" y="360" text-anchor="start">Giữ trong</text>
+<rect x="50" y="364" width="57.120000000000005" height="18" rx="5" fill="#f2f4f8"/><text class="t chip" x="57" y="376">30 phút</text>
+<rect x="115.12" y="364" width="44.8" height="18" rx="5" fill="#f2f4f8"/><text class="t chip" x="122.12" y="376">2 giờ</text>
+<line x1="50" y1="402" x2="420" y2="402" class="rule"/>
+<text class="t foot" x="50" y="420" text-anchor="start">Tùy chọn nâng cao trong cordis.patch.yml</text>
+<g transform="translate(336,408)"><path d="M4 1.6 1.2 4.4 4 7.2M8.4 1.6l2.8 2.8-2.8 2.8" fill="none" stroke="#9aa0a8" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" transform="translate(0,-1)"/></g>
+<g transform="translate(366,406) scale(0.72)"><path d="M8 13.4C6.2 11.9 2 8.4 2 5.3 2 3.3 3.5 1.9 5.3 1.9c1.1 0 2.1.6 2.7 1.5.6-.9 1.6-1.5 2.7-1.5C12.5 1.9 14 3.3 14 5.3c0 3.1-4.2 6.6-6 8.1Z" fill="#9aa0a8"/></g>
+<text class="t foot" x="420" y="420" text-anchor="end">v0.8.0</text>
+</svg>

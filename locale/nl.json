@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Wakker blijven",
-    "description": "Houdt de machine alleen wakker zolang er onbeheerd werk loopt — agentbeurten, achtergrondtaken en handmatige compactering — en geeft daarna automatisch vrij. Na een netwerkstoring wordt de mislukte beurt opnieuw geprobeerd, en een apart geluid meldt wanneer je antwoord of goedkeuring nodig is."
+    "description": "Houdt de machine alleen wakker zolang er onbeheerd werk loopt — agentbeurten, achtergrondtaken en handmatige compactering — en geeft daarna automatisch vrij. Na een netwerkstoring wordt de mislukte beurt opnieuw geprobeerd, en een apart geluid meldt wanneer je antwoord of goedkeuring nodig is.",
+    "detail": "docs/DETAIL.nl.md"
   }
 }

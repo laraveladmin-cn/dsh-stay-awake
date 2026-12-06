@@ -97,7 +97,9 @@ window.__ModuleLoader__.load({
         "support.channel.wechat": "微信支付",
         "support.enlarge": "点击放大",
         "support.close": "关闭",
-        "support.openOriginal": "打开原图"
+        "support.openOriginal": "打开原图",
+        "detail.alt": "「守夜」设置弹层示意图",
+        "panel.advancedShort": "高级参数在 cordis.patch.yml 中配置"
       },
       "zh-Hant": {
         "brand": "守夜",
@@ -166,7 +168,9 @@ window.__ModuleLoader__.load({
         "support.channel.wechat": "微信支付",
         "support.enlarge": "點擊放大",
         "support.close": "關閉",
-        "support.openOriginal": "開啟原圖"
+        "support.openOriginal": "開啟原圖",
+        "detail.alt": "「守夜」設定彈層示意圖",
+        "panel.advancedShort": "進階參數在 cordis.patch.yml 中設定"
       },
       "en": {
         "brand": "Stay awake",
@@ -235,7 +239,9 @@ window.__ModuleLoader__.load({
         "support.channel.wechat": "WeChat Pay",
         "support.enlarge": "Click to enlarge",
         "support.close": "Close",
-        "support.openOriginal": "Open original"
+        "support.openOriginal": "Open original",
+        "detail.alt": "Stay awake settings panel schematic",
+        "panel.advancedShort": "Advanced options in cordis.patch.yml"
       },
       "ar": {
         "brand": "ابقَ مستيقظًا",
@@ -304,7 +310,9 @@ window.__ModuleLoader__.load({
         "support.channel.wechat": "WeChat Pay",
         "support.enlarge": "انقر للتكبير",
         "support.close": "إغلاق",
-        "support.openOriginal": "فتح الأصل"
+        "support.openOriginal": "فتح الأصل",
+        "detail.alt": "مخطط لوحة إعدادات Stay awake",
+        "panel.advancedShort": "خيارات متقدمة في cordis.patch.yml"
       },
       "de": {
         "brand": "Wach bleiben",
@@ -373,7 +381,9 @@ window.__ModuleLoader__.load({
         "support.channel.wechat": "WeChat Pay",
         "support.enlarge": "Klicken zum Vergrößern",
         "support.close": "Schließen",
-        "support.openOriginal": "Original öffnen"
+        "support.openOriginal": "Original öffnen",
+        "detail.alt": "Schematische Darstellung des Stay-awake-Panels",
+        "panel.advancedShort": "Erweiterte Optionen in cordis.patch.yml"
       },
       "es": {
         "brand": "Mantener despierto",
@@ -442,7 +452,9 @@ window.__ModuleLoader__.load({
         "support.channel.wechat": "WeChat Pay",
         "support.enlarge": "Clic para ampliar",
         "support.close": "Cerrar",
-        "support.openOriginal": "Abrir original"
+        "support.openOriginal": "Abrir original",
+        "detail.alt": "Esquema del panel de Stay awake",
+        "panel.advancedShort": "Opciones avanzadas en cordis.patch.yml"
       },
       "fr": {
         "brand": "Rester éveillé",
@@ -511,7 +523,9 @@ window.__ModuleLoader__.load({
         "support.channel.wechat": "WeChat Pay",
         "support.enlarge": "Cliquer pour agrandir",
         "support.close": "Fermer",
-        "support.openOriginal": "Ouvrir l'original"
+        "support.openOriginal": "Ouvrir l'original",
+        "detail.alt": "Schéma du panneau Stay awake",
+        "panel.advancedShort": "Options avancées dans cordis.patch.yml"
       },
       "hi": {
         "brand": "जागते रहें",
@@ -580,7 +594,9 @@ window.__ModuleLoader__.load({
         "support.channel.wechat": "WeChat Pay",
         "support.enlarge": "बड़ा करने के लिए क्लिक करें",
         "support.close": "बंद करें",
-        "support.openOriginal": "मूल खोलें"
+        "support.openOriginal": "मूल खोलें",
+        "detail.alt": "Stay awake सेटिंग पैनल का योजनाबद्ध चित्र",
+        "panel.advancedShort": "उन्नत विकल्प cordis.patch.yml में"
       },
       "id": {
         "brand": "Tetap bangun",
@@ -649,7 +665,9 @@ window.__ModuleLoader__.load({
         "support.channel.wechat": "WeChat Pay",
         "support.enlarge": "Klik untuk memperbesar",
         "support.close": "Tutup",
-        "support.openOriginal": "Buka asli"
+        "support.openOriginal": "Buka asli",
+        "detail.alt": "Skema panel pengaturan Stay awake",
+        "panel.advancedShort": "Opsi lanjutan di cordis.patch.yml"
       },
       "it": {
         "brand": "Resta sveglio",
@@ -718,7 +736,9 @@ window.__ModuleLoader__.load({
         "support.channel.wechat": "WeChat Pay",
         "support.enlarge": "Clicca per ingrandire",
         "support.close": "Chiudi",
-        "support.openOriginal": "Apri originale"
+        "support.openOriginal": "Apri originale",
+        "detail.alt": "Schema del pannello Stay awake",
+        "panel.advancedShort": "Opzioni avanzate in cordis.patch.yml"
       },
       "ja": {
         "brand": "スリープ防止",
@@ -787,7 +807,9 @@ window.__ModuleLoader__.load({
         "support.channel.wechat": "WeChat Pay",
         "support.enlarge": "クリックで拡大",
         "support.close": "閉じる",
-        "support.openOriginal": "元画像を開く"
+        "support.openOriginal": "元画像を開く",
+        "detail.alt": "「守夜」設定パネルのイメージ図",
+        "panel.advancedShort": "詳細設定は cordis.patch.yml にあります"
       },
       "ko": {
         "brand": "절전 방지",
@@ -856,7 +878,9 @@ window.__ModuleLoader__.load({
         "support.channel.wechat": "위챗페이",
         "support.enlarge": "클릭하여 확대",
         "support.close": "닫기",
-        "support.openOriginal": "원본 열기"
+        "support.openOriginal": "원본 열기",
+        "detail.alt": "「절전 방지」설정 패널 도식",
+        "panel.advancedShort": "고급 설정은 cordis.patch.yml 에 있습니다"
       },
       "nl": {
         "brand": "Wakker blijven",
@@ -925,7 +949,9 @@ window.__ModuleLoader__.load({
         "support.channel.wechat": "WeChat Pay",
         "support.enlarge": "Klik om te vergroten",
         "support.close": "Sluiten",
-        "support.openOriginal": "Origineel openen"
+        "support.openOriginal": "Origineel openen",
+        "detail.alt": "Schema van het Stay-awake-paneel",
+        "panel.advancedShort": "Geavanceerde opties in cordis.patch.yml"
       },
       "pl": {
         "brand": "Nie usypiaj",
@@ -994,7 +1020,9 @@ window.__ModuleLoader__.load({
         "support.channel.wechat": "WeChat Pay",
         "support.enlarge": "Kliknij, aby powiększyć",
         "support.close": "Zamknij",
-        "support.openOriginal": "Otwórz oryginał"
+        "support.openOriginal": "Otwórz oryginał",
+        "detail.alt": "Schemat panelu Stay awake",
+        "panel.advancedShort": "Opcje zaawansowane w cordis.patch.yml"
       },
       "pt": {
         "brand": "Manter acordado",
@@ -1063,7 +1091,9 @@ window.__ModuleLoader__.load({
         "support.channel.wechat": "WeChat Pay",
         "support.enlarge": "Clique para ampliar",
         "support.close": "Fechar",
-        "support.openOriginal": "Abrir original"
+        "support.openOriginal": "Abrir original",
+        "detail.alt": "Esquema do painel do Stay awake",
+        "panel.advancedShort": "Opções avançadas em cordis.patch.yml"
       },
       "ru": {
         "brand": "Не спать",
@@ -1132,7 +1162,9 @@ window.__ModuleLoader__.load({
         "support.channel.wechat": "WeChat Pay",
         "support.enlarge": "Нажмите, чтобы увеличить",
         "support.close": "Закрыть",
-        "support.openOriginal": "Открыть оригинал"
+        "support.openOriginal": "Открыть оригинал",
+        "detail.alt": "Схема панели Stay awake",
+        "panel.advancedShort": "Дополнительные параметры в cordis.patch.yml"
       },
       "th": {
         "brand": "กันหลับ",
@@ -1201,7 +1233,9 @@ window.__ModuleLoader__.load({
         "support.channel.wechat": "WeChat Pay",
         "support.enlarge": "คลิกเพื่อขยาย",
         "support.close": "ปิด",
-        "support.openOriginal": "เปิดต้นฉบับ"
+        "support.openOriginal": "เปิดต้นฉบับ",
+        "detail.alt": "แผนภาพแผงการตั้งค่า Stay awake",
+        "panel.advancedShort": "ตัวเลือกขั้นสูงใน cordis.patch.yml"
       },
       "tr": {
         "brand": "Uyanık kal",
@@ -1270,7 +1304,9 @@ window.__ModuleLoader__.load({
         "support.channel.wechat": "WeChat Pay",
         "support.enlarge": "Büyütmek için tıklayın",
         "support.close": "Kapat",
-        "support.openOriginal": "Orijinali aç"
+        "support.openOriginal": "Orijinali aç",
+        "detail.alt": "Stay awake ayar paneli şeması",
+        "panel.advancedShort": "Gelişmiş seçenekler cordis.patch.yml içinde"
       },
       "vi": {
         "brand": "Giữ thức",
@@ -1339,7 +1375,9 @@ window.__ModuleLoader__.load({
         "support.channel.wechat": "WeChat Pay",
         "support.enlarge": "Nhấn để phóng to",
         "support.close": "Đóng",
-        "support.openOriginal": "Mở bản gốc"
+        "support.openOriginal": "Mở bản gốc",
+        "detail.alt": "Sơ đồ bảng cài đặt Stay awake",
+        "panel.advancedShort": "Tùy chọn nâng cao trong cordis.patch.yml"
       }
     }
     const RTL_LOCALES = ["ar"]
