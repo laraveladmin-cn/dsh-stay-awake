@@ -60,6 +60,11 @@
     "panel.staleHost": "La parte host usa una build più vecchia: disattiva e riattiva Stay awake nei Plugin, o riavvia DSH",
     "panel.advanced": "Antirimbalzo, limite di mantenimento e altre opzioni in cordis.patch.yml del profilo",
     "panel.repo": "Apri il repository sorgente",
-    "panel.npm": "Vedi questa versione su npm"
-  }
+    "panel.npm": "Vedi questa versione su npm",
+    "panel.language": "Lingua dell'interfaccia",
+    "panel.languageFollow": "Segui DSH"
+  },
+  "aliases": [
+    "it"
+  ]
 }

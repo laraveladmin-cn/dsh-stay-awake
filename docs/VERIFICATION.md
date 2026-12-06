@@ -320,6 +320,21 @@
   上下 3，严格居中。纯 CSS 改动。
 - 未验证：实际观感需刷新页面后目视确认（本会话无浏览器控制权）。
 
+## 0.5.0 界面语言选择器（2026-12-06）
+
+- **需求**：弹层里可切换插件界面语言；默认跟随 DSH；用户可覆盖；选项覆盖 hyperf-admin 项目的 17 种语言。
+- **对齐依据**：读取该项目语言单一来源 `client/web/src/core/i18n/locale.ts` 的 `LOCALE_META`（17 种：
+  zh-CN/zh-Hant/en/ja/ko/es/fr/de/it/pt/ru/tr/vi/id/th/hi/ar），插件已有 18 种 → 并集 19 种（补泰语，
+  保留 nl/pl）。
+- **实现**：`i18n/<locale>.json` 增加 `aliases`；构建脚本生成 `LOCALE_ALIASES` / `LANGUAGE_IDS` /
+  `LANGUAGE_LABELS`（并移除已废弃的 `EXTRA_LANGUAGES`）。客户端以「覆盖 > DSH 语言 > en」解析生效语言，
+  自行查 `DICTS` 翻译；方向与 RTL 跟生效语言。宿主新增 `language` 配置/状态字段、`set-language` 动作、
+  协议 4。
+- **自动化**：新增/更新 5 项测试（别名唯一性与 zh-CN/zh-TW 映射、`language` 配置校验、state 往返、
+  `set-language` 正常/非法回包、泰语键集合），126 → **131 全绿**。
+- 未验证：原生 select 在弹层里的观感、切换后即时重渲染、阿拉伯语覆盖下的 RTL 表现，需刷新页面后目视确认
+  （本会话无浏览器控制权）。
+
 ## 未验证（明确记录，不代替验证）
 
 | ID / 项 | 原因 | 何时可验 |

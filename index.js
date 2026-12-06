@@ -73,6 +73,7 @@ export function start(ctx, rawConfig, deps = {}) {
       scope: config.scope,
       sound: config.sound,
       autoResume: config.autoResume,
+      language: config.language ?? null,
     })
     if (!result.ok) log.warn(`stay-awake: could not persist settings: ${result.error}`)
   }

@@ -104,6 +104,17 @@ test('the question reminder repeats with sane defaults and clamps', () => {
   assert.equal(clamped.questionRepeatMaxMinutes, 24 * 60)
 })
 
+test('the interface language defaults to following DSH and validates tags', () => {
+  const { config } = normalizeConfig(undefined)
+  assert.equal(config.language, null)
+  assert.equal(normalizeConfig({ language: 'zh-Hant' }).config.language, 'zh-Hant')
+  assert.equal(normalizeConfig({ language: 'th' }).config.language, 'th')
+  const bad = normalizeConfig({ language: 'not a tag!' })
+  assert.equal(bad.config.language, null)
+  assert.equal(bad.warnings.length, 1)
+  assert.match(bad.warnings[0], /language/)
+})
+
 test('an empty failure-code list falls back to the network defaults', () => {
   const { config, warnings } = normalizeConfig({ autoResumeCodes: [] })
   assert.deepEqual(config.autoResumeCodes, ['TRANSPORT', 'TIMEOUT'])

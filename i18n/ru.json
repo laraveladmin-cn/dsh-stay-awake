@@ -60,6 +60,11 @@
     "panel.staleHost": "На хосте старая сборка: отключите и снова включите Stay awake в «Плагинах» или перезапустите DSH",
     "panel.advanced": "Задержка, предел удержания и другие параметры — в cordis.patch.yml профиля",
     "panel.repo": "Открыть репозиторий",
-    "panel.npm": "Посмотреть эту версию на npm"
-  }
+    "panel.npm": "Посмотреть эту версию на npm",
+    "panel.language": "Язык интерфейса",
+    "panel.languageFollow": "Как в DSH"
+  },
+  "aliases": [
+    "ru"
+  ]
 }

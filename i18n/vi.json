@@ -60,6 +60,11 @@
     "panel.staleHost": "Phần máy chủ dùng bản dựng cũ: tắt rồi bật lại Stay awake trong Plugin, hoặc khởi động lại DSH",
     "panel.advanced": "Độ trễ, giới hạn giữ và các tùy chọn khác nằm trong cordis.patch.yml của profile",
     "panel.repo": "Mở kho mã nguồn",
-    "panel.npm": "Xem phiên bản này trên npm"
-  }
+    "panel.npm": "Xem phiên bản này trên npm",
+    "panel.language": "Ngôn ngữ giao diện",
+    "panel.languageFollow": "Theo DSH"
+  },
+  "aliases": [
+    "vi"
+  ]
 }

@@ -60,6 +60,11 @@
     "panel.staleHost": "The host half is running an older build: disable and re-enable Stay awake in Plugins, or restart DSH",
     "panel.advanced": "Debounce, hold cap and other advanced options live in the profile cordis.patch.yml",
     "panel.repo": "Open the source repository",
-    "panel.npm": "View this version on npm"
-  }
+    "panel.npm": "View this version on npm",
+    "panel.language": "Interface language",
+    "panel.languageFollow": "Follow DSH"
+  },
+  "aliases": [
+    "en"
+  ]
 }

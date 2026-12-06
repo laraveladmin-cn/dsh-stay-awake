@@ -60,7 +60,12 @@
     "panel.staleHost": "جانب المضيف يعمل بإصدار أقدم: عطّل Stay awake في الإضافات ثم أعد تفعيله، أو أعد تشغيل DSH",
     "panel.advanced": "خفض الاهتزاز وحد التثبيت وخيارات أخرى في cordis.patch.yml للملف الشخصي",
     "panel.repo": "فتح مستودع المصدر",
-    "panel.npm": "اعرض هذا الإصدار على npm"
+    "panel.npm": "اعرض هذا الإصدار على npm",
+    "panel.language": "لغة الواجهة",
+    "panel.languageFollow": "اتبع DSH"
   },
-  "rtl": true
+  "rtl": true,
+  "aliases": [
+    "ar"
+  ]
 }

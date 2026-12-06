@@ -60,6 +60,11 @@
     "panel.staleHost": "होस्ट भाग पुराने बिल्ड पर है: प्लगइन्स में Stay awake को बंद करके फिर चालू करें, या DSH पुनः आरंभ करें",
     "panel.advanced": "डिबाउंस, अधिकतम अवधि और अन्य विकल्प प्रोफ़ाइल के cordis.patch.yml में हैं",
     "panel.repo": "स्रोत रिपॉज़िटरी खोलें",
-    "panel.npm": "यह संस्करण npm पर देखें"
-  }
+    "panel.npm": "यह संस्करण npm पर देखें",
+    "panel.language": "इंटरफ़ेस भाषा",
+    "panel.languageFollow": "DSH का पालन करें"
+  },
+  "aliases": [
+    "hi"
+  ]
 }

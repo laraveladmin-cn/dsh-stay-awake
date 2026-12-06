@@ -22,8 +22,9 @@ window.__ModuleLoader__.load({
     const NPM_URL = `https://www.npmjs.com/package/${PACKAGE_NAME}/v/`
     const POLL_MIN_MS = 3000
     const POLL_MAX_MS = 60000
-    // Host protocol this client understands: 3 adds the auto-resume switch.
-    const PROTOCOL = 3
+    // Host protocol this client understands: 4 adds the interface-language
+    // override (3 added the auto-resume switch).
+    const PROTOCOL = 4
     // A protection indicator must never claim "holding" while it cannot prove it.
     const UNKNOWN_AFTER_FAILURES = 2
 
@@ -83,7 +84,9 @@ window.__ModuleLoader__.load({
         "panel.staleHost": "宿主端未加载最新版本：请在插件页禁用再启用「守夜」，或重启 DSH",
         "panel.advanced": "防抖、兜底时长等高级参数在 profile 的 cordis.patch.yml 中配置",
         "panel.repo": "打开代码仓库",
-        "panel.npm": "在 npm 查看该版本"
+        "panel.npm": "在 npm 查看该版本",
+        "panel.language": "界面语言",
+        "panel.languageFollow": "跟随 DSH"
       },
       "zh-Hant": {
         "brand": "守夜",
@@ -139,7 +142,9 @@ window.__ModuleLoader__.load({
         "panel.staleHost": "宿主端未載入最新版本：請在外掛頁面停用再啟用「守夜」，或重新啟動 DSH",
         "panel.advanced": "防抖、兜底時長等進階參數在 profile 的 cordis.patch.yml 中設定",
         "panel.repo": "開啟程式碼倉庫",
-        "panel.npm": "在 npm 查看此版本"
+        "panel.npm": "在 npm 查看此版本",
+        "panel.language": "介面語言",
+        "panel.languageFollow": "跟隨 DSH"
       },
       "en": {
         "brand": "Stay awake",
@@ -195,7 +200,9 @@ window.__ModuleLoader__.load({
         "panel.staleHost": "The host half is running an older build: disable and re-enable Stay awake in Plugins, or restart DSH",
         "panel.advanced": "Debounce, hold cap and other advanced options live in the profile cordis.patch.yml",
         "panel.repo": "Open the source repository",
-        "panel.npm": "View this version on npm"
+        "panel.npm": "View this version on npm",
+        "panel.language": "Interface language",
+        "panel.languageFollow": "Follow DSH"
       },
       "ar": {
         "brand": "ابقَ مستيقظًا",
@@ -251,7 +258,9 @@ window.__ModuleLoader__.load({
         "panel.staleHost": "جانب المضيف يعمل بإصدار أقدم: عطّل Stay awake في الإضافات ثم أعد تفعيله، أو أعد تشغيل DSH",
         "panel.advanced": "خفض الاهتزاز وحد التثبيت وخيارات أخرى في cordis.patch.yml للملف الشخصي",
         "panel.repo": "فتح مستودع المصدر",
-        "panel.npm": "اعرض هذا الإصدار على npm"
+        "panel.npm": "اعرض هذا الإصدار على npm",
+        "panel.language": "لغة الواجهة",
+        "panel.languageFollow": "اتبع DSH"
       },
       "de": {
         "brand": "Wach bleiben",
@@ -307,7 +316,9 @@ window.__ModuleLoader__.load({
         "panel.staleHost": "Die Host-Hälfte läuft mit einem älteren Build: Stay awake in den Plugins deaktivieren und wieder aktivieren oder DSH neu starten",
         "panel.advanced": "Entprellung, Haltegrenze und weitere Optionen stehen in cordis.patch.yml des Profils",
         "panel.repo": "Quell-Repository öffnen",
-        "panel.npm": "Diese Version auf npm ansehen"
+        "panel.npm": "Diese Version auf npm ansehen",
+        "panel.language": "Anzeigesprache",
+        "panel.languageFollow": "DSH folgen"
       },
       "es": {
         "brand": "Mantener despierto",
@@ -363,7 +374,9 @@ window.__ModuleLoader__.load({
         "panel.staleHost": "La parte host usa una versión antigua: desactiva y reactiva Stay awake en Plugins, o reinicia DSH",
         "panel.advanced": "El antirrebote, el límite de mantenimiento y otras opciones están en cordis.patch.yml del perfil",
         "panel.repo": "Abrir el repositorio de código",
-        "panel.npm": "Ver esta versión en npm"
+        "panel.npm": "Ver esta versión en npm",
+        "panel.language": "Idioma de la interfaz",
+        "panel.languageFollow": "Seguir DSH"
       },
       "fr": {
         "brand": "Rester éveillé",
@@ -419,7 +432,9 @@ window.__ModuleLoader__.load({
         "panel.staleHost": "La moitié hôte utilise une version plus ancienne : désactivez puis réactivez Stay awake dans Plugins, ou redémarrez DSH",
         "panel.advanced": "Anti-rebond, plafond de maintien et autres options dans cordis.patch.yml du profil",
         "panel.repo": "Ouvrir le dépôt source",
-        "panel.npm": "Voir cette version sur npm"
+        "panel.npm": "Voir cette version sur npm",
+        "panel.language": "Langue de l'interface",
+        "panel.languageFollow": "Suivre DSH"
       },
       "hi": {
         "brand": "जागते रहें",
@@ -475,7 +490,9 @@ window.__ModuleLoader__.load({
         "panel.staleHost": "होस्ट भाग पुराने बिल्ड पर है: प्लगइन्स में Stay awake को बंद करके फिर चालू करें, या DSH पुनः आरंभ करें",
         "panel.advanced": "डिबाउंस, अधिकतम अवधि और अन्य विकल्प प्रोफ़ाइल के cordis.patch.yml में हैं",
         "panel.repo": "स्रोत रिपॉज़िटरी खोलें",
-        "panel.npm": "यह संस्करण npm पर देखें"
+        "panel.npm": "यह संस्करण npm पर देखें",
+        "panel.language": "इंटरफ़ेस भाषा",
+        "panel.languageFollow": "DSH का पालन करें"
       },
       "id": {
         "brand": "Tetap bangun",
@@ -531,7 +548,9 @@ window.__ModuleLoader__.load({
         "panel.staleHost": "Bagian host memakai build lama: nonaktifkan lalu aktifkan lagi Stay awake di Plugin, atau mulai ulang DSH",
         "panel.advanced": "Debounce, batas tahan, dan opsi lain ada di cordis.patch.yml profil",
         "panel.repo": "Buka repositori sumber",
-        "panel.npm": "Lihat versi ini di npm"
+        "panel.npm": "Lihat versi ini di npm",
+        "panel.language": "Bahasa antarmuka",
+        "panel.languageFollow": "Ikuti DSH"
       },
       "it": {
         "brand": "Resta sveglio",
@@ -587,7 +606,9 @@ window.__ModuleLoader__.load({
         "panel.staleHost": "La parte host usa una build più vecchia: disattiva e riattiva Stay awake nei Plugin, o riavvia DSH",
         "panel.advanced": "Antirimbalzo, limite di mantenimento e altre opzioni in cordis.patch.yml del profilo",
         "panel.repo": "Apri il repository sorgente",
-        "panel.npm": "Vedi questa versione su npm"
+        "panel.npm": "Vedi questa versione su npm",
+        "panel.language": "Lingua dell'interfaccia",
+        "panel.languageFollow": "Segui DSH"
       },
       "ja": {
         "brand": "スリープ防止",
@@ -643,7 +664,9 @@ window.__ModuleLoader__.load({
         "panel.staleHost": "ホスト側が古いビルドです。プラグイン画面で Stay awake を無効→有効にするか、DSH を再起動してください",
         "panel.advanced": "デバウンスや保持上限などの詳細設定は profile の cordis.patch.yml にあります",
         "panel.repo": "ソースリポジトリを開く",
-        "panel.npm": "npm でこのバージョンを見る"
+        "panel.npm": "npm でこのバージョンを見る",
+        "panel.language": "表示言語",
+        "panel.languageFollow": "DSH に従う"
       },
       "ko": {
         "brand": "절전 방지",
@@ -699,7 +722,9 @@ window.__ModuleLoader__.load({
         "panel.staleHost": "호스트 측이 이전 빌드입니다. 플러그인 화면에서 Stay awake를 끈 뒤 다시 켜거나 DSH를 재시작하세요",
         "panel.advanced": "디바운스, 유지 상한 등 고급 설정은 profile의 cordis.patch.yml에 있습니다",
         "panel.repo": "소스 저장소 열기",
-        "panel.npm": "npm에서 이 버전 보기"
+        "panel.npm": "npm에서 이 버전 보기",
+        "panel.language": "인터페이스 언어",
+        "panel.languageFollow": "DSH 따르기"
       },
       "nl": {
         "brand": "Wakker blijven",
@@ -755,7 +780,9 @@ window.__ModuleLoader__.load({
         "panel.staleHost": "De hosthelft draait een oudere build: schakel Stay awake uit en weer in bij Plug-ins, of herstart DSH",
         "panel.advanced": "Debounce, vasthoudlimiet en andere opties staan in cordis.patch.yml van het profiel",
         "panel.repo": "Open de bronrepository",
-        "panel.npm": "Bekijk deze versie op npm"
+        "panel.npm": "Bekijk deze versie op npm",
+        "panel.language": "Weergavetaal",
+        "panel.languageFollow": "DSH volgen"
       },
       "pl": {
         "brand": "Nie usypiaj",
@@ -811,7 +838,9 @@ window.__ModuleLoader__.load({
         "panel.staleHost": "Strona hosta ma starszą kompilację: wyłącz i włącz Stay awake w Wtyczkach albo uruchom DSH ponownie",
         "panel.advanced": "Debounce, limit utrzymania i inne opcje w cordis.patch.yml profilu",
         "panel.repo": "Otwórz repozytorium źródłowe",
-        "panel.npm": "Zobacz tę wersję na npm"
+        "panel.npm": "Zobacz tę wersję na npm",
+        "panel.language": "Język interfejsu",
+        "panel.languageFollow": "Zgodnie z DSH"
       },
       "pt": {
         "brand": "Manter acordado",
@@ -867,7 +896,9 @@ window.__ModuleLoader__.load({
         "panel.staleHost": "A parte host está numa versão mais antiga: desative e reative Stay awake em Plugins, ou reinicie o DSH",
         "panel.advanced": "Debounce, limite de manutenção e outras opções ficam no cordis.patch.yml do perfil",
         "panel.repo": "Abrir o repositório do código",
-        "panel.npm": "Ver esta versão no npm"
+        "panel.npm": "Ver esta versão no npm",
+        "panel.language": "Idioma da interface",
+        "panel.languageFollow": "Seguir o DSH"
       },
       "ru": {
         "brand": "Не спать",
@@ -923,7 +954,67 @@ window.__ModuleLoader__.load({
         "panel.staleHost": "На хосте старая сборка: отключите и снова включите Stay awake в «Плагинах» или перезапустите DSH",
         "panel.advanced": "Задержка, предел удержания и другие параметры — в cordis.patch.yml профиля",
         "panel.repo": "Открыть репозиторий",
-        "panel.npm": "Посмотреть эту версию на npm"
+        "panel.npm": "Посмотреть эту версию на npm",
+        "panel.language": "Язык интерфейса",
+        "panel.languageFollow": "Как в DSH"
+      },
+      "th": {
+        "brand": "กันหลับ",
+        "state.connecting": "กำลังเชื่อมต่อ",
+        "state.idle": "ไม่ได้คงไว้",
+        "state.releasing": "กำลังปลด",
+        "state.holding": "กำลังคงไว้",
+        "state.failed": "ผิดพลาด",
+        "state.disabled": "ปิด",
+        "state.unknown": "ไม่ทราบ",
+        "detail.backend": "แบ็กเอนด์",
+        "detail.scope": "ขอบเขต",
+        "detail.sources": "แหล่งที่ใช้งาน",
+        "detail.since": "คงไว้เป็นเวลา",
+        "detail.error": "สาเหตุ",
+        "sources.agents": "เซสชัน",
+        "sources.maintenance": "การบำรุงรักษา",
+        "sources.jobs": "งานเบื้องหลัง",
+        "scope.system": "ระบบเท่านั้น",
+        "scope.display": "รวมหน้าจอ",
+        "unit.none": "ไม่มี",
+        "hint.unreachable": "เชื่อมต่อบริการสถานะของโฮสต์ไม่ได้ DSH อาจกำลังรีสตาร์ท",
+        "error.exited": "การยืนยันพลังงานหยุดอย่างไม่คาดคิด กำลังลองใหม่",
+        "error.backend": "เริ่มแบ็กเอนด์การยืนยันพลังงานไม่ได้",
+        "error.unsupported": "ไม่มีแบ็กเอนด์พลังงานที่ใช้ได้บนแพลตฟอร์มนี้",
+        "error.unknown": "การยืนยันพลังงานรายงานข้อผิดพลาดที่ไม่รู้จัก",
+        "backend.caffeinate": "ตัวล็อกการหลับของ macOS (caffeinate)",
+        "backend.setthreadexecutionstate": "ตัวล็อกสถานะการทำงานของ Windows",
+        "panel.enabled": "เปิดใช้งาน",
+        "panel.allowDisplaySleep": "อนุญาตให้หน้าจอหลับ",
+        "panel.allowDisplaySleepHint": "บล็อกเฉพาะการหลับของระบบ หน้าจอเป็นไปตามการตั้งค่า OS",
+        "panel.hold": "คงไว้",
+        "panel.hold30": "30 นาที",
+        "panel.hold120": "2 ชั่วโมง",
+        "panel.holdCancel": "ยกเลิก",
+        "panel.sound": "เสียง",
+        "panel.testSound": "ทดลอง",
+        "panel.testSuccess": "เสร็จสิ้น",
+        "panel.testError": "ผิดพลาด",
+        "panel.testQuestion": "แจ้งเตือน",
+        "panel.testPlayed": "เล่นเสียงทดลองแล้ว",
+        "panel.testUnavailable": "ทดลองไม่สำเร็จ: ไม่พบเครื่องเล่น",
+        "panel.autoResume": "ลองใหม่หลังเชื่อมต่อกลับ",
+        "panel.autoResumeHint": "ลองรอบที่ล้มเหลวขณะออฟไลน์อีกครั้งเมื่อเครือข่ายกลับมา",
+        "panel.resumeWaiting": "กำลังรอเครือข่าย…",
+        "panel.resumeRetrying": "กำลังลองใหม่โดยอัตโนมัติ…",
+        "panel.resumeFailed": "ลองใหม่อัตโนมัติไม่สำเร็จ",
+        "panel.resumeRetried": "ลองใหม่แล้วหลังเครือข่ายกลับมา",
+        "panel.holdDisabled": "เปิดปลั๊กอินก่อนเพื่อคงไว้",
+        "panel.holdLeft": "เหลือ",
+        "panel.saved": "บันทึกแล้ว",
+        "panel.saveFailed": "บันทึกไม่ได้ โปรดลองใหม่",
+        "panel.staleHost": "ฝั่งโฮสต์เป็นบิลด์เก่า: ปิดแล้วเปิด Stay awake ใหม่ในหน้าปลั๊กอิน หรือรีสตาร์ท DSH",
+        "panel.advanced": "ค่า debounce ขีดจำกัดการคงไว้ และตัวเลือกอื่นอยู่ใน cordis.patch.yml ของโปรไฟล์",
+        "panel.repo": "เปิดที่เก็บซอร์ส",
+        "panel.npm": "ดูเวอร์ชันนี้บน npm",
+        "panel.language": "ภาษาของอินเทอร์เฟซ",
+        "panel.languageFollow": "ตาม DSH"
       },
       "tr": {
         "brand": "Uyanık kal",
@@ -979,7 +1070,9 @@ window.__ModuleLoader__.load({
         "panel.staleHost": "Ana makine tarafı eski bir sürümde: Eklentiler'de Stay awake'i kapatıp açın veya DSH'yi yeniden başlatın",
         "panel.advanced": "Titreşim önleme, tutma sınırı ve diğer seçenekler profil cordis.patch.yml dosyasında",
         "panel.repo": "Kaynak deposunu aç",
-        "panel.npm": "Bu sürümü npm'de görüntüle"
+        "panel.npm": "Bu sürümü npm'de görüntüle",
+        "panel.language": "Arayüz dili",
+        "panel.languageFollow": "DSH'yi izle"
       },
       "vi": {
         "brand": "Giữ thức",
@@ -1035,62 +1128,61 @@ window.__ModuleLoader__.load({
         "panel.staleHost": "Phần máy chủ dùng bản dựng cũ: tắt rồi bật lại Stay awake trong Plugin, hoặc khởi động lại DSH",
         "panel.advanced": "Độ trễ, giới hạn giữ và các tùy chọn khác nằm trong cordis.patch.yml của profile",
         "panel.repo": "Mở kho mã nguồn",
-        "panel.npm": "Xem phiên bản này trên npm"
+        "panel.npm": "Xem phiên bản này trên npm",
+        "panel.language": "Ngôn ngữ giao diện",
+        "panel.languageFollow": "Theo DSH"
       }
     }
-    const EXTRA_LANGUAGES = [
-      {
-        "id": "zh-Hant",
-        "label": "繁體中文",
-        "fallback": "zh"
-      },
-      {
-        "id": "ar",
-        "label": "العربية",
-        "fallback": "en"
-      },
-      {
-        "id": "hi",
-        "label": "हिन्दी",
-        "fallback": "en"
-      },
-      {
-        "id": "id",
-        "label": "Bahasa Indonesia",
-        "fallback": "en"
-      },
-      {
-        "id": "it",
-        "label": "Italiano",
-        "fallback": "en"
-      },
-      {
-        "id": "ko",
-        "label": "한국어",
-        "fallback": "en"
-      },
-      {
-        "id": "nl",
-        "label": "Nederlands",
-        "fallback": "en"
-      },
-      {
-        "id": "pl",
-        "label": "Polski",
-        "fallback": "en"
-      },
-      {
-        "id": "tr",
-        "label": "Türkçe",
-        "fallback": "en"
-      },
-      {
-        "id": "vi",
-        "label": "Tiếng Việt",
-        "fallback": "en"
-      }
-    ]
     const RTL_LOCALES = ["ar"]
+    const LOCALE_ALIASES = {
+      "zh": "zh",
+      "zh-cn": "zh",
+      "zh-hans": "zh",
+      "zh-sg": "zh",
+      "zh-hant": "zh-Hant",
+      "zh-tw": "zh-Hant",
+      "zh-hk": "zh-Hant",
+      "zh-mo": "zh-Hant",
+      "en": "en",
+      "ar": "ar",
+      "de": "de",
+      "es": "es",
+      "fr": "fr",
+      "hi": "hi",
+      "id": "id",
+      "it": "it",
+      "ja": "ja",
+      "ko": "ko",
+      "nl": "nl",
+      "pl": "pl",
+      "pt": "pt",
+      "ru": "ru",
+      "th": "th",
+      "tr": "tr",
+      "vi": "vi"
+    }
+    const LANGUAGE_IDS = ["zh","zh-Hant","en","ar","de","es","fr","hi","id","it","ja","ko","nl","pl","pt","ru","th","tr","vi"]
+    const LANGUAGE_LABELS = {
+      "zh": "简体中文",
+      "zh-Hant": "繁體中文",
+      "en": "English",
+      "ar": "العربية",
+      "de": "Deutsch",
+      "es": "Español",
+      "fr": "Français",
+      "hi": "हिन्दी",
+      "id": "Bahasa Indonesia",
+      "it": "Italiano",
+      "ja": "日本語",
+      "ko": "한국어",
+      "nl": "Nederlands",
+      "pl": "Polski",
+      "pt": "Português",
+      "ru": "Русский",
+      "th": "ไทย",
+      "tr": "Türkçe",
+      "vi": "Tiếng Việt"
+    }
     // i18n:end
 
     const CSS = `
@@ -1128,6 +1220,9 @@ window.__ModuleLoader__.load({
 .dsa-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .dsa-button{border:0;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);border-radius:var(--dsw-radius-sm);padding:4px 10px;cursor:pointer;font:inherit;line-height:16px}
 .dsa-button:active:not(:disabled){background:var(--dsw-alias-interactive-bg-hover)}
+.dsa-select{flex:0 1 auto;max-width:190px;min-width:0;border:0;border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font:inherit;font-size:11px;line-height:16px;padding:2px 6px;cursor:pointer}
+.dsa-select:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
+.dsa-select:disabled{opacity:.5;cursor:default}
 .dsa-choices{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-layer-2);flex:none}
 .dsa-choice{border:0;background:0 0;border-radius:calc(var(--dsw-radius-sm) - 1px);padding:2px 6px;color:var(--dsw-alias-label-secondary);font:inherit;font-size:11px;line-height:14px;cursor:pointer}
 @media (hover:hover){.dsa-choice:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}}
@@ -1388,8 +1483,9 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function Indicator({ store, t, rtl }) {
+    function Indicator({ store, t, rtlOf }) {
       const snapshot = useStore(store)
+      const rtl = rtlOf()
       const view = classify(snapshot.status, snapshot.failures)
       return h(
         React.Fragment,
@@ -1420,8 +1516,9 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function Panel({ store, t, act, rtl }) {
+    function Panel({ store, t, act, rtlOf, followOption }) {
       const snapshot = useStore(store)
+      const rtl = rtlOf()
       const open = snapshot.open === true
       const panelRef = React.useRef(null)
 
@@ -1464,6 +1561,9 @@ window.__ModuleLoader__.load({
       const allowDisplaySleep = (status === null ? 'system' : status.scope) === 'system'
       const soundOn = status === null ? true : status.sound !== false
       const autoResumeOn = status === null ? true : status.autoResume !== false
+      const languageOverride = status !== null && typeof status.language === 'string' && LANGUAGE_IDS.includes(status.language)
+        ? status.language
+        : null
       const resume = status !== null && status.resume !== null && typeof status.resume === 'object' ? status.resume : null
       const staleHost = status !== null && status.protocol !== PROTOCOL
       const counts = status && status.counts ? status.counts : { agents: 0, maintenance: 0, jobs: 0 }
@@ -1606,6 +1706,27 @@ window.__ModuleLoader__.load({
             ),
             switchOf(autoResumeOn, () => act({ action: 'set-auto-resume', enabled: !autoResumeOn }), t('panel.autoResume'), staleHost),
           ),
+          h(
+            'div',
+            { className: 'dsa-row' },
+            h('span', { className: 'dsa-grow' }, t('panel.language')),
+            h(
+              'select',
+              {
+                className: 'dsa-select',
+                value: languageOverride ?? '',
+                disabled: unreachable || staleHost,
+                'aria-label': t('panel.language'),
+                title: t('panel.language'),
+                onChange: (event) => {
+                  const next = event.target.value
+                  act({ action: 'set-language', language: next === '' ? null : next })
+                },
+              },
+              h('option', { value: '' }, followOption()),
+              LANGUAGE_IDS.map((id) => h('option', { key: id, value: id }, LANGUAGE_LABELS[id] ?? id)),
+            ),
+          ),
         ),
         h(
           'div',
@@ -1682,61 +1803,48 @@ window.__ModuleLoader__.load({
     return {
       inject: ['slots', 'locale'],
       apply(ctx) {
-        const t = ctx.locale.bind(NS)
+        const store = createStore()
 
-        // Every shipped dictionary is registered in one call; languages DSH does
-        // not ship (zh-Hant, ko, it, nl, pl, tr, hi, id, vi, ar) are contributed
-        // to the language catalog first, each falling back to a registered one
-        // (繁中 → zh, the rest → en). A language pack may already have added one;
-        // the dictionary registration is what actually matters.
-        ctx.effect(() => {
-          const disposers = []
-          for (const language of EXTRA_LANGUAGES) {
-            try {
-              disposers.push(ctx.locale.addLanguage(language))
-            } catch {
-              // Already contributed by another pack or a reload.
-            }
-          }
+        const dshLocale = () => {
           try {
-            disposers.push(ctx.locale.register(NS, DICTS))
+            return ctx.locale.getLocale().active
           } catch {
-            for (const [locale, dict] of Object.entries(DICTS)) {
-              try {
-                disposers.push(ctx.locale.register(NS, locale, dict))
-              } catch {
-                // A duplicate owner is not fatal.
-              }
-            }
+            return null
           }
-          return () => {
-            for (const dispose of disposers) {
-              try {
-                dispose()
-              } catch {
-                // best effort
-              }
-            }
-          }
-        }, 'stay-awake: dictionaries')
+        }
+        /** Collapse any spelling of a language onto the one dictionary we ship. */
+        const normalizeLocale = (raw) => {
+          if (typeof raw !== 'string') return null
+          const tag = raw.trim().toLowerCase().replaceAll('_', '-')
+          if (tag === '') return null
+          if (LOCALE_ALIASES[tag] !== undefined) return LOCALE_ALIASES[tag]
+          const base = tag.split('-')[0]
+          return LOCALE_ALIASES[base] ?? null
+        }
+        /** Follow DSH unless the popover stores an override; unknown → English. */
+        const effectiveLocale = () => {
+          const override = store.get().status?.language
+          return normalizeLocale(override) ?? normalizeLocale(dshLocale()) ?? 'en'
+        }
+        const t = (key) => {
+          const dict = DICTS[effectiveLocale()] ?? DICTS.en
+          return dict[key] ?? DICTS.en[key] ?? key
+        }
+        const rtlOf = () => RTL_LOCALES.includes(effectiveLocale())
+        const followOption = () => {
+          const native = normalizeLocale(dshLocale())
+          return native === null
+            ? t('panel.languageFollow')
+            : `${t('panel.languageFollow')} · ${LANGUAGE_LABELS[native] ?? native}`
+        }
 
         if (stylesheet !== null) {
           ctx.effect(() => stylesheet.insert(CSS), 'stay-awake: styles')
         }
 
-        const store = createStore()
-
-        // Locale direction is read live per render; the locale subscription
-        // below bumps `localeRevision`, so switching to العربية re-renders the
-        // pill and the panel with dir="rtl" without a reload.
-        const rtlNow = () => {
-          try {
-            return RTL_LOCALES.includes(ctx.locale.getLocale().active)
-          } catch {
-            return false
-          }
-        }
-
+        // The DSH locale is one input to `effectiveLocale()`; this subscription
+        // bumps `localeRevision` so a DSH language switch re-renders the pill and
+        // the panel even when the popover stores an override.
         ctx.effect(() => {
           try {
             return ctx.locale.subscribe(() => store.set({ localeRevision: store.get().localeRevision + 1 }))
@@ -1859,7 +1967,7 @@ window.__ModuleLoader__.load({
           ctx.slots.register(
             { name: 'conversation.composer.dock', id: 'stay-awake', order: 20 },
             function DockIndicator() {
-              return h(Indicator, { store, t, rtl: rtlNow() })
+              return h(Indicator, { store, t, rtlOf })
             },
           ),
         )
@@ -1868,7 +1976,7 @@ window.__ModuleLoader__.load({
           ctx.slots.register(
             { name: 'shell.overlay', id: 'stay-awake-panel', order: 40 },
             function StayAwakePanel() {
-              return h(Panel, { store, t, act, rtl: rtlNow() })
+              return h(Panel, { store, t, act, rtlOf, followOption })
             },
           ),
         )

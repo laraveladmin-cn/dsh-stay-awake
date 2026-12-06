@@ -60,6 +60,11 @@
     "panel.staleHost": "Bagian host memakai build lama: nonaktifkan lalu aktifkan lagi Stay awake di Plugin, atau mulai ulang DSH",
     "panel.advanced": "Debounce, batas tahan, dan opsi lain ada di cordis.patch.yml profil",
     "panel.repo": "Buka repositori sumber",
-    "panel.npm": "Lihat versi ini di npm"
-  }
+    "panel.npm": "Lihat versi ini di npm",
+    "panel.language": "Bahasa antarmuka",
+    "panel.languageFollow": "Ikuti DSH"
+  },
+  "aliases": [
+    "id"
+  ]
 }

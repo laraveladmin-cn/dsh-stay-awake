@@ -60,6 +60,11 @@
     "panel.staleHost": "A parte host está numa versão mais antiga: desative e reative Stay awake em Plugins, ou reinicie o DSH",
     "panel.advanced": "Debounce, limite de manutenção e outras opções ficam no cordis.patch.yml do perfil",
     "panel.repo": "Abrir o repositório do código",
-    "panel.npm": "Ver esta versão no npm"
-  }
+    "panel.npm": "Ver esta versão no npm",
+    "panel.language": "Idioma da interface",
+    "panel.languageFollow": "Seguir o DSH"
+  },
+  "aliases": [
+    "pt"
+  ]
 }

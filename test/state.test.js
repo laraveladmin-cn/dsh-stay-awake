@@ -49,6 +49,8 @@ test('unknown fields and invalid types are dropped', () => {
     sanitizeState({ autoResume: false, sound: true }),
     { sound: true, autoResume: false },
   )
+  assert.deepEqual(sanitizeState({ language: 'zh-Hant' }), { language: 'zh-Hant' })
+  assert.deepEqual(sanitizeState({ language: 'not a tag!' }), {})
 })
 
 test('save then load round-trips and creates the directory', () => {
@@ -58,6 +60,8 @@ test('save then load round-trips and creates the directory', () => {
     const raw = JSON.parse(readFileSync(path, 'utf8'))
     assert.equal(raw.version, 1)
     assert.deepEqual(loadState(path), { state: { enabled: false, scope: 'display' }, warning: null })
+    assert.deepEqual(saveState(path, { enabled: false, language: 'th' }), { ok: true })
+    assert.deepEqual(loadState(path), { state: { enabled: false, language: 'th' }, warning: null })
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }

@@ -60,6 +60,11 @@
     "panel.staleHost": "Ana makine tarafı eski bir sürümde: Eklentiler'de Stay awake'i kapatıp açın veya DSH'yi yeniden başlatın",
     "panel.advanced": "Titreşim önleme, tutma sınırı ve diğer seçenekler profil cordis.patch.yml dosyasında",
     "panel.repo": "Kaynak deposunu aç",
-    "panel.npm": "Bu sürümü npm'de görüntüle"
-  }
+    "panel.npm": "Bu sürümü npm'de görüntüle",
+    "panel.language": "Arayüz dili",
+    "panel.languageFollow": "DSH'yi izle"
+  },
+  "aliases": [
+    "tr"
+  ]
 }

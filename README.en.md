@@ -180,6 +180,7 @@ Override the row by id in the profile's `cordis.patch.yml`:
     questionSound: ''            # custom "your turn" sound file (absolute path)
     questionRepeatSeconds: 20    # repeat the cue while unanswered, 0 = once
     questionRepeatMaxMinutes: 10 # longest repeat window
+    language: null               # interface language override, null = follow DSH
     questionPollMs: 1500         # how often pending human input is checked
     soundVolume: 1               # 0-3, macOS/Linux
     successSound: ''             # custom completion file (absolute path)
@@ -261,6 +262,17 @@ systemd-inhibit --list
 **Compatibility**: `package.json` declares `engines.dsh: >=0.2.0`, which the plugin market uses for its compatibility badge; older DSH versions are refused.
 
 **Local writes and network**: exactly one state file, `~/.dsh/plugin-data/dsh-stay-awake/state.json` (the panel preferences). It does not modify system power plans, request privileges, read session content, or use the network for update checks. The one outbound action is the **TCP reachability probe** (default `api.deepseek.com:443`, handshake only, no data) while Retry after reconnect is enabled; turning that toggle off stops it.
+
+## Interface language
+
+The panel has an **Interface language** selector as its last switch-section row:
+
+- **Follow DSH** is the default: the plugin follows the DSH locale and the option shows the current one (`Follow DSH · 日本語`).
+- Picking a language **overrides** it for this plugin only — the rest of DSH keeps its own locale. The choice applies immediately and is stored in `~/.dsh/plugin-data/dsh-stay-awake/state.json`, so it survives refreshes and restarts.
+- Picking "Follow DSH" again restores the automatic behaviour.
+- The list comes from `i18n/<locale>.json` and ships **19 languages**: Simplified and Traditional Chinese, English, Japanese, Korean, German, Spanish, French, Italian, Portuguese, Russian, Dutch, Polish, Turkish, Thai, Hindi, Indonesian, Vietnamese and Arabic.
+- `zh-CN / zh-Hans → Simplified`, `zh-TW / zh-HK → Traditional`, other locales match by language prefix, unknown ones fall back to English.
+- Text direction follows the **effective** language: overriding to Arabic flips the panel to RTL even while the rest of DSH stays LTR.
 
 ## Internationalization
 

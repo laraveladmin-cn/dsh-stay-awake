@@ -25,7 +25,7 @@ const LOCALE_DIR = join(ROOT, 'locale')
 /** Display/registration order: baselines first, then the rest alphabetically. */
 const ORDER = [
   'zh', 'zh-Hant', 'en',
-  'ar', 'de', 'es', 'fr', 'hi', 'id', 'it', 'ja', 'ko', 'nl', 'pl', 'pt', 'ru', 'tr', 'vi',
+  'ar', 'de', 'es', 'fr', 'hi', 'id', 'it', 'ja', 'ko', 'nl', 'pl', 'pt', 'ru', 'th', 'tr', 'vi',
 ]
 
 /** Languages the running DSH ships itself; everything else needs addLanguage. */
@@ -67,7 +67,19 @@ function readLocale(code) {
     if (typeof value !== 'string' || value.trim() === '') problems.push(`i18n/${code}.json: empty value for "${key}"`)
   }
   if (data.rtl !== undefined && typeof data.rtl !== 'boolean') problems.push(`i18n/${code}.json: "rtl" must be a boolean`)
-  return { code, label: data.label, fallback, meta: { title, description }, strings, rtl: data.rtl === true }
+  if (!Array.isArray(data.aliases) || data.aliases.length === 0) problems.push(`i18n/${code}.json: "aliases" must be a non-empty array`)
+  else {
+    for (const alias of data.aliases) {
+      if (typeof alias !== 'string' || alias.trim() === '' || !LOCALE_ID.test(alias)) {
+        problems.push(`i18n/${code}.json: bad alias ${JSON.stringify(alias)}`)
+      }
+    }
+  }
+  return {
+    code, label: data.label, fallback, meta: { title, description }, strings,
+    rtl: data.rtl === true,
+    aliases: Array.isArray(data.aliases) ? data.aliases.map((alias) => String(alias).toLowerCase()) : [],
+  }
 }
 
 const present = readdirSync(I18N_DIR).filter((name) => name.endsWith('.json')).map((name) => name.slice(0, -5)).sort()
@@ -99,15 +111,30 @@ if (problems.length > 0) {
 
 const dicts = Object.fromEntries(locales.map((locale) => [locale.code, locale.strings]))
 const rtlLocales = locales.filter((locale) => locale.rtl).map((locale) => locale.code)
-const extras = locales
-  .filter((locale) => !DSH_NATIVE.has(locale.code))
-  .map((locale) => ({ id: locale.code, label: locale.label, fallback: locale.fallback }))
 
+// Locale aliases collapse the many spellings a browser or DSH preference can
+// report (zh-CN, zh-Hans, …) onto the one dictionary we ship. One alias may
+// belong to one locale only, so a typo cannot silently split a language.
+const aliases = {}
+for (const locale of locales) {
+  for (const alias of locale.aliases) {
+    if (aliases[alias] !== undefined && aliases[alias] !== locale.code) {
+      problems.push(`alias "${alias}" is claimed by both ${aliases[alias]} and ${locale.code}`)
+      continue
+    }
+    aliases[alias] = locale.code
+  }
+}
+for (const locale of locales) {
+  if (aliases[locale.code] === undefined) problems.push(`locale ${locale.code} does not claim its own id as an alias`)
+}
 const body = [
   '    // i18n:begin — generated from i18n/*.json by `npm run i18n`; do not edit by hand.',
   `    const DICTS = ${JSON.stringify(dicts, null, 2).replaceAll('\n', '\n    ')}`,
-  `    const EXTRA_LANGUAGES = ${JSON.stringify(extras, null, 2).replaceAll('\n', '\n    ')}`,
   `    const RTL_LOCALES = ${JSON.stringify(rtlLocales)}`,
+  `    const LOCALE_ALIASES = ${JSON.stringify(aliases, null, 2).replaceAll('\n', '\n    ')}`,
+  `    const LANGUAGE_IDS = ${JSON.stringify(locales.map((locale) => locale.code))}`,
+  `    const LANGUAGE_LABELS = ${JSON.stringify(Object.fromEntries(locales.map((locale) => [locale.code, locale.label])), null, 2).replaceAll('\n', '\n    ')}`,
   '    // i18n:end',
 ].join('\n')
 

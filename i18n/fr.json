@@ -60,6 +60,11 @@
     "panel.staleHost": "La moitié hôte utilise une version plus ancienne : désactivez puis réactivez Stay awake dans Plugins, ou redémarrez DSH",
     "panel.advanced": "Anti-rebond, plafond de maintien et autres options dans cordis.patch.yml du profil",
     "panel.repo": "Ouvrir le dépôt source",
-    "panel.npm": "Voir cette version sur npm"
-  }
+    "panel.npm": "Voir cette version sur npm",
+    "panel.language": "Langue de l'interface",
+    "panel.languageFollow": "Suivre DSH"
+  },
+  "aliases": [
+    "fr"
+  ]
 }

@@ -60,6 +60,11 @@
     "panel.staleHost": "호스트 측이 이전 빌드입니다. 플러그인 화면에서 Stay awake를 끈 뒤 다시 켜거나 DSH를 재시작하세요",
     "panel.advanced": "디바운스, 유지 상한 등 고급 설정은 profile의 cordis.patch.yml에 있습니다",
     "panel.repo": "소스 저장소 열기",
-    "panel.npm": "npm에서 이 버전 보기"
-  }
+    "panel.npm": "npm에서 이 버전 보기",
+    "panel.language": "인터페이스 언어",
+    "panel.languageFollow": "DSH 따르기"
+  },
+  "aliases": [
+    "ko"
+  ]
 }

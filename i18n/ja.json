@@ -60,6 +60,11 @@
     "panel.staleHost": "ホスト側が古いビルドです。プラグイン画面で Stay awake を無効→有効にするか、DSH を再起動してください",
     "panel.advanced": "デバウンスや保持上限などの詳細設定は profile の cordis.patch.yml にあります",
     "panel.repo": "ソースリポジトリを開く",
-    "panel.npm": "npm でこのバージョンを見る"
-  }
+    "panel.npm": "npm でこのバージョンを見る",
+    "panel.language": "表示言語",
+    "panel.languageFollow": "DSH に従う"
+  },
+  "aliases": [
+    "ja"
+  ]
 }

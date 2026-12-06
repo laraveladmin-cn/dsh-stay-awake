@@ -181,6 +181,7 @@ DSH 默认不带任何索引源。添加本项目随 npm 包发布的索引文�
     questionSound: ''            # 自定义「提醒」音文件（绝对路径）
     questionRepeatSeconds: 20    # 未回答时每隔多久再响一次，0 = 只响一次
     questionRepeatMaxMinutes: 10 # 最多重复多久
+    language: null               # 界面语言覆盖，null = 跟随 DSH（弹层里改）
     questionPollMs: 1500         # 多久查一次「是否在等你回答」
     soundVolume: 1               # 0~3，macOS/Linux 生效
     successSound: ''             # 自定义完成音文件（绝对路径）
@@ -264,6 +265,20 @@ systemd-inhibit --list
 **兼容性声明**：`package.json` 声明 `engines.dsh: >=0.2.0`，插件市场据此显示兼容性；低于该版本的 DSH 会被拒绝安装。
 
 **本地写入与网络**：只写一个状态文件 `~/.dsh/plugin-data/dsh-stay-awake/state.json`（弹层里的偏好），不碰系统电源计划、不申请提权、不读取会话内容、不联网检查更新。唯一的外发动作是开启「断网自动重试」后对配置的主机做 **TCP 连接探测**（默认 `api.deepseek.com:443`，只建连、不发送任何数据）；关掉该开关即停止。
+
+## 界面语言
+
+弹层里新增「**界面语言**」选择器（开关区最后一行）：
+
+- **默认「跟随 DSH」**：DSH 切换语言时插件自动跟着切，选项后面会显示当前 DSH 语言（如「跟随 DSH · 日本語」）。
+- 也可以单独选一种语言**覆盖**：只影响「守夜」自己的文案，DSH 其余界面不变；切换立即生效并写入
+  `~/.dsh/plugin-data/dsh-stay-awake/state.json`，刷新/重启后保留。
+- 选回「跟随 DSH」即恢复自动跟随。
+- 语言列表来自 `i18n/<locale>.json`，共 **19 种**：简体中文、繁體中文、English、日本語、한국어、Deutsch、
+  Español、Français、Italiano、Português、Русский、Nederlands、Polski、Türkçe、ไทย、हिन्दी、Bahasa Indonesia、
+  Tiếng Việt、العربية。
+- 浏览器/DSH 报告的 `zh-CN / zh-Hans → 简体`、`zh-TW / zh-HK → 繁體`，其余按语言前缀匹配，未知语言回退英文。
+- 文字方向跟随**生效语言**：覆盖成阿拉伯语时，弹层立即切成 RTL，不必把 DSH 也切成阿语。
 
 ## 多语言
 

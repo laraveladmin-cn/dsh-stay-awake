@@ -60,6 +60,11 @@
     "panel.staleHost": "Die Host-Hälfte läuft mit einem älteren Build: Stay awake in den Plugins deaktivieren und wieder aktivieren oder DSH neu starten",
     "panel.advanced": "Entprellung, Haltegrenze und weitere Optionen stehen in cordis.patch.yml des Profils",
     "panel.repo": "Quell-Repository öffnen",
-    "panel.npm": "Diese Version auf npm ansehen"
-  }
+    "panel.npm": "Diese Version auf npm ansehen",
+    "panel.language": "Anzeigesprache",
+    "panel.languageFollow": "DSH folgen"
+  },
+  "aliases": [
+    "de"
+  ]
 }

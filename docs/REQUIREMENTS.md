@@ -260,6 +260,21 @@ wanted = config.enabled && hasWork
 | FR-11.5 | 插件**不联网检查更新**，更新检测完全交给 DSH；唯一的网络动作是 FR-12 的 TCP 可达性探测，与更新检查无关 |
 | FR-11.6 | 发布流程固定为：改版本 → 重建索引 → 全量测试 → 提交 → 双远端推送 → `npm publish` → purge CDN → 校验（见 `docs/RELEASING.md`） |
 
+### FR-14 界面语言选择器
+
+目标：用户在弹层里能单独切换插件文案语言，默认跟随 DSH。
+
+| 序号 | 规则 |
+|---|---|
+| FR-14.1 | 默认「跟随 DSH」：读取 `ctx.locale.getLocale().active`，经别名表归一（`zh-CN/zh-Hans→zh`、`zh-TW/zh-HK→zh-Hant`、其余按前缀），未知语言回退 `en` |
+| FR-14.2 | 选择器列出 19 种语言（母语名，首项「跟随 DSH · 当前语言」）；按 `LANGUAGE_IDS` 顺序（中文在前、其余字母序） |
+| FR-14.3 | 用户选择即**插件级覆盖**：只影响插件文案，不调用 `setLocale`、不改变 DSH 其余界面 |
+| FR-14.4 | 覆盖值持久化到 `state.json` 的 `language`（null = 跟随），刷新/重启保留；非法值丢弃并回退跟随 |
+| FR-14.5 | 文字方向跟随生效语言：RTL 语言（当前 `ar`）下弹层 `dir="rtl"`、逻辑对齐、右缘锚定 |
+| FR-14.6 | 不再向 DSH 全局语言菜单贡献语言项、也不再注册共享字典；插件自己解析 `DICTS`/`LOCALE_ALIASES` |
+| FR-14.7 | 宿主协议 4；协议不符时选择器禁用并沿用「宿主端未加载最新版本」提示 |
+| FR-14.8 | 新增语言只需加 `i18n/<locale>.json`（含 label/aliases/strings/meta），`npm run i18n` 生成，测试校验键集合与别名唯一性 |
+
 ### FR-13 多语言
 
 目标：界面文案覆盖世界主流语言，语言选择跟随 DSH。
@@ -569,6 +584,7 @@ pgrep -fl "caffeinate -i -w"
 | FR-1.3 后台任务 | ✅ 实现，逻辑测试覆盖 | `ctx.jobs` 事件 + `jobs.list(sessionId)` 对账；真机需用户在 agent idle 时跑后台任务观察 |
 | FR-1.4 计划任务 | ❌ 未实现 | 仍为 P2 |
 | FR-11 更新与发布运维 | ✅ 流程落地 | 更新由 DSH 插件管理器负责（registry 安装可一键更新、失败回滚）；索引首选 GitHub raw，jsDelivr 发布后 purge；发布清单见 docs/RELEASING.md |
+| FR-14 界面语言选择器 | ✅ 实现 | 弹层内 19 种语言选择，默认跟随 DSH、可插件级覆盖并持久化，方向随生效语言 | 
 | FR-13 多语言 | ✅ 实现 | 18 种语言（DSH 自带 8 种 + 插件贡献 10 种语言项），i18n JSON 为源、构建脚本生成、5 项测试校验 | 
 | FR-12 断网自动重试 | ✅ 实现 | TCP 探测后调用宿主 `sessionController.prompt` 空内容 retry；失败码集合、探测目标、预算均可配置；真实合盖断网场景需用户在真机验收（见 VERIFICATION） |
 | FR-10 提示音 | ✅ 实现 | 工作段结束（完成/失败）+ 需要你回答（提问/审批）三类音效、最短时长、仅用户任务、宿主端播放、弹层总开关 + 三种试听、提醒音配置；开关持久化 |

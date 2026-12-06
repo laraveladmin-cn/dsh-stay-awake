@@ -11,9 +11,13 @@ const I18N_DIR = join(ROOT, 'i18n')
 /** The shipped catalog: baselines first, then alphabetical. */
 const EXPECTED = [
   'ar', 'de', 'en', 'es', 'fr', 'hi', 'id', 'it', 'ja', 'ko',
-  'nl', 'pl', 'pt', 'ru', 'tr', 'vi', 'zh', 'zh-Hant',
+  'nl', 'pl', 'pt', 'ru', 'th', 'tr', 'vi', 'zh', 'zh-Hant',
 ]
-/** DSH ships these itself; the rest must be contributed through addLanguage. */
+/** Menu order: the two Chinese baselines first, then English, then alphabetical. */
+const DISPLAY_ORDER = [
+  'zh', 'zh-Hant', 'en', 'ar', 'de', 'es', 'fr', 'hi', 'id', 'it', 'ja', 'ko',
+  'nl', 'pl', 'pt', 'ru', 'th', 'tr', 'vi',
+]
 const DSH_NATIVE = ['zh', 'en', 'ja', 'es', 'fr', 'de', 'ru', 'pt']
 const LATIN = ['en', 'de', 'es', 'fr', 'it', 'nl', 'pl', 'pt', 'tr', 'id', 'vi']
 
@@ -27,7 +31,10 @@ test('every shipped locale has the identical key set and no empty value', () => 
   assert.deepEqual(files, EXPECTED)
 
   const keys = Object.keys(load('zh').strings).sort()
-  assert.ok(keys.length >= 54, `expected at least 54 keys, got ${keys.length}`)
+  assert.ok(keys.length >= 56, `expected at least 56 keys, got ${keys.length}`)
+  for (const required of ['panel.language', 'panel.languageFollow']) {
+    assert.ok(keys.includes(required), `missing key ${required}`)
+  }
   for (const code of EXPECTED) {
     const locale = load(code)
     assert.deepEqual(Object.keys(locale.strings).sort(), keys, `key set of ${code}`)
@@ -70,6 +77,26 @@ test('the generated bundle and locale files match i18n/', () => {
   execFileSync(process.execPath, [join(ROOT, 'scripts', 'build-i18n.mjs'), '--check'], { stdio: 'pipe' })
 })
 
+test('locale aliases collapse every spelling onto one dictionary', () => {
+  const owner = new Map()
+  for (const code of EXPECTED) {
+    const aliases = load(code).aliases
+    assert.ok(Array.isArray(aliases) && aliases.length > 0, `${code}.aliases`)
+    for (const alias of aliases) {
+      assert.match(alias, /^[a-z]{2,8}(?:-[a-z0-9]{1,8})*$/u, `${code} alias ${alias}`)
+      assert.ok(!owner.has(alias), `alias ${alias} claimed twice: ${owner.get(alias)} and ${code}`)
+      owner.set(alias, code)
+    }
+    assert.equal(owner.get(code.toLowerCase()), code, `${code} must claim its own id`)
+  }
+  assert.equal(owner.get('zh-cn'), 'zh')
+  assert.equal(owner.get('zh-tw'), 'zh-Hant')
+  const client = readFileSync(join(ROOT, 'client.js'), 'utf8')
+  assert.ok(client.includes('const LOCALE_ALIASES = {'), 'client.js must embed the alias table')
+  assert.ok(client.includes('"zh-cn": "zh"'), 'zh-CN must resolve to the Simplified dictionary')
+  assert.ok(client.includes('"zh-tw": "zh-Hant"'), 'zh-TW must resolve to the Traditional dictionary')
+})
+
 test('right-to-left locales are declared in the data and generated', () => {
   const rtl = EXPECTED.filter((code) => load(code).rtl === true)
   assert.deepEqual(rtl, ['ar'], 'Arabic is the only RTL locale shipped today')
@@ -83,16 +110,17 @@ test('right-to-left locales are declared in the data and generated', () => {
   assert.ok(client.includes('text-align:start'), 'panel copy aligns with the reading direction')
 })
 
-test('client.js embeds every locale and contributes only the non-native ones', () => {
+test('client.js embeds every locale and owns its language choice', () => {
   const client = readFileSync(join(ROOT, 'client.js'), 'utf8')
   for (const code of EXPECTED) {
     assert.ok(client.includes(`"${code}": {`), `client.js is missing embedded ${code}`)
   }
-  const extras = client.slice(client.indexOf('const EXTRA_LANGUAGES'))
-  for (const code of ['zh-Hant', 'ko', 'it', 'nl', 'pl', 'tr', 'hi', 'id', 'vi', 'ar']) {
-    assert.ok(extras.includes(`"id": "${code}"`), `EXTRA_LANGUAGES is missing ${code}`)
-  }
-  for (const code of DSH_NATIVE) {
-    assert.ok(!extras.includes(`"id": "${code}"`), `EXTRA_LANGUAGES must not re-add native ${code}`)
-  }
+  const idsMatch = client.match(/const LANGUAGE_IDS = (\[[^\]]*\])/)
+  assert.ok(idsMatch !== null, 'client.js must embed LANGUAGE_IDS')
+  assert.deepEqual(JSON.parse(idsMatch[1]), DISPLAY_ORDER, 'LANGUAGE_IDS must list every locale in menu order')
+  assert.ok(client.includes('const LANGUAGE_LABELS = {'), 'native labels must be embedded')
+  // The popover picks its own language, so it must not add languages to the
+  // shared DSH catalog or register dictionaries under DSH's locale.
+  assert.ok(!client.includes('addLanguage'), 'the popover must not mutate the DSH language menu')
+  assert.ok(!client.includes('locale.register'), 'dictionary registration is superseded by LANGAUGE resolution')
 })

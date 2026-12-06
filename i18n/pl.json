@@ -60,6 +60,11 @@
     "panel.staleHost": "Strona hosta ma starszą kompilację: wyłącz i włącz Stay awake w Wtyczkach albo uruchom DSH ponownie",
     "panel.advanced": "Debounce, limit utrzymania i inne opcje w cordis.patch.yml profilu",
     "panel.repo": "Otwórz repozytorium źródłowe",
-    "panel.npm": "Zobacz tę wersję na npm"
-  }
+    "panel.npm": "Zobacz tę wersję na npm",
+    "panel.language": "Język interfejsu",
+    "panel.languageFollow": "Zgodnie z DSH"
+  },
+  "aliases": [
+    "pl"
+  ]
 }

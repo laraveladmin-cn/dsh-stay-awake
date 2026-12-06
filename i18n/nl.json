@@ -60,6 +60,11 @@
     "panel.staleHost": "De hosthelft draait een oudere build: schakel Stay awake uit en weer in bij Plug-ins, of herstart DSH",
     "panel.advanced": "Debounce, vasthoudlimiet en andere opties staan in cordis.patch.yml van het profiel",
     "panel.repo": "Open de bronrepository",
-    "panel.npm": "Bekijk deze versie op npm"
-  }
+    "panel.npm": "Bekijk deze versie op npm",
+    "panel.language": "Weergavetaal",
+    "panel.languageFollow": "DSH volgen"
+  },
+  "aliases": [
+    "nl"
+  ]
 }

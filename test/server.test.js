@@ -29,7 +29,7 @@ function createHandler(overrides = {}) {
     controller,
     activity: { counts: () => ({ agents: 0, maintenance: 0, jobs: 0 }) },
     sound: { play: (kind) => { played.push(kind); return true } },
-    config: { scope: 'system', releaseDelayMs: 30_000, maxHoldHours: 8, sound: true, soundMinSeconds: 20, autoResume: true },
+    config: { scope: 'system', releaseDelayMs: 30_000, maxHoldHours: 8, sound: true, soundMinSeconds: 20, autoResume: true, language: null },
     platform: 'darwin',
     version: '0.1.0',
     backend: 'caffeinate',
@@ -54,7 +54,7 @@ test('GET returns the status payload', async () => {
   assert.equal(response.status, 200)
   const body = await response.json()
   assert.equal(body.ok, true)
-  assert.equal(body.protocol, 3)
+  assert.equal(body.protocol, 4)
   assert.equal(body.backend, 'caffeinate')
   assert.equal(body.version, '0.1.0')
 })
@@ -93,6 +93,33 @@ test('unknown actions and bad payloads are rejected', async () => {
   assert.equal((await post(handler, { action: 'set-enabled' })).status, 400)
   assert.equal((await post(handler, null)).status, 400)
   assert.deepEqual(controller.calls, [])
+})
+
+test('the payload reports the language override, defaulting to follow', async () => {
+  const { handler } = createHandler()
+  const body = await (await handler(new Request('http://127.0.0.1/api/stay-awake'))).json()
+  assert.equal(body.language, null)
+})
+
+test('set-language accepts a tag or null and persists', async () => {
+  const { handler, changes } = createHandler()
+  const set = await post(handler, { action: 'set-language', language: 'th' })
+  assert.equal(set.status, 200)
+  assert.equal((await set.json()).language, 'th')
+  assert.deepEqual(changes, ['changed'])
+
+  const follow = await post(handler, { action: 'set-language', language: null })
+  assert.equal(follow.status, 200)
+  assert.equal((await follow.json()).language, null)
+  assert.deepEqual(changes, ['changed', 'changed'])
+})
+
+test('set-language rejects malformed values', async () => {
+  const { handler, changes } = createHandler()
+  for (const language of ['not a tag!', 42, true]) {
+    assert.equal((await post(handler, { action: 'set-language', language })).status, 400)
+  }
+  assert.deepEqual(changes, [])
 })
 
 test('set-auto-resume toggles the preference and reaches the runner', async () => {

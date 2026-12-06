@@ -60,6 +60,14 @@
     "panel.staleHost": "宿主端未加载最新版本：请在插件页禁用再启用「守夜」，或重启 DSH",
     "panel.advanced": "防抖、兜底时长等高级参数在 profile 的 cordis.patch.yml 中配置",
     "panel.repo": "打开代码仓库",
-    "panel.npm": "在 npm 查看该版本"
-  }
+    "panel.npm": "在 npm 查看该版本",
+    "panel.language": "界面语言",
+    "panel.languageFollow": "跟随 DSH"
+  },
+  "aliases": [
+    "zh",
+    "zh-cn",
+    "zh-hans",
+    "zh-sg"
+  ]
 }
