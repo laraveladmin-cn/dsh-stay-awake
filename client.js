@@ -2019,21 +2019,23 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function BackIcon() {
+    function BackIcon({ rtl }) {
+      // A full arrow reads as "go back"; the bare chevron looked like a menu
+      // affordance. Mirrored in RTL so it still points towards the start.
       return h(
         'svg',
         {
           viewBox: '0 0 16 16',
-          width: 14,
-          height: 14,
+          width: 16,
+          height: 16,
           'aria-hidden': true,
-          style: { display: 'block' },
+          style: { display: 'block', transform: rtl ? 'scaleX(-1)' : undefined },
         },
         h('path', {
-          d: 'M9.6 3.6 5.2 8l4.4 4.4',
+          d: 'M12.5 8H4.4M8 3.8 3.8 8 8 12.2',
           fill: 'none',
           stroke: 'currentColor',
-          strokeWidth: 1.5,
+          strokeWidth: 1.6,
           strokeLinecap: 'round',
           strokeLinejoin: 'round',
         }),
@@ -2257,16 +2259,20 @@ window.__ModuleLoader__.load({
           h(
             'div',
             { className: 'dsa-head', key: 'head' },
-            h('button', {
-              type: 'button',
-              className: 'dsa-icon-link dsa-tip',
-              'data-tip': t('support.back'),
-              title: t('support.back'),
-              'aria-label': t('support.back'),
-              onClick: () => store.set({ support: false }),
-            }, h(BackIcon)),
-            h('span', { className: 'dsa-head-label', key: 'title' }, h(HeartIcon), t('support.title')),
-            h('span', { className: 'dsa-head-value' }),
+            h(
+              'span',
+              { className: 'dsa-head-label', style: { gap: '6px' } },
+              h('button', {
+                type: 'button',
+                className: 'dsa-icon-link dsa-tip',
+                'data-tip': t('support.back'),
+                title: t('support.back'),
+                'aria-label': t('support.back'),
+                onClick: () => store.set({ support: false }),
+              }, h(BackIcon, { rtl })),
+              h(HeartIcon),
+              t('support.title'),
+            ),
           ),
           h('div', { className: 'dsa-rule', key: 'rule' }),
           h('p', { className: 'dsa-support-hint', key: 'hint' }, t('support.hint')),
