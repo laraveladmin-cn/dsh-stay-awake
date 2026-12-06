@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { amplifyDarwinCue, amplifyWav, buildSoundCommand, clearCustomSound, createSound, createSoundAdmin, findWavData, MAX_SOUND_BYTES, saveCustomSound } from '../lib/sound.js'
+import { amplifyDarwinCue, amplifyWav, buildSoundCommand, clearCustomSound, createSound, createSoundAdmin, findWavData, MAX_SOUND_BYTES, playLimitMs, saveCustomSound } from '../lib/sound.js'
 
 const log = { warn() {} }
 
@@ -254,4 +254,17 @@ test('ogg/flac uploads are converted to wav on macOS', () => {
   assert.ok(converted.endsWith('.wav'))
   assert.equal(readFileSync(result.path).length, wav([2000], 0).length)
   assert.deepEqual(readdirSync(dir), ['question.wav'])
+})
+
+
+test('cue playback is unlimited by default and capped only when configured', () => {
+  assert.equal(playLimitMs({}), 0)
+  assert.equal(playLimitMs({ soundMaxSeconds: 0 }), 0)
+  assert.equal(playLimitMs({ soundMaxSeconds: 120 }), 120_000)
+  assert.equal(playLimitMs({ soundMaxSeconds: 10_000 }), 3_600_000, 'clamped to one hour')
+  const unlimited = createSoundAdmin({ platform: 'win32', config: {}, log, spawn: () => ({ on() {}, unref() {}, kill() {} }) })
+  assert.equal(unlimited.status().maxPlayMs, 0)
+  const capped = createSoundAdmin({ platform: 'win32', config: { soundMaxSeconds: 30 }, log, now: () => 0, spawn: () => ({ on() {}, unref() {}, kill() {} }) })
+  assert.equal(capped.status().maxPlayMs, 30_000)
+  assert.equal(capped.play('success'), true)
 })

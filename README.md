@@ -7,7 +7,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.9.0-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.9.1-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -48,8 +48,8 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 - **自定义提示音**：弹层 →「提示音设置 → 管理」，可分别为「完成 / 失败 / 提醒」选择本地音频
   （WAV / MP3 / M4A / OGG / AIFF / FLAC，≤ 5 MB）；文件会复制到插件数据目录，原文件移动或删除不影响播放；
   选好后立即生效并持久化，随时可「恢复默认」。macOS 上 OGG/FLAC 会先自动转成 WAV。
-- **停止播放**：同一时刻只播一个提示音（新的提示会先停掉正在播的那个）；长音频在弹层里可点「停止播放」，
-  另外最长 120 秒会自动停止。
+- **停止播放**：同一时刻只播一个提示音（新的提示会先停掉正在播的那个）；长音频**默认播完为止**，
+  弹层里随时可点「停止播放」；需要防呆时可设置 `soundMaxSeconds`（>0 表示最多播放多少秒，0 = 不限制）。
 - **你主动停止**：静音。你就在键盘前按的停止，不需要"过来看看"，也不会再误响完成音。
 - **目标（goal）/自主任务**：阶段完成保持静音；整个 goal 结束（activation 解除）后的那一整段结束才响一次；中途需要你回答/审批时照常响。
 - 短于 20 秒的任务不响；goal/定时任务等自主轮次不响，避免连响（但提问/审批仍然会提醒你）。
@@ -102,7 +102,7 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 
 **前置条件**：DSH 0.2.x（Desktop 或 `dsh web`）。插件零第三方运行时依赖，不需要 Node 工具链。
 
-已发布到 npm：[`@laraveladmin/dsh-stay-awake@0.9.0`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+已发布到 npm：[`@laraveladmin/dsh-stay-awake@0.9.1`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### 方式一：从 npm 安装（推荐）
 
@@ -129,7 +129,7 @@ DSH 默认不带任何索引源。添加本项目随 npm 包发布的索引文�
 
 > 索引是插件市场的 format 1 文档，随每次发布更新，已用 DSH 自带校验器验证。
 > 备用地址：jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json`（发布后需缓存刷新才见到新版本）；
-> 或把版本号写死：`https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.9.0/files/market/index.json`
+> 或把版本号写死：`https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.9.1/files/market/index.json`
 
 ### 方式三：DSH 界面安装（从本地源码目录）
 
@@ -210,6 +210,7 @@ DSH 默认不带任何索引源。添加本项目随 npm 包发布的索引文�
       # 每个通道可选 fallbackImages：主图加载失败时按顺序尝试镜像（README 下方有说明）
     questionPollMs: 1500         # 多久查一次「是否在等你回答」
     soundVolume: 1               # 0~3，1 = 最大限度（macOS 归一化系统音后播放）；调小只会更小声
+    soundMaxSeconds: 0           # 长音频上限秒数，0 = 播完为止（弹层「停止播放」随时可停）
     successSound: ''             # 自定义完成音文件（绝对路径，默认用内置归一化音）
     errorSound: ''               # 自定义失败音文件
     autoResume: true             # 断网自动重试（弹层开关）

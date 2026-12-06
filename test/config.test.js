@@ -48,6 +48,7 @@ test('sound defaults are enabled and tunable', () => {
   assert.equal(config.soundMinSeconds, 20)
   assert.equal(config.soundOnlyUserTasks, true)
   assert.equal(config.soundVolume, 1)
+  assert.equal(config.soundMaxSeconds, 0)
 })
 
 test('sound values are clamped and custom files accepted', () => {
@@ -57,6 +58,8 @@ test('sound values are clamped and custom files accepted', () => {
     successSound: ' /tmp/a.aiff ',
   })
   assert.equal(config.soundVolume, 3)
+  assert.equal(normalizeConfig({ soundMaxSeconds: 90 }).config.soundMaxSeconds, 90)
+  assert.equal(normalizeConfig({ soundMaxSeconds: 99999 }).config.soundMaxSeconds, 3600)
   assert.equal(config.soundMinSeconds, 0)
   assert.equal(config.successSound, '/tmp/a.aiff')
 })
