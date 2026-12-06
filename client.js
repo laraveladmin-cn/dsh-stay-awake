@@ -2578,6 +2578,22 @@ window.__ModuleLoader__.load({
       const applyStatus = (value) => {
         if (value !== null && typeof value === 'object') store.set({ status: value, failures: 0 })
       }
+      // Status poll may be up to 3 s away; after a cue starts/stops the popover
+      // needs the fresh "playing" snapshot immediately.
+      const refreshNow = () => {
+        globalThis.fetch(ROUTE, { credentials: 'same-origin', headers: { accept: 'application/json' } })
+          .then((response) => (response.ok ? response.json() : null))
+          .then((value) => { if (value !== null) applyStatus(value) })
+          .catch(() => {})
+      }
+      const refreshSoon = () => {
+        globalThis.setTimeout(refreshNow, 250)
+        globalThis.setTimeout(refreshNow, 900)
+        globalThis.setTimeout(refreshNow, 1800)
+      }
+      const audition = (kind) => {
+        act({ action: 'test-sound', kind }).then(refreshSoon)
+      }
       const notifyLocal = (key) => {
         store.set({ notice: key })
         globalThis.setTimeout(() => {
@@ -2594,6 +2610,7 @@ window.__ModuleLoader__.load({
         const value = await response.json().catch(() => null)
         if (!response.ok || value === null) throw new Error('failed')
         applyStatus(value)
+        refreshSoon()
         return value
       }
       const uploadCue = (kind, file) => {
@@ -2799,7 +2816,7 @@ window.__ModuleLoader__.load({
                     type: 'button',
                     className: 'dsa-tab',
                     title: `${t('panel.testSound')} — ${label}`,
-                    onClick: () => act({ action: 'test-sound', kind }),
+                    onClick: () => audition(kind),
                   }, t('panel.testSound')),
                   source.custom
                     ? h('button', {
@@ -3122,7 +3139,7 @@ window.__ModuleLoader__.load({
                   className: 'dsa-choice',
                   disabled: unreachable || staleHost,
                   title: `${t('panel.testSound')} · ${t(key)}`,
-                  onClick: () => act({ action: 'test-sound', kind }),
+                  onClick: () => audition(kind),
                 }, t(key))),
             ),
             switchOf(soundOn, () => act({ action: 'set-sound', enabled: !soundOn }), t('panel.sound')),

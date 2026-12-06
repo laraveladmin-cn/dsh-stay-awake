@@ -9,7 +9,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.10.4-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.10.5-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -89,7 +89,7 @@ Các sơ đồ trên được tạo theo từng ngôn ngữ. Một ảnh chụp 
 
 **Yêu cầu**: DSH 0.2.x (Desktop hoặc `dsh web`). Plugin không có phụ thuộc runtime bên thứ ba và không cần bộ công cụ Node.
 
-Đã phát hành trên npm: [`@laraveladmin/dsh-stay-awake@0.10.4`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+Đã phát hành trên npm: [`@laraveladmin/dsh-stay-awake@0.10.5`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### Tùy chọn 1 — cài từ npm (khuyến nghị)
 
@@ -116,7 +116,7 @@ DSH không kèm nguồn chỉ mục nào. Hãy thêm tệp chỉ mục mà gói 
 
 > Chỉ mục là một tài liệu plugin-market format 1, được cập nhật mỗi bản phát hành và được kiểm định bằng bộ kiểm định của chính DSH.
 > Thay thế: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json` (phải xóa bộ nhớ đệm trước khi nó lộ ra bản phát hành mới);
-> hoặc URL gương ghim phiên bản: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.10.4/files/market/index.json`
+> hoặc URL gương ghim phiên bản: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.10.5/files/market/index.json`
 
 ### Tùy chọn 3 — cài từ giao diện DSH (thư mục nguồn cục bộ)
 
