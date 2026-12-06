@@ -2048,8 +2048,8 @@ window.__ModuleLoader__.load({
 .dsa-pill-main:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px;border-radius:var(--dsw-radius-sm)}
 .dsa-pill-main svg{flex:none;width:14px;height:14px}
 .dsa-pill-slot{flex:none;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;margin-inline-start:-2px}
-.dsa-pill-stop{flex:none;width:18px;height:18px;padding:0;border:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary);cursor:pointer;transition:background-color .12s ease,color .12s ease}
-.dsa-pill-stop:hover{background:var(--dsw-alias-label-secondary);color:var(--dsw-alias-bg-layer-1)}
+.dsa-pill-stop{flex:none;width:18px;height:18px;padding:0;border:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:0 0;color:var(--dsw-alias-state-warn-primary);cursor:pointer;transition:background-color .12s ease,color .12s ease}
+.dsa-pill-stop:hover{background:var(--dsw-alias-state-warn-primary);color:var(--dsw-alias-bg-layer-1)}
 .dsa-pill-stop:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
 .dsa-pill-stop svg{width:9px;height:9px}
 .dsa-pill{box-sizing:border-box;border-radius:var(--dsw-radius-sm);max-width:100%;color:var(--dsw-alias-label-tertiary);font:inherit;font-size:calc(var(--dsh-content-font-size-secondary,13px) - 1px);line-height:calc(20px + var(--dsh-content-font-delta-secondary,0px));font-variant-numeric:tabular-nums;white-space:nowrap;background:0 0;border:none;align-items:center;gap:6px;padding:1px 8px;display:inline-flex;cursor:pointer}
@@ -2122,16 +2122,19 @@ window.__ModuleLoader__.load({
 .dsa-tip:hover::after,.dsa-tip:focus-visible::after{opacity:1}
 @media (prefers-reduced-motion:reduce){.dsa-tip::after{transition:none}}
 .dsa-support-hint{color:var(--dsw-alias-label-tertiary);margin:0 0 8px}
-.dsa-sound-row{display:flex;align-items:center;gap:8px;padding:7px 0}
+.dsa-sounds-view{width:380px;max-width:calc(100vw - 24px);box-sizing:border-box}
+.dsa-sound-row{display:flex;align-items:center;gap:8px;padding:7px 0;min-width:0}
 .dsa-sound-row + .dsa-sound-row{border-top:.5px solid var(--dsw-alias-border-l2)}
-.dsa-sound-info{display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-width:0}
+.dsa-sound-info{display:flex;flex-direction:column;gap:2px;flex:1 1 0;min-width:0;max-width:100%}
 .dsa-sound-label{font-size:12px;color:var(--dsw-alias-label-primary)}
-.dsa-sound-name{font-size:11px;color:var(--dsw-alias-label-tertiary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsa-sound-name{font-size:11px;line-height:15px;height:30px;color:var(--dsw-alias-label-tertiary);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-all}
 .dsa-playing{color:var(--dsw-alias-brand-primary)}
 .dsa-sound-actions{display:flex;gap:4px;flex:none;flex-wrap:wrap;justify-content:flex-end}
 .dsa-sound-stop-row{min-height:36px;display:flex;align-items:center;justify-content:center;margin-top:8px}
 .dsa-sound-stop-btn{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border:0;border-radius:999px;background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;line-height:16px;cursor:pointer;transition:background-color .12s ease,color .12s ease}
 .dsa-sound-stop-btn:hover{background:var(--dsw-alias-label-secondary);color:var(--dsw-alias-bg-layer-1)}
+.dsa-sound-stop-btn svg{color:var(--dsw-alias-state-warn-primary)}
+.dsa-sound-stop-btn:hover svg{color:inherit}
 .dsa-sound-stop-btn:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
 .dsa-tabs{display:flex;flex-wrap:nowrap;gap:4px;margin:0 0 8px;min-height:22px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none}
 .dsa-tabs::-webkit-scrollbar{display:none}
@@ -2757,7 +2760,7 @@ window.__ModuleLoader__.load({
         return h(
           'div',
           {
-            className: `dsa-panel dsa-view dsa-view-${viewDir}`,
+            className: `dsa-panel dsa-view dsa-view-${viewDir} dsa-sounds-view`,
             key: 'sounds-view',
             role: 'dialog',
             'aria-label': t('sounds.title'),
