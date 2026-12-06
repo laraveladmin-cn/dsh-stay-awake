@@ -61,5 +61,6 @@
     "panel.advanced": "خفض الاهتزاز وحد التثبيت وخيارات أخرى في cordis.patch.yml للملف الشخصي",
     "panel.repo": "فتح مستودع المصدر",
     "panel.npm": "اعرض هذا الإصدار على npm"
-  }
+  },
+  "rtl": true
 }

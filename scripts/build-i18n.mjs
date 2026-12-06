@@ -66,7 +66,8 @@ function readLocale(code) {
   for (const [key, value] of Object.entries(strings)) {
     if (typeof value !== 'string' || value.trim() === '') problems.push(`i18n/${code}.json: empty value for "${key}"`)
   }
-  return { code, label: data.label, fallback, meta: { title, description }, strings }
+  if (data.rtl !== undefined && typeof data.rtl !== 'boolean') problems.push(`i18n/${code}.json: "rtl" must be a boolean`)
+  return { code, label: data.label, fallback, meta: { title, description }, strings, rtl: data.rtl === true }
 }
 
 const present = readdirSync(I18N_DIR).filter((name) => name.endsWith('.json')).map((name) => name.slice(0, -5)).sort()
@@ -97,6 +98,7 @@ if (problems.length > 0) {
 }
 
 const dicts = Object.fromEntries(locales.map((locale) => [locale.code, locale.strings]))
+const rtlLocales = locales.filter((locale) => locale.rtl).map((locale) => locale.code)
 const extras = locales
   .filter((locale) => !DSH_NATIVE.has(locale.code))
   .map((locale) => ({ id: locale.code, label: locale.label, fallback: locale.fallback }))
@@ -105,6 +107,7 @@ const body = [
   '    // i18n:begin — generated from i18n/*.json by `npm run i18n`; do not edit by hand.',
   `    const DICTS = ${JSON.stringify(dicts, null, 2).replaceAll('\n', '\n    ')}`,
   `    const EXTRA_LANGUAGES = ${JSON.stringify(extras, null, 2).replaceAll('\n', '\n    ')}`,
+  `    const RTL_LOCALES = ${JSON.stringify(rtlLocales)}`,
   '    // i18n:end',
 ].join('\n')
 

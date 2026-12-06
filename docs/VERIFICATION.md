@@ -298,6 +298,20 @@
 - 未验证：非 DSH 自带语言在「设置 → 语言」中的实际显示效果、阿拉伯语 RTL 在 LTR 界面中的观感，
   需刷新页面后目视确认（本会话无浏览器控制权）。
 
+## 0.4.1 阿拉伯语 RTL（2026-12-06）
+
+- **背景**：DSH 客户端没有任何 RTL 处理（遍历 `dsh-client-*` 源码无 `dir="rtl"` / direction 切换），
+  因此阿拉伯语此前只有文字方向正确、布局仍是 LTR。
+- **改法**：翻译源 `i18n/ar.json` 声明 `"rtl": true`，构建脚本生成 `RTL_LOCALES`；客户端在每次渲染时读
+  `ctx.locale.getLocale().active` 判断方向（语言切换会通过 `localeRevision` 触发重渲染）：
+  - 状态栏指示器与弹层设置 `dir="rtl"`；
+  - 面板 `.dsa-panel` 改 `text-align: start`、`.dsa-val` 改 `text-align: end`，栅格与 flex 行自动镜像；
+  - `placePanel` 在 RTL 下用 `left = trigger.right - width` 锚定再夹紧；
+  - 数值、状态文本、底部提示加 `dir="auto"`，版本号固定 `dir="ltr"`。
+- 自动化：新增 1 项测试（只有 ar 声明 rtl、生成 `RTL_LOCALES`、客户端存在 dir 切换与逻辑对齐），
+  125 → **126 全绿**。
+- 未验证：阿拉伯语下弹层面板镜像、右缘锚定与混排标点的实际观感需切换语言后目视确认。
+
 ## 未验证（明确记录，不代替验证）
 
 | ID / 项 | 原因 | 何时可验 |

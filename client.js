@@ -1090,6 +1090,7 @@ window.__ModuleLoader__.load({
         "fallback": "en"
       }
     ]
+    const RTL_LOCALES = ["ar"]
     // i18n:end
 
     const CSS = `
@@ -1100,7 +1101,7 @@ window.__ModuleLoader__.load({
 .dsa-pill svg{flex:none;width:14px;height:14px}
 .dsa-label{text-overflow:ellipsis;min-width:0;overflow:hidden}
 .dsa-dot{width:5px;height:5px;border-radius:50%;flex:none}
-.dsa-panel{position:fixed;z-index:1100;box-sizing:border-box;height:fit-content;min-height:0;border:0;border-radius:var(--dsw-radius-lg);background:var(--dsw-specific-menu);backdrop-filter:var(--dsw-menu-backdrop-filter);--dsw-elevation-stroke-color:var(--dsw-alias-border-l1);box-shadow:var(--dsw-elevation-prominent);color:var(--dsw-alias-label-secondary);width:max-content;min-width:min(300px,100vw - 24px);max-width:min(440px,100vw - 24px);max-height:calc(100dvh - 24px);overflow:hidden auto;margin:0;padding:16px;font-size:12px;line-height:18px;cursor:default;pointer-events:auto;text-align:left;visibility:hidden}
+.dsa-panel{position:fixed;z-index:1100;box-sizing:border-box;height:fit-content;min-height:0;border:0;border-radius:var(--dsw-radius-lg);background:var(--dsw-specific-menu);backdrop-filter:var(--dsw-menu-backdrop-filter);--dsw-elevation-stroke-color:var(--dsw-alias-border-l1);box-shadow:var(--dsw-elevation-prominent);color:var(--dsw-alias-label-secondary);width:max-content;min-width:min(300px,100vw - 24px);max-width:min(440px,100vw - 24px);max-height:calc(100dvh - 24px);overflow:hidden auto;margin:0;padding:16px;font-size:12px;line-height:18px;cursor:default;pointer-events:auto;text-align:start;visibility:hidden}
 .dsa-panel[data-positioned="true"]{visibility:visible}
 .dsa-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:8px;color:var(--dsw-alias-label-primary);font-weight:500}
 .dsa-head-label{display:inline-flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1112,7 +1113,7 @@ window.__ModuleLoader__.load({
 .dsa-rule{border-top:.5px solid var(--dsw-alias-border-l2);margin:0 0 10px}
 .dsa-grid{display:grid;grid-template-columns:minmax(76px,auto) minmax(0,1fr);gap:6px 16px;margin:0}
 .dsa-key{color:var(--dsw-alias-label-tertiary);margin:0;min-width:0}
-.dsa-val{color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;text-align:right;margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsa-val{color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;text-align:end;margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dsa-section{margin-top:14px}
 .dsa-row{display:flex;align-items:center;gap:12px;min-height:24px}
 .dsa-row+.dsa-row{margin-top:6px}
@@ -1296,10 +1297,14 @@ window.__ModuleLoader__.load({
       const rect = trigger && typeof trigger.getBoundingClientRect === 'function' ? trigger.getBoundingClientRect() : null
       const anchored = rect !== null && (rect.width > 0 || rect.height > 0)
         && rect.bottom > 0 && rect.top < viewportH
+      // RTL panels grow from the trigger's right edge, the same way an LTR
+      // panel grows from its left edge.
+      const rtl = panel.getAttribute('dir') === 'rtl'
       let left
       let top
       if (anchored) {
-        left = clamp(rect.left, margin, Math.max(margin, viewportW - width - margin))
+        const preferred = rtl ? rect.right - width : rect.left
+        left = clamp(preferred, margin, Math.max(margin, viewportW - width - margin))
         const above = rect.top - gap - height
         if (above >= margin) {
           top = above
@@ -1383,7 +1388,7 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function Indicator({ store, t }) {
+    function Indicator({ store, t, rtl }) {
       const snapshot = useStore(store)
       const view = classify(snapshot.status, snapshot.failures)
       return h(
@@ -1396,6 +1401,7 @@ window.__ModuleLoader__.load({
             type: 'button',
             className: 'dsa-pill dsa-root',
             'data-dsa-anchor': 'stay-awake',
+            dir: rtl ? 'rtl' : 'ltr',
             'aria-expanded': snapshot.open === true,
             'aria-haspopup': 'dialog',
             onClick: () => store.toggle(),
@@ -1414,7 +1420,7 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function Panel({ store, t, act }) {
+    function Panel({ store, t, act, rtl }) {
       const snapshot = useStore(store)
       const open = snapshot.open === true
       const panelRef = React.useRef(null)
@@ -1522,7 +1528,7 @@ window.__ModuleLoader__.load({
 
       return h(
         'div',
-        { className: 'dsa-panel', role: 'dialog', 'aria-label': t('brand'), ref: panelRef },
+        { className: 'dsa-panel', role: 'dialog', 'aria-label': t('brand'), ref: panelRef, dir: rtl ? 'rtl' : 'ltr' },
         stylesheet === null ? h('style', { key: 'css' }, CSS) : null,
         h(
           'div',
@@ -1533,7 +1539,7 @@ window.__ModuleLoader__.load({
             h(Moon, { key: 'icon', color: toneColor(view.tone) }),
             t('brand'),
           ),
-          h('span', { className: 'dsa-head-value' }, h('span', { className: 'dsa-state' }, t(`state.${view.key}`))),
+          h('span', { className: 'dsa-head-value' }, h('span', { className: 'dsa-state', dir: 'auto' }, t(`state.${view.key}`))),
         ),
         h('div', { className: 'dsa-rule', key: 'rule' }),
         staleHost || snapshot.notice === 'stale'
@@ -1546,7 +1552,7 @@ window.__ModuleLoader__.load({
               { className: 'dsa-grid', key: 'grid' },
               rows.flatMap(([key, value, tip], index) => [
                 h('dt', { key: `k${index}`, className: 'dsa-key' }, key),
-                h('dd', { key: `v${index}`, className: 'dsa-val', title: tip ?? value }, value),
+                h('dd', { key: `v${index}`, className: 'dsa-val', title: tip ?? value, dir: 'auto' }, value),
               ]),
             ),
         h(
@@ -1638,10 +1644,12 @@ window.__ModuleLoader__.load({
             // Always in flow: it is the widest row in most panels, so keeping
             // it mounted is what keeps the fit-content width steady.
             className: 'dsa-status-hint',
+            dir: 'auto',
             'data-hidden': notice === null ? undefined : 'true',
           }, t('panel.advanced')),
           h('span', {
             className: `dsa-status-note${notice === null ? '' : notice.tone === 'error' ? ' dsa-error' : ' dsa-ok'}`,
+            dir: 'auto',
             'data-visible': notice === null ? 'false' : 'true',
             role: 'status',
             'aria-live': 'polite',
@@ -1658,6 +1666,7 @@ window.__ModuleLoader__.load({
           status && typeof status.version === 'string'
             ? h('a', {
                 className: 'dsa-version',
+                dir: 'ltr',
                 href: `${NPM_URL}${status.version}`,
                 target: '_blank',
                 rel: 'noreferrer noopener',
@@ -1716,6 +1725,17 @@ window.__ModuleLoader__.load({
         }
 
         const store = createStore()
+
+        // Locale direction is read live per render; the locale subscription
+        // below bumps `localeRevision`, so switching to العربية re-renders the
+        // pill and the panel with dir="rtl" without a reload.
+        const rtlNow = () => {
+          try {
+            return RTL_LOCALES.includes(ctx.locale.getLocale().active)
+          } catch {
+            return false
+          }
+        }
 
         ctx.effect(() => {
           try {
@@ -1839,7 +1859,7 @@ window.__ModuleLoader__.load({
           ctx.slots.register(
             { name: 'conversation.composer.dock', id: 'stay-awake', order: 20 },
             function DockIndicator() {
-              return h(Indicator, { store, t })
+              return h(Indicator, { store, t, rtl: rtlNow() })
             },
           ),
         )
@@ -1848,7 +1868,7 @@ window.__ModuleLoader__.load({
           ctx.slots.register(
             { name: 'shell.overlay', id: 'stay-awake-panel', order: 40 },
             function StayAwakePanel() {
-              return h(Panel, { store, t, act })
+              return h(Panel, { store, t, act, rtl: rtlNow() })
             },
           ),
         )

@@ -70,6 +70,19 @@ test('the generated bundle and locale files match i18n/', () => {
   execFileSync(process.execPath, [join(ROOT, 'scripts', 'build-i18n.mjs'), '--check'], { stdio: 'pipe' })
 })
 
+test('right-to-left locales are declared in the data and generated', () => {
+  const rtl = EXPECTED.filter((code) => load(code).rtl === true)
+  assert.deepEqual(rtl, ['ar'], 'Arabic is the only RTL locale shipped today')
+  for (const code of EXPECTED) {
+    const flag = load(code).rtl
+    assert.ok(flag === undefined || typeof flag === 'boolean', `${code}.rtl`)
+  }
+  const client = readFileSync(join(ROOT, 'client.js'), 'utf8')
+  assert.ok(client.includes('const RTL_LOCALES = ["ar"]'), 'client.js must embed the RTL list')
+  assert.ok(client.includes("dir: rtl ? 'rtl' : 'ltr'"), 'the panel and pill must switch dir')
+  assert.ok(client.includes('text-align:start'), 'panel copy aligns with the reading direction')
+})
+
 test('client.js embeds every locale and contributes only the non-native ones', () => {
   const client = readFileSync(join(ROOT, 'client.js'), 'utf8')
   for (const code of EXPECTED) {
