@@ -267,10 +267,10 @@ systemd-inhibit --list
 
 ## 多语言
 
-- 状态栏指示器与弹层跟随 DSH 当前语言，内置**简体中文、繁體中文、英文**三套完整字典；其余语言回退到英文。
-- DSH 本身只内置简体中文，因此插件通过 `ctx.locale.addLanguage` 注册了「繁體中文」（id `zh-Hant`，回退到 `zh`）：选择它之后插件文案是完整繁体，DSH 其余界面回退简体，仍然可读。
-- 插件管理器中的标题与说明同样提供三种语言（`locale/zh.json`、`locale/zh-Hant.json`、`locale/en.json`）。
-- 仓库文档：[简体中文](https://gitee.com/laravel-admin/dsh-stay-awake/blob/main/README.md) / [English](https://gitee.com/laravel-admin/dsh-stay-awake/blob/main/README.en.md)。
+- 状态栏指示器、弹层与插件管理器文案跟随 DSH 当前语言，内置 **18 种语言**：简体中文、繁體中文、English、日本語、한국어、Deutsch、Español、Français、Italiano、Português、Русский、Nederlands、Polski、Türkçe、हिन्दी、Bahasa Indonesia、Tiếng Việt、العربية。
+- 其中 `zh / en / ja / es / fr / de / ru / pt` 是 DSH 自带语言，切换即完整生效；`zh-Hant / ko / it / nl / pl / tr / hi / id / vi / ar` 由插件通过 `ctx.locale.addLanguage` **贡献**到语言列表（回退：繁中→简中，其余→英文）。选中这些语言时插件文案是完整母语，DSH 其余界面按回退链显示，仍然可用。
+- 翻译源文件在 `i18n/<locale>.json`（一种语言一个文件），`npm run i18n` 生成内嵌字典与 `locale/<locale>.json`；`npm test` 会校验「键集合一致、无空值、拉丁语系无中日韩残留、生成结果与源同步」。
+- **翻译为 AI 初译**，未经过母语者审校；发现措辞问题欢迎提交 PR 修改对应的 `i18n/<locale>.json` 后跑一次 `npm run i18n`。
 
 ## 开发
 

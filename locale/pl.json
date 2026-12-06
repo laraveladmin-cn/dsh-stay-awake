@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Nie usypiaj",
+    "description": "Utrzymuje komputer w stanie aktywnym tylko wtedy, gdy trwa praca bez nadzoru — tury agenta, zadania w tle i ręczna kompakcja — a potem automatycznie zwalnia. Po utracie sieci ponawia nieudaną turę, a osobny dźwięk informuje, gdy potrzebna jest Twoja odpowiedź lub zgoda."
+  }
+}

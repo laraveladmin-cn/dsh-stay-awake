@@ -282,6 +282,22 @@
 - 自动化：120 项保持全绿。
 - 未验证：真实提问时是否听到 Ping，需再次重启宿主后实测。
 
+## 0.4.0 18 种语言（2026-12-03）
+
+- **范围**：新增 ja、ko、de、es、fr、it、pt、ru、nl、pl、tr、hi、id、vi、ar，共 18 种（含原有 zh/zh-Hant/en），
+  每种 54 条界面文案 + 插件管理器标题/描述。
+- **机制**：DSH 自带 `zh/en/ja/es/fr/de/ru/pt` 直接注册；`zh-Hant/ko/it/nl/pl/tr/hi/id/vi/ar` 通过
+  `ctx.locale.addLanguage` 贡献语言项（繁中回退简中、其余回退英文），因此这些语言下插件文案完整、
+  DSH 其余界面按回退链显示。
+- **工程化**：翻译源 `i18n/<locale>.json`；`scripts/build-i18n.mjs` 生成 client.js 内嵌 `DICTS` /
+  `EXTRA_LANGUAGES` 与 `locale/<locale>.json`；`npm run i18n` 生成、`--check` 供 CI/测试使用。
+- **自动化**：新增 5 项测试（键集合一致、标签唯一与回退可解析、拉丁语系无 CJK/Hangul 残留、
+  生成结果与源同步、内嵌字典与贡献列表齐全），单测 120 → **125 全绿**。
+- **诚实标注**：全部译文为 AI 初译，未经母语者审校；README 与 CHANGELOG 已写明，欢迎 PR 修正
+  `i18n/<locale>.json`。
+- 未验证：非 DSH 自带语言在「设置 → 语言」中的实际显示效果、阿拉伯语 RTL 在 LTR 界面中的观感，
+  需刷新页面后目视确认（本会话无浏览器控制权）。
+
 ## 未验证（明确记录，不代替验证）
 
 | ID / 项 | 原因 | 何时可验 |

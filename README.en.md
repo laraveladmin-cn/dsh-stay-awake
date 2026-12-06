@@ -264,10 +264,10 @@ systemd-inhibit --list
 
 ## Internationalization
 
-- The indicator and panel follow the active DSH locale with three complete dictionaries: **Simplified Chinese, Traditional Chinese and English**; other locales fall back to English.
-- DSH ships Simplified Chinese only, so the plugin registers 「繁體中文」 through `ctx.locale.addLanguage` (id `zh-Hant`, falling back to `zh`): plugin copy becomes fully Traditional while the rest of the GUI falls back to Simplified and stays readable.
-- The plugin manager title and description are localized as well (`locale/zh.json`, `locale/zh-Hant.json`, `locale/en.json`).
-- Repository documentation: [简体中文](https://gitee.com/laravel-admin/dsh-stay-awake/blob/main/README.md) / [English](https://gitee.com/laravel-admin/dsh-stay-awake/blob/main/README.en.md).
+- The indicator, the panel and the plugin-manager copy follow the active DSH locale and ship **18 languages**: Simplified Chinese, Traditional Chinese, English, Japanese, Korean, German, Spanish, French, Italian, Portuguese, Russian, Dutch, Polish, Turkish, Hindi, Indonesian, Vietnamese and Arabic.
+- `zh / en / ja / es / fr / de / ru / pt` are DSH's own locales, so they apply completely. `zh-Hant / ko / it / nl / pl / tr / hi / id / vi / ar` are **contributed** by the plugin through `ctx.locale.addLanguage` (Traditional Chinese falls back to Simplified, the rest to English): the plugin's copy is fully translated while the rest of the GUI follows the fallback chain.
+- Translations live in `i18n/<locale>.json` (one file per language); `npm run i18n` generates the embedded dictionaries and `locale/<locale>.json`, and `npm test` enforces an identical key set, no empty values, no CJK leftovers in Latin-script locales, and that the generated bundle matches the sources.
+- **Translations are AI-produced first drafts**, not reviewed by native speakers; corrections via a PR to the matching `i18n/<locale>.json` (then `npm run i18n`) are welcome.
 
 ## Development
 

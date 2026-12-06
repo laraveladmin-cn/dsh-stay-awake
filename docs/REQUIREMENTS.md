@@ -260,6 +260,18 @@ wanted = config.enabled && hasWork
 | FR-11.5 | 插件**不联网检查更新**，更新检测完全交给 DSH；唯一的网络动作是 FR-12 的 TCP 可达性探测，与更新检查无关 |
 | FR-11.6 | 发布流程固定为：改版本 → 重建索引 → 全量测试 → 提交 → 双远端推送 → `npm publish` → purge CDN → 校验（见 `docs/RELEASING.md`） |
 
+### FR-13 多语言
+
+目标：界面文案覆盖世界主流语言，语言选择跟随 DSH。
+
+| 序号 | 规则 |
+|---|---|
+| FR-13.1 | 内置 18 种语言：zh、zh-Hant、en、ja、ko、de、es、fr、it、nl、pl、pt、ru、tr、hi、id、vi、ar；每种语言 54 条界面文案 + 1 条插件管理器标题与描述 |
+| FR-13.2 | `zh/en/ja/es/fr/de/ru/pt` 为 DSH 自带语言，直接注册字典生效；其余通过 `ctx.locale.addLanguage` 贡献语言项，回退链：`zh-Hant → zh`，其余 `→ en` |
+| FR-13.3 | 翻译源为 `i18n/<locale>.json`（一语言一文件，含 label/fallback/meta/strings），`npm run i18n` 生成 client.js 内嵌字典与 `locale/<locale>.json`；生成结果与源不一致时 `npm test` 失败 |
+| FR-13.4 | 词典校验：所有语言键集合与 zh 完全一致、无空值、标签唯一、回退目标必须已注册、拉丁语系文案不得残留中日韩字符 |
+| FR-13.5 | 翻译为 AI 初译并在文档中如实标注，不宣称母语者审校；修正只需改对应 JSON 并重跑生成脚本 |
+
 ### FR-12 断网自动重试
 
 目标：合盖休眠导致的那一轮断网失败，在用户回到电脑、网络恢复后自动续跑，不需要用户手动点「重试」。
@@ -557,6 +569,7 @@ pgrep -fl "caffeinate -i -w"
 | FR-1.3 后台任务 | ✅ 实现，逻辑测试覆盖 | `ctx.jobs` 事件 + `jobs.list(sessionId)` 对账；真机需用户在 agent idle 时跑后台任务观察 |
 | FR-1.4 计划任务 | ❌ 未实现 | 仍为 P2 |
 | FR-11 更新与发布运维 | ✅ 流程落地 | 更新由 DSH 插件管理器负责（registry 安装可一键更新、失败回滚）；索引首选 GitHub raw，jsDelivr 发布后 purge；发布清单见 docs/RELEASING.md |
+| FR-13 多语言 | ✅ 实现 | 18 种语言（DSH 自带 8 种 + 插件贡献 10 种语言项），i18n JSON 为源、构建脚本生成、5 项测试校验 | 
 | FR-12 断网自动重试 | ✅ 实现 | TCP 探测后调用宿主 `sessionController.prompt` 空内容 retry；失败码集合、探测目标、预算均可配置；真实合盖断网场景需用户在真机验收（见 VERIFICATION） |
 | FR-10 提示音 | ✅ 实现 | 工作段结束（完成/失败）+ 需要你回答（提问/审批）三类音效、最短时长、仅用户任务、宿主端播放、弹层总开关 + 三种试听、提醒音配置；开关持久化 |
 | FR-2 释放判定 | ✅ 实现并真机验证 | 防抖释放、竞争重算、禁用立即释放 |

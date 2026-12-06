@@ -1,5 +1,21 @@
 # 变更记录 · Changelog
 
+## 0.4.0 — 2026-12-03
+
+### 新功能：18 种语言
+
+- 界面新增 **15 种语言**：日本語、한국어、Deutsch、Español、Français、Italiano、Português、Русский、
+  Nederlands、Polski、Türkçe、हिन्दी、Bahasa Indonesia、Tiếng Việt、العربية；连同原有简体中文、繁體中文、
+  English 共 **18 种**。
+- 其中 `ja/es/fr/de/ru/pt` 是 DSH 自带语言，切换即完整生效；其余 9 种通过 `ctx.locale.addLanguage`
+  贡献语言项（繁中回退简中，其余回退英文），插件文案完整翻译、DSH 其余界面按回退链显示。
+- 翻译源改为 `i18n/<locale>.json`（一语言一文件），新增 `scripts/build-i18n.mjs` 生成内嵌字典与
+  `locale/<locale>.json`；`npm run i18n` 生成，`npm test` 校验同步与键集合一致。
+- 新增 5 项 i18n 测试（键集合、标签唯一性、回退链、拉丁语系无 CJK 残留、生成同步、内嵌与贡献列表），
+  单测 120 → **125 全绿**。
+- 说明：翻译为 AI 初译，未经过母语者审校；README 中英已注明并欢迎社区 PR 修正。
+
+
 ## 0.3.5 — 2026-12-03
 
 ### 修复
