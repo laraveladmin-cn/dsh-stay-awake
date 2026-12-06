@@ -70,7 +70,10 @@
     "support.back": "Geri",
     "support.imageFailed": "QR görseli yüklenemedi — doğrudan aç",
     "support.channel.alipay": "Alipay",
-    "support.channel.wechat": "WeChat Pay"
+    "support.channel.wechat": "WeChat Pay",
+    "support.enlarge": "Büyütmek için tıklayın",
+    "support.close": "Kapat",
+    "support.openOriginal": "Orijinali aç"
   },
   "aliases": [
     "tr"

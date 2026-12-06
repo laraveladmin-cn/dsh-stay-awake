@@ -70,7 +70,10 @@
     "support.back": "Terug",
     "support.imageFailed": "QR-afbeelding kon niet worden geladen — open hem direct",
     "support.channel.alipay": "Alipay",
-    "support.channel.wechat": "WeChat Pay"
+    "support.channel.wechat": "WeChat Pay",
+    "support.enlarge": "Klik om te vergroten",
+    "support.close": "Sluiten",
+    "support.openOriginal": "Origineel openen"
   },
   "aliases": [
     "nl"

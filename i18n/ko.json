@@ -70,7 +70,10 @@
     "support.back": "뒤로",
     "support.imageFailed": "QR 이미지를 불러오지 못했습니다. 여기서 직접 여세요",
     "support.channel.alipay": "알리페이",
-    "support.channel.wechat": "위챗페이"
+    "support.channel.wechat": "위챗페이",
+    "support.enlarge": "클릭하여 확대",
+    "support.close": "닫기",
+    "support.openOriginal": "원본 열기"
   },
   "aliases": [
     "ko"

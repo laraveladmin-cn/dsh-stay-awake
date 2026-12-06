@@ -94,7 +94,10 @@ window.__ModuleLoader__.load({
         "support.back": "返回",
         "support.imageFailed": "二维码加载失败，点此打开原图",
         "support.channel.alipay": "支付宝",
-        "support.channel.wechat": "微信支付"
+        "support.channel.wechat": "微信支付",
+        "support.enlarge": "点击放大",
+        "support.close": "关闭",
+        "support.openOriginal": "打开原图"
       },
       "zh-Hant": {
         "brand": "守夜",
@@ -160,7 +163,10 @@ window.__ModuleLoader__.load({
         "support.back": "返回",
         "support.imageFailed": "二維碼載入失敗，點此開啟原圖",
         "support.channel.alipay": "支付寶",
-        "support.channel.wechat": "微信支付"
+        "support.channel.wechat": "微信支付",
+        "support.enlarge": "點擊放大",
+        "support.close": "關閉",
+        "support.openOriginal": "開啟原圖"
       },
       "en": {
         "brand": "Stay awake",
@@ -226,7 +232,10 @@ window.__ModuleLoader__.load({
         "support.back": "Back",
         "support.imageFailed": "Could not load the QR image — open it directly",
         "support.channel.alipay": "Alipay",
-        "support.channel.wechat": "WeChat Pay"
+        "support.channel.wechat": "WeChat Pay",
+        "support.enlarge": "Click to enlarge",
+        "support.close": "Close",
+        "support.openOriginal": "Open original"
       },
       "ar": {
         "brand": "ابقَ مستيقظًا",
@@ -292,7 +301,10 @@ window.__ModuleLoader__.load({
         "support.back": "رجوع",
         "support.imageFailed": "تعذّر تحميل صورة QR — افتحها مباشرة",
         "support.channel.alipay": "Alipay",
-        "support.channel.wechat": "WeChat Pay"
+        "support.channel.wechat": "WeChat Pay",
+        "support.enlarge": "انقر للتكبير",
+        "support.close": "إغلاق",
+        "support.openOriginal": "فتح الأصل"
       },
       "de": {
         "brand": "Wach bleiben",
@@ -358,7 +370,10 @@ window.__ModuleLoader__.load({
         "support.back": "Zurück",
         "support.imageFailed": "QR-Bild konnte nicht geladen werden – hier direkt öffnen",
         "support.channel.alipay": "Alipay",
-        "support.channel.wechat": "WeChat Pay"
+        "support.channel.wechat": "WeChat Pay",
+        "support.enlarge": "Klicken zum Vergrößern",
+        "support.close": "Schließen",
+        "support.openOriginal": "Original öffnen"
       },
       "es": {
         "brand": "Mantener despierto",
@@ -424,7 +439,10 @@ window.__ModuleLoader__.load({
         "support.back": "Volver",
         "support.imageFailed": "No se pudo cargar la imagen QR: ábrela directamente",
         "support.channel.alipay": "Alipay",
-        "support.channel.wechat": "WeChat Pay"
+        "support.channel.wechat": "WeChat Pay",
+        "support.enlarge": "Clic para ampliar",
+        "support.close": "Cerrar",
+        "support.openOriginal": "Abrir original"
       },
       "fr": {
         "brand": "Rester éveillé",
@@ -490,7 +508,10 @@ window.__ModuleLoader__.load({
         "support.back": "Retour",
         "support.imageFailed": "Impossible de charger l'image QR — ouvrez-la directement",
         "support.channel.alipay": "Alipay",
-        "support.channel.wechat": "WeChat Pay"
+        "support.channel.wechat": "WeChat Pay",
+        "support.enlarge": "Cliquer pour agrandir",
+        "support.close": "Fermer",
+        "support.openOriginal": "Ouvrir l'original"
       },
       "hi": {
         "brand": "जागते रहें",
@@ -556,7 +577,10 @@ window.__ModuleLoader__.load({
         "support.back": "वापस",
         "support.imageFailed": "QR छवि लोड नहीं हो सकी — सीधे खोलें",
         "support.channel.alipay": "Alipay",
-        "support.channel.wechat": "WeChat Pay"
+        "support.channel.wechat": "WeChat Pay",
+        "support.enlarge": "बड़ा करने के लिए क्लिक करें",
+        "support.close": "बंद करें",
+        "support.openOriginal": "मूल खोलें"
       },
       "id": {
         "brand": "Tetap bangun",
@@ -622,7 +646,10 @@ window.__ModuleLoader__.load({
         "support.back": "Kembali",
         "support.imageFailed": "Gambar QR gagal dimuat — buka langsung",
         "support.channel.alipay": "Alipay",
-        "support.channel.wechat": "WeChat Pay"
+        "support.channel.wechat": "WeChat Pay",
+        "support.enlarge": "Klik untuk memperbesar",
+        "support.close": "Tutup",
+        "support.openOriginal": "Buka asli"
       },
       "it": {
         "brand": "Resta sveglio",
@@ -688,7 +715,10 @@ window.__ModuleLoader__.load({
         "support.back": "Indietro",
         "support.imageFailed": "Impossibile caricare l'immagine QR: aprila direttamente",
         "support.channel.alipay": "Alipay",
-        "support.channel.wechat": "WeChat Pay"
+        "support.channel.wechat": "WeChat Pay",
+        "support.enlarge": "Clicca per ingrandire",
+        "support.close": "Chiudi",
+        "support.openOriginal": "Apri originale"
       },
       "ja": {
         "brand": "スリープ防止",
@@ -754,7 +784,10 @@ window.__ModuleLoader__.load({
         "support.back": "戻る",
         "support.imageFailed": "QR 画像を読み込めません。こちらで直接開けます",
         "support.channel.alipay": "アリペイ",
-        "support.channel.wechat": "WeChat Pay"
+        "support.channel.wechat": "WeChat Pay",
+        "support.enlarge": "クリックで拡大",
+        "support.close": "閉じる",
+        "support.openOriginal": "元画像を開く"
       },
       "ko": {
         "brand": "절전 방지",
@@ -820,7 +853,10 @@ window.__ModuleLoader__.load({
         "support.back": "뒤로",
         "support.imageFailed": "QR 이미지를 불러오지 못했습니다. 여기서 직접 여세요",
         "support.channel.alipay": "알리페이",
-        "support.channel.wechat": "위챗페이"
+        "support.channel.wechat": "위챗페이",
+        "support.enlarge": "클릭하여 확대",
+        "support.close": "닫기",
+        "support.openOriginal": "원본 열기"
       },
       "nl": {
         "brand": "Wakker blijven",
@@ -886,7 +922,10 @@ window.__ModuleLoader__.load({
         "support.back": "Terug",
         "support.imageFailed": "QR-afbeelding kon niet worden geladen — open hem direct",
         "support.channel.alipay": "Alipay",
-        "support.channel.wechat": "WeChat Pay"
+        "support.channel.wechat": "WeChat Pay",
+        "support.enlarge": "Klik om te vergroten",
+        "support.close": "Sluiten",
+        "support.openOriginal": "Origineel openen"
       },
       "pl": {
         "brand": "Nie usypiaj",
@@ -952,7 +991,10 @@ window.__ModuleLoader__.load({
         "support.back": "Wstecz",
         "support.imageFailed": "Nie udało się wczytać obrazu QR — otwórz go bezpośrednio",
         "support.channel.alipay": "Alipay",
-        "support.channel.wechat": "WeChat Pay"
+        "support.channel.wechat": "WeChat Pay",
+        "support.enlarge": "Kliknij, aby powiększyć",
+        "support.close": "Zamknij",
+        "support.openOriginal": "Otwórz oryginał"
       },
       "pt": {
         "brand": "Manter acordado",
@@ -1018,7 +1060,10 @@ window.__ModuleLoader__.load({
         "support.back": "Voltar",
         "support.imageFailed": "Não foi possível carregar a imagem QR — abra diretamente",
         "support.channel.alipay": "Alipay",
-        "support.channel.wechat": "WeChat Pay"
+        "support.channel.wechat": "WeChat Pay",
+        "support.enlarge": "Clique para ampliar",
+        "support.close": "Fechar",
+        "support.openOriginal": "Abrir original"
       },
       "ru": {
         "brand": "Не спать",
@@ -1084,7 +1129,10 @@ window.__ModuleLoader__.load({
         "support.back": "Назад",
         "support.imageFailed": "Не удалось загрузить QR-изображение — откройте его напрямую",
         "support.channel.alipay": "Alipay",
-        "support.channel.wechat": "WeChat Pay"
+        "support.channel.wechat": "WeChat Pay",
+        "support.enlarge": "Нажмите, чтобы увеличить",
+        "support.close": "Закрыть",
+        "support.openOriginal": "Открыть оригинал"
       },
       "th": {
         "brand": "กันหลับ",
@@ -1150,7 +1198,10 @@ window.__ModuleLoader__.load({
         "support.back": "กลับ",
         "support.imageFailed": "โหลดภาพ QR ไม่ได้ — เปิดโดยตรง",
         "support.channel.alipay": "Alipay",
-        "support.channel.wechat": "WeChat Pay"
+        "support.channel.wechat": "WeChat Pay",
+        "support.enlarge": "คลิกเพื่อขยาย",
+        "support.close": "ปิด",
+        "support.openOriginal": "เปิดต้นฉบับ"
       },
       "tr": {
         "brand": "Uyanık kal",
@@ -1216,7 +1267,10 @@ window.__ModuleLoader__.load({
         "support.back": "Geri",
         "support.imageFailed": "QR görseli yüklenemedi — doğrudan aç",
         "support.channel.alipay": "Alipay",
-        "support.channel.wechat": "WeChat Pay"
+        "support.channel.wechat": "WeChat Pay",
+        "support.enlarge": "Büyütmek için tıklayın",
+        "support.close": "Kapat",
+        "support.openOriginal": "Orijinali aç"
       },
       "vi": {
         "brand": "Giữ thức",
@@ -1282,7 +1336,10 @@ window.__ModuleLoader__.load({
         "support.back": "Quay lại",
         "support.imageFailed": "Không tải được ảnh QR — mở trực tiếp",
         "support.channel.alipay": "Alipay",
-        "support.channel.wechat": "WeChat Pay"
+        "support.channel.wechat": "WeChat Pay",
+        "support.enlarge": "Nhấn để phóng to",
+        "support.close": "Đóng",
+        "support.openOriginal": "Mở bản gốc"
       }
     }
     const RTL_LOCALES = ["ar"]
@@ -1813,7 +1870,15 @@ window.__ModuleLoader__.load({
 .dsa-tab{border:0;border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font:inherit;font-size:11px;line-height:16px;padding:2px 8px;cursor:pointer}
 .dsa-tab[aria-selected="true"]{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}
 .dsa-tab:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
-.dsa-qr-wrap{display:flex;justify-content:center;align-items:center;margin:0 0 4px;text-decoration:none}
+.dsa-qr-wrap{display:flex;justify-content:center;align-items:center;margin:0 0 4px;padding:0;border:0;background:0 0;cursor:zoom-in;text-decoration:none;-webkit-appearance:none;appearance:none}
+.dsa-zoom{position:fixed;inset:0;z-index:1300;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(8,10,14,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.dsa-zoom-img{max-width:min(88vw,640px);max-height:82vh;width:auto;height:auto;border-radius:var(--dsw-radius-lg);background:#fff;box-shadow:var(--dsw-elevation-prominent)}
+.dsa-zoom-bar{position:absolute;inset-inline:0;bottom:max(20px,env(safe-area-inset-bottom,20px));display:flex;justify-content:center;gap:10px}
+.dsa-zoom-btn{border:0;border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;line-height:18px;padding:5px 12px;cursor:pointer;text-decoration:none}
+.dsa-zoom-btn:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dsa-zoom-btn:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){.dsa-zoom-img{animation:dsa-zoom-in .14s ease-out}}
+@keyframes dsa-zoom-in{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
 .dsa-qr{display:block;max-width:180px;max-height:240px;width:auto;height:auto;border-radius:var(--dsw-radius-sm);background:#fff}
 .dsa-support-fallback{display:inline-block;color:var(--dsw-alias-label-secondary);text-decoration:underline;cursor:pointer;padding:12px 0}
 `
@@ -2135,6 +2200,9 @@ window.__ModuleLoader__.load({
       // failed to load. Both live for the panel's lifetime, not the status poll.
       const [channelIndex, setChannelIndex] = React.useState(0)
       const [qrAttempt, setQrAttempt] = React.useState({})
+      // Enlarged QR preview lives inside the app; nothing navigates to a browser
+      // unless the user explicitly opens the original.
+      const [zoom, setZoom] = React.useState(false)
 
       // Reposition on open, on viewport changes, on composer scroll and when
       // the panel's own size changes (status rows, locale switch, notice).
@@ -2188,11 +2256,15 @@ window.__ModuleLoader__.load({
       React.useEffect(() => {
         if (!open) return undefined
         const onKey = (event) => {
-          if (event.key === 'Escape') store.close()
+          if (event.key !== 'Escape') return
+          // Escape closes the enlarged preview first, the panel second.
+          if (zoom) setZoom(false)
+          else store.close()
         }
         const onPointerDown = (event) => {
           const target = event.target
-          if (target && typeof target.closest === 'function' && (target.closest('.dsa-panel') || target.closest('.dsa-root'))) return
+          if (target && typeof target.closest === 'function'
+            && (target.closest('.dsa-panel') || target.closest('.dsa-root') || target.closest('.dsa-zoom'))) return
           store.close()
         }
         globalThis.document?.addEventListener('keydown', onKey)
@@ -2201,7 +2273,7 @@ window.__ModuleLoader__.load({
           globalThis.document?.removeEventListener('keydown', onKey)
           globalThis.document?.removeEventListener('mousedown', onPointerDown, true)
         }
-      }, [open, store])
+      }, [open, store, zoom])
 
       if (!open) return null
 
@@ -2264,7 +2336,7 @@ window.__ModuleLoader__.load({
         const attempt = current === null ? 0 : (qrAttempt[current.id] ?? 0)
         const exhausted = current !== null && attempt >= sources.length
         const source = sources[Math.min(attempt, Math.max(0, sources.length - 1))]
-        return h(
+        const panel = h(
           'div',
           { className: 'dsa-panel', role: 'dialog', 'aria-label': t('support.title'), ref: panelRef, dir: rtl ? 'rtl' : 'ltr' },
           stylesheet === null ? h('style', { key: 'css' }, CSS) : null,
@@ -2280,7 +2352,10 @@ window.__ModuleLoader__.load({
                 'data-tip': t('support.back'),
                 title: t('support.back'),
                 'aria-label': t('support.back'),
-                onClick: () => store.set({ support: false }),
+                onClick: () => {
+                  setZoom(false)
+                  store.set({ support: false })
+                },
               }, h(BackIcon, { rtl })),
               h(HeartIcon),
               t('support.title'),
@@ -2321,14 +2396,13 @@ window.__ModuleLoader__.load({
                   target: '_blank',
                   rel: 'noreferrer noopener',
                 }, t('support.imageFailed'))
-              : h('a', {
+              : h('button', {
                   key: `qr:${current.id}:${attempt}`,
+                  type: 'button',
                   className: 'dsa-qr-wrap',
-                  href: current.url ?? current.image,
-                  target: '_blank',
-                  rel: 'noreferrer noopener',
-                  title: channelLabel(current),
-                  'aria-label': channelLabel(current),
+                  title: t('support.enlarge'),
+                  'aria-label': `${channelLabel(current)} — ${t('support.enlarge')}`,
+                  onClick: () => setZoom(true),
                 }, h('img', {
                   className: 'dsa-qr',
                   src: source,
@@ -2366,6 +2440,41 @@ window.__ModuleLoader__.load({
               : null,
           ),
         )
+        const layer = zoom && current !== null
+          ? h(
+              'div',
+              {
+                className: 'dsa-zoom',
+                role: 'dialog',
+                'aria-modal': 'true',
+                'aria-label': `${channelLabel(current)} — ${t('support.enlarge')}`,
+                onClick: () => setZoom(false),
+              },
+              h('img', {
+                className: 'dsa-zoom-img',
+                src: source,
+                alt: channelLabel(current),
+                referrerPolicy: 'no-referrer',
+                onClick: (event) => event.stopPropagation(),
+              }),
+              h(
+                'div',
+                { className: 'dsa-zoom-bar', onClick: (event) => event.stopPropagation() },
+                h('button', {
+                  type: 'button',
+                  className: 'dsa-zoom-btn',
+                  onClick: () => setZoom(false),
+                }, t('support.close')),
+                h('a', {
+                  className: 'dsa-zoom-btn',
+                  href: current.url ?? current.image,
+                  target: '_blank',
+                  rel: 'noreferrer noopener',
+                }, t('support.openOriginal')),
+              ),
+            )
+          : null
+        return h(React.Fragment, null, panel, layer)
       }
 
       return h(

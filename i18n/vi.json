@@ -70,7 +70,10 @@
     "support.back": "Quay lại",
     "support.imageFailed": "Không tải được ảnh QR — mở trực tiếp",
     "support.channel.alipay": "Alipay",
-    "support.channel.wechat": "WeChat Pay"
+    "support.channel.wechat": "WeChat Pay",
+    "support.enlarge": "Nhấn để phóng to",
+    "support.close": "Đóng",
+    "support.openOriginal": "Mở bản gốc"
   },
   "aliases": [
     "vi"

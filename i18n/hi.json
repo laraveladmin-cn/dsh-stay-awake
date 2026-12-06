@@ -70,7 +70,10 @@
     "support.back": "वापस",
     "support.imageFailed": "QR छवि लोड नहीं हो सकी — सीधे खोलें",
     "support.channel.alipay": "Alipay",
-    "support.channel.wechat": "WeChat Pay"
+    "support.channel.wechat": "WeChat Pay",
+    "support.enlarge": "बड़ा करने के लिए क्लिक करें",
+    "support.close": "बंद करें",
+    "support.openOriginal": "मूल खोलें"
   },
   "aliases": [
     "hi"

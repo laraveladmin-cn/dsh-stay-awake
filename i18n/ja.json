@@ -70,7 +70,10 @@
     "support.back": "戻る",
     "support.imageFailed": "QR 画像を読み込めません。こちらで直接開けます",
     "support.channel.alipay": "アリペイ",
-    "support.channel.wechat": "WeChat Pay"
+    "support.channel.wechat": "WeChat Pay",
+    "support.enlarge": "クリックで拡大",
+    "support.close": "閉じる",
+    "support.openOriginal": "元画像を開く"
   },
   "aliases": [
     "ja"

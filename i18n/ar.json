@@ -70,7 +70,10 @@
     "support.back": "رجوع",
     "support.imageFailed": "تعذّر تحميل صورة QR — افتحها مباشرة",
     "support.channel.alipay": "Alipay",
-    "support.channel.wechat": "WeChat Pay"
+    "support.channel.wechat": "WeChat Pay",
+    "support.enlarge": "انقر للتكبير",
+    "support.close": "إغلاق",
+    "support.openOriginal": "فتح الأصل"
   },
   "rtl": true,
   "aliases": [

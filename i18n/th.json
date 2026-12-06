@@ -73,6 +73,9 @@
     "support.back": "กลับ",
     "support.imageFailed": "โหลดภาพ QR ไม่ได้ — เปิดโดยตรง",
     "support.channel.alipay": "Alipay",
-    "support.channel.wechat": "WeChat Pay"
+    "support.channel.wechat": "WeChat Pay",
+    "support.enlarge": "คลิกเพื่อขยาย",
+    "support.close": "ปิด",
+    "support.openOriginal": "เปิดต้นฉบับ"
   }
 }

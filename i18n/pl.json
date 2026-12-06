@@ -70,7 +70,10 @@
     "support.back": "Wstecz",
     "support.imageFailed": "Nie udało się wczytać obrazu QR — otwórz go bezpośrednio",
     "support.channel.alipay": "Alipay",
-    "support.channel.wechat": "WeChat Pay"
+    "support.channel.wechat": "WeChat Pay",
+    "support.enlarge": "Kliknij, aby powiększyć",
+    "support.close": "Zamknij",
+    "support.openOriginal": "Otwórz oryginał"
   },
   "aliases": [
     "pl"

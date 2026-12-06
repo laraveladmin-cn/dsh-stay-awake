@@ -71,7 +71,10 @@
     "support.back": "返回",
     "support.imageFailed": "二維碼載入失敗，點此開啟原圖",
     "support.channel.alipay": "支付寶",
-    "support.channel.wechat": "微信支付"
+    "support.channel.wechat": "微信支付",
+    "support.enlarge": "點擊放大",
+    "support.close": "關閉",
+    "support.openOriginal": "開啟原圖"
   },
   "aliases": [
     "zh-hant",

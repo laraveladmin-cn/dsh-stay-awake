@@ -424,6 +424,18 @@
 - **包体**：`npm pack --dry-run` 实测 73 文件、167.6KB，`assets/donate/` 未进入包（`!assets/donate`）。
 - **未验证**：镜像 URL 在推送后的实际可用性（下节补测）、面板中回退切换的真实观感。
 
+## 0.7.1 应用内二维码放大（2026-12-06）
+
+- **需求**：点收款码不要跳浏览器，在应用内放大预览。
+- **实现**：二维码缩略图从 `<a target=_blank>` 改为 `<button>`（`cursor:zoom-in`），点击把 `zoom` 置真；
+  `supportMode` 分支返回 `Fragment(panel, zoom ? overlay : null)`，放大层是 `position:fixed` 遮罩
+  （`z-index:1300`、半透明底 + 4px 模糊），图片 `max-width:min(88vw,640px)`/`max-height:82vh`；
+  遮罩、关闭按钮、`Esc` 关闭；「打开原图」只在放大层里作为显式外链。
+- **交互细节**：`Esc` 优先关放大层再关弹层；外部点击检测排除 `.dsa-zoom`，避免点遮罩把整个弹层关掉；
+  返回按钮离开支持页时同时清掉放大状态；放大图本身点击不关闭（防止误触），点遮罩才关。
+- **i18n**：新增 `support.enlarge` / `support.close` / `support.openOriginal` × 19 语言。
+- 未验证：遮罩层与放大图的真实观感、RTL 下按钮位置需刷新页面确认（纯客户端改动）。
+
 ## 未验证（明确记录，不代替验证）
 
 | ID / 项 | 原因 | 何时可验 |

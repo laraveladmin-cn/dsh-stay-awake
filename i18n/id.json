@@ -70,7 +70,10 @@
     "support.back": "Kembali",
     "support.imageFailed": "Gambar QR gagal dimuat — buka langsung",
     "support.channel.alipay": "Alipay",
-    "support.channel.wechat": "WeChat Pay"
+    "support.channel.wechat": "WeChat Pay",
+    "support.enlarge": "Klik untuk memperbesar",
+    "support.close": "Tutup",
+    "support.openOriginal": "Buka asli"
   },
   "aliases": [
     "id"

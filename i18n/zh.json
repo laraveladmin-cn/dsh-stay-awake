@@ -71,7 +71,10 @@
     "support.back": "返回",
     "support.imageFailed": "二维码加载失败，点此打开原图",
     "support.channel.alipay": "支付宝",
-    "support.channel.wechat": "微信支付"
+    "support.channel.wechat": "微信支付",
+    "support.enlarge": "点击放大",
+    "support.close": "关闭",
+    "support.openOriginal": "打开原图"
   },
   "aliases": [
     "zh",
