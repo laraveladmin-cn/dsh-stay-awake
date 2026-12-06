@@ -62,7 +62,15 @@
     "panel.repo": "打开代码仓库",
     "panel.npm": "在 npm 查看该版本",
     "panel.language": "界面语言",
-    "panel.languageFollow": "跟随 DSH"
+    "panel.languageFollow": "跟随 DSH",
+    "panel.open": "打开守夜设置",
+    "support.open": "支持项目",
+    "support.title": "支持守夜",
+    "support.hint": "如果「守夜」帮到了你，可以请作者喝杯咖啡。赞助完全自愿，不影响开源许可、功能与更新。",
+    "support.back": "返回",
+    "support.imageFailed": "二维码加载失败，点此打开原图",
+    "support.channel.alipay": "支付宝",
+    "support.channel.wechat": "微信支付"
   },
   "aliases": [
     "zh",

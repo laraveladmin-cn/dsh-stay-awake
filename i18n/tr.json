@@ -62,7 +62,15 @@
     "panel.repo": "Kaynak deposunu aç",
     "panel.npm": "Bu sürümü npm'de görüntüle",
     "panel.language": "Arayüz dili",
-    "panel.languageFollow": "DSH'yi izle"
+    "panel.languageFollow": "DSH'yi izle",
+    "panel.open": "Stay awake ayarlarını aç",
+    "support.open": "Destekle",
+    "support.title": "Stay awake'i destekle",
+    "support.hint": "Stay awake işine yaradıysa yazara bir kahve ısmarlayabilirsin. Bağışlar isteğe bağlıdır; lisansı, özellikleri veya güncellemeleri değiştirmez.",
+    "support.back": "Geri",
+    "support.imageFailed": "QR görseli yüklenemedi — doğrudan aç",
+    "support.channel.alipay": "Alipay",
+    "support.channel.wechat": "WeChat Pay"
   },
   "aliases": [
     "tr"

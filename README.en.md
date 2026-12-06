@@ -181,6 +181,9 @@ Override the row by id in the profile's `cordis.patch.yml`:
     questionRepeatSeconds: 20    # repeat the cue while unanswered, 0 = once
     questionRepeatMaxMinutes: 10 # longest repeat window
     language: null               # interface language override, null = follow DSH
+    supportChannels:             # donation channels for the panel's Support view
+      - { id: alipay, image: https://www.laraveladmin.cn/dist/img/alipay.jpg }
+      - { id: wechat, image: https://www.laraveladmin.cn/dist/img/wxpay.jpeg }
     questionPollMs: 1500         # how often pending human input is checked
     soundVolume: 1               # 0-3, macOS/Linux
     successSound: ''             # custom completion file (absolute path)
@@ -217,7 +220,8 @@ Clicking the icon or the "Stay awake" label opens a panel **above the status bar
 | Retry after reconnect | Retry the turn that failed offline once the network is back (on by default) |
 | Hold for | 30 min / 2 h / cancel, for temporary keeps |
 | Status block | Active sources, scope, backend, hold duration, error reason |
-| Footer | Where advanced options live, source link, version |
+| Footer | Where advanced options live, Support (heart), source link, version |
+| Support | Heart opens the donation view: Alipay / WeChat Pay tabs, images lazy-loaded with an open-original fallback |
 
 The **enabled** and **display** preferences are stored in `~/.dsh/plugin-data/dsh-stay-awake/state.json` and survive a restart; everything else stays in `cordis.patch.yml` (the patch layer is the default, the panel overrides it). Press `Esc` or click outside to close.
 
@@ -315,6 +319,17 @@ npm publish                                        # package.json sets publishCo
 ```
 
 `npm pack --dry-run` shows the tarball contents (about 20 files, tests excluded).
+
+## Support the project
+
+If Stay awake helps you, you can buy the author a coffee. Donations are entirely voluntary and **never change the licence, the features or the update cadence**, and they unlock nothing.
+
+<p align="center">
+  <a href="https://www.laraveladmin.cn/dist/img/alipay.jpg"><img src="https://www.laraveladmin.cn/dist/img/alipay.jpg" width="200" alt="Alipay donation QR code"></a>
+  <a href="https://www.laraveladmin.cn/dist/img/wxpay.jpeg"><img src="https://www.laraveladmin.cn/dist/img/wxpay.jpeg" width="200" alt="WeChat Pay donation QR code"></a>
+</p>
+
+> The panel has the same entry (heart icon in the footer → Support); images load only when that view is opened. Adding a payment channel is one line under `supportChannels` in `cordis.patch.yml` (`id` / `image`, optional `label` and `url`), with the tab text read from `support.channel.<id>` and falling back to `label` or `id`.
 
 ## License
 

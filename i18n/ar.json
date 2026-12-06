@@ -62,7 +62,15 @@
     "panel.repo": "فتح مستودع المصدر",
     "panel.npm": "اعرض هذا الإصدار على npm",
     "panel.language": "لغة الواجهة",
-    "panel.languageFollow": "اتبع DSH"
+    "panel.languageFollow": "اتبع DSH",
+    "panel.open": "فتح إعدادات Stay awake",
+    "support.open": "الدعم",
+    "support.title": "دعم Stay awake",
+    "support.hint": "إذا كان Stay awake مفيدًا لك، يمكنك دعوة المؤلف إلى فنجان قهوة. التبرعات طوعية ولا تغيّر الترخيص أو الميزات أو التحديثات.",
+    "support.back": "رجوع",
+    "support.imageFailed": "تعذّر تحميل صورة QR — افتحها مباشرة",
+    "support.channel.alipay": "Alipay",
+    "support.channel.wechat": "WeChat Pay"
   },
   "rtl": true,
   "aliases": [

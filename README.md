@@ -182,6 +182,9 @@ DSH 默认不带任何索引源。添加本项目随 npm 包发布的索引文�
     questionRepeatSeconds: 20    # 未回答时每隔多久再响一次，0 = 只响一次
     questionRepeatMaxMinutes: 10 # 最多重复多久
     language: null               # 界面语言覆盖，null = 跟随 DSH（弹层里改）
+    supportChannels:             # 捐赠渠道，面板底部爱心 → 支持项目
+      - { id: alipay, image: https://www.laraveladmin.cn/dist/img/alipay.jpg }
+      - { id: wechat, image: https://www.laraveladmin.cn/dist/img/wxpay.jpeg }
     questionPollMs: 1500         # 多久查一次「是否在等你回答」
     soundVolume: 1               # 0~3，macOS/Linux 生效
     successSound: ''             # 自定义完成音文件（绝对路径）
@@ -218,7 +221,8 @@ DSH 默认不带任何索引源。添加本项目随 npm 包发布的索引文�
 | 断网自动重试 | 网络恢复后自动重试因断网失败的那一轮（默认开） |
 | 临时保持 | 30 分钟 / 2 小时 / 取消，用于临时不想让机器睡 |
 | 状态区 | 活跃源、范围、后端、已持续时长、错误原因 |
-| 底部 | 高级参数在哪改、源码链接、版本号 |
+| 底部 | 高级参数在哪改、支持项目（爱心）、源码链接、版本号 |
+| 支持项目 | 点爱心进入捐赠视图：支付宝 / 微信收款码标签页，图片懒加载、失败可点原图 |
 
 弹层里改的**总开关**与**屏幕休眠偏好**会写入 `~/.dsh/plugin-data/dsh-stay-awake/state.json`，重启 DSH 后仍生效；其余参数仍在 `cordis.patch.yml`（patch 是默认值，弹层改过的以弹层为准）。按 `Esc` 或点面板外部关闭。
 
@@ -321,6 +325,19 @@ npm publish                                        # package.json 已配置 publ
 ```
 
 `npm pack --dry-run` 可先确认打包内容（约 20 个文件，不含测试）。
+
+## 支持项目
+
+如果「守夜」帮到了你，可以请作者喝杯咖啡。赞助完全自愿，**不影响开源许可、功能与更新**，也不会解锁任何特权。
+
+<p align="center">
+  <a href="https://www.laraveladmin.cn/dist/img/alipay.jpg"><img src="https://www.laraveladmin.cn/dist/img/alipay.jpg" width="200" alt="支付宝收款码"></a>
+  <a href="https://www.laraveladmin.cn/dist/img/wxpay.jpeg"><img src="https://www.laraveladmin.cn/dist/img/wxpay.jpeg" width="200" alt="微信支付收款码"></a>
+</p>
+
+> 弹层底部也有同一个入口（爱心图标 → 支持项目），图片只在打开该视图时加载。新增支付通道只需在
+> `cordis.patch.yml` 的 `supportChannels` 里加一行（`id` / `image`，可选 `label`、`url`），图标文案
+> 按 `support.channel.<id>` 翻译，未翻译时回退到 `label` 或 `id`。
 
 ## 许可证
 

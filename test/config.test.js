@@ -104,6 +104,30 @@ test('the question reminder repeats with sane defaults and clamps', () => {
   assert.equal(clamped.questionRepeatMaxMinutes, 24 * 60)
 })
 
+test('donation channels default to the built-in two and accept overrides', () => {
+  const { config, warnings } = normalizeConfig(undefined)
+  assert.equal(config.supportChannels.length, 2)
+  assert.deepEqual(config.supportChannels.map((channel) => channel.id), ['alipay', 'wechat'])
+  assert.ok(config.supportChannels.every((channel) => channel.image.startsWith('https://')))
+  assert.deepEqual(warnings, [])
+
+  const custom = normalizeConfig({
+    supportChannels: [
+      { id: 'paypal', image: 'https://example.com/paypal.png', label: 'PayPal', url: 'https://example.com/donate' },
+      { id: 'bad id!', image: 'https://example.com/x.png' },
+      { id: 'wechat', image: 'http://insecure.example.com/x.jpg' },
+    ],
+  })
+  assert.deepEqual(custom.config.supportChannels, [
+    { id: 'paypal', image: 'https://example.com/paypal.png', label: 'PayPal', url: 'https://example.com/donate' },
+  ])
+  assert.equal(custom.warnings.length, 1)
+  assert.match(custom.warnings[0], /supportChannels/)
+
+  const disabled = normalizeConfig({ supportChannels: [] })
+  assert.deepEqual(disabled.config.supportChannels, [])
+})
+
 test('the interface language defaults to following DSH and validates tags', () => {
   const { config } = normalizeConfig(undefined)
   assert.equal(config.language, null)

@@ -62,7 +62,15 @@
     "panel.repo": "ソースリポジトリを開く",
     "panel.npm": "npm でこのバージョンを見る",
     "panel.language": "表示言語",
-    "panel.languageFollow": "DSH に従う"
+    "panel.languageFollow": "DSH に従う",
+    "panel.open": "守夜の設定を開く",
+    "support.open": "支援",
+    "support.title": "守夜を支援",
+    "support.hint": "「守夜」が役に立ったら、作者にコーヒーをおごれます。支援は任意で、ライセンス・機能・更新には影響しません。",
+    "support.back": "戻る",
+    "support.imageFailed": "QR 画像を読み込めません。こちらで直接開けます",
+    "support.channel.alipay": "アリペイ",
+    "support.channel.wechat": "WeChat Pay"
   },
   "aliases": [
     "ja"

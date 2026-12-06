@@ -62,7 +62,15 @@
     "panel.repo": "Mở kho mã nguồn",
     "panel.npm": "Xem phiên bản này trên npm",
     "panel.language": "Ngôn ngữ giao diện",
-    "panel.languageFollow": "Theo DSH"
+    "panel.languageFollow": "Theo DSH",
+    "panel.open": "Mở cài đặt Stay awake",
+    "support.open": "Ủng hộ",
+    "support.title": "Ủng hộ Stay awake",
+    "support.hint": "Nếu Stay awake hữu ích, bạn có thể mời tác giả một ly cà phê. Quyên góp là tự nguyện và không ảnh hưởng đến giấy phép, tính năng hay bản cập nhật.",
+    "support.back": "Quay lại",
+    "support.imageFailed": "Không tải được ảnh QR — mở trực tiếp",
+    "support.channel.alipay": "Alipay",
+    "support.channel.wechat": "WeChat Pay"
   },
   "aliases": [
     "vi"

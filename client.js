@@ -22,9 +22,9 @@ window.__ModuleLoader__.load({
     const NPM_URL = `https://www.npmjs.com/package/${PACKAGE_NAME}/v/`
     const POLL_MIN_MS = 3000
     const POLL_MAX_MS = 60000
-    // Host protocol this client understands: 4 adds the interface-language
-    // override (3 added the auto-resume switch).
-    const PROTOCOL = 4
+    // Host protocol this client understands: 5 adds the donation channels (4
+    // added the interface-language override, 3 the auto-resume switch).
+    const PROTOCOL = 5
     // A protection indicator must never claim "holding" while it cannot prove it.
     const UNKNOWN_AFTER_FAILURES = 2
 
@@ -86,7 +86,15 @@ window.__ModuleLoader__.load({
         "panel.repo": "打开代码仓库",
         "panel.npm": "在 npm 查看该版本",
         "panel.language": "界面语言",
-        "panel.languageFollow": "跟随 DSH"
+        "panel.languageFollow": "跟随 DSH",
+        "panel.open": "打开守夜设置",
+        "support.open": "支持项目",
+        "support.title": "支持守夜",
+        "support.hint": "如果「守夜」帮到了你，可以请作者喝杯咖啡。赞助完全自愿，不影响开源许可、功能与更新。",
+        "support.back": "返回",
+        "support.imageFailed": "二维码加载失败，点此打开原图",
+        "support.channel.alipay": "支付宝",
+        "support.channel.wechat": "微信支付"
       },
       "zh-Hant": {
         "brand": "守夜",
@@ -144,7 +152,15 @@ window.__ModuleLoader__.load({
         "panel.repo": "開啟程式碼倉庫",
         "panel.npm": "在 npm 查看此版本",
         "panel.language": "介面語言",
-        "panel.languageFollow": "跟隨 DSH"
+        "panel.languageFollow": "跟隨 DSH",
+        "panel.open": "開啟守夜設定",
+        "support.open": "支持專案",
+        "support.title": "支持守夜",
+        "support.hint": "如果「守夜」幫到了你，可以請作者喝杯咖啡。贊助完全自願，不影響開源授權、功能與更新。",
+        "support.back": "返回",
+        "support.imageFailed": "二維碼載入失敗，點此開啟原圖",
+        "support.channel.alipay": "支付寶",
+        "support.channel.wechat": "微信支付"
       },
       "en": {
         "brand": "Stay awake",
@@ -202,7 +218,15 @@ window.__ModuleLoader__.load({
         "panel.repo": "Open the source repository",
         "panel.npm": "View this version on npm",
         "panel.language": "Interface language",
-        "panel.languageFollow": "Follow DSH"
+        "panel.languageFollow": "Follow DSH",
+        "panel.open": "Open Stay awake settings",
+        "support.open": "Support",
+        "support.title": "Support Stay awake",
+        "support.hint": "If Stay awake helps you, you can buy the author a coffee. Donations are voluntary and never change the licence, features or updates.",
+        "support.back": "Back",
+        "support.imageFailed": "Could not load the QR image — open it directly",
+        "support.channel.alipay": "Alipay",
+        "support.channel.wechat": "WeChat Pay"
       },
       "ar": {
         "brand": "ابقَ مستيقظًا",
@@ -260,7 +284,15 @@ window.__ModuleLoader__.load({
         "panel.repo": "فتح مستودع المصدر",
         "panel.npm": "اعرض هذا الإصدار على npm",
         "panel.language": "لغة الواجهة",
-        "panel.languageFollow": "اتبع DSH"
+        "panel.languageFollow": "اتبع DSH",
+        "panel.open": "فتح إعدادات Stay awake",
+        "support.open": "الدعم",
+        "support.title": "دعم Stay awake",
+        "support.hint": "إذا كان Stay awake مفيدًا لك، يمكنك دعوة المؤلف إلى فنجان قهوة. التبرعات طوعية ولا تغيّر الترخيص أو الميزات أو التحديثات.",
+        "support.back": "رجوع",
+        "support.imageFailed": "تعذّر تحميل صورة QR — افتحها مباشرة",
+        "support.channel.alipay": "Alipay",
+        "support.channel.wechat": "WeChat Pay"
       },
       "de": {
         "brand": "Wach bleiben",
@@ -318,7 +350,15 @@ window.__ModuleLoader__.load({
         "panel.repo": "Quell-Repository öffnen",
         "panel.npm": "Diese Version auf npm ansehen",
         "panel.language": "Anzeigesprache",
-        "panel.languageFollow": "DSH folgen"
+        "panel.languageFollow": "DSH folgen",
+        "panel.open": "Stay-awake-Einstellungen öffnen",
+        "support.open": "Unterstützen",
+        "support.title": "Stay awake unterstützen",
+        "support.hint": "Wenn Stay awake hilft, kannst du dem Autor einen Kaffee spendieren. Spenden sind freiwillig und ändern Lizenz, Funktionen und Updates nicht.",
+        "support.back": "Zurück",
+        "support.imageFailed": "QR-Bild konnte nicht geladen werden – hier direkt öffnen",
+        "support.channel.alipay": "Alipay",
+        "support.channel.wechat": "WeChat Pay"
       },
       "es": {
         "brand": "Mantener despierto",
@@ -376,7 +416,15 @@ window.__ModuleLoader__.load({
         "panel.repo": "Abrir el repositorio de código",
         "panel.npm": "Ver esta versión en npm",
         "panel.language": "Idioma de la interfaz",
-        "panel.languageFollow": "Seguir DSH"
+        "panel.languageFollow": "Seguir DSH",
+        "panel.open": "Abrir ajustes de Stay awake",
+        "support.open": "Apoyar",
+        "support.title": "Apoyar Stay awake",
+        "support.hint": "Si Stay awake te ayuda, puedes invitar al autor a un café. Las donaciones son voluntarias y no afectan a la licencia, las funciones ni las actualizaciones.",
+        "support.back": "Volver",
+        "support.imageFailed": "No se pudo cargar la imagen QR: ábrela directamente",
+        "support.channel.alipay": "Alipay",
+        "support.channel.wechat": "WeChat Pay"
       },
       "fr": {
         "brand": "Rester éveillé",
@@ -434,7 +482,15 @@ window.__ModuleLoader__.load({
         "panel.repo": "Ouvrir le dépôt source",
         "panel.npm": "Voir cette version sur npm",
         "panel.language": "Langue de l'interface",
-        "panel.languageFollow": "Suivre DSH"
+        "panel.languageFollow": "Suivre DSH",
+        "panel.open": "Ouvrir les réglages de Stay awake",
+        "support.open": "Soutenir",
+        "support.title": "Soutenir Stay awake",
+        "support.hint": "Si Stay awake vous aide, vous pouvez offrir un café à l'auteur. Les dons sont volontaires et ne changent ni la licence, ni les fonctionnalités, ni les mises à jour.",
+        "support.back": "Retour",
+        "support.imageFailed": "Impossible de charger l'image QR — ouvrez-la directement",
+        "support.channel.alipay": "Alipay",
+        "support.channel.wechat": "WeChat Pay"
       },
       "hi": {
         "brand": "जागते रहें",
@@ -492,7 +548,15 @@ window.__ModuleLoader__.load({
         "panel.repo": "स्रोत रिपॉज़िटरी खोलें",
         "panel.npm": "यह संस्करण npm पर देखें",
         "panel.language": "इंटरफ़ेस भाषा",
-        "panel.languageFollow": "DSH का पालन करें"
+        "panel.languageFollow": "DSH का पालन करें",
+        "panel.open": "Stay awake सेटिंग खोलें",
+        "support.open": "सहयोग करें",
+        "support.title": "Stay awake का सहयोग करें",
+        "support.hint": "अगर Stay awake आपके काम आया है, तो लेखक को कॉफ़ी दे सकते हैं। सहयोग पूरी तरह स्वैच्छिक है और लाइसेंस, सुविधाओं या अपडेट को प्रभावित नहीं करता।",
+        "support.back": "वापस",
+        "support.imageFailed": "QR छवि लोड नहीं हो सकी — सीधे खोलें",
+        "support.channel.alipay": "Alipay",
+        "support.channel.wechat": "WeChat Pay"
       },
       "id": {
         "brand": "Tetap bangun",
@@ -550,7 +614,15 @@ window.__ModuleLoader__.load({
         "panel.repo": "Buka repositori sumber",
         "panel.npm": "Lihat versi ini di npm",
         "panel.language": "Bahasa antarmuka",
-        "panel.languageFollow": "Ikuti DSH"
+        "panel.languageFollow": "Ikuti DSH",
+        "panel.open": "Buka pengaturan Stay awake",
+        "support.open": "Dukung",
+        "support.title": "Dukung Stay awake",
+        "support.hint": "Jika Stay awake membantu, Anda bisa mentraktir penulis secangkir kopi. Donasi bersifat sukarela dan tidak mengubah lisensi, fitur, atau pembaruan.",
+        "support.back": "Kembali",
+        "support.imageFailed": "Gambar QR gagal dimuat — buka langsung",
+        "support.channel.alipay": "Alipay",
+        "support.channel.wechat": "WeChat Pay"
       },
       "it": {
         "brand": "Resta sveglio",
@@ -608,7 +680,15 @@ window.__ModuleLoader__.load({
         "panel.repo": "Apri il repository sorgente",
         "panel.npm": "Vedi questa versione su npm",
         "panel.language": "Lingua dell'interfaccia",
-        "panel.languageFollow": "Segui DSH"
+        "panel.languageFollow": "Segui DSH",
+        "panel.open": "Apri impostazioni di Stay awake",
+        "support.open": "Sostieni",
+        "support.title": "Sostieni Stay awake",
+        "support.hint": "Se Stay awake ti è utile, puoi offrire un caffè all'autore. Le donazioni sono volontarie e non cambiano licenza, funzioni o aggiornamenti.",
+        "support.back": "Indietro",
+        "support.imageFailed": "Impossibile caricare l'immagine QR: aprila direttamente",
+        "support.channel.alipay": "Alipay",
+        "support.channel.wechat": "WeChat Pay"
       },
       "ja": {
         "brand": "スリープ防止",
@@ -666,7 +746,15 @@ window.__ModuleLoader__.load({
         "panel.repo": "ソースリポジトリを開く",
         "panel.npm": "npm でこのバージョンを見る",
         "panel.language": "表示言語",
-        "panel.languageFollow": "DSH に従う"
+        "panel.languageFollow": "DSH に従う",
+        "panel.open": "守夜の設定を開く",
+        "support.open": "支援",
+        "support.title": "守夜を支援",
+        "support.hint": "「守夜」が役に立ったら、作者にコーヒーをおごれます。支援は任意で、ライセンス・機能・更新には影響しません。",
+        "support.back": "戻る",
+        "support.imageFailed": "QR 画像を読み込めません。こちらで直接開けます",
+        "support.channel.alipay": "アリペイ",
+        "support.channel.wechat": "WeChat Pay"
       },
       "ko": {
         "brand": "절전 방지",
@@ -724,7 +812,15 @@ window.__ModuleLoader__.load({
         "panel.repo": "소스 저장소 열기",
         "panel.npm": "npm에서 이 버전 보기",
         "panel.language": "인터페이스 언어",
-        "panel.languageFollow": "DSH 따르기"
+        "panel.languageFollow": "DSH 따르기",
+        "panel.open": "절전 방지 설정 열기",
+        "support.open": "후원",
+        "support.title": "후원하기",
+        "support.hint": "「절전 방지」가 도움이 되었다면 작성자에게 커피 한 잔을 사 줄 수 있습니다. 후원은 자발적이며 라이선스와 기능, 업데이트에 영향을 주지 않습니다.",
+        "support.back": "뒤로",
+        "support.imageFailed": "QR 이미지를 불러오지 못했습니다. 여기서 직접 여세요",
+        "support.channel.alipay": "알리페이",
+        "support.channel.wechat": "위챗페이"
       },
       "nl": {
         "brand": "Wakker blijven",
@@ -782,7 +878,15 @@ window.__ModuleLoader__.load({
         "panel.repo": "Open de bronrepository",
         "panel.npm": "Bekijk deze versie op npm",
         "panel.language": "Weergavetaal",
-        "panel.languageFollow": "DSH volgen"
+        "panel.languageFollow": "DSH volgen",
+        "panel.open": "Stay-awake-instellingen openen",
+        "support.open": "Steunen",
+        "support.title": "Stay awake steunen",
+        "support.hint": "Als Stay awake je helpt, kun je de auteur een koffie aanbieden. Donaties zijn vrijwillig en veranderen niets aan licentie, functies of updates.",
+        "support.back": "Terug",
+        "support.imageFailed": "QR-afbeelding kon niet worden geladen — open hem direct",
+        "support.channel.alipay": "Alipay",
+        "support.channel.wechat": "WeChat Pay"
       },
       "pl": {
         "brand": "Nie usypiaj",
@@ -840,7 +944,15 @@ window.__ModuleLoader__.load({
         "panel.repo": "Otwórz repozytorium źródłowe",
         "panel.npm": "Zobacz tę wersję na npm",
         "panel.language": "Język interfejsu",
-        "panel.languageFollow": "Zgodnie z DSH"
+        "panel.languageFollow": "Zgodnie z DSH",
+        "panel.open": "Otwórz ustawienia Stay awake",
+        "support.open": "Wesprzyj",
+        "support.title": "Wesprzyj Stay awake",
+        "support.hint": "Jeśli Stay awake Ci pomaga, możesz postawić autorowi kawę. Wpłaty są dobrowolne i nie zmieniają licencji, funkcji ani aktualizacji.",
+        "support.back": "Wstecz",
+        "support.imageFailed": "Nie udało się wczytać obrazu QR — otwórz go bezpośrednio",
+        "support.channel.alipay": "Alipay",
+        "support.channel.wechat": "WeChat Pay"
       },
       "pt": {
         "brand": "Manter acordado",
@@ -898,7 +1010,15 @@ window.__ModuleLoader__.load({
         "panel.repo": "Abrir o repositório do código",
         "panel.npm": "Ver esta versão no npm",
         "panel.language": "Idioma da interface",
-        "panel.languageFollow": "Seguir o DSH"
+        "panel.languageFollow": "Seguir o DSH",
+        "panel.open": "Abrir ajustes do Stay awake",
+        "support.open": "Apoiar",
+        "support.title": "Apoiar o Stay awake",
+        "support.hint": "Se o Stay awake ajuda você, pode pagar um café ao autor. As doações são voluntárias e não alteram licença, recursos ou atualizações.",
+        "support.back": "Voltar",
+        "support.imageFailed": "Não foi possível carregar a imagem QR — abra diretamente",
+        "support.channel.alipay": "Alipay",
+        "support.channel.wechat": "WeChat Pay"
       },
       "ru": {
         "brand": "Не спать",
@@ -956,7 +1076,15 @@ window.__ModuleLoader__.load({
         "panel.repo": "Открыть репозиторий",
         "panel.npm": "Посмотреть эту версию на npm",
         "panel.language": "Язык интерфейса",
-        "panel.languageFollow": "Как в DSH"
+        "panel.languageFollow": "Как в DSH",
+        "panel.open": "Открыть настройки Stay awake",
+        "support.open": "Поддержать",
+        "support.title": "Поддержать Stay awake",
+        "support.hint": "Если Stay awake помогает, можно угостить автора кофе. Пожертвования добровольны и не влияют на лицензию, функции и обновления.",
+        "support.back": "Назад",
+        "support.imageFailed": "Не удалось загрузить QR-изображение — откройте его напрямую",
+        "support.channel.alipay": "Alipay",
+        "support.channel.wechat": "WeChat Pay"
       },
       "th": {
         "brand": "กันหลับ",
@@ -1014,7 +1142,15 @@ window.__ModuleLoader__.load({
         "panel.repo": "เปิดที่เก็บซอร์ส",
         "panel.npm": "ดูเวอร์ชันนี้บน npm",
         "panel.language": "ภาษาของอินเทอร์เฟซ",
-        "panel.languageFollow": "ตาม DSH"
+        "panel.languageFollow": "ตาม DSH",
+        "panel.open": "เปิดการตั้งค่า Stay awake",
+        "support.open": "สนับสนุน",
+        "support.title": "สนับสนุน Stay awake",
+        "support.hint": "ถ้า Stay awake มีประโยชน์ คุณสามารถเลี้ยงกาแฟผู้เขียนได้ การสนับสนุนเป็นไปโดยสมัครใจและไม่กระทบสัญญาอนุญาต ฟีเจอร์ หรือการอัปเดต",
+        "support.back": "กลับ",
+        "support.imageFailed": "โหลดภาพ QR ไม่ได้ — เปิดโดยตรง",
+        "support.channel.alipay": "Alipay",
+        "support.channel.wechat": "WeChat Pay"
       },
       "tr": {
         "brand": "Uyanık kal",
@@ -1072,7 +1208,15 @@ window.__ModuleLoader__.load({
         "panel.repo": "Kaynak deposunu aç",
         "panel.npm": "Bu sürümü npm'de görüntüle",
         "panel.language": "Arayüz dili",
-        "panel.languageFollow": "DSH'yi izle"
+        "panel.languageFollow": "DSH'yi izle",
+        "panel.open": "Stay awake ayarlarını aç",
+        "support.open": "Destekle",
+        "support.title": "Stay awake'i destekle",
+        "support.hint": "Stay awake işine yaradıysa yazara bir kahve ısmarlayabilirsin. Bağışlar isteğe bağlıdır; lisansı, özellikleri veya güncellemeleri değiştirmez.",
+        "support.back": "Geri",
+        "support.imageFailed": "QR görseli yüklenemedi — doğrudan aç",
+        "support.channel.alipay": "Alipay",
+        "support.channel.wechat": "WeChat Pay"
       },
       "vi": {
         "brand": "Giữ thức",
@@ -1130,7 +1274,15 @@ window.__ModuleLoader__.load({
         "panel.repo": "Mở kho mã nguồn",
         "panel.npm": "Xem phiên bản này trên npm",
         "panel.language": "Ngôn ngữ giao diện",
-        "panel.languageFollow": "Theo DSH"
+        "panel.languageFollow": "Theo DSH",
+        "panel.open": "Mở cài đặt Stay awake",
+        "support.open": "Ủng hộ",
+        "support.title": "Ủng hộ Stay awake",
+        "support.hint": "Nếu Stay awake hữu ích, bạn có thể mời tác giả một ly cà phê. Quyên góp là tự nguyện và không ảnh hưởng đến giấy phép, tính năng hay bản cập nhật.",
+        "support.back": "Quay lại",
+        "support.imageFailed": "Không tải được ảnh QR — mở trực tiếp",
+        "support.channel.alipay": "Alipay",
+        "support.channel.wechat": "WeChat Pay"
       }
     }
     const RTL_LOCALES = ["ar"]
@@ -1652,10 +1804,22 @@ window.__ModuleLoader__.load({
 .dsa-icon-link:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
 .dsa-version{color:var(--dsw-alias-label-tertiary);text-decoration:none;flex:none;font-variant-numeric:tabular-nums}
 .dsa-version:hover{color:var(--dsw-alias-label-secondary);text-decoration:underline}
+.dsa-tip{position:relative}
+.dsa-tip::after{content:attr(data-tip);position:absolute;inset-inline-start:50%;bottom:calc(100% + 6px);transform:translateX(-50%);z-index:1200;background:var(--dsw-specific-menu);border:.5px solid var(--dsw-alias-border-l1);border-radius:var(--dsw-radius-sm);box-shadow:var(--dsw-elevation-prominent);color:var(--dsw-alias-label-secondary);font-size:11px;line-height:16px;padding:2px 6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s ease}
+.dsa-tip:hover::after,.dsa-tip:focus-visible::after{opacity:1}
+@media (prefers-reduced-motion:reduce){.dsa-tip::after{transition:none}}
+.dsa-support-hint{color:var(--dsw-alias-label-tertiary);margin:0 0 8px}
+.dsa-tabs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 8px}
+.dsa-tab{border:0;border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font:inherit;font-size:11px;line-height:16px;padding:2px 8px;cursor:pointer}
+.dsa-tab[aria-selected="true"]{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}
+.dsa-tab:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
+.dsa-qr-wrap{display:flex;justify-content:center;align-items:center;margin:0 0 4px;text-decoration:none}
+.dsa-qr{display:block;max-width:180px;max-height:240px;width:auto;height:auto;border-radius:var(--dsw-radius-sm);background:#fff}
+.dsa-support-fallback{display:inline-block;color:var(--dsw-alias-label-secondary);text-decoration:underline;cursor:pointer;padding:12px 0}
 `
 
     function createStore() {
-      let state = { open: false, status: null, failures: 0, notice: null, localeRevision: 0 }
+      let state = { open: false, support: false, status: null, failures: 0, notice: null, localeRevision: 0 }
       const listeners = new Set()
       const store = {
         get: () => state,
@@ -1668,10 +1832,10 @@ window.__ModuleLoader__.load({
           return () => listeners.delete(listener)
         },
         toggle() {
-          store.set({ open: !state.open, notice: null })
+          store.set({ open: !state.open, support: false, notice: null })
         },
         close() {
-          if (state.open) store.set({ open: false })
+          if (state.open) store.set({ open: false, support: false })
         },
       }
       return store
@@ -1836,6 +2000,47 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function HeartIcon() {
+      return h(
+        'svg',
+        {
+          viewBox: '0 0 16 16',
+          width: 14,
+          height: 14,
+          'aria-hidden': true,
+          style: { display: 'block' },
+        },
+        h('path', {
+          d: 'M8 13.6 2.6 8.4a3.2 3.2 0 0 1 4.5-4.5L8 4.8l.9-.9a3.2 3.2 0 0 1 4.5 4.5Z',
+          fill: 'none',
+          stroke: 'currentColor',
+          strokeWidth: 1.4,
+          strokeLinejoin: 'round',
+        }),
+      )
+    }
+
+    function BackIcon() {
+      return h(
+        'svg',
+        {
+          viewBox: '0 0 16 16',
+          width: 14,
+          height: 14,
+          'aria-hidden': true,
+          style: { display: 'block' },
+        },
+        h('path', {
+          d: 'M9.6 3.6 5.2 8l4.4 4.4',
+          fill: 'none',
+          stroke: 'currentColor',
+          strokeWidth: 1.5,
+          strokeLinecap: 'round',
+          strokeLinejoin: 'round',
+        }),
+      )
+    }
+
     function RepoIcon() {
       return h(
         'svg',
@@ -1899,6 +2104,7 @@ window.__ModuleLoader__.load({
             className: 'dsa-pill dsa-root',
             'data-dsa-anchor': 'stay-awake',
             dir: rtl ? 'rtl' : 'ltr',
+            title: t('panel.open'),
             'aria-expanded': snapshot.open === true,
             'aria-haspopup': 'dialog',
             onClick: () => store.toggle(),
@@ -1922,6 +2128,10 @@ window.__ModuleLoader__.load({
       const rtl = rtlOf()
       const open = snapshot.open === true
       const panelRef = React.useRef(null)
+      // Support view: which donation channel tab is selected and which QR images
+      // failed to load. Both live for the panel's lifetime, not the status poll.
+      const [channelIndex, setChannelIndex] = React.useState(0)
+      const [brokenQr, setBrokenQr] = React.useState({})
 
       // Reposition on open, on viewport changes, on composer scroll and when
       // the panel's own size changes (status rows, locale switch, notice).
@@ -2026,6 +2236,117 @@ window.__ModuleLoader__.load({
         disabled: unreachable || extraDisabled,
         onClick,
       })
+
+      const supportMode = snapshot.support === true
+      const channels = Array.isArray(status?.support)
+        ? status.support.filter((channel) => channel !== null && typeof channel === 'object'
+          && typeof channel.id === 'string' && typeof channel.image === 'string')
+        : []
+      const channelLabel = (channel) => {
+        const key = `support.channel.${channel.id}`
+        const translated = t(key)
+        return translated !== key ? translated : (typeof channel.label === 'string' && channel.label !== '' ? channel.label : channel.id)
+      }
+
+      if (supportMode) {
+        const index = Math.min(channelIndex, Math.max(0, channels.length - 1))
+        const current = channels[index] ?? null
+        return h(
+          'div',
+          { className: 'dsa-panel', role: 'dialog', 'aria-label': t('support.title'), ref: panelRef, dir: rtl ? 'rtl' : 'ltr' },
+          stylesheet === null ? h('style', { key: 'css' }, CSS) : null,
+          h(
+            'div',
+            { className: 'dsa-head', key: 'head' },
+            h('button', {
+              type: 'button',
+              className: 'dsa-icon-link dsa-tip',
+              'data-tip': t('support.back'),
+              title: t('support.back'),
+              'aria-label': t('support.back'),
+              onClick: () => store.set({ support: false }),
+            }, h(BackIcon)),
+            h('span', { className: 'dsa-head-label', key: 'title' }, h(HeartIcon), t('support.title')),
+            h('span', { className: 'dsa-head-value' }),
+          ),
+          h('div', { className: 'dsa-rule', key: 'rule' }),
+          h('p', { className: 'dsa-support-hint', key: 'hint' }, t('support.hint')),
+          channels.length > 1
+            ? h(
+                'div',
+                { className: 'dsa-tabs', key: 'tabs', role: 'tablist' },
+                channels.map((channel, i) => h('button', {
+                  key: channel.id,
+                  type: 'button',
+                  role: 'tab',
+                  className: 'dsa-tab',
+                  'aria-selected': i === index,
+                  onClick: () => setChannelIndex(i),
+                }, channelLabel(channel))),
+              )
+            : null,
+          current === null
+            ? h('a', {
+                key: 'empty',
+                className: 'dsa-support-fallback',
+                href: REPO_URL,
+                target: '_blank',
+                rel: 'noreferrer noopener',
+              }, t('support.imageFailed'))
+            : brokenQr[current.id] === true
+              ? h('a', {
+                  key: `fallback:${current.id}`,
+                  className: 'dsa-support-fallback',
+                  href: current.url ?? current.image,
+                  target: '_blank',
+                  rel: 'noreferrer noopener',
+                }, t('support.imageFailed'))
+              : h('a', {
+                  key: `qr:${current.id}`,
+                  className: 'dsa-qr-wrap',
+                  href: current.url ?? current.image,
+                  target: '_blank',
+                  rel: 'noreferrer noopener',
+                  title: channelLabel(current),
+                  'aria-label': channelLabel(current),
+                }, h('img', {
+                  className: 'dsa-qr',
+                  src: current.image,
+                  alt: channelLabel(current),
+                  loading: 'lazy',
+                  decoding: 'async',
+                  referrerPolicy: 'no-referrer',
+                  onError: () => setBrokenQr((previous) => ({ ...previous, [current.id]: true })),
+                })),
+          h(
+            'div',
+            { className: 'dsa-foot', key: 'foot' },
+            h('span', { className: 'dsa-grow' }),
+            h('a', {
+              className: 'dsa-icon-link dsa-tip',
+              href: REPO_URL,
+              target: '_blank',
+              rel: 'noreferrer noopener',
+              title: t('panel.repo'),
+              'aria-label': t('panel.repo'),
+              'data-tip': t('panel.repo'),
+              onClick: (event) => event.stopPropagation(),
+            }, h(RepoIcon)),
+            status && typeof status.version === 'string'
+              ? h('a', {
+                  className: 'dsa-version',
+                  dir: 'ltr',
+                  href: `${NPM_URL}${status.version}`,
+                  target: '_blank',
+                  rel: 'noreferrer noopener',
+                  title: t('panel.npm'),
+                  'aria-label': t('panel.npm'),
+                  onClick: (event) => event.stopPropagation(),
+                }, `v${status.version}`)
+              : null,
+          ),
+        )
+      }
 
       return h(
         'div',
@@ -2176,19 +2497,35 @@ window.__ModuleLoader__.load({
             role: 'status',
             'aria-live': 'polite',
           }, notice === null ? '' : notice.text)),
+          staleHost
+            ? null
+            : h('button', {
+                type: 'button',
+                className: 'dsa-icon-link dsa-tip',
+                'data-tip': t('support.open'),
+                title: t('support.open'),
+                'aria-label': t('support.open'),
+                onClick: (event) => {
+                  event.stopPropagation()
+                  setChannelIndex(0)
+                  store.set({ support: true })
+                },
+              }, h(HeartIcon)),
           h('a', {
-            className: 'dsa-icon-link',
+            className: 'dsa-icon-link dsa-tip',
             href: REPO_URL,
             target: '_blank',
             rel: 'noreferrer noopener',
             title: t('panel.repo'),
             'aria-label': t('panel.repo'),
+            'data-tip': t('panel.repo'),
             onClick: (event) => event.stopPropagation(),
           }, h(RepoIcon, null)),
           status && typeof status.version === 'string'
             ? h('a', {
-                className: 'dsa-version',
+                className: 'dsa-version dsa-tip',
                 dir: 'ltr',
+                'data-tip': t('panel.npm'),
                 href: `${NPM_URL}${status.version}`,
                 target: '_blank',
                 rel: 'noreferrer noopener',

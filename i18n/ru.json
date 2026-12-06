@@ -62,7 +62,15 @@
     "panel.repo": "Открыть репозиторий",
     "panel.npm": "Посмотреть эту версию на npm",
     "panel.language": "Язык интерфейса",
-    "panel.languageFollow": "Как в DSH"
+    "panel.languageFollow": "Как в DSH",
+    "panel.open": "Открыть настройки Stay awake",
+    "support.open": "Поддержать",
+    "support.title": "Поддержать Stay awake",
+    "support.hint": "Если Stay awake помогает, можно угостить автора кофе. Пожертвования добровольны и не влияют на лицензию, функции и обновления.",
+    "support.back": "Назад",
+    "support.imageFailed": "Не удалось загрузить QR-изображение — откройте его напрямую",
+    "support.channel.alipay": "Alipay",
+    "support.channel.wechat": "WeChat Pay"
   },
   "aliases": [
     "ru"

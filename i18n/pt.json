@@ -62,7 +62,15 @@
     "panel.repo": "Abrir o repositório do código",
     "panel.npm": "Ver esta versão no npm",
     "panel.language": "Idioma da interface",
-    "panel.languageFollow": "Seguir o DSH"
+    "panel.languageFollow": "Seguir o DSH",
+    "panel.open": "Abrir ajustes do Stay awake",
+    "support.open": "Apoiar",
+    "support.title": "Apoiar o Stay awake",
+    "support.hint": "Se o Stay awake ajuda você, pode pagar um café ao autor. As doações são voluntárias e não alteram licença, recursos ou atualizações.",
+    "support.back": "Voltar",
+    "support.imageFailed": "Não foi possível carregar a imagem QR — abra diretamente",
+    "support.channel.alipay": "Alipay",
+    "support.channel.wechat": "WeChat Pay"
   },
   "aliases": [
     "pt"

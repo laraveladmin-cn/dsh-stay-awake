@@ -62,7 +62,15 @@
     "panel.repo": "स्रोत रिपॉज़िटरी खोलें",
     "panel.npm": "यह संस्करण npm पर देखें",
     "panel.language": "इंटरफ़ेस भाषा",
-    "panel.languageFollow": "DSH का पालन करें"
+    "panel.languageFollow": "DSH का पालन करें",
+    "panel.open": "Stay awake सेटिंग खोलें",
+    "support.open": "सहयोग करें",
+    "support.title": "Stay awake का सहयोग करें",
+    "support.hint": "अगर Stay awake आपके काम आया है, तो लेखक को कॉफ़ी दे सकते हैं। सहयोग पूरी तरह स्वैच्छिक है और लाइसेंस, सुविधाओं या अपडेट को प्रभावित नहीं करता।",
+    "support.back": "वापस",
+    "support.imageFailed": "QR छवि लोड नहीं हो सकी — सीधे खोलें",
+    "support.channel.alipay": "Alipay",
+    "support.channel.wechat": "WeChat Pay"
   },
   "aliases": [
     "hi"

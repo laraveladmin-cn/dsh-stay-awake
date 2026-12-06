@@ -29,7 +29,7 @@ function createHandler(overrides = {}) {
     controller,
     activity: { counts: () => ({ agents: 0, maintenance: 0, jobs: 0 }) },
     sound: { play: (kind) => { played.push(kind); return true } },
-    config: { scope: 'system', releaseDelayMs: 30_000, maxHoldHours: 8, sound: true, soundMinSeconds: 20, autoResume: true, language: null },
+    config: { scope: 'system', releaseDelayMs: 30_000, maxHoldHours: 8, sound: true, soundMinSeconds: 20, autoResume: true, language: null, supportChannels: [] },
     platform: 'darwin',
     version: '0.1.0',
     backend: 'caffeinate',
@@ -54,7 +54,7 @@ test('GET returns the status payload', async () => {
   assert.equal(response.status, 200)
   const body = await response.json()
   assert.equal(body.ok, true)
-  assert.equal(body.protocol, 4)
+  assert.equal(body.protocol, 5)
   assert.equal(body.backend, 'caffeinate')
   assert.equal(body.version, '0.1.0')
 })
@@ -93,6 +93,16 @@ test('unknown actions and bad payloads are rejected', async () => {
   assert.equal((await post(handler, { action: 'set-enabled' })).status, 400)
   assert.equal((await post(handler, null)).status, 400)
   assert.deepEqual(controller.calls, [])
+})
+
+test('the payload exposes the configured donation channels', async () => {
+  const { handler } = createHandler({
+    handler: {
+      config: { supportChannels: [{ id: 'alipay', image: 'https://example.com/a.jpg' }] },
+    },
+  })
+  const body = await (await handler(new Request('http://127.0.0.1/api/stay-awake'))).json()
+  assert.deepEqual(body.support, [{ id: 'alipay', image: 'https://example.com/a.jpg' }])
 })
 
 test('the payload reports the language override, defaulting to follow', async () => {

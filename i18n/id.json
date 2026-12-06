@@ -62,7 +62,15 @@
     "panel.repo": "Buka repositori sumber",
     "panel.npm": "Lihat versi ini di npm",
     "panel.language": "Bahasa antarmuka",
-    "panel.languageFollow": "Ikuti DSH"
+    "panel.languageFollow": "Ikuti DSH",
+    "panel.open": "Buka pengaturan Stay awake",
+    "support.open": "Dukung",
+    "support.title": "Dukung Stay awake",
+    "support.hint": "Jika Stay awake membantu, Anda bisa mentraktir penulis secangkir kopi. Donasi bersifat sukarela dan tidak mengubah lisensi, fitur, atau pembaruan.",
+    "support.back": "Kembali",
+    "support.imageFailed": "Gambar QR gagal dimuat — buka langsung",
+    "support.channel.alipay": "Alipay",
+    "support.channel.wechat": "WeChat Pay"
   },
   "aliases": [
     "id"

@@ -62,7 +62,15 @@
     "panel.repo": "소스 저장소 열기",
     "panel.npm": "npm에서 이 버전 보기",
     "panel.language": "인터페이스 언어",
-    "panel.languageFollow": "DSH 따르기"
+    "panel.languageFollow": "DSH 따르기",
+    "panel.open": "절전 방지 설정 열기",
+    "support.open": "후원",
+    "support.title": "후원하기",
+    "support.hint": "「절전 방지」가 도움이 되었다면 작성자에게 커피 한 잔을 사 줄 수 있습니다. 후원은 자발적이며 라이선스와 기능, 업데이트에 영향을 주지 않습니다.",
+    "support.back": "뒤로",
+    "support.imageFailed": "QR 이미지를 불러오지 못했습니다. 여기서 직접 여세요",
+    "support.channel.alipay": "알리페이",
+    "support.channel.wechat": "위챗페이"
   },
   "aliases": [
     "ko"

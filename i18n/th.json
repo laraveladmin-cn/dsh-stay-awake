@@ -65,6 +65,14 @@
     "panel.repo": "เปิดที่เก็บซอร์ส",
     "panel.npm": "ดูเวอร์ชันนี้บน npm",
     "panel.language": "ภาษาของอินเทอร์เฟซ",
-    "panel.languageFollow": "ตาม DSH"
+    "panel.languageFollow": "ตาม DSH",
+    "panel.open": "เปิดการตั้งค่า Stay awake",
+    "support.open": "สนับสนุน",
+    "support.title": "สนับสนุน Stay awake",
+    "support.hint": "ถ้า Stay awake มีประโยชน์ คุณสามารถเลี้ยงกาแฟผู้เขียนได้ การสนับสนุนเป็นไปโดยสมัครใจและไม่กระทบสัญญาอนุญาต ฟีเจอร์ หรือการอัปเดต",
+    "support.back": "กลับ",
+    "support.imageFailed": "โหลดภาพ QR ไม่ได้ — เปิดโดยตรง",
+    "support.channel.alipay": "Alipay",
+    "support.channel.wechat": "WeChat Pay"
   }
 }

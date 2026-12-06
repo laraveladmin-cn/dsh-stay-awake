@@ -62,7 +62,15 @@
     "panel.repo": "Open de bronrepository",
     "panel.npm": "Bekijk deze versie op npm",
     "panel.language": "Weergavetaal",
-    "panel.languageFollow": "DSH volgen"
+    "panel.languageFollow": "DSH volgen",
+    "panel.open": "Stay-awake-instellingen openen",
+    "support.open": "Steunen",
+    "support.title": "Stay awake steunen",
+    "support.hint": "Als Stay awake je helpt, kun je de auteur een koffie aanbieden. Donaties zijn vrijwillig en veranderen niets aan licentie, functies of updates.",
+    "support.back": "Terug",
+    "support.imageFailed": "QR-afbeelding kon niet worden geladen — open hem direct",
+    "support.channel.alipay": "Alipay",
+    "support.channel.wechat": "WeChat Pay"
   },
   "aliases": [
     "nl"

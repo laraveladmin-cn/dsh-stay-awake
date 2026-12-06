@@ -33,7 +33,7 @@ test('every shipped locale has the identical key set and no empty value', () => 
 
   const keys = Object.keys(load('zh').strings).sort()
   assert.ok(keys.length >= 56, `expected at least 56 keys, got ${keys.length}`)
-  for (const required of ['panel.language', 'panel.languageFollow']) {
+  for (const required of ['panel.language', 'panel.languageFollow', 'support.open', 'support.title', 'support.hint', 'support.back', 'support.imageFailed', 'support.channel.alipay', 'support.channel.wechat']) {
     assert.ok(keys.includes(required), `missing key ${required}`)
   }
   for (const code of EXPECTED) {
