@@ -2047,6 +2047,7 @@ window.__ModuleLoader__.load({
 .dsa-pill-main{display:inline-flex;align-items:center;gap:6px;min-width:0;padding:0;border:0;background:0 0;font:inherit;color:inherit;cursor:pointer}
 .dsa-pill-main:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px;border-radius:var(--dsw-radius-sm)}
 .dsa-pill-main svg{flex:none;width:14px;height:14px}
+.dsa-pill-slot{flex:none;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;margin-inline-start:-2px}
 .dsa-pill-stop{flex:none;width:18px;height:18px;padding:0;border:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary);cursor:pointer;transition:background-color .12s ease,color .12s ease}
 .dsa-pill-stop:hover{background:var(--dsw-alias-label-secondary);color:var(--dsw-alias-bg-layer-1)}
 .dsa-pill-stop:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
@@ -2477,14 +2478,22 @@ window.__ModuleLoader__.load({
       // reflows the dock. It stays a moment after the cue ends so a short chime
       // does not make it flash.
       const [showStop, setShowStop] = React.useState(false)
+      // Pressing stop hides the control at once; otherwise it lingers 1.5 s so a
+      // short chime does not make it flash.
+      const [stoppedByUser, setStoppedByUser] = React.useState(false)
       React.useEffect(() => {
         if (playingAt !== null) {
+          setStoppedByUser(false)
           setShowStop(true)
+          return undefined
+        }
+        if (stoppedByUser) {
+          setShowStop(false)
           return undefined
         }
         const timer = globalThis.setTimeout(() => setShowStop(false), 1_500)
         return () => globalThis.clearTimeout(timer)
-      }, [playingAt])
+      }, [playingAt, stoppedByUser])
       return h(
         React.Fragment,
         null,
@@ -2523,21 +2532,27 @@ window.__ModuleLoader__.load({
                 'aria-hidden': true,
                 style: { background: toneColor(view.tone) },
               }),
-          // The stop control sits inside the pill, after the state dot: no
-          // floating badge outside the pill.
-          showStop
-            ? h('button', {
-                type: 'button',
-                className: 'dsa-pill-stop dsa-tip',
-                'data-tip': t('sounds.stop'),
-                title: t('sounds.stop'),
-                'aria-label': t('sounds.stop'),
-                onClick: (event) => {
-                  event.stopPropagation()
-                  act({ action: 'stop-sound' })
-                },
-              }, h(StopIcon))
-            : null,
+          // The slot is always rendered, so showing/hiding the stop control
+          // never changes the pill width (it used to reflow the dock row).
+          h(
+            'span',
+            { className: 'dsa-pill-slot', 'aria-hidden': showStop ? undefined : 'true' },
+            showStop
+              ? h('button', {
+                  type: 'button',
+                  className: 'dsa-pill-stop dsa-tip',
+                  'data-tip': t('sounds.stop'),
+                  title: t('sounds.stop'),
+                  'aria-label': t('sounds.stop'),
+                  onClick: (event) => {
+                    event.stopPropagation()
+                    setStoppedByUser(true)
+                    setShowStop(false)
+                    act({ action: 'stop-sound' })
+                  },
+                }, h(StopIcon))
+              : null,
+          ),
         ),
       )
     }
