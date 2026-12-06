@@ -1,43 +1,70 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { existsSync, readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 import { buildSoundCommand, createSound } from '../lib/sound.js'
 
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
+const SOUNDS = join(ROOT, 'assets', 'sounds')
 const log = { warn() {} }
 
-test('macOS success plays Glass without a volume flag at 1', () => {
+test('the bundled cues are valid peak-normalised WAV files', () => {
+  for (const name of ['success', 'error', 'question']) {
+    const path = join(SOUNDS, `${name}.wav`)
+    assert.ok(existsSync(path), `${name}.wav must ship with the plugin`)
+    const bytes = readFileSync(path)
+    assert.equal(bytes.toString('ascii', 0, 4), 'RIFF')
+    assert.equal(bytes.toString('ascii', 8, 12), 'WAVE')
+    // 22050 Hz, 16-bit mono: 44-byte header plus 2 bytes per sample.
+    assert.ok(bytes.length > 15_000, `${name}.wav should hold a short real cue`)
+    const samples = (bytes.length - 44) / 2
+    assert.ok(samples / 22_050 > 0.3 && samples / 22_050 < 1.0, `${name}.wav duration`)
+    let peak = 0
+    for (let i = 44; i + 1 < bytes.length; i += 2) peak = Math.max(peak, Math.abs(bytes.readInt16LE(i)))
+    assert.ok(peak > 0.8 * 32_767, `${name}.wav must be normalised near full scale, peak ${peak}`)
+  }
+})
+
+test('macOS plays the bundled cue at full scale without a gain flag', () => {
   const launch = buildSoundCommand({ platform: 'darwin', kind: 'success', config: { soundVolume: 1 } })
   assert.equal(launch.command, '/usr/bin/afplay')
-  assert.deepEqual(launch.args, ['/System/Library/Sounds/Glass.aiff'])
+  assert.deepEqual(launch.args, [join(SOUNDS, 'success.wav')])
 })
 
-test('macOS failure plays Basso and honours volume', () => {
-  const launch = buildSoundCommand({ platform: 'darwin', kind: 'error', config: { soundVolume: 3 } })
-  assert.equal(launch.command, '/usr/bin/afplay')
-  assert.deepEqual(launch.args, ['/System/Library/Sounds/Basso.aiff', '-v', '3'])
+test('macOS honours an explicit gain and custom files', () => {
+  const loud = buildSoundCommand({ platform: 'darwin', kind: 'error', config: { soundVolume: 2 } })
+  assert.deepEqual(loud.args, [join(SOUNDS, 'error.wav'), '-v', '2'])
+  const custom = buildSoundCommand({ platform: 'darwin', kind: 'success', config: { soundVolume: 1, successSound: '/tmp/ding.aiff' } })
+  assert.deepEqual(custom.args, ['/tmp/ding.aiff'])
+  const question = buildSoundCommand({ platform: 'darwin', kind: 'question', config: { soundVolume: 1, questionSound: '/tmp/ask.aiff' } })
+  assert.deepEqual(question.args, ['/tmp/ask.aiff'])
 })
 
-test('custom sound files override the defaults', () => {
-  const launch = buildSoundCommand({
-    platform: 'darwin',
-    kind: 'success',
-    config: { soundVolume: 1, successSound: '/tmp/ding.aiff' },
-  })
-  assert.deepEqual(launch.args, ['/tmp/ding.aiff'])
-})
-
-test('windows uses the system sounds, not files', () => {
-  const success = buildSoundCommand({ platform: 'win32', kind: 'success', config: {} })
-  const failure = buildSoundCommand({ platform: 'win32', kind: 'error', config: {} })
+test('windows plays the WAV through SoundPlayer at full volume', () => {
+  const success = buildSoundCommand({ platform: 'win32', kind: 'success', config: { soundVolume: 1 } })
   assert.equal(success.command, 'powershell.exe')
-  assert.match(success.args.at(-1), /SystemSounds\]::Asterisk\.Play/)
-  assert.match(failure.args.at(-1), /SystemSounds\]::Hand\.Play/)
+  assert.match(success.args.at(-1), /System\.Media\.SoundPlayer/)
+  assert.ok(success.args.at(-1).includes(join(SOUNDS, 'success.wav')))
+  const question = buildSoundCommand({ platform: 'win32', kind: 'question', config: {} })
+  assert.ok(question.args.at(-1).includes(join(SOUNDS, 'question.wav')))
 })
 
-test('linux plays the freedesktop sounds through paplay', () => {
-  const launch = buildSoundCommand({ platform: 'linux', kind: 'error', config: { soundVolume: 1 } })
-  assert.equal(launch.command, 'paplay')
-  assert.deepEqual(launch.args, ['/usr/share/sounds/freedesktop/stereo/dialog-error.oga', '--volume', '65536'])
+test('windows uses MediaPlayer only when a non-default gain is configured', () => {
+  const quiet = buildSoundCommand({ platform: 'win32', kind: 'error', config: { soundVolume: 0.5 } })
+  assert.match(quiet.args.at(-1), /System\.Windows\.Media\.MediaPlayer/)
+  assert.match(quiet.args.at(-1), /\.Volume = 0\.50/)
+  const loud = buildSoundCommand({ platform: 'win32', kind: 'error', config: { soundVolume: 3 } })
+  assert.match(loud.args.at(-1), /\.Volume = 3\.00/)
+})
+
+test('linux plays the bundled cues through paplay at the mixer maximum', () => {
+  const full = buildSoundCommand({ platform: 'linux', kind: 'error', config: { soundVolume: 1 } })
+  assert.equal(full.command, 'paplay')
+  assert.deepEqual(full.args, [join(SOUNDS, 'error.wav'), '--volume', '65536'])
+  const over = buildSoundCommand({ platform: 'linux', kind: 'success', config: { soundVolume: 3 } })
+  assert.deepEqual(over.args, [join(SOUNDS, 'success.wav'), '--volume', '65536'], 'paplay is capped at 65536')
 })
 
 test('unsupported platforms return no command', () => {
@@ -57,7 +84,6 @@ test('play throttles concurrent triggers and records the kind', () => {
       return { on() {}, unref() {} }
     },
   })
-
   assert.equal(sound.play('success'), true)
   assert.equal(sound.play('success'), false, 'second trigger inside the window is dropped')
   now = 2_000
@@ -66,28 +92,13 @@ test('play throttles concurrent triggers and records the kind', () => {
 })
 
 test('a spawn failure is silent and returns false', () => {
-  const sound = createSound({
-    platform: 'darwin',
-    config: { soundVolume: 1 },
-    log,
-    spawn: () => {
-      throw new Error('ENOENT')
-    },
-  })
+  const sound = createSound({ platform: 'darwin', config: { soundVolume: 1 }, log, spawn: () => { throw new Error('ENOENT') } })
   assert.equal(sound.play('success'), false)
 })
 
 test('an unsupported platform never spawns', () => {
   let spawned = 0
-  const sound = createSound({
-    platform: 'aix',
-    config: {},
-    log,
-    spawn: () => {
-      spawned += 1
-      return { on() {}, unref() {} }
-    },
-  })
+  const sound = createSound({ platform: 'aix', config: {}, log, spawn: () => { spawned += 1; return { on() {}, unref() {} } } })
   assert.equal(sound.play('success'), false)
   assert.equal(spawned, 0)
 })
@@ -105,27 +116,8 @@ test('a forced play bypasses the throttle for the manual test button', () => {
       return { on() {}, unref() {} }
     },
   })
-
   assert.equal(sound.play('success'), true)
   assert.equal(sound.play('success'), false, 'still throttled without force')
   assert.equal(sound.play('success', { force: true }), true, 'force skips the throttle')
   assert.equal(calls.length, 2)
-})
-
-test('macOS question cue uses Ping so it cannot be confused with done or failed', () => {
-  const launch = buildSoundCommand({ platform: 'darwin', kind: 'question', config: { soundVolume: 1 } })
-  assert.equal(launch.command, '/usr/bin/afplay')
-  assert.deepEqual(launch.args, ['/System/Library/Sounds/Ping.aiff'])
-})
-
-test('a custom question sound overrides the default', () => {
-  const launch = buildSoundCommand({ platform: 'darwin', kind: 'question', config: { questionSound: '/tmp/ding.aiff' } })
-  assert.deepEqual(launch.args, ['/tmp/ding.aiff'])
-})
-
-test('windows and linux map the question cue', () => {
-  const win = buildSoundCommand({ platform: 'win32', kind: 'question', config: {} })
-  assert.match(win.args.at(-1), /SystemSounds\]::Question\.Play/)
-  const linux = buildSoundCommand({ platform: 'linux', kind: 'question', config: {} })
-  assert.deepEqual(linux.args.slice(0, 1), ['/usr/share/sounds/freedesktop/stereo/message.oga'])
 })

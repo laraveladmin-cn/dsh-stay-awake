@@ -1,5 +1,20 @@
 # 变更记录 · Changelog
 
+## 0.8.1 — 2026-12-07
+
+### 提示音
+
+- **音量提到最大**：三种提示音改为插件内置的**峰值归一化 WAV**（`assets/sounds/success|error|question.wav`，
+  22.05kHz 单声道、峰值约 -1dBFS），替代原来的系统提示音（`Glass` / `Basso` / `Ping` 在放歌时几乎听不见）。
+  播放时不再做任何衰减：macOS `afplay` 不带音量参数（= 文件满幅）、Linux `paplay` 固定 `--volume 65536`
+  （混音器上限）、Windows 用 `SoundPlayer` 以系统输出满音量播放（`soundVolume ≠ 1` 时才走 MediaPlayer 做增益）。
+- 响度交由**系统音量**控制；`soundVolume` 默认 `1`（= 最大），调小才会更小声；仍可用 `successSound` /
+  `errorSound` / `questionSound` 换成自己的音效文件。
+- 三种音色重新设计且彼此可区分：完成 = 上行双音、失败 = 低沉双音、提醒 = 中性双音。
+- 新增 WAV 资源与测试（RIFF/WAVE 头、时长 0.3–1s、峰值 ≥80% 满幅、三个平台命令、自定义覆盖），
+  全部 **135** 项测试通过。
+
+
 ## 0.8.0 — 2026-12-07
 
 ### 文档

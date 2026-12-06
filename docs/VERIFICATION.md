@@ -488,6 +488,20 @@
   19 张示意图与 19 份 DETAIL 文档。
 - 未验证：GitHub/Gitee/npm 三端渲染 19 种语言的 README 与示意图的实际效果（需推送后目视确认）。
 
+## 0.8.1 提示音改为满幅内置音（2026-12-07）
+
+- **反馈**：提示音比系统声音小，放歌时几乎听不到；希望调到最大，响度交给系统音量。
+- **根因**：原实现播放 macOS 系统提示音（`Glass`/`Basso`/`Ping`），这些文件本身电平低（约 -20dBFS 量级），
+  在媒体播放背景下被掩蔽。
+- **改法**：新增 `assets/sounds/{success,error,question}.wav`（22050Hz 单声道 16bit，时长 0.44–0.46s，
+  峰值归一化到约 0.9 满幅，自研正弦/谐波合成，MIT 可控）；`lib/sound.js` 默认播放内置音，三平台均按
+  **不做衰减** 的方式播放：macOS `afplay`（默认满幅，显式非 1 增益才传 `-v`）、Linux `paplay --volume 65536`、
+  Windows `SoundPlayer.PlaySync()`（非默认增益时才用 `MediaPlayer.Volume`）。
+- **兼容**：`successSound`/`errorSound`/`questionSound` 自定义路径仍生效；`soundVolume` 默认 1 = 最大。
+- 测试：新增 WAV 资源校验（RIFF/WAVE、时长、峰值）与三平台命令/覆盖测试，全部 **135** 项通过；
+  本机实际用 `afplay` 播放内置音返回 0。
+- 未验证：Windows/Linux 上的实际响度需真机确认（命令与参数已单测锁定）。
+
 ## 未验证（明确记录，不代替验证）
 
 | ID / 项 | 原因 | 何时可验 |
