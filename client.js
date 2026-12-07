@@ -3294,7 +3294,8 @@ window.__ModuleLoader__.load({
 .dsc-trigger:hover,.dsc-trigger:focus-visible{color:var(--dsw-alias-label-primary);background:var(--dsw-alias-interactive-bg-hover);text-decoration-color:currentColor;outline:none}
 .dsc-amount{font-variant-numeric:tabular-nums}
 .dsc-badge{font-size:10px;line-height:14px;padding:0 4px;border-radius:999px;background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-tertiary)}
-.dsc-pill{display:inline-flex;align-items:center;gap:4px}
+.dsc-pill{display:inline-flex;align-items:center;gap:4px;margin-inline-start:8px}
+.dsc-inline-slot{display:inline-flex;align-items:center;margin-inline-start:8px}
 .dsc-tip,.dsc-panel{position:fixed;z-index:1100;box-sizing:border-box;border:1px solid var(--dsw-alias-border-l1);border-radius:var(--dsw-radius-lg);background:var(--dsw-specific-menu);backdrop-filter:var(--dsw-menu-backdrop-filter);-webkit-backdrop-filter:var(--dsw-menu-backdrop-filter);box-shadow:var(--dsw-elevation-prominent);color:var(--dsw-alias-label-primary);font-size:12px;line-height:18px}
 .dsc-tip{padding:8px 10px;min-width:150px;max-width:280px;pointer-events:none}
 .dsc-panel{padding:12px;width:min(360px,calc(100vw - 24px));max-height:min(560px,calc(100vh - 24px));overflow:auto}
@@ -4801,6 +4802,9 @@ window.__ModuleLoader__.load({
       const [hostSlot, setHostSlot] = React.useState(null)
       const [inlineFallback, setInlineFallback] = React.useState(false)
       const [domTurn, setDomTurn] = React.useState(null)
+      // The host usage button is the row's dialog trigger; aligning our card to
+      // its rect (not to the bare ¥ text) keeps both dialogs on one baseline.
+      const [rowAnchor, setRowAnchor] = React.useState(null)
       React.useLayoutEffect(() => {
         const placeholder = placeholderRef.current
         if (placeholder === null || typeof document === 'undefined') return undefined
@@ -4842,6 +4846,7 @@ window.__ModuleLoader__.load({
         slot.className = 'dsc-inline-slot'
         usage.after(slot)
         setHostSlot(slot)
+        setRowAnchor(usage)
         setInlineFallback(false)
         return () => {
           if (slot.parentNode !== null) slot.parentNode.removeChild(slot)
@@ -4876,6 +4881,16 @@ window.__ModuleLoader__.load({
       const amount = costAmountText(summary.cost ?? summary, currency, setting.decimals)
       const converted = summary.converted?.[currency.toLowerCase()] === true
       const rows = turnCostRows(t, summary, currency, setting.decimals)
+      const dialogRect = (event) => {
+        const base = costTriggerRect(event)
+        if (rowAnchor === null || typeof rowAnchor.getBoundingClientRect !== 'function' || rowAnchor.isConnected === false) return base
+        try {
+          const rect = rowAnchor.getBoundingClientRect()
+          return { left: base.left, top: rect.top, bottom: rect.bottom }
+        } catch {
+          return base
+        }
+      }
       const trigger = h('button', {
         type: 'button',
         className: 'dsc-action',
@@ -4885,7 +4900,7 @@ window.__ModuleLoader__.load({
         'aria-expanded': dialog !== null,
         onMouseEnter: (event) => setTip(costTipRect(event)),
         onMouseLeave: () => setTip(null),
-        onClick: (event) => setDialog(costTriggerRect(event)),
+        onClick: (event) => setDialog(dialogRect(event)),
       },
       h('span', { key: 'amount', className: 'dsc-amount' }, `${converted ? '\u2248' : ''}${amount}`))
       return h(React.Fragment, null,

@@ -37,8 +37,24 @@ test('anchoring falls back to host-calibrated JS geometry', () => {
 
 test('dialogs are positioned from the raw trigger rect, not the tooltip rect', () => {
   assert.match(client, /function costTriggerRect\(event\)/u)
-  const uses = (client.match(/set(?:Dialog|Open)\(costTriggerRect\(event\)\)/gu) ?? []).length
-  assert.equal(uses, 3, `all three cost dialog openers must use costTriggerRect, got ${uses}`)
+  const direct = (client.match(/set(?:Dialog|Open)\(costTriggerRect\(event\)\)/gu) ?? []).length
+  const viaRow = (client.match(/setDialog\(dialogRect\(event\)\)/gu) ?? []).length
+  assert.equal(direct + viaRow, 3, `all three cost dialog openers must resolve the trigger rect, got ${direct}+${viaRow}`)
+  assert.ok(client.includes('const dialogRect = (event) =>'))
+  assert.ok(client.includes('const base = costTriggerRect(event)'))
   assert.ok(!client.includes('setDialog(costTipRect(event))'), 'a tooltip rect must not position a dialog')
   assert.ok(!client.includes('setOpen(costTipRect(event))'), 'a tooltip rect must not position a dialog')
+})
+
+
+test('the action-row card aligns to the host usage button, with spacing around the amount', () => {
+  // The bare amount is shorter than the usage pill, so anchoring to its own rect
+  // pushed the card off the host dialog's baseline.
+  assert.ok(client.includes('const [rowAnchor, setRowAnchor] = React.useState(null)'))
+  assert.ok(client.includes('setRowAnchor(usage)'))
+  assert.ok(client.includes('const dialogRect = (event) =>'))
+  assert.ok(client.includes('rowAnchor.getBoundingClientRect'))
+  // spacing between the amount and the adjacent usage pill
+  assert.match(client, /\.dsc-inline-slot\{[^}]*margin-inline-start:8px/u)
+  assert.match(client, /\.dsc-pill\{[^}]*margin-inline-start:8px/u)
 })
