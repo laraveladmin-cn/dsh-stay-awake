@@ -1,5 +1,16 @@
 # 变更记录 · Changelog
 
+## 0.12.8 — 2026-12-07
+
+### 目标模式断网重连后自动恢复
+
+- 现象：`session-72834fea…` 目标模式第 15 轮以 `TIMEOUT` 结束后，网络恢复也没有自动开始下一轮；
+- 根因：目标轮次由 goal driver 发起，没有人类 `user/message`，旧的断网自动重试只接受「被人类输入接纳」的轮次；同时 goal driver 在 `agent/error` 时会 disarm（goal phase 仍是 active），因此既不会自动续跑、也不会自动 resume；
+- 修复：跟踪 `goal/change` 的 active goal 与 `goal/activation-changed`；`turn/start` 标记 goal 轮；网络类错误且有失败模型请求时，**没有人类输入也进入待恢复队列**。TCP 探测确认网络恢复后：
+  - 普通轮次：仍发空内容 retry 消息；
+  - 目标轮次：调用 `goals.resume(agent)` 重新 arm goal driver，由 driver 自动开始下一轮；已 armed 时回退到空 retry 消息；
+- 测试 216 → **218**（goal 轮次可恢复、runner 把 goal kind 传给恢复回调）。
+
 ## 0.12.7 — 2026-12-07
 
 ### 团队子代理费用不再从「合计」里消失（金额回跳修复）

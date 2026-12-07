@@ -383,6 +383,8 @@ export function start(ctx, rawConfig, deps = {}) {
   let lastEndingSession = null
   /** Sessions whose goal is armed (the autonomous loop keeps running turns). */
   const goalSessions = new Set()
+  /** Sessions with a durable active goal (armed or temporarily disarmed). */
+  const goalActiveSessions = new Set()
   /** A goal disarmed during this segment: its completion rings once at the end. */
   let goalJustFinished = false
   /** Turn start per session, so a missed activity edge can still use the real duration. */
@@ -458,7 +460,7 @@ export function start(ctx, rawConfig, deps = {}) {
    * host refuses it with `session/agent-busy` when the turn is no longer
    * retryable, so a stale decision fails closed.
    */
-  async function retryTurn(sessionId) {
+  async function promptRetry(sessionId) {
     const sessionController = ctx.get('sessionController')
     if (sessionController === undefined || sessionController === null
       || typeof sessionController.prompt !== 'function') {
@@ -475,6 +477,37 @@ export function start(ctx, rawConfig, deps = {}) {
     } catch (error) {
       return { ok: false, reason: describe(error) }
     }
+  }
+
+  /**
+   * Re-arm a goal whose driver was disarmed by the network failure. The goal
+   * round driver then queues the next round by itself; if the goal is still
+   * armed but idle, nudge the failed turn with the normal empty retry.
+   */
+  async function resumeGoal(sessionId) {
+    const agent = typeof ctx.agents.get === 'function' ? ctx.agents.get(sessionId) : undefined
+    if (agent === undefined || agent === null) return { ok: false, reason: 'agent-unavailable' }
+    const goals = ctx.get('goals')
+    if (goals === undefined || goals === null || typeof goals.resume !== 'function') {
+      return promptRetry(sessionId)
+    }
+    try {
+      const current = typeof goals.get === 'function' ? goals.get(agent) : undefined
+      if (current !== undefined && current !== null && current.phase === 'active' && current.activation === 'armed') {
+        return promptRetry(sessionId)
+      }
+      goals.resume(agent)
+      goalActiveSessions.add(sessionId)
+      return { ok: true }
+    } catch (error) {
+      const message = describe(error)
+      if (/already active and armed/i.test(message)) return promptRetry(sessionId)
+      return { ok: false, reason: message }
+    }
+  }
+
+  async function retryTurn(sessionId, kind = 'turn') {
+    return kind === 'goal' ? resumeGoal(sessionId) : promptRetry(sessionId)
   }
 
   const autoResume = createAutoResume({
@@ -604,8 +637,11 @@ export function start(ctx, rawConfig, deps = {}) {
         if (typeof sessionId !== 'string') return
         if (payload?.goal?.activation === 'armed') {
           goalSessions.add(sessionId)
+          goalActiveSessions.add(sessionId)
           return
         }
+        // A network failure disarms the goal driver but leaves the durable goal
+        // active; keep the session eligible for an automatic goal resume.
         if (goalSessions.delete(sessionId)) goalJustFinished = true
       })
     } catch (error) {
@@ -613,6 +649,27 @@ export function start(ctx, rawConfig, deps = {}) {
       return () => {}
     }
   }, 'stay-awake: goal activation')
+
+  /**
+   * A goal round may be retried after a network failure even though no human
+   * message admitted it. Ask the goal service for the live phase when possible,
+   * and remember goal/change events for sessions loaded before this plugin.
+   */
+  function isGoalActive(sessionId) {
+    if (goalActiveSessions.has(sessionId)) return true
+    try {
+      const agent = typeof ctx.agents.get === 'function' ? ctx.agents.get(sessionId) : undefined
+      const goals = ctx.get('goals')
+      const view = agent !== undefined && goals !== undefined && typeof goals?.get === 'function' ? goals.get(agent) : undefined
+      if (view !== undefined && view !== null && view.phase === 'active') {
+        goalActiveSessions.add(sessionId)
+        return true
+      }
+    } catch {
+      // A non-live agent or unavailable goal service falls back to the event set.
+    }
+    return false
+  }
 
   const sync = () => {
     const working = activity.hasWork(config)
@@ -688,6 +745,11 @@ export function start(ctx, rawConfig, deps = {}) {
         // the work) and are not part of the sound decision: their turns are
         // routinely closed by the parent, which used to look like a failure.
         const ordinary = session?.header?.parentSession === undefined && session?.header?.origin !== 'subagent'
+        if (typeof session?.id === 'string' && event?.type === 'goal/change') {
+          const phase = event.data?.goal?.phase
+          if (phase === 'active') goalActiveSessions.add(session.id)
+          else if (phase !== undefined) goalActiveSessions.delete(session.id)
+        }
         // Sound state is decided before the resume tracker runs: a retry-tracker
         // error must never swallow the completion cue state.
         if (ordinary && event?.type === 'user/message') {
@@ -715,7 +777,10 @@ export function start(ctx, rawConfig, deps = {}) {
           scheduleCompletionFallback(session.id, cueKind, startedAt, endedAt, userTask)
         }
         try {
-          if (ordinary) resumeTracker.observe(session.id, event)
+          if (ordinary) {
+            const goal = event?.type === 'turn/start' || event?.type === 'turn/end' ? isGoalActive(session.id) : false
+            resumeTracker.observe(session.id, event, { goal })
+          }
         } catch (error) {
           log.warn(`stay-awake: resume tracker failed: ${describe(error)}`)
         }

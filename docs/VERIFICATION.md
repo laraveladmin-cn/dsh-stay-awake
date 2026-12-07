@@ -721,3 +721,10 @@ node --test test/integration/macos-assertion.test.js
 - **修复**：live 子会话 facts 记录为 lastChildFacts；`agent/disposed`/发现子会话消失时写入 `subagent-ledger.json`；team 子会话在 `agent/created` 登记 parent/turn。合计单调，不再回跳。
 - **未验证**：真实 GUI 的团队会话需重启宿主后复测；仅看主代理可在守夜设置改「子代理费用 → 仅主代理」。
 
+## 0.12.8 目标模式断网自动恢复（2026-12-07）
+
+- **自动化**：`node --test test/*.test.js` 218 项通过（+2：goal 轮次在无人类输入时也可进入待恢复队列、runner 将 goal kind 传给恢复回调）。
+- **根因**：`session-72834fea…` 的 goal 轮次由 driver 发起，无 `user/message`；旧 tracker 只接受人类输入轮次；`agent/error` 后 goal driver 会 disarm（goal phase 仍 active），于是既不自启也无人 resume。已用会话日志确认第 15 轮 `TIMEOUT`、`goal/change` phase=active、之后无 turn/start。
+- **修复**：跟踪 goal active 状态；goal 轮 `turn/end` 网络错误后进入待恢复；探测通过后调用 `goals.resume(agent)` 重新 arm，普通轮次仍走空 retry 消息。
+- **未验证**：真实目标模式断网→重连需重启宿主后复测；若 goal 驱动已 armed 但空闲，会回退到空 retry 消息并记录失败原因。
+

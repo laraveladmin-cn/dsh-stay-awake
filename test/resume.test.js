@@ -84,6 +84,30 @@ test('an agent-started turn without a human message is not retryable', () => {
   assert.deepEqual(tracker.pending(), [])
 })
 
+test('a goal round can be resumed after the network comes back', () => {
+  const tracker = createResumeTracker()
+  tracker.observe('s1', { type: 'turn/start', seq: 1, data: { turn: 1 } }, { goal: true })
+  tracker.observe('s1', { type: 'assistant/attempt', seq: 2, data: { turn: 1, step: 1, stream: [] } })
+  tracker.observe('s1', { type: 'turn/end', seq: 3, data: { turn: 1, reason: { kind: 'error', error: { code: 'TIMEOUT' } } } }, { goal: true })
+  const pending = tracker.pending()
+  assert.equal(pending.length, 1)
+  assert.equal(pending[0].kind, 'goal', 'the runner must re-arm the goal, not just retry a prompt')
+})
+
+test('the runner hands the goal kind to its retry callback', async () => {
+  const tracker = createResumeTracker()
+  const kinds = []
+  const { instance } = runner({
+    tracker,
+    retry: async (sessionId, kind) => { kinds.push([sessionId, kind]); return { ok: true } },
+  })
+  tracker.observe('s1', { type: 'turn/start', seq: 1, data: { turn: 1 } }, { goal: true })
+  tracker.observe('s1', { type: 'assistant/attempt', seq: 2, data: { turn: 1, step: 1, stream: [] } })
+  tracker.observe('s1', { type: 'turn/end', seq: 3, data: { turn: 1, reason: { kind: 'error', error: { code: 'TRANSPORT' } } } }, { goal: true })
+  await instance.tick()
+  assert.deepEqual(kinds, [['s1', 'goal']])
+})
+
 test('the host retry message itself counts as admitted input, so a second loss can retry again', () => {
   const tracker = createResumeTracker({ maxAttempts: 3 })
   feed(tracker, 's1', failedTurn())

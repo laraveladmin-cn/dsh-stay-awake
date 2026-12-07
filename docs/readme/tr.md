@@ -9,7 +9,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.12.7-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.12.8-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -105,7 +105,7 @@ Yukarıdaki şemalar dile göre üretilir. Çalışan panelin gerçek bir görü
 
 **Gereksinimler**: DSH 0.2.x (Desktop veya `dsh web`). Eklentinin üçüncü taraf çalışma zamanı bağımlılığı yoktur ve Node araç zinciri gerektirmez.
 
-npm'de yayımlandı: [`@laraveladmin/dsh-stay-awake@0.12.7`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+npm'de yayımlandı: [`@laraveladmin/dsh-stay-awake@0.12.8`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### Seçenek 1 — npm'den kurulum (önerilir)
 
@@ -132,7 +132,7 @@ DSH herhangi bir dizin kaynağıyla gelmez. Bu npm paketinin yayımladığı diz
 
 > Dizin, plugin-market format 1 biçiminde bir belgedir; her sürümle güncellenir ve DSH'nin kendi doğrulayıcısıyla doğrulanır.
 > Alternatif: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json` (yeni bir sürümü göstermeden önce önbelleği temizlenmelidir);
-> veya sürüme sabitlenmiş ayna adresi: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.7/files/market/index.json`
+> veya sürüme sabitlenmiş ayna adresi: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.8/files/market/index.json`
 
 ### Seçenek 3 — DSH arayüzünden kurulum (yerel kaynak dizini)
 
