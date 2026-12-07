@@ -4582,8 +4582,13 @@ window.__ModuleLoader__.load({
     }
 
     const COST_ANCHOR = '--dsh-dsc-anchor'
-    /** Host statistics dialogs use CSS anchor positioning; mirror it when the browser supports it. */
+    // The CSS-anchor path is kept for a later, visually verified rollout. In the
+    // current Electron runtime the panel rendered at its static position (i.e. it
+    // never appeared), so the shipped behaviour is the JS fallback, calibrated to
+    // the same host geometry (12px margin, 4px below, 8px above).
+    const COST_ANCHOR_ENABLED = false
     function costAnchorSupported() {
+      if (!COST_ANCHOR_ENABLED) return false
       try {
         return typeof globalThis.CSS?.supports === 'function'
           && globalThis.CSS.supports('position-anchor', COST_ANCHOR)
