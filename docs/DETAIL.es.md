@@ -1,1 +1,1 @@
-![Esquema del panel de Stay awake](images/panel.es.svg)
+![Esquema de estadísticas de costes y ajustes de Stay awake](images/detail.en.svg)

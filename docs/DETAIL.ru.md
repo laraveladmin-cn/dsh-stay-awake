@@ -1,1 +1,1 @@
-![Схема панели Stay awake](images/panel.ru.svg)
+![Схема статистики расходов и настроек Stay awake](images/detail.en.svg)

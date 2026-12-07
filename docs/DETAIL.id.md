@@ -1,1 +1,1 @@
-![Skema panel pengaturan Stay awake](images/panel.id.svg)
+![Skema statistik biaya dan pengaturan Stay awake](images/detail.en.svg)

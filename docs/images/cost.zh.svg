@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620" width="1000" height="620" role="img" aria-label="费用统计">
+<defs><filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="14" flood-color="#0b1220" flood-opacity="0.16"/></filter></defs>
+<style>.t{font-family:"PingFang SC","Noto Sans SC","Noto Sans Arabic",Helvetica,Arial,sans-serif}.title{font-size:13px;font-weight:600;fill:#111827}.label{font-size:11px;fill:#6b7280}.value{font-size:11px;fill:#4b5563;font-variant-numeric:tabular-nums}.strong{font-size:12px;font-weight:600;fill:#111827;font-variant-numeric:tabular-nums}.muted{font-size:10px;fill:#9aa0a8}.subtitle{font-size:10px;font-weight:600;fill:#9aa0a8;letter-spacing:.04em}.chip{font-size:11px;fill:#4b5563}.link{font-size:11px;fill:#2563eb}.rule{stroke:#e5e7eb;stroke-width:1}.bar{fill:#e5e7eb}</style>
+<rect width="1000" height="620" fill="#eef0f3"/>
+<g filter="url(#sh)"><rect x="24" y="24" width="520" height="150" rx="12" fill="#ffffff"/></g>
+<rect class="bar" x="48" y="50" width="390" height="8" rx="4"/>
+<rect class="bar" x="48" y="68" width="300" height="8" rx="4"/>
+<rect class="bar" x="48" y="86" width="344" height="8" rx="4"/>
+<rect x="48" y="126" width="16" height="16" rx="4" fill="#f2f4f8"/><rect x="72" y="126" width="16" height="16" rx="4" fill="#f2f4f8"/><rect x="96" y="126" width="16" height="16" rx="4" fill="#f2f4f8"/><rect x="120" y="126" width="16" height="16" rx="4" fill="#f2f4f8"/>
+<text class="t muted" x="286" y="141" text-anchor="start">用量 267K tok</text>
+<rect x="384" y="123" width="80" height="24" rx="6" fill="#ffffff" stroke="#22c55e" stroke-width="1.2"/>
+<text class="t strong" x="392" y="140" text-anchor="start">¥0.0123</text>
+<text class="t muted" x="482" y="141" text-anchor="start">11:42</text>
+<line x1="424" y1="149" x2="440" y2="196" class="rule" stroke-dasharray="3 3"/>
+<g filter="url(#sh)"><rect x="300" y="196" width="300" height="200" rx="10" fill="#ffffff"/></g>
+<text class="t label" x="328" y="226" text-anchor="start">本轮合计</text>
+<text class="t strong" x="588" y="226" text-anchor="end">¥0.0123</text>
+<text class="t label" x="328" y="248" text-anchor="start">输入（未命中）</text>
+<text class="t value" x="588" y="248" text-anchor="end">¥0.0042</text>
+<text class="t label" x="328" y="270" text-anchor="start">输入（命中）</text>
+<text class="t value" x="588" y="270" text-anchor="end">¥0.0011</text>
+<text class="t label" x="328" y="292" text-anchor="start">输出</text>
+<text class="t value" x="588" y="292" text-anchor="end">¥0.0070</text>
+<text class="t label" x="328" y="314" text-anchor="start">高峰</text>
+<text class="t value" x="588" y="314" text-anchor="end">¥0.0060 / 1</text>
+<text class="t label" x="328" y="336" text-anchor="start">空闲</text>
+<text class="t value" x="588" y="336" text-anchor="end">¥0.0063 / 2</text>
+<text class="t label" x="328" y="358" text-anchor="start">主代理</text>
+<text class="t value" x="588" y="358" text-anchor="end">¥0.0121</text>
+<text class="t label" x="328" y="380" text-anchor="start">子代理</text>
+<text class="t value" x="588" y="380" text-anchor="end">¥0.0002</text>
+<g filter="url(#sh)"><rect x="620" y="24" width="356" height="570" rx="12" fill="#ffffff"/></g>
+<text class="t title" x="640" y="52" text-anchor="start">费用统计</text>
+<text class="t value" x="948" y="52" text-anchor="end">×</text>
+<text class="t label" x="640" y="86" text-anchor="start">合计</text>
+<text class="t strong" x="952" y="86" text-anchor="end">¥16.3179</text>
+<text class="t label" x="640" y="109" text-anchor="start">主代理</text>
+<text class="t value" x="952" y="109" text-anchor="end">¥14.9054</text>
+<text class="t label" x="640" y="132" text-anchor="start">子代理</text>
+<text class="t value" x="952" y="132" text-anchor="end">¥1.4125</text>
+<text class="t label" x="640" y="155" text-anchor="start">压缩/维护</text>
+<text class="t value" x="952" y="155" text-anchor="end">—</text>
+<line x1="640" y1="181" x2="952" y2="181" class="rule"/>
+<text class="t subtitle" x="640" y="203" text-anchor="start">费用构成</text>
+<text class="t label" x="640" y="224" text-anchor="start">输入（未命中）</text>
+<text class="t value" x="952" y="224" text-anchor="end">¥8.4000</text>
+<text class="t label" x="640" y="244" text-anchor="start">输入（命中）</text>
+<text class="t value" x="952" y="244" text-anchor="end">¥2.1000</text>
+<text class="t label" x="640" y="264" text-anchor="start">缓存写</text>
+<text class="t value" x="952" y="264" text-anchor="end">—</text>
+<text class="t label" x="640" y="284" text-anchor="start">输出</text>
+<text class="t value" x="952" y="284" text-anchor="end">¥5.8179</text>
+<text class="t label" x="640" y="304" text-anchor="start">高峰</text>
+<text class="t value" x="952" y="304" text-anchor="end">¥6.2000 / 12</text>
+<text class="t label" x="640" y="324" text-anchor="start">空闲</text>
+<text class="t value" x="952" y="324" text-anchor="end">¥10.1179 / 5</text>
+<line x1="640" y1="350" x2="952" y2="350" class="rule"/>
+<text class="t label" x="640" y="372" text-anchor="start">轮次 / 请求</text>
+<text class="t value" x="952" y="372" text-anchor="end">17 / 619</text>
+<text class="t label" x="640" y="392" text-anchor="start">缓存命中率</text>
+<text class="t value" x="952" y="392" text-anchor="end">99.6%</text>
+<line x1="640" y1="418" x2="952" y2="418" class="rule"/>
+<text class="t subtitle" x="640" y="440" text-anchor="start">按模型</text>
+<text class="t muted" x="656" y="459" text-anchor="start">deepseek/deepseek-flash</text>
+<text class="t value" x="952" y="459" text-anchor="end">¥16.3179</text>
+<text class="t subtitle" x="640" y="483" text-anchor="start">数据源</text>
+<text class="t muted" x="656" y="501" text-anchor="start">价目: 2026-12-07</text>
+<text class="t muted" x="656" y="518" text-anchor="start">汇率: 2026-12-04</text>
+<text class="t muted" x="656" y="535" text-anchor="start">日历: 2025, 2026, 2027</text>
+<text class="t link" x="640" y="559" text-anchor="start">立即更新</text>
+</svg>

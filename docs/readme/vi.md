@@ -9,7 +9,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.10.6-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.11.0-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -59,6 +59,22 @@ Gập nắp máy làm rớt kết nối giữa một lượt đang chạy: DSH t
 - **Tắt là tắt**: gạt công tắc trên bảng sang tắt sẽ xóa hàng đợi ngay lập tức; khởi động lại host không giữ lại các lần thử lại đang chờ.
 - **Phụ thuộc**: cần dịch vụ `sessionController` của DSH (có trong Desktop và Web). Thiếu nó, tính năng này suy giảm âm thầm — việc giữ thức và âm thanh vẫn chạy.
 
+## Thống kê chi phí
+
+Hiển thị ngay trong cuộc trò chuyện mỗi yêu cầu tới mô hình tốn bao nhiêu. Việc tính toán diễn ra cục bộ từ các sự kiện `usage` mà host vốn đã phát ra; không đọc prompt hay câu trả lời.
+
+![Cost statistics schematic](../images/cost.en.svg)
+
+- **Theo lượt**: số tiền của lượt (ví dụ `¥0.0123`) hiển thị trên thanh thao tác dưới câu trả lời, bên phải phần sử dụng, không phải dòng riêng. Chi phí subagent được gộp vào lượt tạo ra nó và tách trong chi tiết thành `chính / phụ / tổng`.
+- **Tổng phiên**: viên chi phí cạnh `activity` / `usage` dưới ô nhập hiển thị tổng của phiên (gồm cả cây subagent); popover của nó dùng cùng bề mặt với các bảng khác.
+- **Con số chính là lối vào**: rê chuột 200 ms để xem tổng phụ (đầu vào trượt / trúng / ghi bộ đệm / đầu ra, cao điểm / ngoài cao điểm, số yêu cầu); bấm để mở chi tiết từng yêu cầu và quy tắc tính — mô hình, thời gian, bốn nhóm token, đơn giá, hệ số nhân và số tiền cuối. Không có nút "bấm để mở rộng".
+- **Quy tắc tính tiền**: mỗi yêu cầu được tính theo ảnh chụp giá/tỷ giá tại thời điểm đó, nên thay đổi giá về sau không viết lại lịch sử. Hỗ trợ bậc giá, phí mỗi yêu cầu, hệ số nhân, CNY/USD và đọc/ghi bộ đệm; bên trong cộng bằng số nguyên 1e-6 CNY và hiển thị 4 chữ số thập phân (dưới `0.0001` hiện `<0.0001`). Cao điểm/ngoài cao điểm của DeepSeek theo **ngày làm việc pháp định của Trung Quốc (gồm cuối tuần làm bù)**: cao điểm 09:00–12:00 và 14:00–18:00 giờ Bắc Kinh, ngoài cao điểm bằng nửa giá; `workdayRule` có thể chuyển sang `official` hoặc `weekday`.
+- **Giá / tỷ giá / lịch tự cập nhật**: mỗi ngày plugin tổng hợp các nguồn công khai — trang giá chính thức của DeepSeek (Markdown), XML tỷ giá tham chiếu ECB và thông báo ngày lễ của gov.cn. Nếu nguồn chính thức không dùng được, nó lùi về nguồn cộng đồng (LiteLLM, holiday-cn) và ghi rõ nguồn trong bảng; khi lỗi sẽ giữ bộ đệm tốt gần nhất và dữ liệu tích hợp 2025–2027 là phương án cuối, nên **không bao giờ phải tự duy trì JSON giá**. Dữ liệu cập nhật được lưu trong `pricing-cache.json`, nên khởi động lại là dùng được ngay.
+- **Mô hình bên thứ ba**: quy tắc khớp provider/model của từng yêu cầu (`assistant/message.source`). Mô hình phổ biến lấy list price từ nguồn cộng đồng; phụ thu của gateway hoặc giá riêng được ghi đè bằng `cost.pricing.models` / `cost.pricing.file`; đổi mô hình giữa phiên vẫn giữ lượt cũ theo quy tắc cũ.
+- **Công tắc và tiền tệ**: bảng chi phí chỉ để xem. Mọi tùy chọn — công tắc "Thống kê chi phí", tiền tệ toàn cục (CNY / USD) và cách tính subagent — đều sửa trong bảng cài đặt Stay Awake và lưu trong `state.json`; tắt đi sẽ ẩn cả hai giao diện và dừng cập nhật giá. Khi công tắc chính tắt, thống kê chi phí cũng bị ẩn (tùy chọn vẫn được giữ).
+- **Mô hình chưa có giá**: token vẫn được đếm và số tiền hiện `—` kèm gợi ý cấu hình; không bao giờ âm thầm thay bằng giá của mô hình khác.
+- **Quyền riêng tư**: chỉ đọc tên mô hình và mức dùng token từ sự kiện của host; không đụng tới prompt hay câu trả lời và không gửi dữ liệu hội thoại cho bên thứ ba.
+
 ## Hành vi
 
 - **Độ trễ nhả** (30 giây): mục việc cuối cùng kết thúc không nhả ngay; một lượt mới trong khoảng này hủy việc nhả.
@@ -83,13 +99,13 @@ Các sơ đồ trên được tạo theo từng ngôn ngữ. Một ảnh chụp 
 
 > Đây là các **sơ đồ** được vẽ theo bố cục thật; bảng màu theo chủ đề DSH đang dùng, còn chữ và các điều khiển khớp với bản triển khai. Ảnh chụp màn hình thật phải được lấy từ GUI đang chạy và hiện chưa được đóng gói kèm.
 >
-> Trang plugin DSH hiển thị `docs/preview.svg` (bản xem trước tính năng không chữ; `meta.detail` trỏ tới `docs/DETAIL*.md`).
+> Trang plugin DSH hiển thị `docs/images/detail.en.svg` (bản xem trước tính năng không chữ; `meta.detail` trỏ tới `docs/DETAIL*.md`).
 
 ## Cài đặt
 
 **Yêu cầu**: DSH 0.2.x (Desktop hoặc `dsh web`). Plugin không có phụ thuộc runtime bên thứ ba và không cần bộ công cụ Node.
 
-Đã phát hành trên npm: [`@laraveladmin/dsh-stay-awake@0.10.6`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+Đã phát hành trên npm: [`@laraveladmin/dsh-stay-awake@0.11.0`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### Tùy chọn 1 — cài từ npm (khuyến nghị)
 
@@ -116,7 +132,7 @@ DSH không kèm nguồn chỉ mục nào. Hãy thêm tệp chỉ mục mà gói 
 
 > Chỉ mục là một tài liệu plugin-market format 1, được cập nhật mỗi bản phát hành và được kiểm định bằng bộ kiểm định của chính DSH.
 > Thay thế: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json` (phải xóa bộ nhớ đệm trước khi nó lộ ra bản phát hành mới);
-> hoặc URL gương ghim phiên bản: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.10.6/files/market/index.json`
+> hoặc URL gương ghim phiên bản: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.11.0/files/market/index.json`
 
 ### Tùy chọn 3 — cài từ giao diện DSH (thư mục nguồn cục bộ)
 
@@ -206,6 +222,21 @@ Ghi đè dòng theo id trong `cordis.patch.yml` của profile:
     autoResumeProbeIntervalMs: 15000        # chu kỳ dò
     autoResumeWindowMinutes: 60             # thời gian lỗi còn có thể thử lại
     autoResumeMaxAttempts: 3                # số lần thử lại tự động cho mỗi lần thất bại
+    cost:                       # thống kê chi phí (công tắc/tiền tệ trong bảng ghi vào state.json)
+      enabled: true             # công tắc chính; tắt sẽ ẩn cả hai giao diện và dừng cập nhật giá
+      currency: CNY             # CNY / USD, tiền tệ hiển thị toàn cục
+      decimals: 4               # số chữ số thập phân tối đa
+      timezone: Asia/Shanghai   # múi giờ cho cao điểm/ngoài cao điểm và "hôm nay"
+      workdayRule: legal        # legal = ngày làm việc pháp định gồm cuối tuần làm bù; official = T2-T6 trừ ngày lễ; weekday = chỉ cuối tuần
+      includeMaintenance: true  # tính mức dùng trong /compact
+      subagents: aggregate      # aggregate = gộp vào lượt tạo và tách ra; self-only = chỉ agent chính
+      pricingUpdate:
+        mode: auto              # auto = cập nhật hằng ngày; off = chỉ bộ đệm/giá tích hợp
+        intervalHours: 24       # khoảng cách cập nhật tối thiểu
+      pricing:
+        unknownModel: unpriced  # mô hình chưa có giá hiện —; token vẫn được đếm
+        file: ''                # tùy chọn: JSON giá cục bộ ghi đè nguồn tự động
+        models: []              # tùy chọn: quy tắc giá nội tuyến (match + đơn giá/bậc/hệ số)
 ```
 
 Giá trị không hợp lệ quay về mặc định kèm cảnh báo; cấu hình hỏng không bao giờ chặn việc nạp.
@@ -323,7 +354,7 @@ lib/server.js     route trạng thái cùng origin
 i18n/             nguồn bản dịch (một JSON mỗi locale + bảng tên)
 scripts/build-i18n.mjs  sinh từ điển nhúng và locale/<locale>.json
 docs/DETAIL*.md   tài liệu trang chi tiết plugin (một ảnh xem trước)
-docs/preview.svg  ảnh xem trước trang chi tiết plugin
+docs/images/detail.en.svg  ảnh xem trước trang chi tiết plugin
 docs/REQUIREMENTS.md  yêu cầu và tiêu chí nghiệm thu
 docs/VERIFICATION.md  bản ghi kiểm chứng trên máy thật và các khoảng trống đã biết
 test/             test unit và wiring

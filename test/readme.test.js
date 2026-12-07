@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -39,5 +39,28 @@ test('every translated README carries the switcher, its schematic and no broken 
     assert.equal(ownHeadings, headings, `${code} must keep the English section count`)
     assert.ok(existsSync(join(ROOT, 'docs', 'images', `panel.${code}.svg`)))
     assert.ok(existsSync(join(ROOT, 'docs', 'images', `indicator.${code}.svg`)))
+  }
+})
+
+test('every README shows a cost schematic and the shipped files exist', () => {
+  for (const code of ['zh', 'zh-Hant', 'en']) {
+    assert.ok(existsSync(join(ROOT, 'docs', 'images', `cost.${code}.svg`)), `cost.${code}.svg must exist`)
+  }
+  for (const code of LOCALES) {
+    const file = code === 'zh' ? join(ROOT, 'README.md') : join(ROOT, 'docs', 'readme', `${code}.md`)
+    const text = readFileSync(file, 'utf8')
+    const expected = ['zh', 'zh-Hant', 'en'].includes(code) ? `cost.${code}.svg` : 'cost.en.svg'
+    assert.ok(text.includes(expected), `${code} must reference ${expected}`)
+  }
+})
+
+test('every detail document is one image line with a shipped preview', () => {
+  for (const code of LOCALES) {
+    const doc = readFileSync(join(ROOT, 'docs', `DETAIL.${code}.md`), 'utf8').trim()
+    const match = /^!\[[^\]]*\]\((images\/detail\.[^)]+)\)$/u.exec(doc)
+    assert.ok(match !== null, `${code} DETAIL must be exactly one preview image line`)
+    const image = join(ROOT, 'docs', match[1])
+    assert.ok(existsSync(image), `${code} preview image must exist`)
+    assert.ok(statSync(image).size < 5 * 1024 * 1024, `${code} preview image must stay under 5 MiB`)
   }
 })

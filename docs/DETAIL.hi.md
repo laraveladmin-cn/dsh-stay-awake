@@ -1,1 +1,1 @@
-![Stay awake सेटिंग पैनल का योजनाबद्ध चित्र](images/panel.hi.svg)
+![लागत आँकड़े और Stay awake सेटिंग्स का आरेख](images/detail.en.svg)

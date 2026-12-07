@@ -13,11 +13,13 @@
  */
 
 import { randomUUID } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
 import { createActivity } from './lib/activity.js'
 import { createAutoResume } from './lib/auto-resume.js'
+import { buildCostDetail, createCostProjectionDefinition } from './lib/cost/projection.js'
+import { createPricingService } from './lib/cost/service.js'
 import { applyState, normalizeConfig } from './lib/config.js'
 import { createController } from './lib/controller.js'
 import { createLog } from './lib/log.js'
@@ -53,7 +55,7 @@ export function apply(ctx, rawConfig) {
  *
  * @param {import('@deepseek-ai/cordis').Context} ctx
  * @param {Record<string, unknown> | undefined} rawConfig
- * @param {{ power?: object, sound?: object, platform?: string, statePath?: string | false, now?: () => number, setTimer?: Function, clearTimer?: Function }} deps
+ * @param {{ power?: object, sound?: object, platform?: string, statePath?: string | false, now?: () => number, setTimer?: Function, clearTimer?: Function, fetch?: typeof fetch, autoRefresh?: boolean }} deps
  */
 export function start(ctx, rawConfig, deps = {}) {
   const normalized = normalizeConfig(rawConfig)
@@ -67,6 +69,8 @@ export function start(ctx, rawConfig, deps = {}) {
   if (loaded.warning !== null) log.warn(`stay-awake: ${loaded.warning}`)
   const config = applyState(normalized.config, loaded.state)
 
+  let costNoticeShown = loaded.state.costNoticeShown === true
+
   const persist = () => {
     if (deps.statePath === false) return
     const result = saveState(statePath, {
@@ -78,6 +82,10 @@ export function start(ctx, rawConfig, deps = {}) {
       ...(config.successSound ? { successSound: config.successSound } : {}),
       ...(config.errorSound ? { errorSound: config.errorSound } : {}),
       ...(config.questionSound ? { questionSound: config.questionSound } : {}),
+      costEnabled: config.cost.enabled,
+      costCurrency: config.cost.currency,
+      costSubagents: config.cost.subagents,
+      costNoticeShown,
     })
     if (!result.ok) log.warn(`stay-awake: could not persist settings: ${result.error}`)
   }
@@ -124,6 +132,197 @@ export function start(ctx, rawConfig, deps = {}) {
     },
   }
   const clockNow = deps.now ?? Date.now
+  const costDataDir = deps.statePath === false ? null : dirname(statePath)
+  const cost = createPricingService({
+    config,
+    log,
+    dataDir: costDataDir,
+    now: clockNow,
+    fetchImpl: deps.fetch ?? globalThis.fetch,
+  })
+  /** Set once the host projection registration succeeds; child readers use it. */
+  let costHandle = null
+  /** Session turn tracker for createdTurn attribution (independent of projection readiness). */
+  const turnTracker = new Map()
+  /** child Session id -> { parentSessionId, createdTurn, name, local }. */
+  const childInfo = new Map()
+  /** Settled child facts captured at subagent/end (live Session may be gone). */
+  const subagentLedger = new Map()
+  let ledgerRevision = 0
+  const ledgerPath = costDataDir === null ? null : join(costDataDir, 'subagent-ledger.json')
+
+  function loadSubagentLedger() {
+    if (ledgerPath === null) return
+    try {
+      const raw = JSON.parse(readFileSync(ledgerPath, 'utf8'))
+      if (raw?.v !== 1 || !Array.isArray(raw.entries)) return
+      for (const entry of raw.entries.slice(-200)) {
+        if (typeof entry?.childId !== 'string' || entry.facts === null || typeof entry.facts !== 'object') continue
+        subagentLedger.set(entry.childId, {
+          parentSessionId: typeof entry.parentSessionId === 'string' ? entry.parentSessionId : null,
+          facts: entry.facts,
+          at: Number.isFinite(entry.at) ? entry.at : 0,
+        })
+      }
+      ledgerRevision = Number.isFinite(raw.revision) ? raw.revision : subagentLedger.size
+    } catch (error) {
+      if (error?.code !== 'ENOENT') log.warn(`stay-awake: subagent ledger unreadable (${error?.code ?? 'error'}); ignoring`)
+    }
+  }
+
+  function saveSubagentLedger() {
+    if (ledgerPath === null) return
+    try {
+      while (subagentLedger.size > 200) {
+        let oldest = null
+        for (const [id, entry] of subagentLedger) {
+          if (oldest === null || entry.at < oldest.at) oldest = { id, at: entry.at }
+        }
+        if (oldest === null) break
+        subagentLedger.delete(oldest.id)
+      }
+      const entries = [...subagentLedger.entries()].map(([childId, entry]) => ({
+        childId,
+        parentSessionId: entry.parentSessionId,
+        at: entry.at,
+        facts: entry.facts,
+      }))
+      const body = JSON.stringify({ v: 1, revision: ledgerRevision, entries })
+      if (Buffer.byteLength(body, 'utf8') > 4 * 1024 * 1024) return
+      mkdirSync(dirname(ledgerPath), { recursive: true })
+      const temporary = `${ledgerPath}.${process.pid}.tmp`
+      writeFileSync(temporary, body, 'utf8')
+      renameSync(temporary, ledgerPath)
+    } catch (error) {
+      log.warn(`stay-awake: could not persist subagent ledger: ${error?.message ?? error}`)
+    }
+  }
+
+  loadSubagentLedger()
+
+  function rememberChild(info) {
+    if (typeof info?.id !== 'string' || typeof info?.parentSessionId !== 'string') return
+    const tracker = turnTracker.get(info.parentSessionId) ?? null
+    const createdTurn = tracker?.current ?? tracker?.last ?? null
+    childInfo.set(info.id, {
+      parentSessionId: info.parentSessionId,
+      createdTurn: Number.isSafeInteger(createdTurn) ? createdTurn : null,
+      local: info.local !== false,
+    })
+  }
+
+  function liveSession(id) {
+    try {
+      return ctx.agents.get(id)?.session ?? null
+    } catch {
+      return null
+    }
+  }
+
+  function factsFor(id) {
+    const session = liveSession(id)
+    if (session !== null && costHandle !== null) {
+      try {
+        const state = costHandle.stateOf(session)
+        if (state !== null && typeof state === 'object') return state
+      } catch {
+        // Fall through to the settled ledger.
+      }
+    }
+    return subagentLedger.get(id)?.facts ?? null
+  }
+
+  function collectChildren(parentSessionId) {
+    if (typeof parentSessionId !== 'string') return { children: [], coverage: 'partial', ledgerRevision: `0:${ledgerRevision}` }
+    // Live ordinary children carry their parent in the durable header; the
+    // event map covers children whose Session is already gone.
+    try {
+      for (const agent of ctx.agents.list()) {
+        const session = agent?.session
+        const parent = session?.header?.parentSession
+        if (typeof parent === 'string' && typeof session?.id === 'string' && !childInfo.has(session.id)) {
+          childInfo.set(session.id, { parentSessionId: parent, createdTurn: null, local: true })
+        }
+      }
+    } catch {
+      // The event map/ledger still describe known children.
+    }
+    const byParent = new Map()
+    for (const [id, info] of childInfo) {
+      if (!byParent.has(info.parentSessionId)) byParent.set(info.parentSessionId, [])
+      byParent.get(info.parentSessionId).push(id)
+    }
+    const children = []
+    let missing = false
+    let external = 0
+    const walk = (parentId, inheritedTurn, depth) => {
+      for (const id of byParent.get(parentId) ?? []) {
+        const info = childInfo.get(id)
+        // Root rollup attributes every descendant to the top-level child's
+        // creation turn; a nested creator's own turn stays meaningful only in
+        // that nested session's own view.
+        const createdTurn = depth === 1 ? (info.createdTurn ?? null) : inheritedTurn
+        const session = liveSession(id)
+        const facts = factsFor(id)
+        const running = session !== null && (() => {
+          try { return agentStatus(session) === 'running' } catch { return false }
+        })()
+        if (facts === null) {
+          if (!info.local) external += 1
+          else missing = true
+        }
+        children.push({
+          sessionId: id,
+          name: id,
+          depth,
+          createdTurn: Number.isSafeInteger(createdTurn) ? createdTurn : null,
+          running,
+          external: !info.local,
+          facts,
+        })
+        walk(id, createdTurn, depth + 1)
+      }
+    }
+    walk(parentSessionId, null, 1)
+    return {
+      children,
+      coverage: missing || external > 0 ? 'partial' : 'full',
+      ledgerRevision: `${children.length}:${ledgerRevision}`,
+    }
+  }
+
+  function agentStatus(session) {
+    for (const agent of ctx.agents.list()) {
+      if (agent?.session === session) return agent.status
+    }
+    return undefined
+  }
+
+  const subagentsProvider = { collect: collectChildren }
+  const costProjection = createCostProjectionDefinition({ pricing: cost, config, subagents: subagentsProvider })
+  function findSession(sessionId) {
+    try {
+      for (const agent of ctx.agents.list()) {
+        const session = agent?.session
+        if (session?.id === sessionId) return session
+      }
+    } catch {
+      // Fall through to the unavailable answer.
+    }
+    return null
+  }
+  async function costDetail({ sessionId, turn, scope }) {
+    if (costHandle === null) return null
+    const session = findSession(sessionId)
+    if (session === null) return null
+    let state
+    try {
+      state = costHandle.stateOf(session)
+    } catch {
+      return null
+    }
+    return buildCostDetail(state, { pricing: cost, costConfig: config.cost, subagents: subagentsProvider }, turn, scope)
+  }
   const power = deps.power ?? createPower({ platform, config, log })
   const controller = createController({
     config,
@@ -389,6 +588,15 @@ export function start(ctx, rawConfig, deps = {}) {
         sync()
       }),
       ctx.on('session/event', (session, event) => {
+        if (typeof session?.id === 'string' && (event?.type === 'turn/start' || event?.type === 'turn/end')) {
+          const tracker = turnTracker.get(session.id) ?? { current: null, last: null }
+          const turn = Number(event?.data?.turn)
+          if (event.type === 'turn/start' && Number.isSafeInteger(turn)) {
+            turnTracker.set(session.id, { ...tracker, current: turn })
+          } else if (event.type === 'turn/end' && Number.isSafeInteger(turn)) {
+            turnTracker.set(session.id, { current: null, last: turn })
+          }
+        }
         // Subagent sessions are not resumed automatically (their parent owns
         // the work) and are not part of the sound decision: their turns are
         // routinely closed by the parent, which used to look like a failure.
@@ -431,6 +639,41 @@ export function start(ctx, rawConfig, deps = {}) {
     }
   }, 'stay-awake: activity sources')
 
+  // Subagent directory/ledger: start immediately, independent of the 2.5 s
+  // price preflight. The projection view reads live child states synchronously
+  // through costHandle.readerFor; settled/offline children come from the ledger.
+  ctx.effect(() => {
+    const disposers = []
+    try {
+      disposers.push(ctx.on('subagent/start', (info) => {
+        rememberChild(info)
+      }))
+    } catch (error) {
+      log.warn(`stay-awake: could not subscribe to subagent/start: ${describe(error)}`)
+    }
+    try {
+      disposers.push(ctx.on('subagent/end', (info) => {
+        if (typeof info?.id !== 'string') return
+        const session = liveSession(info.id)
+        let facts = null
+        if (session !== null && costHandle !== null) {
+          try { facts = costHandle.stateOf(session) } catch { facts = null }
+        }
+        if (facts !== null) {
+          subagentLedger.set(info.id, { parentSessionId: info.parentSessionId, facts, at: clockNow() })
+          ledgerRevision += 1
+          saveSubagentLedger()
+        }
+      }))
+    } catch (error) {
+      log.warn(`stay-awake: could not subscribe to subagent/end: ${describe(error)}`)
+    }
+    return () => {
+      for (const dispose of disposers) {
+        try { dispose() } catch { /* unload best effort */ }
+      }
+    }
+  }, 'stay-awake: subagent cost directory')
   const jobs = ctx.get('jobs')
   if (jobs !== undefined && jobs !== null && config.includeBackgroundJobs) {
     ctx.effect(() => {
@@ -510,6 +753,32 @@ export function start(ctx, rawConfig, deps = {}) {
     }, 'stay-awake: reconcile')
   }
 
+  if (typeof ctx.get('sessionProjections')?.register === 'function') {
+    ctx.effect(() => {
+      let disposed = false
+      let handle = null
+      Promise.resolve(ctx.get('sessionProjections').register(costProjection)).then((registered) => {
+        if (disposed) {
+          Promise.resolve(registered?.dispose?.()).catch(() => {})
+          return
+        }
+        handle = registered
+        costHandle = registered
+      }).catch((error) => {
+        log.warn(`stay-awake: cost projection registration failed: ${describe(error)}`)
+      })
+      return () => {
+        disposed = true
+        costHandle = null
+        if (handle !== null) {
+          try { Promise.resolve(handle.dispose()).catch(() => {}) } catch { /* unload best effort */ }
+        }
+      }
+    }, 'stay-awake: cost projection')
+  } else {
+    log.warn('stay-awake: session projections unavailable; cost statistics disabled')
+  }
+
   ctx.inject(['connection'], (scope) => {
     const handler = createStatusHandler({
       controller,
@@ -523,6 +792,10 @@ export function start(ctx, rawConfig, deps = {}) {
       autoResume,
       onChange: persist,
       soundsAdmin,
+      cost,
+      costDetail,
+      costNoticeShown: () => costNoticeShown,
+      onCostNoticeShown: () => { costNoticeShown = true; persist() },
     })
     scope.effect(() => {
       let dispose
@@ -546,6 +819,43 @@ export function start(ctx, rawConfig, deps = {}) {
       }
     }, 'stay-awake: status route')
   })
+
+  ctx.effect(() => () => cost.dispose(), 'stay-awake: cost service')
+
+  // Public-source refresh runs in the background on activation and at the
+  // configured daily cadence. Tests with an injected clock stay offline unless
+  // they explicitly ask for refresh, so the suite never depends on the network.
+  const autoRefresh = deps.autoRefresh ?? deps.now === undefined
+  if (autoRefresh && config.enabled && config.cost.enabled && config.cost.pricingUpdate.mode === 'auto') {
+    ctx.effect(() => {
+      let disposed = false
+      const run = () => {
+        if (disposed) return
+        Promise.resolve(cost.refresh()).catch((error) => {
+          log.warn(`stay-awake: cost refresh failed: ${describe(error)}`)
+        })
+      }
+      // N6: check on activation and then periodically, but only hit the network
+      // when the last successful refresh is older than the configured interval
+      // (default 24h). A fresh cache therefore makes plugin reloads cheap.
+      const intervalHours = Math.max(1, Number(config.cost.pricingUpdate.intervalHours) || 24)
+      const minAgeMs = intervalHours * 60 * 60 * 1000
+      const refreshIfDue = () => {
+        // Pausing the plugin (master switch) also pauses public-source updates.
+        if (!config.enabled) return
+        const fetchedAt = Number(cost.status()?.fetchedAt ?? 0)
+        if (fetchedAt > 0 && clockNow() - fetchedAt < minAgeMs) return
+        run()
+      }
+      refreshIfDue()
+      const timer = setInterval(refreshIfDue, Math.min(6, intervalHours) * 60 * 60 * 1000)
+      if (typeof timer.unref === 'function') timer.unref()
+      return () => {
+        disposed = true
+        clearInterval(timer)
+      }
+    }, 'stay-awake: cost refresh')
+  }
 
   // A plugin loaded while a turn is already running has no event to replay.
   reconcile()

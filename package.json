@@ -1,13 +1,16 @@
 {
   "name": "@laraveladmin/dsh-stay-awake",
-  "version": "0.10.6",
-  "description": "DeepSeek Harness plugin that keeps the machine awake only while unattended work runs, and retries the turn that died with the network once it is back.",
+  "version": "0.11.0",
+  "description": "DeepSeek Harness plugin that keeps the machine awake only while unattended work runs, retries the turn that died with the network, and itemizes every turn's and the session's model cost (input/hit/cache write/output, peak/off-peak) from auto-updated public prices.",
   "keywords": [
     "dsh-plugin",
     "deepseek-harness",
     "keep-awake",
     "prevent-sleep",
-    "caffeinate"
+    "caffeinate",
+    "token-cost",
+    "usage",
+    "pricing"
   ],
   "license": "MIT",
   "author": "laraveladmin",
@@ -36,6 +39,8 @@
     "market",
     "docs",
     "!docs/readme",
+    "!docs/README.md",
+    "!docs/需求",
     "icon.svg",
     "README.md",
     "LICENSE",

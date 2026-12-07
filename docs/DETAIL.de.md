@@ -1,1 +1,1 @@
-![Schematische Darstellung des Stay-awake-Panels](images/panel.de.svg)
+![Schematische Darstellung von Kostenstatistik und Stay-awake-Einstellungen](images/detail.en.svg)

@@ -9,7 +9,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.10.6-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.11.0-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -59,6 +59,22 @@
 - **オフはオフ**: パネルのトグルをオフにするとキューは即座にクリアされ、ホスト再起動後も再試行待ちは残りません。
 - **依存関係**: DSH の `sessionController` サービスが必要です（Desktop と Web に同梱）。ない場合は静かに機能を縮退し、スリープ防止とサウンドはそのまま動作します。
 
+## 費用の集計
+
+モデルへの各リクエストの費用を会話の中に表示します。ホストが発行する usage イベントからローカルで計算し、プロンプトや応答の内容は読み取りません。
+
+![Cost statistics schematic](../images/cost.en.svg)
+
+- **ターンごとの金額**：各返信の下部アクションバー（「用量」の右）にそのターンの金額（例「¥0.0123」）を表示し、単独の行にはしません。サブエージェントの費用は既定で作成したターンに合算し、明細では「メイン / サブ / 合計」に分けて表示します。
+- **セッション累計**：入力欄の下（`activity` / `usage` の次）に費用ピルを追加し、セッション累計（このセッションのサブエージェントツリーを含む）を表示します。ドックのポップオーバーは他のパネルと同じ体裁です。
+- **金額そのものが入口**：200ms のホバーで内訳（入力ミス / ヒット / キャッシュ書込 / 出力、ピーク / オフピーク、リクエスト数）、クリックでリクエスト単位の明細と計算ルール（モデル、時刻、token 4 区分、単価、倍率、最終金額）を表示します。「クリックで展開」のようなボタン文言はありません。
+- **課金ルール**：各リクエストはその時点の単価・為替のスナップショットで計算するため、後の値上げで過去が変わりません。段階料金、従量課金、倍率、CNY/USD、キャッシュ読み書きに対応。内部は 1e-6 元の整数で累積し、表示は小数 4 桁（`0.0001` 未満は `<0.0001`）。DeepSeek のピーク/オフピークは**中国の法定就業日（振替出勤を含む）**で判定し、ピークは 09:00–12:00 と 14:00–18:00（北京時間）、オフピークは半額。`workdayRule` で `official` / `weekday` に切り替え可能です。
+- **価格・為替・カレンダーの自動更新**：毎日、DeepSeek 公式価格ページ（Markdown）、ECB 公式為替 XML、gov.cn の祝日通知から組み立てます。公式が使えないときはコミュニティ源（LiteLLM、holiday-cn）にフォールバックし、パネルに由来を表示。失敗時は前回のキャッシュを使い、内蔵の 2025–2027 が最後の砦なので**価格表を手で保守する必要はありません**。更新結果は `pricing-cache.json` に保存され、再起動後すぐ使えます。
+- **サードパーティモデル**：各リクエストの `assistant/message.source` の provider/model で照合。一般的なモデルはコミュニティ源の list price を使い、ゲートウェイ加価やプライベート価格は `cost.pricing.models` / `cost.pricing.file` で上書きできます。セッション途中のモデル切替でも過去ターンは当時のルールのままです。
+- **スイッチと通貨**：費用パネルは読み取り専用の統計です。「費用統計」スイッチ、全体の表示通貨（CNY / USD）、サブエージェントの扱いは Stay Awake 設定パネルでまとめて変更し、`state.json` に保存されます。オフにすると両方の UI が消え、価格更新も停止します。 メインスイッチがオフのときは費用統計も非表示になります（設定は保持されます）。
+- **未定価モデル**：token は数えたうえで金額は `—` と表示し設定を促します。他のモデルの価格で黙って置き換えることはありません。
+- **プライバシー**：ホストイベントのモデル名と token 使用量だけを読み、プロンプトや応答は読みません。会話データを第三者へ送信することもありません。
+
 ## 動作
 
 - **解放デバウンス**（30 秒）: 最後の作業が終わってもすぐには解放せず、その間に新しいターンが入るとキャンセルされます。
@@ -83,13 +99,13 @@
 
 > これらは実際のレイアウトから描いた**模式図**です。配色は有効な DSH テーマに従い、文言とコントロールは実装と一致します。実際のスクリーンショットは実行中の GUI から撮影する必要があり、まだ同梱されていません。
 >
-> DSH のプラグインページには `docs/preview.svg` が表示されます（文字なしの機能プレビュー。`meta.detail` は `docs/DETAIL*.md` を指します）。
+> DSH のプラグインページには `docs/images/detail.en.svg` が表示されます（文字なしの機能プレビュー。`meta.detail` は `docs/DETAIL*.md` を指します）。
 
 ## インストール
 
 **要件**: DSH 0.2.x（Desktop または `dsh web`）。プラグインにサードパーティのランタイム依存はなく、Node ツールチェーンも不要です。
 
-npm で公開しています: [`@laraveladmin/dsh-stay-awake@0.10.6`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+npm で公開しています: [`@laraveladmin/dsh-stay-awake@0.11.0`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### 方法 1 — npm からインストール（推奨）
 
@@ -116,7 +132,7 @@ DSH にはインデックスソースが同梱されていません。この npm
 
 > インデックスはプラグインマーケットの format 1 ドキュメントで、リリースごとに更新され、DSH 独自のバリデータで検証されています。
 > 代替: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json`（新しいリリースを反映するにはキャッシュの削除が必要です）。
-> またはバージョン固定のミラー URL: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.10.6/files/market/index.json`
+> またはバージョン固定のミラー URL: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.11.0/files/market/index.json`
 
 ### 方法 3 — DSH UI からインストール（ローカルソースディレクトリ）
 
@@ -206,6 +222,21 @@ DSH のエージェントに次のように送ります:
     autoResumeProbeIntervalMs: 15000        # プローブ間隔
     autoResumeWindowMinutes: 60             # 失敗が再試行可能な期間
     autoResumeMaxAttempts: 3                # 1 回の失敗あたりの自動再試行回数
+    cost:                       # 費用の集計（パネルでのスイッチ/通貨変更は state.json に保存）
+      enabled: true             # 全体スイッチ。オフで両方の UI を隠し価格更新も停止
+      currency: CNY             # CNY / USD、全体の表示通貨
+      decimals: 4               # 金額の小数桁数
+      timezone: Asia/Shanghai   # ピーク/オフピークと「今日」の判定タイムゾーン
+      workdayRule: legal        # legal = 法定就業日（振替出勤含む）; official = 平日から祝日を除く; weekday = 週末のみ
+      includeMaintenance: true  # /compact 中の使用量を計上
+      subagents: aggregate      # aggregate = 作成ターンに合算して分列; self-only = メインのみ
+      pricingUpdate:
+        mode: auto              # auto = 毎日更新; off = キャッシュ/内蔵価格のみ
+        intervalHours: 24       # 更新間隔の最小値
+      pricing:
+        unknownModel: unpriced  # 未定価モデルは — 表示。token は計算
+        file: ''                # 任意: 自動源を上書きするローカル価格 JSON
+        models: []              # 任意: インライン価格ルール（match + 単価/段階/倍率）
 ```
 
 無効な値は警告とともに既定値に戻ります。設定が壊れていても読み込みが妨げられることはありません。
@@ -323,7 +354,7 @@ lib/server.js     同一オリジンの状態ルート
 i18n/             翻訳ソース（ロケールごとに 1 つの JSON と名前表）
 scripts/build-i18n.mjs  埋め込み辞書と locale/<locale>.json を生成
 docs/DETAIL*.md   プラグイン詳細ページのドキュメント（プレビュー画像 1 枚）
-docs/preview.svg  プラグイン詳細ページのプレビュー
+docs/images/detail.en.svg  プラグイン詳細ページのプレビュー
 docs/REQUIREMENTS.md  要件と受け入れ基準
 docs/VERIFICATION.md  実機検証記録と既知のギャップ
 test/             ユニットテストと配線テスト

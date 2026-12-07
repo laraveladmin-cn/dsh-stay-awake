@@ -1,0 +1,66 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { readFileSync } from 'node:fs'
+
+// The cost UI cannot be rendered in this zero-dependency suite, so these
+// assertions guard the two integration points that broke on a real host:
+// both settings entry points must expose the cost switch, and every fixed
+// popover must escape transformed slot ancestors through a body portal.
+const source = readFileSync(new URL('../client.js', import.meta.url), 'utf8')
+
+test('all cost preferences live in the stay-awake settings panel only', () => {
+  // Toggle, currency and subagent scope are edited in one place; the cost
+  // panel is a read-only statistics view.
+  assert.equal((source.match(/set-cost-enabled/g) ?? []).length, 1)
+  assert.equal((source.match(/set-currency/g) ?? []).length, 1)
+  assert.equal((source.match(/set-cost-subagents/g) ?? []).length, 1)
+  assert.equal((source.match(/t\('cost\.panelHint'\)/g) ?? []).length, 1)
+  // The master switch hides cost UI and disables the cost switch in the panel.
+  assert.equal((source.match(/t\('cost\.masterHint'\)/g) ?? []).length, 1)
+  assert.ok(source.includes('masterEnabled && prefEnabled'))
+  assert.ok(source.includes('setting.active'))
+  const panelSource = source.slice(source.indexOf('function CostPanel('), source.indexOf('function CostDock('))
+  assert.ok(panelSource.includes("refresh-pricing"))
+  assert.ok(!panelSource.includes('set-cost-enabled'))
+  assert.ok(!panelSource.includes('set-currency'))
+  assert.ok(!panelSource.includes('set-cost-subagents'))
+  assert.ok(panelSource.includes("t('cost.byModel')"))
+  assert.ok(panelSource.includes("t('cost.cacheHit')"))
+  assert.ok(panelSource.includes("t('cost.inputMiss')"))
+  // Hover subtotal, turn detail and session panel all show the per-bucket cost
+  // composition (the peak/off-peak rows come from the same helper).
+  assert.equal((source.match(/costCompositionRows\(/g) ?? []).length, 5) // definition + 4 call sites (turn rows, detail, session panel, dock hover)
+  assert.ok(source.includes("t('cost.breakdown')"))
+  assert.ok(source.includes('summary?.bucketCost'))
+})
+
+test('fixed popovers render through a react-dom portal with a fallback', () => {
+  assert.ok(source.includes("require('react-dom')"))
+  assert.ok(source.includes('typeof reactDom.createPortal'))
+  assert.ok(source.includes('createPortal(node, target)'))
+  // Tooltip, turn detail, settings panel and first-run notice all use the
+  // viewport (body) portal.
+  assert.equal((source.match(/inPortal\(/g) ?? []).length, 4)
+})
+
+test('the per-turn amount lives in the host action row next to the usage display', () => {
+  assert.ok(source.includes("conversation.chat.assistant-actions"))
+  assert.ok(source.includes("item.messageId === messageId"))
+  assert.ok(source.includes('usage.after(slot)'))
+  // The old standalone turn-tail line only remains for turns outside the wire
+  // window (no closing message id to match the host footer with).
+  assert.ok(source.includes("if (typeof summary.messageId === 'string' && summary.messageId !== '') return null"))
+  assert.ok(source.includes("className: 'dsc-action'"))
+  // The amount is plain text in the action row (no coin icon).
+  assert.ok(!source.includes('CoinIcon'))
+  assert.ok(!source.includes('dsc-action-icon'))
+  // Full wire turns keep the total under `summary.cost`; passing the summary
+  // itself made every turn render "—" instead of the amount.
+  assert.ok(!source.includes('costAmountText(summary, currency'))
+  assert.ok(source.includes('summary.cost ?? summary'))
+  // Older host wire has no messageId: fall back to the host's turn wrapper.
+  assert.ok(source.includes("closest('[data-turn-tail]')"))
+  // The action row claims its turn so the fallback line hides in the same paint.
+  assert.ok(source.includes('inlineCostTurns'))
+  assert.ok(source.includes('React.useLayoutEffect(() => {\n        if (!Number.isSafeInteger(turnNumber)'))
+})

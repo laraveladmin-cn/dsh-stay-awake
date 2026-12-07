@@ -6,12 +6,14 @@
 | 仓库名 | `dsh-stay-awake` |
 | 仓库地址 | https://gitee.com/laravel-admin/dsh-stay-awake |
 | 显示名 | 守夜 / Stay Awake |
-| 版本 | v0.2（第二轮审计后） |
-| 日期 | 2026-12-03 |
-| 基线 | DeepSeek Harness 0.2.2-rc.5（Desktop，macOS） |
-| 状态 | 待评审：§14 的 4 个待决策项需要拍板后才进入编码 |
+| 版本 | v0.11（第三轮：并入费用统计 FR-20；v0.2 正文保持原样） |
+| 日期 | 2026-12-07 |
+| 基线 | DeepSeek Harness Desktop（macOS）；历史基线 0.2.2-rc.5，费用统计另依赖会话投影与 usage 事件（附录 A） |
+| 状态 | v0.2 的 FR-1 ~ FR-19 已实现；FR-20 随 0.11.0 实现（验证见 VERIFICATION） |
 | 变更方式 | 需求变更先改本文件，再动代码 |
-| 本版修订 | 崩溃安全（Linux 看门狗、Windows stdin 绑定）、状态机补 4 条迁移、验收扩到 14 条、补配置校验与状态文件路径、明确验证局限 |
+| 本版修订 | 并入 FR-20 费用统计与计费规则：目标/范围/验收/默认值/实现差异；详细设计见 [需求 01](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/需求/01-费用统计与计费规则.md) |
+
+> 待完成 / 规划中需求见 [需求索引](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/需求/README.md)；文档导航见 [文档索引](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/README.md)。
 
 ---
 
@@ -408,6 +410,25 @@ wanted = config.enabled && hasWork
 
 ---
 
+### FR-20 费用统计与计费规则（0.11.0）
+
+**目标**：不离开对话就能看到「这轮花了多少、这个会话花了多少」，金额本身就是入口；用户不需要维护价目表。
+
+| 编号 | 需求 |
+|---|---|
+| FR-20.1 | 每条回复的回合页脚（操作栏「用量」旁）显示该轮金额，不单独占一行；无用量或未定价时给出明确占位（`—`），不得显示 0 或 NaN |
+| FR-20.2 | 输入框下方显示会话累计（含当前会话子代理树），与 `activity` / `usage` 并列；展开面板为只读统计（合计/主代理/子代理/压缩维护、费用构成：输入未命中/命中/缓存写/输出、峰谷、Token 与缓存命中率、轮次/请求、按模型、子代理、数据源），与其它 dock 面板同皮肤 |
+| FR-20.3 | 金额即入口：悬停出分项小计（四桶费用与峰谷金额）、点击出逐请求明细与计算规则；不出现「点击展开」按钮文案；键盘/触摸可用，打开弹层时禁用 tooltip |
+| FR-20.4 | 按每次请求发生时的单价/汇率快照计价；四桶（未命中/命中/缓存写/输出）、分档、按次费、倍数、CNY/USD；内部 1e-6 元整数累加，默认 4 位小数、不足显示 `<0.0001` |
+| FR-20.5 | DeepSeek 峰谷按中国法定工作日（含调休）判定，`official` / `weekday` 可切；峰谷窗口、时区、空闲系数可配置；缺年份降级并提示 |
+| FR-20.6 | 价目/汇率/日历由插件从公开源自动组装（官方优先、社区回退），每日检查更新；失败保留最后成功快照并标注来源与时间；内置快照兜底 |
+| FR-20.7 | 三方（含自定义）模型按每次请求的 provider/model 匹配；可用 `cost.pricing.models` 或本地 JSON 覆盖；未定价显示 `—` 并提示配置，不回落其它模型价格 |
+| FR-20.8 | 子代理费用聚合进父会话，并按「主代理 / 子代理 / 合计」分列；v1 归创建轮，无法归因进 `unattributed`；运行中的子代理单独标记 |
+| FR-20.9 | 默认开启 + 一次性提示；开关、全局币种（CNY/USD）与子代理口径**只在守夜设置弹层修改**（费用面板只读）；偏好写 `state.json`；关闭后两处 UI 隐藏且不更新价目；守夜「总开关」关闭时费用 UI 一并隐藏、价目自动更新暂停（偏好保留） |
+| FR-20.10 | 零第三方运行时依赖；投影同步、事件驱动；只读模型名与 token 用量，不读提示词/回复内容；逐请求明细按需加载并按价目/账本版本缓存 |
+
+**非目标（v1）**：费用页签 / CSV 导出、跨会话或跨工作区汇总、与供应商账单对账、自动识别网关加价、标题生成等非对话调用的计价。
+
 ## 6. 场景矩阵
 
 | # | 场景 | 活跃源 | 期望 | 优先级 | 验收 |
@@ -529,6 +550,14 @@ Idle ──wanted──▶ Holding ──!wanted──▶ Releasing ──超时
 | `maxHoldHours=8` | 覆盖一个完整通宵；到期重建（<1s 窗口）而非放弃，长任务不受影响 |
 | `batteryPolicy=always` | 与"别打断任务"的目标一致；在意电量的人可切 `ac` |
 | `reconcileSeconds=60` | 事件丢失的兜底粒度；对账成本 O(agents)，可忽略 |
+| `cost.enabled=true` + 首次提示 | 隐藏功能等于没做；一次性说明「可在设置关闭」，两种入口防锁死（N10/Q16） |
+| `cost.currency=CNY`（全局） | 主力用户在中国大陆；USD 用 ECB 交叉汇率换算，显式 USD 价目优先（N2/N11） |
+| `cost.decimals=4` | 单轮金额常见 0.001–0.1 元，4 位能看出差异；内部 1e-6 元整数不丢精度（Q8） |
+| `cost.timezone=Asia/Shanghai`、`workdayRule=legal` | 峰谷按国内作息；DeepSeek 官方写「周一至五减节假日」，按用户确认采用含调休的法定工作日（Q2，上线后对账单核对） |
+| `cost.pricingUpdate.mode=auto`、`intervalHours=24` | 用户明确不手工维护价目；每日一次足够，失败沿用缓存（N1/N6） |
+| `cost.subagents=aggregate` | 父会话看到的钱应含子代理产出，分列保留可解释性（Q4） |
+| `cost.pricing.unknownModel=unpriced` | 宁可显示 `—` 也不静默套用其它模型价格（Q6） |
+| `cost.maxWireTurns=200` | 投影 wire 只带最近 200 轮，防止长会话膨胀；逐请求明细按需 GET（Q18） |
 
 ---
 
@@ -562,6 +591,15 @@ Idle ──wanted──▶ Holding ──!wanted──▶ Releasing ──超时
 | AC-22 | 断网自动重试开启 | 网络始终未恢复 | 不重试；弹层状态显示「等待网络恢复…」；恢复后才重试 |
 | AC-23 | 断网自动重试开启 | 用户主动停止回合 → 关闭网络再恢复 | 不触发自动重试 |
 | AC-24 | 断网自动重试开启 | 连续 3 次重试仍失败 | 停止，弹层显示「自动重试未成功」，不再尝试 |
+| AC-25 | 费用统计开启 | 发一轮普通对话 | 回合页脚出现本轮金额、dock 出现累计胶囊；明细四桶之和与本轮金额一致 |
+| AC-26 | 同上 | 悬停金额 200ms | 出现分项小计，移开消失；弹层打开时不显示 tooltip |
+| AC-27 | 同上 | 点击金额 | 打开明细：逐请求模型/时间/token/单价/倍数/金额与计算规则；加载失败有降级提示 |
+| AC-28 | 会话触发子代理 | 子代理运行与结束 | 父会话合计含子代理；「主代理/子代理」分列；运行中的子代理有标记；无法归因进 `unattributed` |
+| AC-29 | 未定价模型 | 用价目外的 provider/model 发一轮 | token 照算、金额 `—`、提示配置；不回落其它模型价格 |
+| AC-30 | 币种切换 | 面板切到 USD | 全部金额/单价切 USD，历史金额按各请求发生时的汇率换算展示，不重写快照 |
+| AC-31 | 关闭「计费统计」 | 分别用两种入口关闭 | 页脚与胶囊隐藏；不再发起价目刷新；重新开启即时恢复 |
+| AC-32 | 价目源不可用 | 断网后重启/刷新 | 用缓存或内置价目照常计价；面板标注过期与失败原因，不隐藏金额 |
+| AC-33 | 隐私与依赖 | 检查外发请求与依赖 | 只访问公开价目/汇率/日历源；不上传会话内容；`package.json` 无第三方运行时依赖 |
 
 平台归属：**AC-1 ~ AC-14 在 macOS 上由作者逐条真机验收**；Windows / Linux 先以单元测试与命令生成验证，真机验收由使用者或 CI 补充（见 §14.3）。
 
@@ -584,6 +622,7 @@ pgrep -fl "caffeinate -i -w"
 | P0 | FR-1.1~1.3、FR-2、FR-3（macOS + Windows + Linux）、FR-5、FR-6、AC-1~AC-9、AC-13 | 1.5 天 |
 | P1 | FR-4.2 范围热切、`batteryPolicy`、FR-8 UI 指示器、AC-10~AC-11、AC-14 | 0.5~1 天 |
 | P2 | 计划任务、`minBatteryPercent`、日志导出、`-s`/`-m` 高级参数、等待审批时释放 | 按需 |
+| 0.11.0 | FR-20 费用统计：投影、价目/汇率/日历服务、回合页脚 + dock 面板、逐请求明细、子代理聚合、协议 8 | 20–23 天估算（按需求 01 §14 阶段；核心 20–22 天，含子代理 +2.5 天） |
 
 > P0 从 1 天调到 1.5 天，原因是 Linux 看门狗与 Windows holder 的脚本形态比"一行命令"复杂，且需要各自的失败路径测试。
 
@@ -615,6 +654,8 @@ pgrep -fl "caffeinate -i -w"
 
 ### 14.2 待决策（评审时拍板）
 
+> D1–D4 均已按建议落地（见 §10 与代码）。费用统计的 30 项决策（N1–N12、Q1–Q23）见需求 01 §16，全部已定。
+
 | ID | 问题 | 选项 | 建议 |
 |---|---|---|---|
 | D1 | 默认是否允许屏幕息屏 | `system` / `display` | `system` |
@@ -634,10 +675,11 @@ pgrep -fl "caffeinate -i -w"
 
 ---
 
-## 15. 实现与需求的差异（截至 0.2.0）
+## 15. 实现与需求的差异（截至 0.11.0）
 
 | 需求 | 状态 | 说明 |
 |---|---|---|
+| FR-20 费用统计 | ✅ 实现，自动化测试 + 真实公开源刷新验证 | 新增 `lib/cost/*`（日历/计价/来源/服务/投影）、`stayAwakeCost` 投影、回合页脚与 dock 费用面板、按需明细路由；协议 8；价目每日自动更新（DeepSeek/ECB/gov.cn + 社区回退）并持久化缓存；子代理聚合分列；GUI 交互与真实账单核对待真机（见 VERIFICATION） |
 | FR-1.1 会话运行 | ✅ 实现并真机验证 | `agent/status` + `ctx.agents.list()` 对账 |
 | FR-1.2 维护期 | ✅ 实现，逻辑测试覆盖 | 事件接线由 `test/wiring.test.js` 验证；真机需用户手动 `/compact` 观察 |
 | FR-1.3 后台任务 | ✅ 实现，逻辑测试覆盖 | `ctx.jobs` 事件 + `jobs.list(sessionId)` 对账；真机需用户在 agent idle 时跑后台任务观察 |
@@ -682,6 +724,10 @@ pgrep -fl "caffeinate -i -w"
 | 插件运行位置 | Electron 主进程 spawn 的 `dsh-desktop-host` 子进程，非 Electron 主进程 |
 | DSH 自身无防休眠逻辑 | 扫描 `app.asar` 9628 个 js/json 文件，`powerSaveBlocker`/`caffeinate` 零命中 |
 | macOS 断言机制有效 | 本机实测 `caffeinate -i -w <pid>` 产生 `PreventUserIdleSystemSleep` 并随进程结束消失 |
+| 会话投影可用于插件 wire | `ctx.sessionProjections.register({key,stateSchema,init,apply,stateVersion,wire:{viewSchema,view}})`；handle 提供同步 `stateOf` / `readerFor`，`wire.view` 随事件重算 |
+| usage 与路由随消息下发 | `assistant/message` 载荷含 `{turn,step,usage,message.source{provider,model}}`；`assistant/attempt` 的 usage 为原始 chunk；`compaction/summary` 带 provider/model/usage |
+| 子代理是独立会话 | `subagent/start` / `subagent/end` 载荷为 `SubagentRunInfo`（runId/provider/parentSessionId/id/local），可在 `ctx.agents` 查询 |
+| token 计量口径 | `inputTokens` 为未命中输入，另有 `cacheReadTokens` / `cacheWriteTokens` / `outputTokens`（reasoning 计入 output），与 token-meter 口径一致 |
 
 ## 附录 B 与现有插件的能力对比
 

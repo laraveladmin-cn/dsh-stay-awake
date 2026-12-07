@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import { createStatusHandler } from '../lib/server.js'
+
+function createHandler(overrides = {}) {
+  const changes = []
+  const handler = createStatusHandler({
+    controller: { refresh() {}, status: () => ({ enabled: true, state: 'idle', holding: false, scope: 'system', sources: {} }) },
+    activity: { counts: () => ({ agents: 0, maintenance: 0, jobs: 0 }) },
+    sound: { play: () => true },
+    config: { scope: 'system', releaseDelayMs: 30_000, maxHoldHours: 8, sound: true, soundMinSeconds: 20, autoResume: true, language: null, supportChannels: [], cost: { enabled: true, currency: 'CNY', decimals: 4, subagents: 'aggregate' } },
+    platform: 'darwin',
+    version: '0.1.0',
+    backend: 'caffeinate',
+    verify: 'pmset -g assertions',
+    onChange: () => changes.push('changed'),
+    cost: {
+      status: () => ({ revision: 'rev', fx: { date: '2026-12-04', usdPerCny: 0.14991 }, priceVersions: ['builtin'], calendar: { years: [2025, 2026, 2027] }, stale: false, sources: {} }),
+      refresh: async () => ({ ok: true }),
+    },
+    costDetail: async ({ turn }) => (turn === 7 ? { turn, groups: [], summary: { cost: { cny: 1, usd: 0.15 } } } : null),
+    ...overrides,
+  })
+  return { handler, changes }
+}
+
+function post(handler, body) {
+  return handler(new Request('http://127.0.0.1/api/stay-awake', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }))
+}
+
+test('status includes the cost block and protocol 8', async () => {
+  const { handler } = createHandler()
+  const response = await handler(new Request('http://127.0.0.1/api/stay-awake'))
+  assert.equal(response.status, 200)
+  const body = await response.json()
+  assert.equal(body.protocol, 8)
+  assert.equal(body.cost.enabled, true)
+  assert.equal(body.cost.currency, 'CNY')
+  assert.equal(body.cost.status.revision, 'rev')
+})
+
+test('cost actions update config and notify persistence', async () => {
+  const { handler, changes } = createHandler()
+  let body = await (await post(handler, { action: 'set-cost-enabled', enabled: false })).json()
+  assert.equal(body.cost.enabled, false)
+  body = await (await post(handler, { action: 'set-currency', currency: 'USD' })).json()
+  assert.equal(body.cost.currency, 'USD')
+  body = await (await post(handler, { action: 'set-cost-subagents', mode: 'self-only' })).json()
+  assert.equal(body.cost.subagents, 'self-only')
+  body = await (await post(handler, { action: 'refresh-pricing' })).json()
+  assert.equal(body.pricingRefresh.ok, true)
+  assert.equal(changes.length, 3)
+})
+
+test('invalid cost actions are rejected', async () => {
+  const { handler } = createHandler()
+  assert.equal((await post(handler, { action: 'set-currency', currency: 'EUR' })).status, 400)
+  assert.equal((await post(handler, { action: 'set-cost-enabled', enabled: 'yes' })).status, 400)
+  assert.equal((await post(handler, { action: 'set-cost-subagents', mode: 'nope' })).status, 400)
+})
+
+test('detail route validates, returns 404 and payloads', async () => {
+  const { handler } = createHandler()
+  const ok = await handler(new Request('http://127.0.0.1/api/stay-awake?view=detail&sessionId=s1&turn=7'))
+  assert.equal(ok.status, 200)
+  assert.equal((await ok.json()).turn, 7)
+  const missing = await handler(new Request('http://127.0.0.1/api/stay-awake?view=detail&sessionId=s1&turn=8'))
+  assert.equal(missing.status, 404)
+  const invalid = await handler(new Request('http://127.0.0.1/api/stay-awake?view=detail&sessionId=s1&turn=-1'))
+  assert.equal(invalid.status, 400)
+})

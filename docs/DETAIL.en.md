@@ -1,1 +1,1 @@
-![Stay awake settings panel schematic](images/panel.en.svg)
+![Cost statistics and Stay awake settings schematics](images/detail.en.svg)

@@ -9,7 +9,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.10.6-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.11.0-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -59,6 +59,22 @@ Kapatılan kapak, sürmekte olan bir turun altındaki bağlantıyı düşürür:
 - **Kapalı kapalıdır**: panel anahtarını kapatmak kuyruğu hemen temizler; ana makine yeniden başlatıldığında bekleyen denemeler korunmaz.
 - **Bağımlılık**: DSH'nin `sessionController` servisine ihtiyaç duyar (Desktop ve Web'de bulunur). O olmadan özellik sessizce geriler — uyanık tutma ve ses çalışmaya devam eder.
 
+## Maliyet istatistikleri
+
+Her model isteğinin maliyetini doğrudan sohbette gösterir. Host'un zaten yaydığı `usage` olaylarından yerel olarak hesaplanır; istemler veya yanıtlar okunmaz.
+
+![Cost statistics schematic](../images/cost.en.svg)
+
+- **Tur başına**: turun tutarı (ör. `¥0.0123`) yanıtın altındaki işlem çubuğunda, kullanımın sağında gösterilir; ayrı satırda değil. Alt ajan maliyeti oluşturan tura eklenir ve ayrıntıda `ana / alt / toplam` olarak bölünür.
+- **Oturum toplamı**: giriş kutusunun altındaki `activity` / `usage` yanındaki maliyet kapsülü oturum toplamını (oturumun alt ajan ağacı dahil) gösterir; açılır paneli diğer panellerle aynı yüzeyi kullanır.
+- **Tutar giriş noktasıdır**: 200 ms üzerine gelince alt toplamlar (giriş isabeti yok / var / önbellek yazma / çıkış, yoğun / yoğun olmayan, istekler); tıklayınca istek başına ayrıntı ve hesaplama kuralları — model, saat, dört token kovası, birim fiyatlar, çarpan ve son tutar. "Genişletmek için tıkla" düğmesi yoktur.
+- **Faturalama kuralları**: her istek, o andaki fiyat/kur anlık görüntüsüyle hesaplanır; sonraki fiyat değişiklikleri geçmişi yeniden yazmaz. Kademeler, istek başına ücret, çarpanlar, CNY/USD ve önbellek okuma/yazma desteklenir; içeride 1e-6 CNY tam sayılarıyla toplanır ve 4 ondalık gösterilir (`0.0001` altında `<0.0001`). DeepSeek yoğun/yoğun olmayan saatler **Çin resmî iş günlerine (telafi hafta sonları dahil)** göre belirlenir: yoğun 09:00–12:00 ve 14:00–18:00 Pekin saati, yoğun olmayan yarı fiyat; `workdayRule` ile `official` veya `weekday` seçilebilir.
+- **Fiyatlar / kurlar / takvim otomatik güncellenir**: her gün eklenti kamu kaynaklarını birleştirir — resmî DeepSeek fiyat sayfası (Markdown), ECB referans kur XML'i ve gov.cn tatil duyuruları. Resmî kaynak yoksa topluluk kaynaklarına (LiteLLM, holiday-cn) düşer ve panelde kaynağı belirtir; hata durumunda son iyi önbellek korunur ve gömülü 2025–2027 verileri son çaredir, yani **fiyat JSON'unu elle tutmak hiç gerekmez**. Güncel veriler `pricing-cache.json` içine yazılır, yeniden başlatma hemen çalışır.
+- **Üçüncü taraf modeller**: kurallar her isteğin provider/model'iyle eşleşir (`assistant/message.source`). Yaygın modeller topluluk kaynağından list price olarak gelir; ağ geçidi farkları veya özel fiyatlar `cost.pricing.models` / `cost.pricing.file` ile geçersiz kılınır; oturum ortasında model değişse bile eski turlar eski kurallarında kalır.
+- **Anahtar ve para birimi**: maliyet paneli salt okunurdur. Tüm tercihler — "Maliyet istatistikleri" anahtarı, genel para birimi (CNY / USD) ve alt ajan hesabı — Stay Awake ayar panelinde değiştirilir ve `state.json` içinde saklanır; kapatmak iki arayüzü de gizler ve fiyat güncellemelerini durdurur. Ana anahtar kapalıyken maliyet istatistikleri de gizlenir (tercih korunur).
+- **Fiyatı olmayan modeller**: token'lar yine sayılır ve tutar `—` olarak ayar ipucuyla gösterilir; başka bir modelin fiyatı sessizce yerine konmaz.
+- **Gizlilik**: yalnızca host olaylarındaki model adları ve token tüketimi okunur; istemler ve yanıtlar hiç okunmaz ve sohbet verisi üçüncü taraflara gönderilmez.
+
 ## Davranış
 
 - **Bırakma gecikmesi** (30 sn): son iş öğesinin bitmesi hemen bırakmaz; pencere içindeki yeni bir tur bunu iptal eder.
@@ -83,13 +99,13 @@ Yukarıdaki şemalar dile göre üretilir. Çalışan panelin gerçek bir görü
 
 > Bunlar gerçek yerleşimden çizilmiş **şemalardır**; renk paleti etkin DSH temasını izler, metinler ve kontroller uygulamayla eşleşir. Gerçek ekran görüntülerinin çalışan bir GUI'den yakalanması gerekir ve henüz paketlenmemiştir.
 >
-> DSH eklenti sayfası `docs/preview.svg` dosyasını gösterir (metinsiz bir özellik önizlemesi; `meta.detail` `docs/DETAIL*.md` dosyasını işaret eder).
+> DSH eklenti sayfası `docs/images/detail.en.svg` dosyasını gösterir (metinsiz bir özellik önizlemesi; `meta.detail` `docs/DETAIL*.md` dosyasını işaret eder).
 
 ## Kurulum
 
 **Gereksinimler**: DSH 0.2.x (Desktop veya `dsh web`). Eklentinin üçüncü taraf çalışma zamanı bağımlılığı yoktur ve Node araç zinciri gerektirmez.
 
-npm'de yayımlandı: [`@laraveladmin/dsh-stay-awake@0.10.6`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+npm'de yayımlandı: [`@laraveladmin/dsh-stay-awake@0.11.0`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### Seçenek 1 — npm'den kurulum (önerilir)
 
@@ -116,7 +132,7 @@ DSH herhangi bir dizin kaynağıyla gelmez. Bu npm paketinin yayımladığı diz
 
 > Dizin, plugin-market format 1 biçiminde bir belgedir; her sürümle güncellenir ve DSH'nin kendi doğrulayıcısıyla doğrulanır.
 > Alternatif: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json` (yeni bir sürümü göstermeden önce önbelleği temizlenmelidir);
-> veya sürüme sabitlenmiş ayna adresi: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.10.6/files/market/index.json`
+> veya sürüme sabitlenmiş ayna adresi: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.11.0/files/market/index.json`
 
 ### Seçenek 3 — DSH arayüzünden kurulum (yerel kaynak dizini)
 
@@ -206,6 +222,21 @@ Profilin `cordis.patch.yml` dosyasında satırı id ile geçersiz kılın:
     autoResumeProbeIntervalMs: 15000        # sonda aralığı
     autoResumeWindowMinutes: 60             # bir başarısızlığın yeniden denenebilir kaldığı süre
     autoResumeMaxAttempts: 3                # başarısızlık başına otomatik deneme
+    cost:                       # maliyet istatistikleri (paneldeki anahtar/para birimi state.json'a yazılır)
+      enabled: true             # ana anahtar; kapalıyken iki arayüz de gizlenir ve fiyat güncellemeleri durur
+      currency: CNY             # CNY / USD, genel görüntüleme para birimi
+      decimals: 4               # en fazla ondalık basamak
+      timezone: Asia/Shanghai   # yoğun/yoğun olmayan ve "bugün" için saat dilimi
+      workdayRule: legal        # legal = resmî iş günleri (telafi hafta sonları dahil); official = Pzt-Cum eksi tatiller; weekday = yalnız hafta sonu
+      includeMaintenance: true  # /compact sırasındaki kullanımı say
+      subagents: aggregate      # aggregate = oluşturan tura ekle ve böl; self-only = yalnız ana ajan
+      pricingUpdate:
+        mode: auto              # auto = günlük güncelle; off = yalnız önbellek/gömülü fiyatlar
+        intervalHours: 24       # en az güncelleme aralığı
+      pricing:
+        unknownModel: unpriced  # fiyatı olmayan modeller — gösterir; token'lar yine sayılır
+        file: ''                # isteğe bağlı: otomatik kaynakları geçersiz kılan yerel fiyat JSON'u
+        models: []              # isteğe bağlı: satır içi fiyat kuralları (match + birim fiyat/kademe/çarpan)
 ```
 
 Geçersiz değerler bir uyarıyla varsayılanlarına döner; kötü bir yapılandırma yüklemeyi asla engellemez.
@@ -323,7 +354,7 @@ lib/server.js     aynı kaynaklı durum rotası
 i18n/             çeviri kaynakları (yerel ayar başına bir JSON + bir ad tablosu)
 scripts/build-i18n.mjs  gömülü sözlükleri ve locale/<locale>.json üretir
 docs/DETAIL*.md   eklenti ayrıntı sayfası belgeleri (bir önizleme görseli)
-docs/preview.svg  eklenti ayrıntı sayfası önizlemesi
+docs/images/detail.en.svg  eklenti ayrıntı sayfası önizlemesi
 docs/REQUIREMENTS.md  gereksinimler ve kabul ölçütleri
 docs/VERIFICATION.md  gerçek makine doğrulama kaydı ve bilinen açıklar
 test/             birim ve bağlantı testleri

@@ -1,1 +1,1 @@
-![مخطط لوحة إعدادات Stay awake](images/panel.ar.svg)
+![مخطط إحصاءات التكلفة وإعدادات Stay awake](images/detail.en.svg)

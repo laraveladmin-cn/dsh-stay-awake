@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Tetap bangun",
-    "description": "Menjaga mesin tetap bangun hanya selama ada pekerjaan tanpa pengawasan — giliran agen, tugas latar belakang, dan pemadatan manual — lalu melepasnya otomatis. Jika jaringan terputus, giliran yang gagal diulang, dan suara khusus berbunyi saat jawaban atau persetujuan Anda diperlukan.",
+    "description": "Menjaga mesin tetap bangun hanya selama ada pekerjaan tanpa pengawasan — giliran agen, tugas latar belakang, dan pemadatan manual — lalu melepasnya otomatis. Jika jaringan terputus, giliran yang gagal diulang, dan suara khusus berbunyi saat jawaban atau persetujuan Anda diperlukan. Ini juga menampilkan biaya setiap giliran dan sesi dari penggunaan host dan harga publik yang diperbarui harian (rincian input/cache/output dan puncak/luar puncak); semua pengaturan biaya ada di panel Stay awake.",
     "detail": "docs/DETAIL.id.md"
   }
 }

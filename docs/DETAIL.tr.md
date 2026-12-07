@@ -1,1 +1,1 @@
-![Stay awake ayar paneli şeması](images/panel.tr.svg)
+![Maliyet istatistikleri ve Stay awake ayarları şeması](images/detail.en.svg)

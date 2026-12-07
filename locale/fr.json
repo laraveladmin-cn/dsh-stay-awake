@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Rester éveillé",
-    "description": "Maintient la machine éveillée uniquement pendant du travail sans surveillance — tours d'agent, tâches de fond et compactage manuel — puis libère automatiquement. Après une coupure réseau, le tour échoué est relancé, et un son distinct signale qu'une réponse ou une autorisation est attendue.",
+    "description": "Maintient la machine éveillée uniquement pendant du travail sans surveillance — tours d'agent, tâches de fond et compactage manuel — puis libère automatiquement. Après une coupure réseau, le tour échoué est relancé, et un son distinct signale qu'une réponse ou une autorisation est attendue. Il affiche aussi le coût de chaque tour et de la session à partir de l'usage de l'hôte et de tarifs publics mis à jour chaque jour (détail entrée/cache/sortie et heures pleines/creuses) ; les réglages de coût sont dans le panneau Stay awake.",
     "detail": "docs/DETAIL.fr.md"
   }
 }

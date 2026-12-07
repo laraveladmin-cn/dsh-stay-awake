@@ -1,1 +1,1 @@
-![Sơ đồ bảng cài đặt Stay awake](images/panel.vi.svg)
+![Sơ đồ thống kê chi phí và cài đặt Stay awake](images/detail.en.svg)

@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Stay awake",
-    "description": "Keeps this machine awake only while unattended work is still running — agent turns, background jobs and manual compaction — then releases automatically, retries the turn that died while offline once the network is back, and rings a distinct cue when the agent needs your answer or an approval. The composer status bar shows whether it is holding.",
+    "description": "Keeps this machine awake only while unattended work is still running — agent turns, background jobs and manual compaction — then releases automatically, retries the turn that died while offline once the network is back, and rings a distinct cue when the agent needs your answer or an approval. The composer status bar shows whether it is holding. It also shows every turn's cost in the message action row and a session cost pill above the composer — hover for the itemized breakdown (input/cache/output and peak/off-peak), click for details — from public DeepSeek, ECB and gov.cn sources refreshed daily; all cost settings live in the Stay awake panel. Cost data only reads host usage events — never prompts or replies — and prices come from public sources; the master switch hides the cost UI.",
     "detail": "docs/DETAIL.en.md"
   }
 }

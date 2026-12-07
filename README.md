@@ -1,13 +1,13 @@
 # 守夜 · Stay Awake
 
-**DeepSeek Harness 插件：只在「无人值守但仍需继续的工作」存在时保持机器不休眠，工作结束自动释放。**
+**DeepSeek Harness 插件：只在「无人值守但仍需继续的工作」存在时保持机器不休眠，工作结束自动释放；并把每轮与会话的模型费用直接显示在对话里（公开价目每日自动更新）。**
 
 **简体中文** · [繁體中文](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/readme/zh-Hant.md) · [English](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/readme/en.md) · [العربية](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/readme/ar.md) · [Deutsch](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/readme/de.md) · [Español](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/readme/es.md) · [Français](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/readme/fr.md) · [हिन्दी](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/readme/hi.md) · [Bahasa Indonesia](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/readme/id.md) · [Italiano](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/readme/it.md) · [日本語](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/readme/ja.md) · [한국어](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/readme/ko.md) · [Nederlands](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/readme/nl.md) · [Polski](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/readme/pl.md) · [Português](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/readme/pt.md) · [Русский](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/readme/ru.md) · [ไทย](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/readme/th.md) · [Türkçe](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/readme/tr.md) · [Tiếng Việt](https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main/docs/readme/vi.md)
 
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.10.6-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.11.0-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -20,6 +20,8 @@
 ## 它解决什么
 
 DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂起、流式连接断开、模型请求超时、后台构建只跑了一半。系统不知道「这个进程还在干活」，**守夜**替它知道——有工作在跑就钉住，没有就松开，不需要你记得开，也不需要你记得关。
+
+同时它把每次模型请求的真实花费算给你看：回合操作栏里的金额、悬停的分项小计、以及整会话的费用构成与统计，价目/汇率/节假日从公开源每日自动更新，不需要手工维护价格表。
 
 ## 「还在干活」的判定
 
@@ -70,6 +72,25 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 - **关掉即取消**：关闭弹层里的开关会立即清空等待队列；宿主重启后不保留待重试队列。
 - **依赖**：需要 DSH 的 `sessionController` 服务（桌面版与 Web 版都提供）；拿不到时功能静默降级，不影响保活与提示音。
 
+## 费用统计
+
+每次模型请求花了多少钱，直接显示在对话里——数据来自宿主事件的 usage，纯本地计算，不上传会话内容。
+
+![费用统计示意图](https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/docs/images/cost.zh.svg)
+
+> ① 回合操作栏（「用量」右侧）显示本轮金额：悬停看分项费用（输入未命中 / 命中、缓存写、输出、高峰 / 空闲），点击看逐请求明细；② 输入框下方的费用胶囊点开是本会话只读统计（含分项费用构成）；③ 计费统计开关、默认币种与子代理口径都在守夜设置弹层里统一配置。
+
+
+- **每轮金额**：每条回复底部的操作栏（「用量」右侧、时间之前）显示本轮金额（如「¥0.0123」），不单独占一行；子代理费用默认并入创建它的那一轮，明细里分「主代理 / 子代理 / 合计」。
+- **会话累计 + 使用明细**：输入框下方（`activity` / `usage` 之后）新增费用胶囊，显示本会话累计，含当前会话的子代理树；点击展开为**只读统计**：合计 / 主代理 / 子代理 / 压缩维护、**费用构成**（输入未命中 / 命中、缓存写、输出、高峰 / 空闲）、Token 四桶与缓存命中率、轮次 / 请求、按模型、子代理明细与数据源日期（配置项不在这里改）。
+- **金额即入口**：**悬停** 200ms 出现分项小计（输入未命中 / 命中 / 缓存写 / 输出、峰谷、请求数）；**点击**展开逐请求明细与计算规则——模型、时间、token 四桶、单价、倍率与最终金额。没有「点击展开」按钮文案。
+- **计费规则**：按每次请求发生时的单价 / 汇率快照计价，改价不影响历史；支持分档、按次费、倍率、CNY/USD 与缓存读写；内部以 1e-6 元整数累加，显示 4 位小数（不足 `0.0001` 显示 `<0.0001`）。DeepSeek 按**中国法定工作日（含调休）**区分峰谷：高峰 09:00–12:00、14:00–18:00（北京时间），空闲时段五折；`workdayRule` 可切 `official`（周一至五减节假日）或 `weekday`（非中国 provider 全天平价可用 `peak` 省略）。
+- **价目 / 汇率 / 日历自动更新**：每日从公开源组装——DeepSeek 官方定价页（Markdown）、ECB 官方汇率 XML、gov.cn 节假日通知；官方源不可用时回退社区源（LiteLLM、holiday-cn）并在面板标注来源；失败保留上次成功缓存，内置 2025–2027 兜底，**不需要手工维护价格表**。刷新结果写入 `pricing-cache.json`，重启后立即可用。
+- **三方模型**：按每次请求的 `assistant/message.source` 匹配 provider/model；常见模型由社区源提供 list price，网关加价或私有价用 `cost.pricing.models` / `cost.pricing.file` 覆盖；会话中途切模型，旧轮保留旧规则。
+- **开关与币种**：费用面板只做只读统计；「计费统计」开关、全局币种（CNY / USD）与子代理口径统一在守夜设置弹层里修改，偏好写入 `state.json`；关闭后两处 UI 隐藏且不再更新价目。 总开关关闭时计费统计一并隐藏（偏好保留，重新打开总开关即恢复）。
+- **未定价**：token 照常累计，金额显示 `—` 并提示配置；不会静默用其它模型的价格顶替。
+- **隐私**：只读宿主事件里的模型名与 token 用量，不读取提示词/回复内容，不向第三方发送会话数据。
+
 ## 释放与自愈
 
 - **释放防抖**：最后一个工作结束后等 30 秒再释放，避免回合间隙误放；期间来了新工作就取消。
@@ -99,13 +120,13 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 > 以上为按实际布局绘制的**示意图**，实际配色随 DSH 亮/暗主题变化；文字与控件与实现一致。
 > 真实截图需要在本机 GUI 中截取，仓库暂未收录。
 >
-> DSH 插件页的详情页会显示 `docs/preview.svg`（无文字功能预览图，`meta.detail` 指向 `docs/DETAIL*.md`）。
+> DSH 插件页的详情页会显示 `docs/images/detail.zh.svg` 费用统计示意图（`meta.detail` 指向 `docs/DETAIL*.md`）。
 
 ## 安装
 
 **前置条件**：DSH 0.2.x（Desktop 或 `dsh web`）。插件零第三方运行时依赖，不需要 Node 工具链。
 
-已发布到 npm：[`@laraveladmin/dsh-stay-awake@0.10.6`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+已发布到 npm：[`@laraveladmin/dsh-stay-awake@0.11.0`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### 方式一：从 npm 安装（推荐）
 
@@ -132,7 +153,7 @@ DSH 默认不带任何索引源。添加本项目随 npm 包发布的索引文�
 
 > 索引是插件市场的 format 1 文档，随每次发布更新，已用 DSH 自带校验器验证。
 > 备用地址：jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json`（发布后需缓存刷新才见到新版本）；
-> 或把版本号写死：`https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.10.6/files/market/index.json`
+> 或把版本号写死：`https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.11.0/files/market/index.json`
 
 ### 方式三：DSH 界面安装（从本地源码目录）
 
@@ -223,6 +244,21 @@ DSH 默认不带任何索引源。添加本项目随 npm 包发布的索引文�
     autoResumeProbeIntervalMs: 15000        # 探测间隔
     autoResumeWindowMinutes: 60             # 失败后多久内仍然自动重试
     autoResumeMaxAttempts: 3                # 每次故障最多自动重试几次
+    cost:                       # 费用统计（弹层里改开关/币种会写入 state.json）
+      enabled: true             # 总开关；关闭后两处 UI 隐藏且不更新价目
+      currency: CNY             # CNY / USD，全局显示币种
+      decimals: 4               # 金额最多几位小数
+      timezone: Asia/Shanghai   # 峰谷与「今天」的判定时区
+      workdayRule: legal        # legal = 法定工作日含调休；official = 周一至五减节假日；weekday = 只看周末
+      includeMaintenance: true  # /compact 期间的用量计入
+      subagents: aggregate      # aggregate = 并入创建轮并分列；self-only = 只算主代理
+      pricingUpdate:
+        mode: auto              # auto = 每日自动更新；off = 只用缓存/内置价目
+        intervalHours: 24       # 至少间隔多久刷新一次
+      pricing:
+        unknownModel: unpriced  # 未定价模型显示 —；token 照算
+        file: ''                # 可选：本地价目 JSON，覆盖自动源
+        models: []              # 可选：内联价目（match + 四种单价/分档/倍数）
 ```
 
 非法值会回落到默认值并记一条 warning，不会导致插件加载失败。
@@ -236,16 +272,25 @@ DSH 默认不带任何索引源。添加本项目随 npm 包发布的索引文�
 - 状态栏文案：`守夜 · 保持中 / 未保持 / 释放中 / 异常 / 状态未知`。
 - 点「守夜」：打开设置弹层，里面能看到活跃源（会话 / 维护 / 后台任务）、范围、后端、已持续时长、错误原因与版本号。
 
+### 看费用
+
+- 输入框下方的费用胶囊（`activity` / `usage` 旁边）显示本会话累计；**悬停**看分项小计（输入未命中 / 命中、缓存写、输出、峰谷），**点击**展开本会话只读统计（费用构成、Token 明细、缓存命中率、按模型、子代理等）；逐请求明细与计算规则在每轮金额的弹层里。
+- 每条回复底部操作栏（「用量」右侧）显示该轮金额；子代理费用默认并入创建轮，明细里按「主代理 / 子代理 / 合计」分列，运行中的子代理单独标记。
+- 首次启用会有一条提示「新增费用统计：按请求发生时的单价与汇率计算；开关、币种与子代理口径都在守夜设置里调整」，点「知道了」后不再出现。
+- 所有配置（计费统计开关、币种、子代理口径）都在守夜设置弹层里统一修改；费用面板只做只读统计，只保留「立即更新」用于手动刷新价目/汇率/日历。关闭后两处 UI 隐藏，也不再联网更新价目。
+- 没有用量时也会显示 `¥0.0000` 胶囊作为设置入口；估算与真实账单的差异见「边界与限制」。
+
 ### 设置弹层
 
 点状态栏的「守夜」图标或文字，面板会从状态栏**右侧上方弹出**，与 `activity` / `usage` 的弹层使用同一套表面、圆角、阴影与排版（DSH 的浮动面板样式）：
 
 | 项 | 作用 |
 |---|---|
-| 总开关 | 关掉后立即释放断言，不再自动保持 |
+| 总开关 | 关掉后立即释放断言、不再自动保持；计费统计 UI 同步隐藏（偏好保留） |
 | 允许屏幕休眠 | 开 = 只防系统休眠；关 = 连屏幕一起保持 |
 | 提示音 | 完成 / 失败 / 需要你回答时各响一声；旁边三个按钮可分别试听 |
 | 断网自动重试 | 网络恢复后自动重试因断网失败的那一轮（默认开） |
+| 计费统计 | 显示/隐藏费用胶囊与回合金额；同区域的「默认币种」「子代理费用」也在这里统一配置（默认开） |
 | 界面语言 | 跟随 DSH 或单独指定插件文案语言（19 种，母语名＋当前语言译名） |
 | 临时保持 | 30 分钟 / 2 小时 / 取消，用于临时不想让机器睡 |
 | 状态区 | 活跃源、范围、后端、已持续时长、错误原因 |
@@ -270,6 +315,8 @@ DSH 默认不带任何索引源。添加本项目随 npm 包发布的索引文�
 
 界面：输入框下方状态栏（`activity` / `usage` 之后）的「守夜 · 保持中 / 未保持 / 释放中 / 异常 / 状态未知」。**点击它打开设置弹层**。
 
+**费用**：发一轮请求后，回复末尾出现「本轮 ¥…」、输入框下方出现累计费用胶囊；悬停出小计、点击出明细。首次启用会看到一次性提示。价目来源与更新时间在费用面板底部或明细「计算规则」里可查。
+
 命令行：
 
 ```bash
@@ -292,11 +339,13 @@ systemd-inhibit --list
 
 **挡不住的**（任何用户态方案都一样）：合盖休眠、手动点「睡眠」、低电量强制睡眠、企业 MDM 策略。macOS 合盖时要继续跑，只能靠「插电 + 外接显示器」进入合盖模式。WSL 内只能约束 WSL，管不到 Windows 宿主。
 
+**费用是估算，不是账单**：金额由宿主事件里的 token 用量 × 公开价目计算，与供应商实际账单可能因折扣、赠送额度、网关加价或汇率口径而不同；网关加价或私有价请用 `cost.pricing.models` / `cost.pricing.file` 覆盖。价目、汇率与节假日来自公开源，失败时用上次成功缓存并标注；未定价模型显示 `—`，不会用其它模型价格顶替。
+
 **验证范围**：macOS 为作者真机验收平台（逐条证据见 [验证记录](https://gitee.com/laravel-admin/dsh-stay-awake/blob/main/docs/VERIFICATION.md)）；Windows / Linux 提供实现与单元测试，电源效果需在对应真机用上面的命令确认。发布说明不会用「已实现」代替「已验证」。
 
 **兼容性声明**：`package.json` 声明 `engines.dsh: >=0.2.0`，插件市场据此显示兼容性；低于该版本的 DSH 会被拒绝安装。
 
-**本地写入与网络**：只写一个状态文件 `~/.dsh/plugin-data/dsh-stay-awake/state.json`（弹层里的偏好），不碰系统电源计划、不申请提权、不读取会话内容、不联网检查更新。唯一的外发动作是开启「断网自动重试」后对配置的主机做 **TCP 连接探测**（默认 `api.deepseek.com:443`，只建连、不发送任何数据）；关掉该开关即停止。
+**本地写入与网络**：写 `~/.dsh/plugin-data/dsh-stay-awake/state.json`（弹层偏好）与 `pricing-cache.json`（价目/汇率/日历缓存），不碰系统电源计划、不申请提权、不读取提示词或回复内容。网络请求只用于费用统计的公开数据源（DeepSeek 官方定价页、ECB 汇率 XML、gov.cn 节假日通知；失败时回退 LiteLLM、holiday-cn），每日最多刷新一次，可用 `cost.pricingUpdate.mode: off` 完全关闭；另有「断网自动重试」开启后对配置主机的 **TCP 连接探测**（默认 `api.deepseek.com:443`，只建连、不发送数据）。
 
 ## 界面语言
 
@@ -350,7 +399,7 @@ lib/server.js     同源状态路由
 i18n/             翻译源（每语言一个 JSON + 名称对照表）
 scripts/build-i18n.mjs  生成内嵌字典与 locale/<locale>.json
 docs/DETAIL*.md   插件详情页文档（一张预览图）
-docs/preview.svg  插件详情页预览图
+docs/images/detail.zh.svg  插件详情页预览图
 docs/REQUIREMENTS.md  需求规格与验收标准
 docs/VERIFICATION.md  真机验证记录与未验证项
 test/             单元测试与接线测试

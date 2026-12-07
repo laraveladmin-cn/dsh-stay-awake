@@ -9,7 +9,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.10.6-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.11.0-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -59,6 +59,22 @@ Cerrar la tapa corta la conexión con un turno en marcha: DSH reintenta `TRANSPO
 - **Apagado significa apagado**: desactivar el interruptor del panel vacía la cola de inmediato; un reinicio del host no conserva reintentos pendientes.
 - **Dependencia**: necesita el servicio `sessionController` de DSH (presente en Desktop y Web). Sin él, la función se degrada en silencio — el mantenimiento de la máquina despierta y el sonido siguen funcionando.
 
+## Estadísticas de costes
+
+Muestra en la propia conversación cuánto costó cada petición al modelo. Se calcula localmente a partir de los eventos `usage` que el host ya emite: no lee prompts ni respuestas.
+
+![Cost statistics schematic](../images/cost.en.svg)
+
+- **Por turno**: el importe del turno (p. ej. `¥0.0123`) aparece en la barra de acciones bajo la respuesta, a la derecha del uso, no en una línea aparte. El coste de los subagentes se suma al turno que los creó y se divide en `principal / subagente / total` en el detalle.
+- **Total de la sesión**: una píldora de coste junto a `activity` / `usage`, bajo el cuadro de entrada, muestra el total de la sesión (incluido el árbol de subagentes); su popover usa la misma superficie que los demás paneles.
+- **El importe es la entrada**: al pasar el ratón 200 ms aparecen los subtotales (entrada fallo / acierto / escritura de caché / salida, pico / valle, peticiones); al hacer clic se abre el detalle por petición y las reglas de cálculo — modelo, hora, los cuatro grupos de tokens, precios unitarios, multiplicador e importe final. No hay ningún botón de «clic para expandir».
+- **Reglas de facturación**: cada petición se calcula con la instantánea de precios y tipo de cambio del momento, así que los cambios de precio posteriores no reescriben el historial. Se admiten tramos, coste por petición, multiplicadores, CNY/USD y lectura/escritura de caché; internamente se acumula en enteros de 1e-6 CNY y se muestran 4 decimales (por debajo de `0.0001`, `<0.0001`). El pico/valle de DeepSeek sigue los **días laborables legales chinos (incluidos fines de semana compensatorios)**: pico 09:00–12:00 y 14:00–18:00 hora de Pekín, valle a mitad de precio; `workdayRule` permite `official` o `weekday`.
+- **Precios / tipos de cambio / calendario actualizados solos**: cada día el plugin compone fuentes públicas — la página oficial de precios de DeepSeek (Markdown), el XML de tipos de referencia del BCE y los avisos de festivos de gov.cn. Si una fuente oficial no está disponible, recurre a fuentes comunitarias (LiteLLM, holiday-cn) e indica la fuente en el panel; ante fallos conserva la última caché válida y los datos integrados 2025–2027 son el último recurso, así que **nunca hay que mantener un JSON de precios a mano**. Los datos actualizados se guardan en `pricing-cache.json`, por lo que reiniciar funciona al instante.
+- **Modelos de terceros**: las reglas casan con el provider/model de cada petición (`assistant/message.source`). Los modelos habituales llegan como list price desde la fuente comunitaria; los recargos de pasarela o precios privados se sobrescriben con `cost.pricing.models` / `cost.pricing.file`; cambiar de modelo a mitad de sesión mantiene los turnos antiguos con sus reglas.
+- **Interruptor y moneda**: el panel de costes es solo lectura. Todas las preferencias —el interruptor «Estadísticas de costes», la moneda global (CNY / USD) y el criterio de subagentes— se editan en el panel de ajustes de Stay Awake y se guardan en `state.json`; desactivarlo oculta ambas interfaces y detiene las actualizaciones de precios. Con el interruptor principal apagado también se ocultan las estadísticas de costes (la preferencia se conserva).
+- **Modelos sin precio**: los tokens se siguen contando y el importe muestra `—` con una indicación de configuración; nunca se sustituye en silencio por el precio de otro modelo.
+- **Privacidad**: solo se leen nombres de modelo y consumo de tokens de los eventos del host; los prompts y las respuestas no se tocan y no se envía ningún dato de la conversación a terceros.
+
 ## Comportamiento
 
 - **Antirrebote de liberación** (30 s): el final del último elemento de trabajo no libera de inmediato; un turno nuevo dentro de la ventana cancela la liberación.
@@ -83,13 +99,13 @@ Los esquemas anteriores se generan por idioma. Una captura real del panel en fun
 
 > Estos son **esquemas** dibujados a partir del diseño real; la paleta sigue el tema activo de DSH y los textos y controles coinciden con la implementación. Las capturas reales deben tomarse de una interfaz en funcionamiento y aún no se incluyen.
 >
-> La página del plugin en DSH muestra `docs/preview.svg` (una vista previa funcional sin texto; `meta.detail` apunta a `docs/DETAIL*.md`).
+> La página del plugin en DSH muestra `docs/images/detail.en.svg` (una vista previa funcional sin texto; `meta.detail` apunta a `docs/DETAIL*.md`).
 
 ## Instalación
 
 **Requisitos**: DSH 0.2.x (Desktop o `dsh web`). El plugin no tiene dependencias de terceros en tiempo de ejecución y no necesita una toolchain de Node.
 
-Publicado en npm: [`@laraveladmin/dsh-stay-awake@0.10.6`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+Publicado en npm: [`@laraveladmin/dsh-stay-awake@0.11.0`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### Opción 1 — instalar desde npm (recomendado)
 
@@ -116,7 +132,7 @@ DSH no incluye ninguna fuente de índices. Añade el archivo de índice que publ
 
 > El índice es un documento de plugin-market en formato 1, se actualiza con cada versión y se valida con el validador propio de DSH.
 > Alternativa: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json` (hay que purgar su caché antes de que exponga una versión nueva);
-> o una URL de espejo fijada a la versión: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.10.6/files/market/index.json`
+> o una URL de espejo fijada a la versión: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.11.0/files/market/index.json`
 
 ### Opción 3 — instalar desde la interfaz de DSH (directorio de código local)
 
@@ -206,6 +222,21 @@ Sobrescribe la fila por id en el `cordis.patch.yml` del perfil:
     autoResumeProbeIntervalMs: 15000        # intervalo de la sonda
     autoResumeWindowMinutes: 60             # cuánto tiempo sigue siendo reintentable un fallo
     autoResumeMaxAttempts: 3                # reintentos automáticos por fallo
+    cost:                       # estadísticas de costes (interruptor/moneda del panel escriben state.json)
+      enabled: true             # interruptor general; apagado oculta ambas UI y detiene la actualización de precios
+      currency: CNY             # CNY / USD, moneda global
+      decimals: 4               # máximo de decimales
+      timezone: Asia/Shanghai   # zona horaria para pico/valle y "hoy"
+      workdayRule: legal        # legal = días laborables legales con fines de semana compensatorios; official = lun-vie menos festivos; weekday = solo fines de semana
+      includeMaintenance: true  # contar el uso durante /compact
+      subagents: aggregate      # aggregate = sumar al turno creador y separar; self-only = solo agente principal
+      pricingUpdate:
+        mode: auto              # auto = actualizar a diario; off = solo caché/precios integrados
+        intervalHours: 24       # intervalo mínimo de actualización
+      pricing:
+        unknownModel: unpriced  # modelos sin precio muestran —; los tokens se siguen contando
+        file: ''                # opcional: JSON de precios local que sobrescribe las fuentes automáticas
+        models: []              # opcional: reglas de precio en línea (match + precios/tramos/multiplicadores)
 ```
 
 Los valores no válidos vuelven a sus valores por defecto con un aviso; una configuración incorrecta nunca bloquea la carga.
@@ -323,7 +354,7 @@ lib/server.js     ruta de estado del mismo origen
 i18n/             fuentes de traducción (un JSON por idioma + una tabla de nombres)
 scripts/build-i18n.mjs  genera los diccionarios incrustados y locale/<locale>.json
 docs/DETAIL*.md   documentos de la página de detalle del plugin (una imagen de vista previa)
-docs/preview.svg  vista previa de la página de detalle del plugin
+docs/images/detail.en.svg  vista previa de la página de detalle del plugin
 docs/REQUIREMENTS.md  requisitos y criterios de aceptación
 docs/VERIFICATION.md  registro de verificación en máquina real y lagunas conocidas
 test/             pruebas unitarias y de cableado

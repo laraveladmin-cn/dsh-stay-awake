@@ -9,7 +9,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.10.6-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.11.0-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -59,6 +59,24 @@ DSH 執行長時間任務時，你離開電腦，系統便依閒置策略休眠�
 - **關掉即關掉**：將面板開關關閉會立即清除佇列；主機重新啟動後不會保留待重試項目。
 - **相依性**：需要 DSH 的 `sessionController` 服務（Desktop 與 Web 皆有）。缺少時功能會靜默降級——保持清醒與提示音仍可運作。
 
+## 費用統計
+
+每次模型請求花了多少錢，直接顯示在對話裡——資料來自宿主事件的 usage，純本機計算，不上傳會話內容。
+
+![費用統計示意圖](../images/cost.zh-Hant.svg)
+
+> ① 回合操作列（「用量」右側）顯示本輪金額：懸停看分項費用（輸入未命中 / 命中、快取寫入、輸出、高峰 / 空閒），點擊看逐請求明細；② 輸入框下方的費用膠囊點開是本會話唯讀統計（含分項費用構成）；③ 計費統計開關、預設幣別與子代理口徑都在守夜設定彈層統一設定。
+
+- **每輪金額**：每則回覆底部的操作列（「用量」右側、時間之前）顯示本輪金額（如「¥0.0123」），不單獨佔一行；子代理費用預設併入建立它的那一輪，明細分「主代理 / 子代理 / 合計」。
+- **會話累計 + 使用明細**：輸入框下方（`activity` / `usage` 之後）新增費用膠囊，顯示本會話累計，含目前會話的子代理樹；點擊展開為**唯讀統計**：合計 / 主代理 / 子代理 / 壓縮維護、Token 四桶與快取命中率、輪次 / 請求、高峰 / 空閒、按模型、子代理明細與資料源日期（設定項不在這裡改）。
+- **金額即入口**：**懸停** 200ms 出現分項小計（輸入未命中 / 命中 / 快取寫入 / 輸出、峰谷、請求數）；**點擊**展開逐請求明細與計算規則——模型、時間、token 四桶、單價、倍率與最終金額。沒有「點擊展開」按鈕文案。
+- **計費規則**：按每次請求發生時的單價 / 匯率快照計價，改價不影響歷史；支援分檔、按次費、倍率、CNY/USD 與快取讀寫；內部以 1e-6 元整數累加，顯示 4 位小數（不足 `0.0001` 顯示 `<0.0001`）。DeepSeek 按**中國法定工作日（含調休）**區分峰谷：高峰 09:00–12:00、14:00–18:00（台北時間），空閒時段五折；`workdayRule` 可切 `official`（週一至五扣假日）或 `weekday`（非中國 provider）。
+- **價目 / 匯率 / 日曆自動更新**：每日從公開源組裝——DeepSeek 官方定價頁（Markdown）、ECB 官方匯率 XML、gov.cn 節假日通知；官方源不可用時回退社群源（LiteLLM、holiday-cn）並在面板標註來源；失敗保留上次成功快取，內建 2025–2027 為最後退路，**不需要手工維護價格表**。刷新結果寫入 `pricing-cache.json`，重啟後立即可用。
+- **第三方模型**：按每次請求的 `assistant/message.source` 匹配 provider/model；常見模型由社群源提供 list price，網關加價或私有價用 `cost.pricing.models` / `cost.pricing.file` 覆蓋；會話中途切換模型，舊輪保留舊規則。
+- **開關與幣別**：費用面板僅做唯讀統計；「計費統計」開關、全域幣別（CNY / USD）與子代理口徑統一在守夜設定彈層修改，偏好寫入 `state.json`；關閉後兩處 UI 隱藏且不再更新價目。 總開關關閉時計費統計一併隱藏（偏好保留，重新開啟總開關即恢復）。
+- **未定價**：token 照常累計，金額顯示 `—` 並提示設定；不會靜默用其它模型的價格頂替。
+- **隱私**：只讀宿主事件裡的模型名與 token 用量，不讀提示詞/回覆內容，不向第三方傳送會話資料。
+
 ## 釋放與自癒
 
 - **釋放防抖（30 秒）**：最後一個工作項目結束時不會立即釋放；在這段視窗內出現新回合會取消釋放。
@@ -83,13 +101,13 @@ DSH 執行長時間任務時，你離開電腦，系統便依閒置策略休眠�
 
 > 以上是依實際版面繪製的**示意圖**；配色會跟隨目前啟用的 DSH 主題，文字與控制項均與實作一致。真實截圖必須從執行中的 GUI 擷取，目前尚未隨附。
 >
-> DSH 外掛頁面會顯示 `docs/preview.svg`（無文字的功能預覽；`meta.detail` 指向 `docs/DETAIL*.md`）。
+> DSH 外掛頁面會顯示 `docs/images/detail.zh-Hant.svg` 費用統計示意圖（`meta.detail` 指向 `docs/DETAIL*.md`）。
 
 ## 安裝
 
 **需求**：DSH 0.2.x（Desktop 或 `dsh web`）。此外掛沒有第三方執行階段相依套件，也不需要 Node 工具鏈。
 
-已發布至 npm：[`@laraveladmin/dsh-stay-awake@0.10.6`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+已發布至 npm：[`@laraveladmin/dsh-stay-awake@0.11.0`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### 方式 1 — 從 npm 安裝（推薦）
 
@@ -116,7 +134,7 @@ DSH 不隨附任何索引來源。加入這個 npm 套件所發布的索引檔�
 
 > 索引是外掛市場的 format 1 文件，隨每次發布更新，並已用 DSH 自帶的驗證器驗證。
 > 備用來源：jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json`（必須先清除快取，才會顯示新版本）；
-> 或使用鎖定版本的鏡像網址：`https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.10.6/files/market/index.json`
+> 或使用鎖定版本的鏡像網址：`https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.11.0/files/market/index.json`
 
 ### 方式 3 — 從 DSH 介面安裝（本機原始碼目錄）
 
@@ -206,6 +224,21 @@ DSH 不隨附任何索引來源。加入這個 npm 套件所發布的索引檔�
     autoResumeProbeIntervalMs: 15000        # 探測間隔
     autoResumeWindowMinutes: 60             # 失敗後仍可重試的時限
     autoResumeMaxAttempts: 3                # 每次失敗最多自動重試次數
+    cost:                       # 費用統計（面板改開關/幣別會寫入 state.json）
+      enabled: true             # 總開關；關閉後兩處 UI 隱藏且不更新價目
+      currency: CNY             # CNY / USD，全域顯示幣別
+      decimals: 4               # 金額最多幾位小數
+      timezone: Asia/Shanghai   # 峰谷與「今天」的判定時區
+      workdayRule: legal        # legal = 法定工作日含調休；official = 週一至五扣假日；weekday = 只看週末
+      includeMaintenance: true  # /compact 期間的用量計入
+      subagents: aggregate      # aggregate = 併入建立輪並分列；self-only = 只算主代理
+      pricingUpdate:
+        mode: auto              # auto = 每日自動更新；off = 只用快取/內建價目
+        intervalHours: 24       # 至少間隔多久刷新一次
+      pricing:
+        unknownModel: unpriced  # 未定價模型顯示 —；token 照算
+        file: ''                # 選填：本機價目 JSON，覆蓋自動源
+        models: []              # 選填：內聯價目（match + 四種單價/分檔/倍數）
 ```
 
 無效的值會回退到預設值並記錄一則警告；設定錯誤絕不會阻礙載入。
@@ -323,7 +356,7 @@ lib/server.js     同源狀態路由
 i18n/             翻譯來源（每個語系一個 JSON 加一份名稱對照表）
 scripts/build-i18n.mjs  產生內嵌字典與 locale/<locale>.json
 docs/DETAIL*.md   外掛詳情頁文件（一張預覽圖）
-docs/preview.svg  外掛詳情頁預覽
+docs/images/detail.zh-Hant.svg  外掛詳情頁預覽
 docs/REQUIREMENTS.md  需求與驗收標準
 docs/VERIFICATION.md  真機驗證記錄與已知缺口
 test/             單元與接線測試

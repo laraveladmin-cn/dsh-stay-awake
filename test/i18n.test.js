@@ -125,9 +125,17 @@ test('every locale declares a localized plugin-detail document', () => {
     assert.equal(detail, `docs/DETAIL.${code}.md`, `${code} meta.detail`)
     const doc = readFileSync(join(ROOT, detail), 'utf8').trim()
     assert.equal(doc.split('\n').filter(Boolean).length, 1, `${detail} must be exactly one image line`)
-    assert.match(doc, new RegExp(`^!\\[[^\\]]+\\]\\(images/panel\\.${code}\\.svg\\)$`), `${detail} image`)
-    const svg = readFileSync(join(ROOT, 'docs', 'images', `panel.${code}.svg`), 'utf8')
-    assert.ok(svg.includes('<svg'), `panel.${code}.svg must exist and be an SVG`)
+    const imageMatch = /^!\[[^\]]+\]\((images\/[^)]+)\)$/u.exec(doc)
+    assert.ok(imageMatch !== null, `${detail} must reference one image`)
+    const expectedImage = ['zh', 'zh-Hant', 'en'].includes(code) ? `images/detail.${code}.svg` : 'images/detail.en.svg'
+    assert.equal(imageMatch[1], expectedImage, `${detail} image`)
+    let svg = ''
+    try {
+      svg = readFileSync(join(ROOT, 'docs', imageMatch[1]), 'utf8')
+    } catch {
+      svg = ''
+    }
+    assert.ok(svg.includes('<svg'), `${imageMatch[1]} must exist and be an SVG`)
   }
   // The Chinese README keeps the real capture; it must stay a real PNG.
   const png = readFileSync(join(ROOT, 'docs', 'preview.png'))

@@ -32,8 +32,8 @@ const index = {
   format: 1,
   title: { en: 'Stay Awake', zh: '守夜' },
   description: {
-    en: 'Keeps the host awake only while unattended DSH work is still running, and rings when a task finishes.',
-    zh: '只在无人值守仍有工作在进行时保持系统不休眠，任务结束时给出提示音。',
+    en: 'Keeps the host awake only while unattended DSH work runs, rings when a task finishes, and itemizes each turn\'s and the session\'s model cost from auto-updated public prices.',
+    zh: '只在无人值守仍有工作在进行时保持系统不休眠，任务结束时给出提示音；并把每轮与会话的模型费用（输入/命中/缓存写/输出与峰谷分项）显示在对话里，价目每日自动更新。',
   },
   metadata: {
     categories: {
@@ -47,8 +47,8 @@ const index = {
       name: PACKAGE,
       title: { en: 'Stay Awake', zh: '守夜' },
       description: {
-        en: 'Keeps the host awake only while unattended DSH work is still running — agent turns, background jobs and manual compaction — then releases automatically. Rings once when a task finishes.',
-        zh: '只在会话执行、后台任务或手动压缩等「无人值守仍在继续」的工作存在时保持系统不休眠，工作结束自动释放；任务结束时响一声提示音。',
+        en: 'Keeps the host awake only while unattended DSH work is still running — agent turns, background jobs and manual compaction — then releases automatically. Rings once when a task finishes, and prices every turn and session from host usage events, itemized by input/cache/output and peak/off-peak, using public prices that update daily with no hand-maintained price list.',
+        zh: '只在会话执行、后台任务或手动压缩等「无人值守仍在继续」的工作存在时保持系统不休眠，工作结束自动释放；任务结束时响一声提示音；并按宿主 usage 事件与每日自动更新的公开价目，把每轮与会话费用按输入/命中/缓存写/输出与峰谷分项显示出来，无需手工维护价目表。',
       },
       icon: `${UNPINNED}/icon.svg`,
       author: manifest.author ?? 'laraveladmin',

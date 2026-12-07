@@ -9,7 +9,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.10.6-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.11.0-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -59,6 +59,22 @@ Menutup tutup laptop menjatuhkan koneksi di tengah giliran yang berjalan: DSH me
 - **Mati berarti mati**: mematikan sakelar panel langsung membersihkan antrean; mulai ulang host tidak menyimpan percobaan ulang yang tertunda.
 - **Ketergantungan**: membutuhkan layanan `sessionController` DSH (tersedia di Desktop dan Web). Tanpanya fitur ini menurun diam-diam — penjagaan tetap bangun dan suara tetap berfungsi.
 
+## Statistik biaya
+
+Menampilkan di dalam percakapan berapa biaya setiap permintaan model. Perhitungan dilakukan lokal dari event `usage` yang sudah dipancarkan host; prompt dan balasan tidak dibaca.
+
+![Cost statistics schematic](../images/cost.en.svg)
+
+- **Per giliran**: nominal giliran (mis. `¥0.0123`) tampil di bilah aksi di bawah balasan, di kanan penggunaan, bukan di baris terpisah. Biaya subagen digabungkan ke giliran pembuat dan dipecah di detail menjadi `utama / sub / total`.
+- **Total sesi**: pil biaya di samping `activity` / `usage` di bawah kotak input menampilkan total sesi (termasuk pohon subagen); popover-nya memakai tampilan yang sama dengan panel lain.
+- **Nominal adalah pintu masuknya**: arahkan kursor 200 ms untuk melihat subtotal (input meleset / kena / tulis cache / output, puncak / luar puncak, permintaan); klik untuk membuka detail per permintaan dan aturan perhitungan — model, waktu, empat keranjang token, harga satuan, pengali, dan nominal akhir. Tidak ada tombol "klik untuk memperluas".
+- **Aturan penagihan**: setiap permintaan dihitung dengan snapshot harga/kurs saat itu, sehingga perubahan harga berikutnya tidak menulis ulang riwayat. Mendukung tingkatan, biaya per permintaan, pengali, CNY/USD, serta baca/tulis cache; secara internal dijumlahkan dalam bilangan bulat 1e-6 CNY dan ditampilkan 4 desimal (di bawah `0.0001` muncul `<0.0001`). Puncak/luar puncak DeepSeek mengikuti **hari kerja resmi Tiongkok (termasuk akhir pekan pengganti)**: puncak 09:00–12:00 dan 14:00–18:00 Waktu Beijing, luar puncak setengah harga; `workdayRule` dapat diganti ke `official` atau `weekday`.
+- **Harga / kurs / kalender diperbarui otomatis**: setiap hari plugin menyusun sumber publik — halaman harga resmi DeepSeek (Markdown), XML kurs referensi ECB, dan pemberitahuan hari libur gov.cn. Jika sumber resmi tidak tersedia, ia beralih ke sumber komunitas (LiteLLM, holiday-cn) dan menandai sumbernya di panel; saat gagal, cache terakhir yang baik dipertahankan dan data bawaan 2025–2027 menjadi cadangan terakhir, jadi **tidak perlu memelihara JSON harga secara manual**. Data terbaru disimpan di `pricing-cache.json`, sehingga mulai ulang langsung berfungsi.
+- **Model pihak ketiga**: aturan dicocokkan dengan provider/model setiap permintaan (`assistant/message.source`). Model umum tersedia sebagai list price dari sumber komunitas; markup gateway atau harga privat dapat ditimpa lewat `cost.pricing.models` / `cost.pricing.file`; mengganti model di tengah sesi membuat giliran lama tetap memakai aturan lamanya.
+- **Sakelar dan mata uang**: panel biaya hanya-baca. Semua preferensi — sakelar "Statistik biaya", mata uang global (CNY / USD) dan perlakuan subagen — diubah di panel pengaturan Stay Awake dan disimpan di `state.json`; menonaktifkan menyembunyikan kedua UI dan menghentikan pembaruan harga. Saat sakelar utama mati, statistik biaya juga disembunyikan (preferensi tetap disimpan).
+- **Model tanpa harga**: token tetap dihitung dan nominal menampilkan `—` beserta petunjuk konfigurasi; harga model lain tidak pernah disubstitusikan diam-diam.
+- **Privasi**: hanya nama model dan pemakaian token dari event host yang dibaca; prompt dan balasan tidak pernah disentuh dan tidak ada data percakapan yang dikirim ke pihak ketiga.
+
 ## Perilaku
 
 - **Debounce pelepasan** (30 dtk): berakhirnya item kerja terakhir tidak langsung melepas; giliran baru di dalam jendela itu membatalkannya.
@@ -83,13 +99,13 @@ Skema di atas dihasilkan per bahasa. Tangkapan panel yang sedang berjalan ada di
 
 > Ini adalah **skema** yang digambar dari tata letak sebenarnya; palet mengikuti tema DSH aktif dan teks serta kontrolnya cocok dengan implementasi. Tangkapan layar nyata harus diambil dari GUI yang berjalan dan belum disertakan.
 >
-> Halaman plugin DSH menampilkan `docs/preview.svg` (pratinjau fitur tanpa teks; `meta.detail` menunjuk ke `docs/DETAIL*.md`).
+> Halaman plugin DSH menampilkan `docs/images/detail.en.svg` (pratinjau fitur tanpa teks; `meta.detail` menunjuk ke `docs/DETAIL*.md`).
 
 ## Instalasi
 
 **Persyaratan**: DSH 0.2.x (Desktop atau `dsh web`). Plugin tidak memiliki dependensi runtime pihak ketiga dan tidak memerlukan toolchain Node.
 
-Diterbitkan di npm: [`@laraveladmin/dsh-stay-awake@0.10.6`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+Diterbitkan di npm: [`@laraveladmin/dsh-stay-awake@0.11.0`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### Opsi 1 — instal dari npm (disarankan)
 
@@ -116,7 +132,7 @@ DSH tidak menyertakan sumber indeks apa pun. Tambahkan berkas indeks yang diterb
 
 > Indeks adalah dokumen plugin-market format 1, diperbarui setiap rilis dan divalidasi dengan validator milik DSH.
 > Alternatif: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json` (cache-nya harus dibersihkan sebelum menampilkan rilis baru);
-> atau URL mirror yang dipatok versi: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.10.6/files/market/index.json`
+> atau URL mirror yang dipatok versi: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.11.0/files/market/index.json`
 
 ### Opsi 3 — instal dari UI DSH (direktori sumber lokal)
 
@@ -206,6 +222,21 @@ Timpa baris berdasarkan id di `cordis.patch.yml` profil:
     autoResumeProbeIntervalMs: 15000        # interval probe
     autoResumeWindowMinutes: 60             # berapa lama kegagalan tetap dapat dicoba ulang
     autoResumeMaxAttempts: 3                # percobaan ulang otomatis per kegagalan
+    cost:                       # statistik biaya (sakelar/mata uang di panel ditulis ke state.json)
+      enabled: true             # sakelar utama; nonaktif menyembunyikan kedua UI dan menghentikan pembaruan harga
+      currency: CNY             # CNY / USD, mata uang tampilan global
+      decimals: 4               # maksimum digit desimal
+      timezone: Asia/Shanghai   # zona waktu untuk puncak/luar puncak dan "hari ini"
+      workdayRule: legal        # legal = hari kerja resmi termasuk akhir pekan pengganti; official = Sen-Jum dikurangi libur; weekday = hanya akhir pekan
+      includeMaintenance: true  # hitung pemakaian selama /compact
+      subagents: aggregate      # aggregate = gabungkan ke giliran pembuat dan pecah; self-only = hanya agen utama
+      pricingUpdate:
+        mode: auto              # auto = perbarui harian; off = hanya cache/harga bawaan
+        intervalHours: 24       # interval pembaruan minimum
+      pricing:
+        unknownModel: unpriced  # model tanpa harga menampilkan —; token tetap dihitung
+        file: ''                # opsional: JSON harga lokal yang menimpa sumber otomatis
+        models: []              # opsional: aturan harga inline (match + harga satuan/tingkatan/pengali)
 ```
 
 Nilai yang tidak valid kembali ke defaultnya dengan peringatan; konfigurasi yang buruk tidak pernah menghalangi pemuatan.
@@ -323,7 +354,7 @@ lib/server.js     rute status same-origin
 i18n/             sumber terjemahan (satu JSON per lokal + tabel nama)
 scripts/build-i18n.mjs  menghasilkan kamus tertanam dan locale/<locale>.json
 docs/DETAIL*.md   dokumen halaman detail plugin (satu gambar pratinjau)
-docs/preview.svg  pratinjau halaman detail plugin
+docs/images/detail.en.svg  pratinjau halaman detail plugin
 docs/REQUIREMENTS.md  persyaratan dan kriteria penerimaan
 docs/VERIFICATION.md  catatan verifikasi mesin nyata dan celah yang diketahui
 test/             unit dan wiring test

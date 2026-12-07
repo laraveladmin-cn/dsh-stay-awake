@@ -1,1 +1,1 @@
-![「守夜」設定パネルのイメージ図](images/panel.ja.svg)
+![費用統計と Stay Awake 設定のイメージ図](images/detail.en.svg)

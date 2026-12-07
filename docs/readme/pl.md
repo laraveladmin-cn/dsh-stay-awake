@@ -9,7 +9,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.10.6-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.11.0-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -59,6 +59,22 @@ Zamknięta pokrywa zrywa połączenie w trakcie działającej tury: DSH ponawia 
 - **Wyłączone znaczy wyłączone**: wyłączenie przełącznika w panelu natychmiast czyści kolejkę; restart hosta nie zachowuje oczekujących ponowień.
 - **Zależność**: wymaga usługi `sessionController` DSH (obecnej w Desktop i Web). Bez niej funkcja po cichu degraduje — utrzymywanie czuwania i dźwięk nadal działają.
 
+## Statystyki kosztów
+
+Pokazuje w rozmowie, ile kosztowało każde zapytanie do modelu. Obliczenia są lokalne, na podstawie zdarzeń `usage`, które host już emituje; prompty i odpowiedzi nie są czytane.
+
+![Cost statistics schematic](../images/cost.en.svg)
+
+- **Na turę**: kwota tury (np. `¥0.0123`) jest w pasku akcji pod odpowiedzią, po prawej stronie zużycia, a nie w osobnym wierszu. Koszt podagentów jest doliczany do tury tworzącej i dzielony w szczegółach na `główny / podagent / razem`.
+- **Suma sesji**: pigułka kosztów obok `activity` / `usage` pod polem wejściowym pokazuje sumę sesji (wraz z drzewem podagentów); jej popover używa tej samej powierzchni co inne panele.
+- **Kwota jest wejściem**: 200 ms najechania pokazuje sumy częściowe (wejście niedopasowane / trafione / zapis cache / wyjście, szczyt / poza szczytem, zapytania); kliknięcie otwiera szczegóły per zapytanie i reguły obliczeń — model, czas, cztery koszyki tokenów, ceny jednostkowe, mnożnik i kwotę końcową. Nie ma przycisku „kliknij, aby rozwinąć".
+- **Zasady rozliczeń**: każde zapytanie liczone jest według migawki cen i kursu z chwili wysłania, więc późniejsze zmiany cen nie przepisują historii. Obsługiwane są progi, opłata za zapytanie, mnożniki, CNY/USD oraz odczyt/zapis cache; wewnętrznie sumuje się w liczbach całkowitych 1e-6 CNY i pokazuje 4 miejsca po przecinku (poniżej `0.0001` wyświetla się `<0.0001>`). Szczyt/poza szczytem DeepSeek wynika z **chińskich ustawowych dni roboczych (w tym weekendów odrabianych)**: szczyt 09:00–12:00 i 14:00–18:00 czasu pekińskiego, poza szczytem pół ceny; `workdayRule` przełącza na `official` lub `weekday`.
+- **Automatycznie aktualizowane ceny / kursy / kalendarz**: codziennie plugin składa publiczne źródła — oficjalną stronę cen DeepSeek (Markdown), XML kursów referencyjnych EBC i komunikaty o świętach gov.cn. Gdy oficjalne źródło jest niedostępne, sięga po źródła społecznościowe (LiteLLM, holiday-cn) i oznacza źródło w panelu; przy błędach zostaje ostatni dobry cache, a wbudowane dane 2025–2027 są ostatnią deską ratunku, więc **nigdy nie trzeba ręcznie utrzymywać JSON-a z cenami**. Zaktualizowane dane trafiają do `pricing-cache.json`, więc restart działa od razu.
+- **Modele innych dostawców**: reguły dopasowują provider/model każdego zapytania (`assistant/message.source`). Popularne modele pochodzą ze źródeł społecznościowych jako list price; narzuty bramy lub ceny prywatne nadpisuje się przez `cost.pricing.models` / `cost.pricing.file`; zmiana modelu w trakcie sesji zostawia stare tury na ich regułach.
+- **Przełącznik i waluta**: panel kosztów jest tylko do odczytu. Wszystkie ustawienia — przełącznik „Statystyki kosztów“, globalna waluta (CNY / USD) i sposób liczenia podagentów — zmienia się w panelu ustawień Stay Awake i zapisuje w `state.json`; wyłączenie ukrywa oba UI i zatrzymuje aktualizacje cen. Przy wyłączonym głównym przełączniku statystyki kosztów są również ukrywane (ustawienie zostaje zapisane).
+- **Modele bez ceny**: tokeny nadal są liczone, a kwota pokazuje `—` z podpowiedzią konfiguracji; cena innego modelu nigdy nie jest podstawiana po cichu.
+- **Prywatność**: czytane są tylko nazwy modeli i zużycie tokenów ze zdarzeń hosta; prompty i odpowiedzi nigdy nie są dotykane, a żadne dane rozmowy nie są wysyłane osobom trzecim.
+
 ## Zachowanie
 
 - **Opóźnienie zwolnienia** (30 s): zakończenie ostatniego elementu pracy nie zwalnia asercji natychmiast; nowa tura w tym oknie anuluje zwolnienie.
@@ -84,13 +100,13 @@ Powyższe schematy są generowane dla każdego języka. Rzeczywisty zrzut dział
 
 > To **schematy** narysowane na podstawie rzeczywistego układu; paleta podąża za aktywnym motywem DSH, a treść i elementy sterujące odpowiadają implementacji. Prawdziwe zrzuty ekranu trzeba wykonać z działającego GUI i nie są jeszcze dołączone.
 >
-> Strona wtyczki w DSH pokazuje `docs/preview.svg` (beztekstowy podgląd funkcji; `meta.detail` wskazuje na `docs/DETAIL*.md`).
+> Strona wtyczki w DSH pokazuje `docs/images/detail.en.svg` (beztekstowy podgląd funkcji; `meta.detail` wskazuje na `docs/DETAIL*.md`).
 
 ## Instalacja
 
 **Wymagania**: DSH 0.2.x (Desktop lub `dsh web`). Wtyczka nie ma zewnętrznych zależności środowiska uruchomieniowego i nie wymaga zestawu narzędzi Node.
 
-Opublikowana w npm: [`@laraveladmin/dsh-stay-awake@0.10.6`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+Opublikowana w npm: [`@laraveladmin/dsh-stay-awake@0.11.0`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### Opcja 1 — instalacja z npm (zalecana)
 
@@ -117,7 +133,7 @@ DSH nie dostarcza żadnego źródła indeksu. Dodaj plik indeksu publikowany prz
 
 > Indeks to dokument formatu 1 rynku wtyczek, aktualizowany przy każdym wydaniu i weryfikowany własnym walidatorem DSH.
 > Alternatywnie: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json` (pamięć podręczną trzeba wyczyścić, zanim pojawi się nowe wydanie);
-> lub adres lustra z przypiętą wersją: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.10.6/files/market/index.json`
+> lub adres lustra z przypiętą wersją: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.11.0/files/market/index.json`
 
 ### Opcja 3 — instalacja przez interfejs DSH (lokalny katalog źródłowy)
 
@@ -207,6 +223,21 @@ Zastąp wiersz po id w `cordis.patch.yml` profilu:
     autoResumeProbeIntervalMs: 15000        # interwał sondy
     autoResumeWindowMinutes: 60             # jak długo awaria pozostaje wznawialna
     autoResumeMaxAttempts: 3                # automatyczne ponowienia na awarię
+    cost:                       # statystyki kosztów (przełącznik/waluta w panelu zapisują state.json)
+      enabled: true             # główny przełącznik; wyłączenie ukrywa oba UI i zatrzymuje aktualizacje cen
+      currency: CNY             # CNY / USD, globalna waluta wyświetlania
+      decimals: 4               # maksymalna liczba miejsc po przecinku
+      timezone: Asia/Shanghai   # strefa dla szczytu/poza szczytem i "dziś"
+      workdayRule: legal        # legal = ustawowe dni robocze z weekendami odrabianymi; official = pon-pt bez świąt; weekday = tylko weekend
+      includeMaintenance: true  # liczyć użycie podczas /compact
+      subagents: aggregate      # aggregate = doliczać do tury tworzącej i dzielić; self-only = tylko agent główny
+      pricingUpdate:
+        mode: auto              # auto = codzienna aktualizacja; off = tylko cache/wbudowane ceny
+        intervalHours: 24       # minimalny interwał aktualizacji
+      pricing:
+        unknownModel: unpriced  # modele bez ceny pokazują —; tokeny nadal są liczone
+        file: ''                # opcjonalnie: lokalny JSON cen nadpisujący automatyczne źródła
+        models: []              # opcjonalnie: reguły cen inline (match + ceny/progi/mnożniki)
 ```
 
 Nieprawidłowe wartości wracają do domyślnych z ostrzeżeniem; zła konfiguracja nigdy nie blokuje ładowania.
@@ -324,7 +355,7 @@ lib/server.js     trasa stanu w tej samej origin
 i18n/             źródła tłumaczeń (jeden JSON na lokalizację + tabela nazw)
 scripts/build-i18n.mjs  generuje wbudowane słowniki i locale/<locale>.json
 docs/DETAIL*.md   dokumenty strony szczegółów wtyczki (jeden obraz podglądu)
-docs/preview.svg  podgląd strony szczegółów wtyczki
+docs/images/detail.en.svg  podgląd strony szczegółów wtyczki
 docs/REQUIREMENTS.md  wymagania i kryteria akceptacji
 docs/VERIFICATION.md  zapis weryfikacji na rzeczywistej maszynie i znane luki
 test/             testy jednostkowe i wiązania

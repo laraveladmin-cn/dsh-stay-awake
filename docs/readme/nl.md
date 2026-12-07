@@ -9,7 +9,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.10.6-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.11.0-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -59,6 +59,22 @@ Een gesloten deksel verbreekt de verbinding tijdens een lopende beurt: DSH probe
 - **Uit is uit**: de schakelaar in het paneel uitzetten wist de wachtrij onmiddellijk; een herstart van de host bewaart geen openstaande nieuwe pogingen.
 - **Afhankelijkheid**: vereist de `sessionController`-service van DSH (aanwezig in Desktop en Web). Zonder deze service degradeert de functie stil — wakker houden en het geluid blijven werken.
 
+## Kostenstatistieken
+
+Laat in het gesprek zien wat elk modelverzoek kost. De berekening gebeurt lokaal op basis van de `usage`-gebeurtenissen die de host al uitzendt; prompts en antwoorden worden niet gelezen.
+
+![Cost statistics schematic](../images/cost.en.svg)
+
+- **Per beurt**: het bedrag van de beurt (bijv. `¥0.0123`) staat in de actiebalk onder het antwoord, rechts van het gebruik, niet op een aparte regel. Subagent-kosten worden bij de aanmakende beurt opgeteld en in het detail verdeeld als `hoofd / sub / totaal`.
+- **Sessietotaal**: een kostenpil naast `activity` / `usage` onder het invoerveld toont het sessietotaal (inclusief de subagent-boom); de popover gebruikt dezelfde oppervlakte als de andere panelen.
+- **Het bedrag is de ingang**: 200 ms hover toont de subtotalen (invoer miss / hit / cache-schrijf / uitvoer, piek / dal, verzoeken); klikken opent het detail per verzoek en de rekenregels — model, tijd, de vier token-buckets, eenheidsprijzen, multiplier en eindbedrag. Er is geen knop "klik om uit te klappen".
+- **Factureringsregels**: elk verzoek wordt berekend met de prijs- en wisselkoerssnapshot van dat moment, dus latere prijswijzigingen herschrijven de historie niet. Staffels, kosten per verzoek, multipliers, CNY/USD en cache-lezen/-schrijven worden ondersteund; intern wordt opgeteld in 1e-6 CNY-gehele getallen en getoond met 4 decimalen (onder `0.0001` verschijnt `<0.0001`). DeepSeek-piek/dal volgt **Chinese wettelijke werkdagen (inclusief inhaaldagen in het weekend)**: piek 09:00–12:00 en 14:00–18:00 Pekingse tijd, dal voor de halve prijs; `workdayRule` kan naar `official` of `weekday`.
+- **Automatisch bijgewerkte prijzen / koersen / kalender**: dagelijks stelt de plugin openbare bronnen samen — de officiële DeepSeek-prijspagina (Markdown), de ECB-referentekoers-XML en de feestdagberichten van gov.cn. Is een officiële bron niet beschikbaar, dan valt hij terug op communitybronnen (LiteLLM, holiday-cn) en vermeldt de bron in het paneel; bij fouten blijft de laatste goede cache staan en ingebouwde gegevens 2025–2027 zijn het laatste redmiddel, dus **er is nooit een prijs-JSON om met de hand bij te houden**. Bijgewerkte gegevens worden in `pricing-cache.json` bewaard, zodat een herstart direct werkt.
+- **Diensten van derden**: regels matchen op de provider/model van elk verzoek (`assistant/message.source`). Gangbare modellen komen als list price van de communitybron; gateway-opslagen of privéprijzen overschrijf je met `cost.pricing.models` / `cost.pricing.file`; bij een modelwissel midden in een sessie houden oude beurten hun oude regels.
+- **Schakelaar en valuta**: het kostenpaneel is alleen-lezen. Alle voorkeuren — schakelaar "Kostenstatistieken", globale valuta (CNY / USD) en subagent-toerekening — stel je in het Stay Awake-instellingenpaneel in en worden in `state.json` opgeslagen; uitschakelen verbergt beide UI's en stopt de prijsupdates. Staat de hoofdschakelaar uit, dan worden de kostenstatistieken ook verborgen (de voorkeur blijft bewaard).
+- **Modellen zonder prijs**: tokens worden toch geteld en het bedrag toont `—` met een configuratietip; de prijs van een ander model wordt nooit stilzwijgend ingevuld.
+- **Privacy**: alleen modelnamen en tokenverbruik uit host-gebeurtenissen worden gelezen; prompts en antwoorden worden nooit aangeraakt en er gaan geen gespreksgegevens naar derden.
+
 ## Gedrag
 
 - **Vrijgave-debounce** (30 s): het einde van het laatste werkitem geeft niet onmiddellijk vrij; een nieuwe beurt binnen het venster annuleert de vrijgave.
@@ -84,13 +100,13 @@ De schema's hierboven worden per taal gegenereerd. Een echte opname van het draa
 
 > Dit zijn **schema's** getekend naar de echte indeling; het palet volgt het actieve DSH-thema en de bewoording en bediening komen overeen met de implementatie. Echte schermafbeeldingen moeten worden gemaakt vanuit een draaiende GUI en zijn nog niet meegeleverd.
 >
-> De DSH-plug-inpagina toont `docs/preview.svg` (een tekstvrije functiepreview; `meta.detail` wijst naar `docs/DETAIL*.md`).
+> De DSH-plug-inpagina toont `docs/images/detail.en.svg` (een tekstvrije functiepreview; `meta.detail` wijst naar `docs/DETAIL*.md`).
 
 ## Installatie
 
 **Vereisten**: DSH 0.2.x (Desktop of `dsh web`). De plug-in heeft geen externe runtimeafhankelijkheden en heeft geen Node-toolchain nodig.
 
-Gepubliceerd op npm: [`@laraveladmin/dsh-stay-awake@0.10.6`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+Gepubliceerd op npm: [`@laraveladmin/dsh-stay-awake@0.11.0`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### Optie 1 — installeren via npm (aanbevolen)
 
@@ -117,7 +133,7 @@ DSH levert geen indexbron mee. Voeg het indexbestand toe dat dit npm-pakket publ
 
 > De index is een document in plug-inmarktformaat 1, bijgewerkt bij elke release en gevalideerd met de validator van DSH zelf.
 > Alternatief: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json` (de cache moet worden geleegd voordat een nieuwe release zichtbaar wordt);
-> of een mirror-URL met vastgezette versie: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.10.6/files/market/index.json`
+> of een mirror-URL met vastgezette versie: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.11.0/files/market/index.json`
 
 ### Optie 3 — installeren via de DSH-interface (lokale bronmap)
 
@@ -207,6 +223,21 @@ Overschrijf de rij op id in de `cordis.patch.yml` van het profiel:
     autoResumeProbeIntervalMs: 15000        # probe-interval
     autoResumeWindowMinutes: 60             # hoe lang een fout opnieuw geprobeerd kan worden
     autoResumeMaxAttempts: 3                # automatische nieuwe pogingen per fout
+    cost:                       # kostenstatistieken (schakelaar/valuta in het paneel schrijven state.json)
+      enabled: true             # hoofdschakelaar; uit verbergt beide UI's en stopt prijsupdates
+      currency: CNY             # CNY / USD, globale weergavevaluta
+      decimals: 4               # maximaal aantal decimalen
+      timezone: Asia/Shanghai   # tijdzone voor piek/dal en "vandaag"
+      workdayRule: legal        # legal = wettelijke werkdagen incl. inhaaldagen; official = ma-vr min feestdagen; weekday = alleen weekend
+      includeMaintenance: true  # verbruik tijdens /compact meetellen
+      subagents: aggregate      # aggregate = bij de aanmakende beurt optellen en splitsen; self-only = alleen hoofdagent
+      pricingUpdate:
+        mode: auto              # auto = dagelijks bijwerken; off = alleen cache/ingebouwde prijzen
+        intervalHours: 24       # minimale update-interval
+      pricing:
+        unknownModel: unpriced  # modellen zonder prijs tonen —; tokens worden toch geteld
+        file: ''                # optioneel: lokale prijs-JSON die de automatische bronnen overschrijft
+        models: []              # optioneel: inline prijsregels (match + eenheidsprijzen/staffels/multipliers)
 ```
 
 Ongeldige waarden vallen met een waarschuwing terug op hun standaardwaarden; een slechte configuratie blokkeert het laden nooit.
@@ -324,7 +355,7 @@ lib/server.js     statusroute op dezelfde origin
 i18n/             vertalingsbronnen (één JSON per locale + een namtabel)
 scripts/build-i18n.mjs  genereert de ingebedde woordenboeken en locale/<locale>.json
 docs/DETAIL*.md   documenten voor de detailpagina van de plug-in (één previewafbeelding)
-docs/preview.svg  preview van de detailpagina van de plug-in
+docs/images/detail.en.svg  preview van de detailpagina van de plug-in
 docs/REQUIREMENTS.md  vereisten en acceptatiecriteria
 docs/VERIFICATION.md  verificatieverslag op echte machines en bekende hiaten
 test/             unit- en wiring-tests

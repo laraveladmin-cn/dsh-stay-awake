@@ -1,1 +1,1 @@
-![「절전 방지」설정 패널 도식](images/panel.ko.svg)
+![비용 통계와 Stay awake 설정 도식](images/detail.en.svg)

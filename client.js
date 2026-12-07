@@ -15,6 +15,27 @@ window.__ModuleLoader__.load({
       }
     })()
 
+    // Popovers must be positioned against the viewport. Slot ancestors can carry
+    // transforms (which then become the containing block of a position:fixed
+    // child), so an in-place panel gets shifted by the ancestor's offset and is
+    // clipped at the window edge. The host's own dock popovers solve this with a
+    // body portal; react-dom is in the client module table, so mirror that, and
+    // fall back to the in-place render when the module is unavailable.
+    // The same helper also portals the per-turn amount into the host's action
+    // row (right after the usage display) instead of the turn-tail column.
+    const reactDomModule = (() => {
+      try {
+        const reactDom = require('react-dom')
+        return reactDom !== null && typeof reactDom.createPortal === 'function' ? reactDom : null
+      } catch {
+        return null
+      }
+    })()
+    const portalTo = (node, target) => (reactDomModule === null || node === null || target === null || target === undefined
+      ? node
+      : reactDomModule.createPortal(node, target))
+    const inPortal = (node) => (typeof document === 'undefined' || document.body === null ? node : portalTo(node, document.body))
+
     const NS = 'stay-awake'
     const ROUTE = '/api/stay-awake'
     const PACKAGE_NAME = '@laraveladmin/dsh-stay-awake'
@@ -25,7 +46,7 @@ window.__ModuleLoader__.load({
     // Host protocol this client understands: 7 adds restore-previous-cue (6
     // added custom cue management, 5 the donation channels, 4 the interface
     // language override).
-    const PROTOCOL = 7
+    const PROTOCOL = 8
     // A protection indicator must never claim "holding" while it cannot prove it.
     const UNKNOWN_AFTER_FAILURES = 2
 
@@ -111,7 +132,65 @@ window.__ModuleLoader__.load({
         "sounds.tooLarge": "文件过大（最大 5 MB）",
         "sounds.badFormat": "不支持的音频格式",
         "sounds.uploadFailed": "上传失败",
-        "sounds.restorePrevious": "恢复上次"
+        "sounds.restorePrevious": "恢复上次",
+        "cost.turn": "本轮",
+        "cost.turnTotal": "本轮合计",
+        "cost.turnDetail": "本轮费用明细",
+        "cost.total": "合计",
+        "cost.self": "主代理",
+        "cost.sub": "子代理",
+        "cost.withSub": "含子代理",
+        "cost.maintenance": "压缩/维护",
+        "cost.requests": "请求",
+        "cost.peak": "高峰",
+        "cost.offpeak": "空闲",
+        "cost.tokens": "Token",
+        "cost.inputMiss": "输入（未命中）",
+        "cost.inputHit": "输入（命中）",
+        "cost.cacheWrite": "缓存写",
+        "cost.output": "输出",
+        "cost.unpriced": "未定价",
+        "cost.unpricedItem": "该模型未定价",
+        "cost.unpricedShort": "未定价",
+        "cost.rules": "计算规则",
+        "cost.workday": "工作日",
+        "cost.fxPolicy": "汇率策略",
+        "cost.fx": "汇率",
+        "cost.calendar": "日历",
+        "cost.prices": "价目",
+        "cost.sources": "数据源",
+        "cost.stale": "价目可能已过期（使用缓存）",
+        "cost.refresh": "立即更新",
+        "cost.saved": "已保存",
+        "cost.actionFailed": "操作失败，请重试",
+        "cost.detailLoading": "明细加载中…",
+        "cost.detailFailed": "明细加载失败；上方为汇总",
+        "cost.panelTitle": "费用统计",
+        "cost.enabled": "计费统计",
+        "cost.on": "开",
+        "cost.off": "关",
+        "cost.currency": "默认币种",
+        "cost.subagents": "子代理费用",
+        "cost.aggregate": "并入合计",
+        "cost.selfOnly": "仅主代理",
+        "cost.sessionTotal": "本会话",
+        "cost.turnsRequests": "轮次 / 请求",
+        "cost.openPanel": "打开费用统计",
+        "cost.close": "关闭",
+        "cost.footnote": "金额按请求发生时的单价与汇率计算；含本会话子代理树，不含标题生成与跨工作区。",
+        "cost.firstNotice": "新增费用统计：按请求发生时的单价与汇率计算；开关、币种与子代理口径都在守夜设置里调整。",
+        "cost.gotIt": "知道了",
+        "cost.subagentList": "子代理明细",
+        "cost.subagentRunning": "运行中",
+        "cost.subagentSettled": "已结束",
+        "cost.coveragePartial": "部分子代理未计入（历史/fork/已删除）",
+        "cost.unattributedNote": "其中未归属",
+        "cost.formula": "公式：token 费 = 未命中×单价 + 命中×单价 + 缓存写×单价 + 输出×单价；空闲时段×系数；再×倍率 + 按次费。",
+        "cost.panelHint": "金额按请求发生时的单价与汇率计算；关闭后费用胶囊与回合金额隐藏，可随时在这里重新打开。",
+        "cost.byModel": "按模型",
+        "cost.cacheHit": "缓存命中率",
+        "cost.masterHint": "总开关关闭时，计费统计会一并隐藏（偏好保留，重新打开总开关即恢复）。",
+        "cost.breakdown": "费用构成"
       },
       "zh-Hant": {
         "brand": "守夜",
@@ -193,7 +272,65 @@ window.__ModuleLoader__.load({
         "sounds.tooLarge": "檔案過大（最大 5 MB）",
         "sounds.badFormat": "不支援的音訊格式",
         "sounds.uploadFailed": "上傳失敗",
-        "sounds.restorePrevious": "恢復上次"
+        "sounds.restorePrevious": "恢復上次",
+        "cost.turn": "本輪",
+        "cost.turnTotal": "本輪合計",
+        "cost.turnDetail": "本輪費用明細",
+        "cost.total": "合計",
+        "cost.self": "主代理",
+        "cost.sub": "子代理",
+        "cost.withSub": "含子代理",
+        "cost.maintenance": "壓縮/維護",
+        "cost.requests": "請求",
+        "cost.peak": "高峰",
+        "cost.offpeak": "空閒",
+        "cost.tokens": "Token",
+        "cost.inputMiss": "輸入（未命中）",
+        "cost.inputHit": "輸入（命中）",
+        "cost.cacheWrite": "快取寫入",
+        "cost.output": "輸出",
+        "cost.unpriced": "未定價",
+        "cost.unpricedItem": "該模型未定價",
+        "cost.unpricedShort": "未定價",
+        "cost.rules": "計算規則",
+        "cost.workday": "工作日",
+        "cost.fxPolicy": "匯率策略",
+        "cost.fx": "匯率",
+        "cost.calendar": "日曆",
+        "cost.prices": "價目",
+        "cost.sources": "資料來源",
+        "cost.stale": "價目可能已過期（使用快取）",
+        "cost.refresh": "立即更新",
+        "cost.saved": "已儲存",
+        "cost.actionFailed": "操作失敗，請重試",
+        "cost.detailLoading": "明細載入中…",
+        "cost.detailFailed": "明細載入失敗；上方為彙總",
+        "cost.panelTitle": "費用統計",
+        "cost.enabled": "計費統計",
+        "cost.on": "開",
+        "cost.off": "關",
+        "cost.currency": "預設幣別",
+        "cost.subagents": "子代理費用",
+        "cost.aggregate": "併入合計",
+        "cost.selfOnly": "僅主代理",
+        "cost.sessionTotal": "本會話",
+        "cost.turnsRequests": "輪次 / 請求",
+        "cost.openPanel": "開啟費用統計",
+        "cost.close": "關閉",
+        "cost.footnote": "金額按請求發生時的單價與匯率計算；含本會話子代理樹，不含標題生成與跨工作區。",
+        "cost.firstNotice": "新增費用統計：按請求發生時的單價與匯率計算；開關、幣別與子代理口徑都在守夜設定裡調整。",
+        "cost.gotIt": "知道了",
+        "cost.subagentList": "子代理明細",
+        "cost.subagentRunning": "執行中",
+        "cost.subagentSettled": "已結束",
+        "cost.coveragePartial": "部分子代理未計入（歷史/fork/已刪除）",
+        "cost.unattributedNote": "其中未歸屬",
+        "cost.formula": "公式：token 費 = 未命中×單價 + 命中×單價 + 快取寫入×單價 + 輸出×單價；空閒時段×係數；再×倍率 + 按次費。",
+        "cost.panelHint": "金額按請求發生時的單價與匯率計算；關閉後費用膠囊與回合金額隱藏，可隨時在這裡重新開啟。",
+        "cost.byModel": "按模型",
+        "cost.cacheHit": "快取命中率",
+        "cost.masterHint": "總開關關閉時，計費統計會一併隱藏（偏好保留，重新開啟總開關即恢復）。",
+        "cost.breakdown": "費用構成"
       },
       "en": {
         "brand": "Stay awake",
@@ -275,7 +412,65 @@ window.__ModuleLoader__.load({
         "sounds.tooLarge": "File too large (max 5 MB)",
         "sounds.badFormat": "Unsupported audio format",
         "sounds.uploadFailed": "Upload failed",
-        "sounds.restorePrevious": "Restore last"
+        "sounds.restorePrevious": "Restore last",
+        "cost.turn": "Turn",
+        "cost.turnTotal": "Turn total",
+        "cost.turnDetail": "Turn cost detail",
+        "cost.total": "Total",
+        "cost.self": "Main agent",
+        "cost.sub": "Subagents",
+        "cost.withSub": "incl. subagents",
+        "cost.maintenance": "Compaction / maintenance",
+        "cost.requests": "Requests",
+        "cost.peak": "Peak",
+        "cost.offpeak": "Off-peak",
+        "cost.tokens": "Tokens",
+        "cost.inputMiss": "Input (miss)",
+        "cost.inputHit": "Input (hit)",
+        "cost.cacheWrite": "Cache write",
+        "cost.output": "Output",
+        "cost.unpriced": "Unpriced",
+        "cost.unpricedItem": "This model is not priced",
+        "cost.unpricedShort": "unpriced",
+        "cost.rules": "Calculation rules",
+        "cost.workday": "Workday",
+        "cost.fxPolicy": "FX policy",
+        "cost.fx": "FX",
+        "cost.calendar": "Calendar",
+        "cost.prices": "Prices",
+        "cost.sources": "Sources",
+        "cost.stale": "Prices may be stale (using cache)",
+        "cost.refresh": "Refresh now",
+        "cost.saved": "Saved",
+        "cost.actionFailed": "Action failed; try again",
+        "cost.detailLoading": "Loading detail…",
+        "cost.detailFailed": "Detail failed; summary above",
+        "cost.panelTitle": "Cost statistics",
+        "cost.enabled": "Cost statistics",
+        "cost.on": "On",
+        "cost.off": "Off",
+        "cost.currency": "Display currency",
+        "cost.subagents": "Subagent costs",
+        "cost.aggregate": "Include",
+        "cost.selfOnly": "Main only",
+        "cost.sessionTotal": "This session",
+        "cost.turnsRequests": "Turns / requests",
+        "cost.openPanel": "Open cost statistics",
+        "cost.close": "Close",
+        "cost.footnote": "Amounts use the price and FX snapshot at each request time; includes this session’s subagent tree, excludes title generation and other workspaces.",
+        "cost.firstNotice": "New: cost statistics price each request with its unit price and FX at request time. Toggle, currency and subagent scope live in the Stay Awake settings.",
+        "cost.gotIt": "Got it",
+        "cost.subagentList": "Subagent detail",
+        "cost.subagentRunning": "running",
+        "cost.subagentSettled": "settled",
+        "cost.coveragePartial": "Some subagents are not included (history/fork/deleted)",
+        "cost.unattributedNote": "including unattributed",
+        "cost.formula": "Formula: token fee = miss×rate + hit×rate + cache write×rate + output×rate; off-peak×factor; ×multiplier + per-request fee.",
+        "cost.panelHint": "Amounts use the unit price and FX at request time; turning this off hides the cost pill and turn amounts — you can turn it back on here at any time.",
+        "cost.byModel": "By model",
+        "cost.cacheHit": "Cache hit rate",
+        "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
+        "cost.breakdown": "Cost breakdown"
       },
       "ar": {
         "brand": "ابقَ مستيقظًا",
@@ -357,7 +552,65 @@ window.__ModuleLoader__.load({
         "sounds.tooLarge": "الملف كبير جدًا (5 ميغابايت كحد أقصى)",
         "sounds.badFormat": "تنسيق صوت غير مدعوم",
         "sounds.uploadFailed": "فشل الرفع",
-        "sounds.restorePrevious": "استعادة السابق"
+        "sounds.restorePrevious": "استعادة السابق",
+        "cost.turn": "Turn",
+        "cost.turnTotal": "Turn total",
+        "cost.turnDetail": "Turn cost detail",
+        "cost.total": "Total",
+        "cost.self": "Main agent",
+        "cost.sub": "Subagents",
+        "cost.withSub": "incl. subagents",
+        "cost.maintenance": "Compaction / maintenance",
+        "cost.requests": "Requests",
+        "cost.peak": "Peak",
+        "cost.offpeak": "Off-peak",
+        "cost.tokens": "Tokens",
+        "cost.inputMiss": "Input (miss)",
+        "cost.inputHit": "Input (hit)",
+        "cost.cacheWrite": "Cache write",
+        "cost.output": "Output",
+        "cost.unpriced": "Unpriced",
+        "cost.unpricedItem": "This model is not priced",
+        "cost.unpricedShort": "unpriced",
+        "cost.rules": "Calculation rules",
+        "cost.workday": "Workday",
+        "cost.fxPolicy": "FX policy",
+        "cost.fx": "FX",
+        "cost.calendar": "Calendar",
+        "cost.prices": "Prices",
+        "cost.sources": "Sources",
+        "cost.stale": "Prices may be stale (using cache)",
+        "cost.refresh": "Refresh now",
+        "cost.saved": "Saved",
+        "cost.actionFailed": "Action failed; try again",
+        "cost.detailLoading": "Loading detail…",
+        "cost.detailFailed": "Detail failed; summary above",
+        "cost.panelTitle": "Cost statistics",
+        "cost.enabled": "Cost statistics",
+        "cost.on": "On",
+        "cost.off": "Off",
+        "cost.currency": "Display currency",
+        "cost.subagents": "Subagent costs",
+        "cost.aggregate": "Include",
+        "cost.selfOnly": "Main only",
+        "cost.sessionTotal": "This session",
+        "cost.turnsRequests": "Turns / requests",
+        "cost.openPanel": "Open cost statistics",
+        "cost.close": "Close",
+        "cost.footnote": "Amounts use the price and FX snapshot at each request time; includes this session’s subagent tree, excludes title generation and other workspaces.",
+        "cost.firstNotice": "New: cost statistics price each request with its unit price and FX at request time. Toggle, currency and subagent scope live in the Stay Awake settings.",
+        "cost.gotIt": "Got it",
+        "cost.subagentList": "Subagent detail",
+        "cost.subagentRunning": "running",
+        "cost.subagentSettled": "settled",
+        "cost.coveragePartial": "Some subagents are not included (history/fork/deleted)",
+        "cost.unattributedNote": "including unattributed",
+        "cost.formula": "Formula: token fee = miss×rate + hit×rate + cache write×rate + output×rate; off-peak×factor; ×multiplier + per-request fee.",
+        "cost.panelHint": "Amounts use the unit price and FX at request time; turning this off hides the cost pill and turn amounts — you can turn it back on here at any time.",
+        "cost.byModel": "By model",
+        "cost.cacheHit": "Cache hit rate",
+        "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
+        "cost.breakdown": "Cost breakdown"
       },
       "de": {
         "brand": "Wach bleiben",
@@ -439,7 +692,65 @@ window.__ModuleLoader__.load({
         "sounds.tooLarge": "Datei zu groß (max. 5 MB)",
         "sounds.badFormat": "Nicht unterstütztes Audioformat",
         "sounds.uploadFailed": "Upload fehlgeschlagen",
-        "sounds.restorePrevious": "Letztes wiederherstellen"
+        "sounds.restorePrevious": "Letztes wiederherstellen",
+        "cost.turn": "Turn",
+        "cost.turnTotal": "Turn total",
+        "cost.turnDetail": "Turn cost detail",
+        "cost.total": "Total",
+        "cost.self": "Main agent",
+        "cost.sub": "Subagents",
+        "cost.withSub": "incl. subagents",
+        "cost.maintenance": "Compaction / maintenance",
+        "cost.requests": "Requests",
+        "cost.peak": "Peak",
+        "cost.offpeak": "Off-peak",
+        "cost.tokens": "Tokens",
+        "cost.inputMiss": "Input (miss)",
+        "cost.inputHit": "Input (hit)",
+        "cost.cacheWrite": "Cache write",
+        "cost.output": "Output",
+        "cost.unpriced": "Unpriced",
+        "cost.unpricedItem": "This model is not priced",
+        "cost.unpricedShort": "unpriced",
+        "cost.rules": "Calculation rules",
+        "cost.workday": "Workday",
+        "cost.fxPolicy": "FX policy",
+        "cost.fx": "FX",
+        "cost.calendar": "Calendar",
+        "cost.prices": "Prices",
+        "cost.sources": "Sources",
+        "cost.stale": "Prices may be stale (using cache)",
+        "cost.refresh": "Refresh now",
+        "cost.saved": "Saved",
+        "cost.actionFailed": "Action failed; try again",
+        "cost.detailLoading": "Loading detail…",
+        "cost.detailFailed": "Detail failed; summary above",
+        "cost.panelTitle": "Cost statistics",
+        "cost.enabled": "Cost statistics",
+        "cost.on": "On",
+        "cost.off": "Off",
+        "cost.currency": "Display currency",
+        "cost.subagents": "Subagent costs",
+        "cost.aggregate": "Include",
+        "cost.selfOnly": "Main only",
+        "cost.sessionTotal": "This session",
+        "cost.turnsRequests": "Turns / requests",
+        "cost.openPanel": "Open cost statistics",
+        "cost.close": "Close",
+        "cost.footnote": "Amounts use the price and FX snapshot at each request time; includes this session’s subagent tree, excludes title generation and other workspaces.",
+        "cost.firstNotice": "New: cost statistics price each request with its unit price and FX at request time. Toggle, currency and subagent scope live in the Stay Awake settings.",
+        "cost.gotIt": "Got it",
+        "cost.subagentList": "Subagent detail",
+        "cost.subagentRunning": "running",
+        "cost.subagentSettled": "settled",
+        "cost.coveragePartial": "Some subagents are not included (history/fork/deleted)",
+        "cost.unattributedNote": "including unattributed",
+        "cost.formula": "Formula: token fee = miss×rate + hit×rate + cache write×rate + output×rate; off-peak×factor; ×multiplier + per-request fee.",
+        "cost.panelHint": "Amounts use the unit price and FX at request time; turning this off hides the cost pill and turn amounts — you can turn it back on here at any time.",
+        "cost.byModel": "By model",
+        "cost.cacheHit": "Cache hit rate",
+        "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
+        "cost.breakdown": "Cost breakdown"
       },
       "es": {
         "brand": "Mantener despierto",
@@ -521,7 +832,65 @@ window.__ModuleLoader__.load({
         "sounds.tooLarge": "Archivo demasiado grande (máx. 5 MB)",
         "sounds.badFormat": "Formato de audio no compatible",
         "sounds.uploadFailed": "Error al subir",
-        "sounds.restorePrevious": "Restaurar la última"
+        "sounds.restorePrevious": "Restaurar la última",
+        "cost.turn": "Turn",
+        "cost.turnTotal": "Turn total",
+        "cost.turnDetail": "Turn cost detail",
+        "cost.total": "Total",
+        "cost.self": "Main agent",
+        "cost.sub": "Subagents",
+        "cost.withSub": "incl. subagents",
+        "cost.maintenance": "Compaction / maintenance",
+        "cost.requests": "Requests",
+        "cost.peak": "Peak",
+        "cost.offpeak": "Off-peak",
+        "cost.tokens": "Tokens",
+        "cost.inputMiss": "Input (miss)",
+        "cost.inputHit": "Input (hit)",
+        "cost.cacheWrite": "Cache write",
+        "cost.output": "Output",
+        "cost.unpriced": "Unpriced",
+        "cost.unpricedItem": "This model is not priced",
+        "cost.unpricedShort": "unpriced",
+        "cost.rules": "Calculation rules",
+        "cost.workday": "Workday",
+        "cost.fxPolicy": "FX policy",
+        "cost.fx": "FX",
+        "cost.calendar": "Calendar",
+        "cost.prices": "Prices",
+        "cost.sources": "Sources",
+        "cost.stale": "Prices may be stale (using cache)",
+        "cost.refresh": "Refresh now",
+        "cost.saved": "Saved",
+        "cost.actionFailed": "Action failed; try again",
+        "cost.detailLoading": "Loading detail…",
+        "cost.detailFailed": "Detail failed; summary above",
+        "cost.panelTitle": "Cost statistics",
+        "cost.enabled": "Cost statistics",
+        "cost.on": "On",
+        "cost.off": "Off",
+        "cost.currency": "Display currency",
+        "cost.subagents": "Subagent costs",
+        "cost.aggregate": "Include",
+        "cost.selfOnly": "Main only",
+        "cost.sessionTotal": "This session",
+        "cost.turnsRequests": "Turns / requests",
+        "cost.openPanel": "Open cost statistics",
+        "cost.close": "Close",
+        "cost.footnote": "Amounts use the price and FX snapshot at each request time; includes this session’s subagent tree, excludes title generation and other workspaces.",
+        "cost.firstNotice": "New: cost statistics price each request with its unit price and FX at request time. Toggle, currency and subagent scope live in the Stay Awake settings.",
+        "cost.gotIt": "Got it",
+        "cost.subagentList": "Subagent detail",
+        "cost.subagentRunning": "running",
+        "cost.subagentSettled": "settled",
+        "cost.coveragePartial": "Some subagents are not included (history/fork/deleted)",
+        "cost.unattributedNote": "including unattributed",
+        "cost.formula": "Formula: token fee = miss×rate + hit×rate + cache write×rate + output×rate; off-peak×factor; ×multiplier + per-request fee.",
+        "cost.panelHint": "Amounts use the unit price and FX at request time; turning this off hides the cost pill and turn amounts — you can turn it back on here at any time.",
+        "cost.byModel": "By model",
+        "cost.cacheHit": "Cache hit rate",
+        "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
+        "cost.breakdown": "Cost breakdown"
       },
       "fr": {
         "brand": "Rester éveillé",
@@ -603,7 +972,65 @@ window.__ModuleLoader__.load({
         "sounds.tooLarge": "Fichier trop volumineux (5 Mo max)",
         "sounds.badFormat": "Format audio non pris en charge",
         "sounds.uploadFailed": "Échec de l'envoi",
-        "sounds.restorePrevious": "Restaurer la précédente"
+        "sounds.restorePrevious": "Restaurer la précédente",
+        "cost.turn": "Turn",
+        "cost.turnTotal": "Turn total",
+        "cost.turnDetail": "Turn cost detail",
+        "cost.total": "Total",
+        "cost.self": "Main agent",
+        "cost.sub": "Subagents",
+        "cost.withSub": "incl. subagents",
+        "cost.maintenance": "Compaction / maintenance",
+        "cost.requests": "Requests",
+        "cost.peak": "Peak",
+        "cost.offpeak": "Off-peak",
+        "cost.tokens": "Tokens",
+        "cost.inputMiss": "Input (miss)",
+        "cost.inputHit": "Input (hit)",
+        "cost.cacheWrite": "Cache write",
+        "cost.output": "Output",
+        "cost.unpriced": "Unpriced",
+        "cost.unpricedItem": "This model is not priced",
+        "cost.unpricedShort": "unpriced",
+        "cost.rules": "Calculation rules",
+        "cost.workday": "Workday",
+        "cost.fxPolicy": "FX policy",
+        "cost.fx": "FX",
+        "cost.calendar": "Calendar",
+        "cost.prices": "Prices",
+        "cost.sources": "Sources",
+        "cost.stale": "Prices may be stale (using cache)",
+        "cost.refresh": "Refresh now",
+        "cost.saved": "Saved",
+        "cost.actionFailed": "Action failed; try again",
+        "cost.detailLoading": "Loading detail…",
+        "cost.detailFailed": "Detail failed; summary above",
+        "cost.panelTitle": "Cost statistics",
+        "cost.enabled": "Cost statistics",
+        "cost.on": "On",
+        "cost.off": "Off",
+        "cost.currency": "Display currency",
+        "cost.subagents": "Subagent costs",
+        "cost.aggregate": "Include",
+        "cost.selfOnly": "Main only",
+        "cost.sessionTotal": "This session",
+        "cost.turnsRequests": "Turns / requests",
+        "cost.openPanel": "Open cost statistics",
+        "cost.close": "Close",
+        "cost.footnote": "Amounts use the price and FX snapshot at each request time; includes this session’s subagent tree, excludes title generation and other workspaces.",
+        "cost.firstNotice": "New: cost statistics price each request with its unit price and FX at request time. Toggle, currency and subagent scope live in the Stay Awake settings.",
+        "cost.gotIt": "Got it",
+        "cost.subagentList": "Subagent detail",
+        "cost.subagentRunning": "running",
+        "cost.subagentSettled": "settled",
+        "cost.coveragePartial": "Some subagents are not included (history/fork/deleted)",
+        "cost.unattributedNote": "including unattributed",
+        "cost.formula": "Formula: token fee = miss×rate + hit×rate + cache write×rate + output×rate; off-peak×factor; ×multiplier + per-request fee.",
+        "cost.panelHint": "Amounts use the unit price and FX at request time; turning this off hides the cost pill and turn amounts — you can turn it back on here at any time.",
+        "cost.byModel": "By model",
+        "cost.cacheHit": "Cache hit rate",
+        "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
+        "cost.breakdown": "Cost breakdown"
       },
       "hi": {
         "brand": "जागते रहें",
@@ -685,7 +1112,65 @@ window.__ModuleLoader__.load({
         "sounds.tooLarge": "फ़ाइल बहुत बड़ी (अधिकतम 5 MB)",
         "sounds.badFormat": "असमर्थित ऑडियो प्रारूप",
         "sounds.uploadFailed": "अपलोड विफल",
-        "sounds.restorePrevious": "पिछला पुनर्स्थापित करें"
+        "sounds.restorePrevious": "पिछला पुनर्स्थापित करें",
+        "cost.turn": "Turn",
+        "cost.turnTotal": "Turn total",
+        "cost.turnDetail": "Turn cost detail",
+        "cost.total": "Total",
+        "cost.self": "Main agent",
+        "cost.sub": "Subagents",
+        "cost.withSub": "incl. subagents",
+        "cost.maintenance": "Compaction / maintenance",
+        "cost.requests": "Requests",
+        "cost.peak": "Peak",
+        "cost.offpeak": "Off-peak",
+        "cost.tokens": "Tokens",
+        "cost.inputMiss": "Input (miss)",
+        "cost.inputHit": "Input (hit)",
+        "cost.cacheWrite": "Cache write",
+        "cost.output": "Output",
+        "cost.unpriced": "Unpriced",
+        "cost.unpricedItem": "This model is not priced",
+        "cost.unpricedShort": "unpriced",
+        "cost.rules": "Calculation rules",
+        "cost.workday": "Workday",
+        "cost.fxPolicy": "FX policy",
+        "cost.fx": "FX",
+        "cost.calendar": "Calendar",
+        "cost.prices": "Prices",
+        "cost.sources": "Sources",
+        "cost.stale": "Prices may be stale (using cache)",
+        "cost.refresh": "Refresh now",
+        "cost.saved": "Saved",
+        "cost.actionFailed": "Action failed; try again",
+        "cost.detailLoading": "Loading detail…",
+        "cost.detailFailed": "Detail failed; summary above",
+        "cost.panelTitle": "Cost statistics",
+        "cost.enabled": "Cost statistics",
+        "cost.on": "On",
+        "cost.off": "Off",
+        "cost.currency": "Display currency",
+        "cost.subagents": "Subagent costs",
+        "cost.aggregate": "Include",
+        "cost.selfOnly": "Main only",
+        "cost.sessionTotal": "This session",
+        "cost.turnsRequests": "Turns / requests",
+        "cost.openPanel": "Open cost statistics",
+        "cost.close": "Close",
+        "cost.footnote": "Amounts use the price and FX snapshot at each request time; includes this session’s subagent tree, excludes title generation and other workspaces.",
+        "cost.firstNotice": "New: cost statistics price each request with its unit price and FX at request time. Toggle, currency and subagent scope live in the Stay Awake settings.",
+        "cost.gotIt": "Got it",
+        "cost.subagentList": "Subagent detail",
+        "cost.subagentRunning": "running",
+        "cost.subagentSettled": "settled",
+        "cost.coveragePartial": "Some subagents are not included (history/fork/deleted)",
+        "cost.unattributedNote": "including unattributed",
+        "cost.formula": "Formula: token fee = miss×rate + hit×rate + cache write×rate + output×rate; off-peak×factor; ×multiplier + per-request fee.",
+        "cost.panelHint": "Amounts use the unit price and FX at request time; turning this off hides the cost pill and turn amounts — you can turn it back on here at any time.",
+        "cost.byModel": "By model",
+        "cost.cacheHit": "Cache hit rate",
+        "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
+        "cost.breakdown": "Cost breakdown"
       },
       "id": {
         "brand": "Tetap bangun",
@@ -767,7 +1252,65 @@ window.__ModuleLoader__.load({
         "sounds.tooLarge": "File terlalu besar (maks. 5 MB)",
         "sounds.badFormat": "Format audio tidak didukung",
         "sounds.uploadFailed": "Unggahan gagal",
-        "sounds.restorePrevious": "Pulihkan sebelumnya"
+        "sounds.restorePrevious": "Pulihkan sebelumnya",
+        "cost.turn": "Turn",
+        "cost.turnTotal": "Turn total",
+        "cost.turnDetail": "Turn cost detail",
+        "cost.total": "Total",
+        "cost.self": "Main agent",
+        "cost.sub": "Subagents",
+        "cost.withSub": "incl. subagents",
+        "cost.maintenance": "Compaction / maintenance",
+        "cost.requests": "Requests",
+        "cost.peak": "Peak",
+        "cost.offpeak": "Off-peak",
+        "cost.tokens": "Tokens",
+        "cost.inputMiss": "Input (miss)",
+        "cost.inputHit": "Input (hit)",
+        "cost.cacheWrite": "Cache write",
+        "cost.output": "Output",
+        "cost.unpriced": "Unpriced",
+        "cost.unpricedItem": "This model is not priced",
+        "cost.unpricedShort": "unpriced",
+        "cost.rules": "Calculation rules",
+        "cost.workday": "Workday",
+        "cost.fxPolicy": "FX policy",
+        "cost.fx": "FX",
+        "cost.calendar": "Calendar",
+        "cost.prices": "Prices",
+        "cost.sources": "Sources",
+        "cost.stale": "Prices may be stale (using cache)",
+        "cost.refresh": "Refresh now",
+        "cost.saved": "Saved",
+        "cost.actionFailed": "Action failed; try again",
+        "cost.detailLoading": "Loading detail…",
+        "cost.detailFailed": "Detail failed; summary above",
+        "cost.panelTitle": "Cost statistics",
+        "cost.enabled": "Cost statistics",
+        "cost.on": "On",
+        "cost.off": "Off",
+        "cost.currency": "Display currency",
+        "cost.subagents": "Subagent costs",
+        "cost.aggregate": "Include",
+        "cost.selfOnly": "Main only",
+        "cost.sessionTotal": "This session",
+        "cost.turnsRequests": "Turns / requests",
+        "cost.openPanel": "Open cost statistics",
+        "cost.close": "Close",
+        "cost.footnote": "Amounts use the price and FX snapshot at each request time; includes this session’s subagent tree, excludes title generation and other workspaces.",
+        "cost.firstNotice": "New: cost statistics price each request with its unit price and FX at request time. Toggle, currency and subagent scope live in the Stay Awake settings.",
+        "cost.gotIt": "Got it",
+        "cost.subagentList": "Subagent detail",
+        "cost.subagentRunning": "running",
+        "cost.subagentSettled": "settled",
+        "cost.coveragePartial": "Some subagents are not included (history/fork/deleted)",
+        "cost.unattributedNote": "including unattributed",
+        "cost.formula": "Formula: token fee = miss×rate + hit×rate + cache write×rate + output×rate; off-peak×factor; ×multiplier + per-request fee.",
+        "cost.panelHint": "Amounts use the unit price and FX at request time; turning this off hides the cost pill and turn amounts — you can turn it back on here at any time.",
+        "cost.byModel": "By model",
+        "cost.cacheHit": "Cache hit rate",
+        "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
+        "cost.breakdown": "Cost breakdown"
       },
       "it": {
         "brand": "Resta sveglio",
@@ -849,7 +1392,65 @@ window.__ModuleLoader__.load({
         "sounds.tooLarge": "File troppo grande (max 5 MB)",
         "sounds.badFormat": "Formato audio non supportato",
         "sounds.uploadFailed": "Caricamento non riuscito",
-        "sounds.restorePrevious": "Ripristina l'ultima"
+        "sounds.restorePrevious": "Ripristina l'ultima",
+        "cost.turn": "Turn",
+        "cost.turnTotal": "Turn total",
+        "cost.turnDetail": "Turn cost detail",
+        "cost.total": "Total",
+        "cost.self": "Main agent",
+        "cost.sub": "Subagents",
+        "cost.withSub": "incl. subagents",
+        "cost.maintenance": "Compaction / maintenance",
+        "cost.requests": "Requests",
+        "cost.peak": "Peak",
+        "cost.offpeak": "Off-peak",
+        "cost.tokens": "Tokens",
+        "cost.inputMiss": "Input (miss)",
+        "cost.inputHit": "Input (hit)",
+        "cost.cacheWrite": "Cache write",
+        "cost.output": "Output",
+        "cost.unpriced": "Unpriced",
+        "cost.unpricedItem": "This model is not priced",
+        "cost.unpricedShort": "unpriced",
+        "cost.rules": "Calculation rules",
+        "cost.workday": "Workday",
+        "cost.fxPolicy": "FX policy",
+        "cost.fx": "FX",
+        "cost.calendar": "Calendar",
+        "cost.prices": "Prices",
+        "cost.sources": "Sources",
+        "cost.stale": "Prices may be stale (using cache)",
+        "cost.refresh": "Refresh now",
+        "cost.saved": "Saved",
+        "cost.actionFailed": "Action failed; try again",
+        "cost.detailLoading": "Loading detail…",
+        "cost.detailFailed": "Detail failed; summary above",
+        "cost.panelTitle": "Cost statistics",
+        "cost.enabled": "Cost statistics",
+        "cost.on": "On",
+        "cost.off": "Off",
+        "cost.currency": "Display currency",
+        "cost.subagents": "Subagent costs",
+        "cost.aggregate": "Include",
+        "cost.selfOnly": "Main only",
+        "cost.sessionTotal": "This session",
+        "cost.turnsRequests": "Turns / requests",
+        "cost.openPanel": "Open cost statistics",
+        "cost.close": "Close",
+        "cost.footnote": "Amounts use the price and FX snapshot at each request time; includes this session’s subagent tree, excludes title generation and other workspaces.",
+        "cost.firstNotice": "New: cost statistics price each request with its unit price and FX at request time. Toggle, currency and subagent scope live in the Stay Awake settings.",
+        "cost.gotIt": "Got it",
+        "cost.subagentList": "Subagent detail",
+        "cost.subagentRunning": "running",
+        "cost.subagentSettled": "settled",
+        "cost.coveragePartial": "Some subagents are not included (history/fork/deleted)",
+        "cost.unattributedNote": "including unattributed",
+        "cost.formula": "Formula: token fee = miss×rate + hit×rate + cache write×rate + output×rate; off-peak×factor; ×multiplier + per-request fee.",
+        "cost.panelHint": "Amounts use the unit price and FX at request time; turning this off hides the cost pill and turn amounts — you can turn it back on here at any time.",
+        "cost.byModel": "By model",
+        "cost.cacheHit": "Cache hit rate",
+        "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
+        "cost.breakdown": "Cost breakdown"
       },
       "ja": {
         "brand": "スリープ防止",
@@ -931,7 +1532,65 @@ window.__ModuleLoader__.load({
         "sounds.tooLarge": "ファイルが大きすぎます（最大 5 MB）",
         "sounds.badFormat": "未対応の音声形式",
         "sounds.uploadFailed": "アップロードに失敗しました",
-        "sounds.restorePrevious": "前回を復元"
+        "sounds.restorePrevious": "前回を復元",
+        "cost.turn": "Turn",
+        "cost.turnTotal": "Turn total",
+        "cost.turnDetail": "Turn cost detail",
+        "cost.total": "Total",
+        "cost.self": "Main agent",
+        "cost.sub": "Subagents",
+        "cost.withSub": "incl. subagents",
+        "cost.maintenance": "Compaction / maintenance",
+        "cost.requests": "Requests",
+        "cost.peak": "Peak",
+        "cost.offpeak": "Off-peak",
+        "cost.tokens": "Tokens",
+        "cost.inputMiss": "Input (miss)",
+        "cost.inputHit": "Input (hit)",
+        "cost.cacheWrite": "Cache write",
+        "cost.output": "Output",
+        "cost.unpriced": "Unpriced",
+        "cost.unpricedItem": "This model is not priced",
+        "cost.unpricedShort": "unpriced",
+        "cost.rules": "Calculation rules",
+        "cost.workday": "Workday",
+        "cost.fxPolicy": "FX policy",
+        "cost.fx": "FX",
+        "cost.calendar": "Calendar",
+        "cost.prices": "Prices",
+        "cost.sources": "Sources",
+        "cost.stale": "Prices may be stale (using cache)",
+        "cost.refresh": "Refresh now",
+        "cost.saved": "Saved",
+        "cost.actionFailed": "Action failed; try again",
+        "cost.detailLoading": "Loading detail…",
+        "cost.detailFailed": "Detail failed; summary above",
+        "cost.panelTitle": "Cost statistics",
+        "cost.enabled": "Cost statistics",
+        "cost.on": "On",
+        "cost.off": "Off",
+        "cost.currency": "Display currency",
+        "cost.subagents": "Subagent costs",
+        "cost.aggregate": "Include",
+        "cost.selfOnly": "Main only",
+        "cost.sessionTotal": "This session",
+        "cost.turnsRequests": "Turns / requests",
+        "cost.openPanel": "Open cost statistics",
+        "cost.close": "Close",
+        "cost.footnote": "Amounts use the price and FX snapshot at each request time; includes this session’s subagent tree, excludes title generation and other workspaces.",
+        "cost.firstNotice": "New: cost statistics price each request with its unit price and FX at request time. Toggle, currency and subagent scope live in the Stay Awake settings.",
+        "cost.gotIt": "Got it",
+        "cost.subagentList": "Subagent detail",
+        "cost.subagentRunning": "running",
+        "cost.subagentSettled": "settled",
+        "cost.coveragePartial": "Some subagents are not included (history/fork/deleted)",
+        "cost.unattributedNote": "including unattributed",
+        "cost.formula": "Formula: token fee = miss×rate + hit×rate + cache write×rate + output×rate; off-peak×factor; ×multiplier + per-request fee.",
+        "cost.panelHint": "Amounts use the unit price and FX at request time; turning this off hides the cost pill and turn amounts — you can turn it back on here at any time.",
+        "cost.byModel": "By model",
+        "cost.cacheHit": "Cache hit rate",
+        "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
+        "cost.breakdown": "Cost breakdown"
       },
       "ko": {
         "brand": "절전 방지",
@@ -1013,7 +1672,65 @@ window.__ModuleLoader__.load({
         "sounds.tooLarge": "파일이 너무 큽니다(최대 5 MB)",
         "sounds.badFormat": "지원하지 않는 오디오 형식",
         "sounds.uploadFailed": "업로드 실패",
-        "sounds.restorePrevious": "이전 선택 복원"
+        "sounds.restorePrevious": "이전 선택 복원",
+        "cost.turn": "Turn",
+        "cost.turnTotal": "Turn total",
+        "cost.turnDetail": "Turn cost detail",
+        "cost.total": "Total",
+        "cost.self": "Main agent",
+        "cost.sub": "Subagents",
+        "cost.withSub": "incl. subagents",
+        "cost.maintenance": "Compaction / maintenance",
+        "cost.requests": "Requests",
+        "cost.peak": "Peak",
+        "cost.offpeak": "Off-peak",
+        "cost.tokens": "Tokens",
+        "cost.inputMiss": "Input (miss)",
+        "cost.inputHit": "Input (hit)",
+        "cost.cacheWrite": "Cache write",
+        "cost.output": "Output",
+        "cost.unpriced": "Unpriced",
+        "cost.unpricedItem": "This model is not priced",
+        "cost.unpricedShort": "unpriced",
+        "cost.rules": "Calculation rules",
+        "cost.workday": "Workday",
+        "cost.fxPolicy": "FX policy",
+        "cost.fx": "FX",
+        "cost.calendar": "Calendar",
+        "cost.prices": "Prices",
+        "cost.sources": "Sources",
+        "cost.stale": "Prices may be stale (using cache)",
+        "cost.refresh": "Refresh now",
+        "cost.saved": "Saved",
+        "cost.actionFailed": "Action failed; try again",
+        "cost.detailLoading": "Loading detail…",
+        "cost.detailFailed": "Detail failed; summary above",
+        "cost.panelTitle": "Cost statistics",
+        "cost.enabled": "Cost statistics",
+        "cost.on": "On",
+        "cost.off": "Off",
+        "cost.currency": "Display currency",
+        "cost.subagents": "Subagent costs",
+        "cost.aggregate": "Include",
+        "cost.selfOnly": "Main only",
+        "cost.sessionTotal": "This session",
+        "cost.turnsRequests": "Turns / requests",
+        "cost.openPanel": "Open cost statistics",
+        "cost.close": "Close",
+        "cost.footnote": "Amounts use the price and FX snapshot at each request time; includes this session’s subagent tree, excludes title generation and other workspaces.",
+        "cost.firstNotice": "New: cost statistics price each request with its unit price and FX at request time. Toggle, currency and subagent scope live in the Stay Awake settings.",
+        "cost.gotIt": "Got it",
+        "cost.subagentList": "Subagent detail",
+        "cost.subagentRunning": "running",
+        "cost.subagentSettled": "settled",
+        "cost.coveragePartial": "Some subagents are not included (history/fork/deleted)",
+        "cost.unattributedNote": "including unattributed",
+        "cost.formula": "Formula: token fee = miss×rate + hit×rate + cache write×rate + output×rate; off-peak×factor; ×multiplier + per-request fee.",
+        "cost.panelHint": "Amounts use the unit price and FX at request time; turning this off hides the cost pill and turn amounts — you can turn it back on here at any time.",
+        "cost.byModel": "By model",
+        "cost.cacheHit": "Cache hit rate",
+        "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
+        "cost.breakdown": "Cost breakdown"
       },
       "nl": {
         "brand": "Wakker blijven",
@@ -1095,7 +1812,65 @@ window.__ModuleLoader__.load({
         "sounds.tooLarge": "Bestand te groot (max. 5 MB)",
         "sounds.badFormat": "Niet-ondersteund audioformaat",
         "sounds.uploadFailed": "Uploaden mislukt",
-        "sounds.restorePrevious": "Vorige herstellen"
+        "sounds.restorePrevious": "Vorige herstellen",
+        "cost.turn": "Turn",
+        "cost.turnTotal": "Turn total",
+        "cost.turnDetail": "Turn cost detail",
+        "cost.total": "Total",
+        "cost.self": "Main agent",
+        "cost.sub": "Subagents",
+        "cost.withSub": "incl. subagents",
+        "cost.maintenance": "Compaction / maintenance",
+        "cost.requests": "Requests",
+        "cost.peak": "Peak",
+        "cost.offpeak": "Off-peak",
+        "cost.tokens": "Tokens",
+        "cost.inputMiss": "Input (miss)",
+        "cost.inputHit": "Input (hit)",
+        "cost.cacheWrite": "Cache write",
+        "cost.output": "Output",
+        "cost.unpriced": "Unpriced",
+        "cost.unpricedItem": "This model is not priced",
+        "cost.unpricedShort": "unpriced",
+        "cost.rules": "Calculation rules",
+        "cost.workday": "Workday",
+        "cost.fxPolicy": "FX policy",
+        "cost.fx": "FX",
+        "cost.calendar": "Calendar",
+        "cost.prices": "Prices",
+        "cost.sources": "Sources",
+        "cost.stale": "Prices may be stale (using cache)",
+        "cost.refresh": "Refresh now",
+        "cost.saved": "Saved",
+        "cost.actionFailed": "Action failed; try again",
+        "cost.detailLoading": "Loading detail…",
+        "cost.detailFailed": "Detail failed; summary above",
+        "cost.panelTitle": "Cost statistics",
+        "cost.enabled": "Cost statistics",
+        "cost.on": "On",
+        "cost.off": "Off",
+        "cost.currency": "Display currency",
+        "cost.subagents": "Subagent costs",
+        "cost.aggregate": "Include",
+        "cost.selfOnly": "Main only",
+        "cost.sessionTotal": "This session",
+        "cost.turnsRequests": "Turns / requests",
+        "cost.openPanel": "Open cost statistics",
+        "cost.close": "Close",
+        "cost.footnote": "Amounts use the price and FX snapshot at each request time; includes this session’s subagent tree, excludes title generation and other workspaces.",
+        "cost.firstNotice": "New: cost statistics price each request with its unit price and FX at request time. Toggle, currency and subagent scope live in the Stay Awake settings.",
+        "cost.gotIt": "Got it",
+        "cost.subagentList": "Subagent detail",
+        "cost.subagentRunning": "running",
+        "cost.subagentSettled": "settled",
+        "cost.coveragePartial": "Some subagents are not included (history/fork/deleted)",
+        "cost.unattributedNote": "including unattributed",
+        "cost.formula": "Formula: token fee = miss×rate + hit×rate + cache write×rate + output×rate; off-peak×factor; ×multiplier + per-request fee.",
+        "cost.panelHint": "Amounts use the unit price and FX at request time; turning this off hides the cost pill and turn amounts — you can turn it back on here at any time.",
+        "cost.byModel": "By model",
+        "cost.cacheHit": "Cache hit rate",
+        "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
+        "cost.breakdown": "Cost breakdown"
       },
       "pl": {
         "brand": "Nie usypiaj",
@@ -1177,7 +1952,65 @@ window.__ModuleLoader__.load({
         "sounds.tooLarge": "Plik za duży (maks. 5 MB)",
         "sounds.badFormat": "Nieobsługiwany format audio",
         "sounds.uploadFailed": "Przesyłanie nie powiodło się",
-        "sounds.restorePrevious": "Przywróć poprzedni"
+        "sounds.restorePrevious": "Przywróć poprzedni",
+        "cost.turn": "Turn",
+        "cost.turnTotal": "Turn total",
+        "cost.turnDetail": "Turn cost detail",
+        "cost.total": "Total",
+        "cost.self": "Main agent",
+        "cost.sub": "Subagents",
+        "cost.withSub": "incl. subagents",
+        "cost.maintenance": "Compaction / maintenance",
+        "cost.requests": "Requests",
+        "cost.peak": "Peak",
+        "cost.offpeak": "Off-peak",
+        "cost.tokens": "Tokens",
+        "cost.inputMiss": "Input (miss)",
+        "cost.inputHit": "Input (hit)",
+        "cost.cacheWrite": "Cache write",
+        "cost.output": "Output",
+        "cost.unpriced": "Unpriced",
+        "cost.unpricedItem": "This model is not priced",
+        "cost.unpricedShort": "unpriced",
+        "cost.rules": "Calculation rules",
+        "cost.workday": "Workday",
+        "cost.fxPolicy": "FX policy",
+        "cost.fx": "FX",
+        "cost.calendar": "Calendar",
+        "cost.prices": "Prices",
+        "cost.sources": "Sources",
+        "cost.stale": "Prices may be stale (using cache)",
+        "cost.refresh": "Refresh now",
+        "cost.saved": "Saved",
+        "cost.actionFailed": "Action failed; try again",
+        "cost.detailLoading": "Loading detail…",
+        "cost.detailFailed": "Detail failed; summary above",
+        "cost.panelTitle": "Cost statistics",
+        "cost.enabled": "Cost statistics",
+        "cost.on": "On",
+        "cost.off": "Off",
+        "cost.currency": "Display currency",
+        "cost.subagents": "Subagent costs",
+        "cost.aggregate": "Include",
+        "cost.selfOnly": "Main only",
+        "cost.sessionTotal": "This session",
+        "cost.turnsRequests": "Turns / requests",
+        "cost.openPanel": "Open cost statistics",
+        "cost.close": "Close",
+        "cost.footnote": "Amounts use the price and FX snapshot at each request time; includes this session’s subagent tree, excludes title generation and other workspaces.",
+        "cost.firstNotice": "New: cost statistics price each request with its unit price and FX at request time. Toggle, currency and subagent scope live in the Stay Awake settings.",
+        "cost.gotIt": "Got it",
+        "cost.subagentList": "Subagent detail",
+        "cost.subagentRunning": "running",
+        "cost.subagentSettled": "settled",
+        "cost.coveragePartial": "Some subagents are not included (history/fork/deleted)",
+        "cost.unattributedNote": "including unattributed",
+        "cost.formula": "Formula: token fee = miss×rate + hit×rate + cache write×rate + output×rate; off-peak×factor; ×multiplier + per-request fee.",
+        "cost.panelHint": "Amounts use the unit price and FX at request time; turning this off hides the cost pill and turn amounts — you can turn it back on here at any time.",
+        "cost.byModel": "By model",
+        "cost.cacheHit": "Cache hit rate",
+        "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
+        "cost.breakdown": "Cost breakdown"
       },
       "pt": {
         "brand": "Manter acordado",
@@ -1259,7 +2092,65 @@ window.__ModuleLoader__.load({
         "sounds.tooLarge": "Arquivo muito grande (máx. 5 MB)",
         "sounds.badFormat": "Formato de áudio não suportado",
         "sounds.uploadFailed": "Falha no envio",
-        "sounds.restorePrevious": "Restaurar a anterior"
+        "sounds.restorePrevious": "Restaurar a anterior",
+        "cost.turn": "Turn",
+        "cost.turnTotal": "Turn total",
+        "cost.turnDetail": "Turn cost detail",
+        "cost.total": "Total",
+        "cost.self": "Main agent",
+        "cost.sub": "Subagents",
+        "cost.withSub": "incl. subagents",
+        "cost.maintenance": "Compaction / maintenance",
+        "cost.requests": "Requests",
+        "cost.peak": "Peak",
+        "cost.offpeak": "Off-peak",
+        "cost.tokens": "Tokens",
+        "cost.inputMiss": "Input (miss)",
+        "cost.inputHit": "Input (hit)",
+        "cost.cacheWrite": "Cache write",
+        "cost.output": "Output",
+        "cost.unpriced": "Unpriced",
+        "cost.unpricedItem": "This model is not priced",
+        "cost.unpricedShort": "unpriced",
+        "cost.rules": "Calculation rules",
+        "cost.workday": "Workday",
+        "cost.fxPolicy": "FX policy",
+        "cost.fx": "FX",
+        "cost.calendar": "Calendar",
+        "cost.prices": "Prices",
+        "cost.sources": "Sources",
+        "cost.stale": "Prices may be stale (using cache)",
+        "cost.refresh": "Refresh now",
+        "cost.saved": "Saved",
+        "cost.actionFailed": "Action failed; try again",
+        "cost.detailLoading": "Loading detail…",
+        "cost.detailFailed": "Detail failed; summary above",
+        "cost.panelTitle": "Cost statistics",
+        "cost.enabled": "Cost statistics",
+        "cost.on": "On",
+        "cost.off": "Off",
+        "cost.currency": "Display currency",
+        "cost.subagents": "Subagent costs",
+        "cost.aggregate": "Include",
+        "cost.selfOnly": "Main only",
+        "cost.sessionTotal": "This session",
+        "cost.turnsRequests": "Turns / requests",
+        "cost.openPanel": "Open cost statistics",
+        "cost.close": "Close",
+        "cost.footnote": "Amounts use the price and FX snapshot at each request time; includes this session’s subagent tree, excludes title generation and other workspaces.",
+        "cost.firstNotice": "New: cost statistics price each request with its unit price and FX at request time. Toggle, currency and subagent scope live in the Stay Awake settings.",
+        "cost.gotIt": "Got it",
+        "cost.subagentList": "Subagent detail",
+        "cost.subagentRunning": "running",
+        "cost.subagentSettled": "settled",
+        "cost.coveragePartial": "Some subagents are not included (history/fork/deleted)",
+        "cost.unattributedNote": "including unattributed",
+        "cost.formula": "Formula: token fee = miss×rate + hit×rate + cache write×rate + output×rate; off-peak×factor; ×multiplier + per-request fee.",
+        "cost.panelHint": "Amounts use the unit price and FX at request time; turning this off hides the cost pill and turn amounts — you can turn it back on here at any time.",
+        "cost.byModel": "By model",
+        "cost.cacheHit": "Cache hit rate",
+        "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
+        "cost.breakdown": "Cost breakdown"
       },
       "ru": {
         "brand": "Не спать",
@@ -1341,7 +2232,65 @@ window.__ModuleLoader__.load({
         "sounds.tooLarge": "Файл слишком большой (макс. 5 МБ)",
         "sounds.badFormat": "Неподдерживаемый аудиоформат",
         "sounds.uploadFailed": "Не удалось загрузить",
-        "sounds.restorePrevious": "Восстановить последний"
+        "sounds.restorePrevious": "Восстановить последний",
+        "cost.turn": "Turn",
+        "cost.turnTotal": "Turn total",
+        "cost.turnDetail": "Turn cost detail",
+        "cost.total": "Total",
+        "cost.self": "Main agent",
+        "cost.sub": "Subagents",
+        "cost.withSub": "incl. subagents",
+        "cost.maintenance": "Compaction / maintenance",
+        "cost.requests": "Requests",
+        "cost.peak": "Peak",
+        "cost.offpeak": "Off-peak",
+        "cost.tokens": "Tokens",
+        "cost.inputMiss": "Input (miss)",
+        "cost.inputHit": "Input (hit)",
+        "cost.cacheWrite": "Cache write",
+        "cost.output": "Output",
+        "cost.unpriced": "Unpriced",
+        "cost.unpricedItem": "This model is not priced",
+        "cost.unpricedShort": "unpriced",
+        "cost.rules": "Calculation rules",
+        "cost.workday": "Workday",
+        "cost.fxPolicy": "FX policy",
+        "cost.fx": "FX",
+        "cost.calendar": "Calendar",
+        "cost.prices": "Prices",
+        "cost.sources": "Sources",
+        "cost.stale": "Prices may be stale (using cache)",
+        "cost.refresh": "Refresh now",
+        "cost.saved": "Saved",
+        "cost.actionFailed": "Action failed; try again",
+        "cost.detailLoading": "Loading detail…",
+        "cost.detailFailed": "Detail failed; summary above",
+        "cost.panelTitle": "Cost statistics",
+        "cost.enabled": "Cost statistics",
+        "cost.on": "On",
+        "cost.off": "Off",
+        "cost.currency": "Display currency",
+        "cost.subagents": "Subagent costs",
+        "cost.aggregate": "Include",
+        "cost.selfOnly": "Main only",
+        "cost.sessionTotal": "This session",
+        "cost.turnsRequests": "Turns / requests",
+        "cost.openPanel": "Open cost statistics",
+        "cost.close": "Close",
+        "cost.footnote": "Amounts use the price and FX snapshot at each request time; includes this session’s subagent tree, excludes title generation and other workspaces.",
+        "cost.firstNotice": "New: cost statistics price each request with its unit price and FX at request time. Toggle, currency and subagent scope live in the Stay Awake settings.",
+        "cost.gotIt": "Got it",
+        "cost.subagentList": "Subagent detail",
+        "cost.subagentRunning": "running",
+        "cost.subagentSettled": "settled",
+        "cost.coveragePartial": "Some subagents are not included (history/fork/deleted)",
+        "cost.unattributedNote": "including unattributed",
+        "cost.formula": "Formula: token fee = miss×rate + hit×rate + cache write×rate + output×rate; off-peak×factor; ×multiplier + per-request fee.",
+        "cost.panelHint": "Amounts use the unit price and FX at request time; turning this off hides the cost pill and turn amounts — you can turn it back on here at any time.",
+        "cost.byModel": "By model",
+        "cost.cacheHit": "Cache hit rate",
+        "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
+        "cost.breakdown": "Cost breakdown"
       },
       "th": {
         "brand": "กันหลับ",
@@ -1423,7 +2372,65 @@ window.__ModuleLoader__.load({
         "sounds.tooLarge": "ไฟล์ใหญ่เกินไป (สูงสุด 5 MB)",
         "sounds.badFormat": "รูปแบบเสียงไม่รองรับ",
         "sounds.uploadFailed": "อัปโหลดไม่สำเร็จ",
-        "sounds.restorePrevious": "คืนค่าครั้งก่อน"
+        "sounds.restorePrevious": "คืนค่าครั้งก่อน",
+        "cost.turn": "Turn",
+        "cost.turnTotal": "Turn total",
+        "cost.turnDetail": "Turn cost detail",
+        "cost.total": "Total",
+        "cost.self": "Main agent",
+        "cost.sub": "Subagents",
+        "cost.withSub": "incl. subagents",
+        "cost.maintenance": "Compaction / maintenance",
+        "cost.requests": "Requests",
+        "cost.peak": "Peak",
+        "cost.offpeak": "Off-peak",
+        "cost.tokens": "Tokens",
+        "cost.inputMiss": "Input (miss)",
+        "cost.inputHit": "Input (hit)",
+        "cost.cacheWrite": "Cache write",
+        "cost.output": "Output",
+        "cost.unpriced": "Unpriced",
+        "cost.unpricedItem": "This model is not priced",
+        "cost.unpricedShort": "unpriced",
+        "cost.rules": "Calculation rules",
+        "cost.workday": "Workday",
+        "cost.fxPolicy": "FX policy",
+        "cost.fx": "FX",
+        "cost.calendar": "Calendar",
+        "cost.prices": "Prices",
+        "cost.sources": "Sources",
+        "cost.stale": "Prices may be stale (using cache)",
+        "cost.refresh": "Refresh now",
+        "cost.saved": "Saved",
+        "cost.actionFailed": "Action failed; try again",
+        "cost.detailLoading": "Loading detail…",
+        "cost.detailFailed": "Detail failed; summary above",
+        "cost.panelTitle": "Cost statistics",
+        "cost.enabled": "Cost statistics",
+        "cost.on": "On",
+        "cost.off": "Off",
+        "cost.currency": "Display currency",
+        "cost.subagents": "Subagent costs",
+        "cost.aggregate": "Include",
+        "cost.selfOnly": "Main only",
+        "cost.sessionTotal": "This session",
+        "cost.turnsRequests": "Turns / requests",
+        "cost.openPanel": "Open cost statistics",
+        "cost.close": "Close",
+        "cost.footnote": "Amounts use the price and FX snapshot at each request time; includes this session’s subagent tree, excludes title generation and other workspaces.",
+        "cost.firstNotice": "New: cost statistics price each request with its unit price and FX at request time. Toggle, currency and subagent scope live in the Stay Awake settings.",
+        "cost.gotIt": "Got it",
+        "cost.subagentList": "Subagent detail",
+        "cost.subagentRunning": "running",
+        "cost.subagentSettled": "settled",
+        "cost.coveragePartial": "Some subagents are not included (history/fork/deleted)",
+        "cost.unattributedNote": "including unattributed",
+        "cost.formula": "Formula: token fee = miss×rate + hit×rate + cache write×rate + output×rate; off-peak×factor; ×multiplier + per-request fee.",
+        "cost.panelHint": "Amounts use the unit price and FX at request time; turning this off hides the cost pill and turn amounts — you can turn it back on here at any time.",
+        "cost.byModel": "By model",
+        "cost.cacheHit": "Cache hit rate",
+        "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
+        "cost.breakdown": "Cost breakdown"
       },
       "tr": {
         "brand": "Uyanık kal",
@@ -1505,7 +2512,65 @@ window.__ModuleLoader__.load({
         "sounds.tooLarge": "Dosya çok büyük (en fazla 5 MB)",
         "sounds.badFormat": "Desteklenmeyen ses biçimi",
         "sounds.uploadFailed": "Yükleme başarısız",
-        "sounds.restorePrevious": "Öncekini geri yükle"
+        "sounds.restorePrevious": "Öncekini geri yükle",
+        "cost.turn": "Turn",
+        "cost.turnTotal": "Turn total",
+        "cost.turnDetail": "Turn cost detail",
+        "cost.total": "Total",
+        "cost.self": "Main agent",
+        "cost.sub": "Subagents",
+        "cost.withSub": "incl. subagents",
+        "cost.maintenance": "Compaction / maintenance",
+        "cost.requests": "Requests",
+        "cost.peak": "Peak",
+        "cost.offpeak": "Off-peak",
+        "cost.tokens": "Tokens",
+        "cost.inputMiss": "Input (miss)",
+        "cost.inputHit": "Input (hit)",
+        "cost.cacheWrite": "Cache write",
+        "cost.output": "Output",
+        "cost.unpriced": "Unpriced",
+        "cost.unpricedItem": "This model is not priced",
+        "cost.unpricedShort": "unpriced",
+        "cost.rules": "Calculation rules",
+        "cost.workday": "Workday",
+        "cost.fxPolicy": "FX policy",
+        "cost.fx": "FX",
+        "cost.calendar": "Calendar",
+        "cost.prices": "Prices",
+        "cost.sources": "Sources",
+        "cost.stale": "Prices may be stale (using cache)",
+        "cost.refresh": "Refresh now",
+        "cost.saved": "Saved",
+        "cost.actionFailed": "Action failed; try again",
+        "cost.detailLoading": "Loading detail…",
+        "cost.detailFailed": "Detail failed; summary above",
+        "cost.panelTitle": "Cost statistics",
+        "cost.enabled": "Cost statistics",
+        "cost.on": "On",
+        "cost.off": "Off",
+        "cost.currency": "Display currency",
+        "cost.subagents": "Subagent costs",
+        "cost.aggregate": "Include",
+        "cost.selfOnly": "Main only",
+        "cost.sessionTotal": "This session",
+        "cost.turnsRequests": "Turns / requests",
+        "cost.openPanel": "Open cost statistics",
+        "cost.close": "Close",
+        "cost.footnote": "Amounts use the price and FX snapshot at each request time; includes this session’s subagent tree, excludes title generation and other workspaces.",
+        "cost.firstNotice": "New: cost statistics price each request with its unit price and FX at request time. Toggle, currency and subagent scope live in the Stay Awake settings.",
+        "cost.gotIt": "Got it",
+        "cost.subagentList": "Subagent detail",
+        "cost.subagentRunning": "running",
+        "cost.subagentSettled": "settled",
+        "cost.coveragePartial": "Some subagents are not included (history/fork/deleted)",
+        "cost.unattributedNote": "including unattributed",
+        "cost.formula": "Formula: token fee = miss×rate + hit×rate + cache write×rate + output×rate; off-peak×factor; ×multiplier + per-request fee.",
+        "cost.panelHint": "Amounts use the unit price and FX at request time; turning this off hides the cost pill and turn amounts — you can turn it back on here at any time.",
+        "cost.byModel": "By model",
+        "cost.cacheHit": "Cache hit rate",
+        "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
+        "cost.breakdown": "Cost breakdown"
       },
       "vi": {
         "brand": "Giữ thức",
@@ -1587,7 +2652,65 @@ window.__ModuleLoader__.load({
         "sounds.tooLarge": "Tệp quá lớn (tối đa 5 MB)",
         "sounds.badFormat": "Định dạng âm thanh không hỗ trợ",
         "sounds.uploadFailed": "Tải lên thất bại",
-        "sounds.restorePrevious": "Khôi phục lần trước"
+        "sounds.restorePrevious": "Khôi phục lần trước",
+        "cost.turn": "Turn",
+        "cost.turnTotal": "Turn total",
+        "cost.turnDetail": "Turn cost detail",
+        "cost.total": "Total",
+        "cost.self": "Main agent",
+        "cost.sub": "Subagents",
+        "cost.withSub": "incl. subagents",
+        "cost.maintenance": "Compaction / maintenance",
+        "cost.requests": "Requests",
+        "cost.peak": "Peak",
+        "cost.offpeak": "Off-peak",
+        "cost.tokens": "Tokens",
+        "cost.inputMiss": "Input (miss)",
+        "cost.inputHit": "Input (hit)",
+        "cost.cacheWrite": "Cache write",
+        "cost.output": "Output",
+        "cost.unpriced": "Unpriced",
+        "cost.unpricedItem": "This model is not priced",
+        "cost.unpricedShort": "unpriced",
+        "cost.rules": "Calculation rules",
+        "cost.workday": "Workday",
+        "cost.fxPolicy": "FX policy",
+        "cost.fx": "FX",
+        "cost.calendar": "Calendar",
+        "cost.prices": "Prices",
+        "cost.sources": "Sources",
+        "cost.stale": "Prices may be stale (using cache)",
+        "cost.refresh": "Refresh now",
+        "cost.saved": "Saved",
+        "cost.actionFailed": "Action failed; try again",
+        "cost.detailLoading": "Loading detail…",
+        "cost.detailFailed": "Detail failed; summary above",
+        "cost.panelTitle": "Cost statistics",
+        "cost.enabled": "Cost statistics",
+        "cost.on": "On",
+        "cost.off": "Off",
+        "cost.currency": "Display currency",
+        "cost.subagents": "Subagent costs",
+        "cost.aggregate": "Include",
+        "cost.selfOnly": "Main only",
+        "cost.sessionTotal": "This session",
+        "cost.turnsRequests": "Turns / requests",
+        "cost.openPanel": "Open cost statistics",
+        "cost.close": "Close",
+        "cost.footnote": "Amounts use the price and FX snapshot at each request time; includes this session’s subagent tree, excludes title generation and other workspaces.",
+        "cost.firstNotice": "New: cost statistics price each request with its unit price and FX at request time. Toggle, currency and subagent scope live in the Stay Awake settings.",
+        "cost.gotIt": "Got it",
+        "cost.subagentList": "Subagent detail",
+        "cost.subagentRunning": "running",
+        "cost.subagentSettled": "settled",
+        "cost.coveragePartial": "Some subagents are not included (history/fork/deleted)",
+        "cost.unattributedNote": "including unattributed",
+        "cost.formula": "Formula: token fee = miss×rate + hit×rate + cache write×rate + output×rate; off-peak×factor; ×multiplier + per-request fee.",
+        "cost.panelHint": "Amounts use the unit price and FX at request time; turning this off hides the cost pill and turn amounts — you can turn it back on here at any time.",
+        "cost.byModel": "By model",
+        "cost.cacheHit": "Cache hit rate",
+        "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
+        "cost.breakdown": "Cost breakdown"
       }
     }
     const RTL_LOCALES = ["ar"]
@@ -2166,6 +3289,43 @@ window.__ModuleLoader__.load({
 @keyframes dsa-qr-in{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.dsa-tab{transition:none}.dsa-qr-swap{animation:none}}
 .dsa-support-fallback{display:inline-block;color:var(--dsw-alias-label-secondary);text-decoration:underline;cursor:pointer;padding:12px 0}
+.dsc-root{display:inline-flex;align-items:center;min-height:20px;font-size:11px;line-height:16px;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums}
+.dsc-trigger{display:inline-flex;align-items:center;gap:4px;border:0;border-radius:var(--dsw-radius-sm);background:transparent;color:inherit;font:inherit;padding:1px 4px;cursor:pointer;white-space:nowrap;text-decoration:underline dotted transparent;text-underline-offset:3px}
+.dsc-trigger:hover,.dsc-trigger:focus-visible{color:var(--dsw-alias-label-primary);background:var(--dsw-alias-interactive-bg-hover);text-decoration-color:currentColor;outline:none}
+.dsc-amount{font-variant-numeric:tabular-nums}
+.dsc-badge{font-size:10px;line-height:14px;padding:0 4px;border-radius:999px;background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-tertiary)}
+.dsc-pill{display:inline-flex;align-items:center;gap:4px}
+.dsc-tip,.dsc-panel{position:fixed;z-index:1100;box-sizing:border-box;border:1px solid var(--dsw-alias-border-l1);border-radius:var(--dsw-radius-lg);background:var(--dsw-specific-menu);backdrop-filter:var(--dsw-menu-backdrop-filter);-webkit-backdrop-filter:var(--dsw-menu-backdrop-filter);box-shadow:var(--dsw-elevation-prominent);color:var(--dsw-alias-label-primary);font-size:12px;line-height:18px}
+.dsc-tip{padding:8px 10px;min-width:150px;max-width:280px;pointer-events:none}
+.dsc-panel{padding:12px;width:min(360px,calc(100vw - 24px));max-height:min(560px,calc(100vh - 24px));overflow:auto}
+.dsc-tip-row,.dsc-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.dsc-tip-row{color:var(--dsw-alias-label-secondary);font-size:11px;line-height:16px}
+.dsc-tip-row strong{color:var(--dsw-alias-label-primary);font-weight:600}
+.dsc-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:600;font-size:13px;line-height:20px;margin-bottom:6px}
+.dsc-close{border:0;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer;padding:2px 4px;border-radius:var(--dsw-radius-sm)}
+.dsc-close:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}
+.dsc-rule{border:0;border-top:1px solid var(--dsw-alias-border-l1);margin:8px 0}
+.dsc-muted{color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:16px}
+.dsc-section{margin:8px 0}
+.dsc-section-title{font-size:11px;color:var(--dsw-alias-label-tertiary);margin-bottom:4px}
+.dsc-setting{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 0}
+.dsc-seg{display:inline-flex;border:1px solid var(--dsw-alias-border-l1);border-radius:var(--dsw-radius-sm);overflow:hidden}
+.dsc-seg button{border:0;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:11px;line-height:18px;padding:1px 8px;cursor:pointer}
+.dsc-seg button[data-active="true"]{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary);font-weight:600}
+.dsc-switch{border:1px solid var(--dsw-alias-border-l1);border-radius:999px;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:11px;line-height:18px;padding:1px 8px;cursor:pointer}
+.dsc-switch[data-on="true"]{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}
+.dsc-attempt{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:5px 0;border-bottom:1px solid var(--dsw-alias-border-l1)}
+.dsc-attempt:last-child{border-bottom:0}
+.dsc-attempt-main{font-size:11px;line-height:16px}
+.dsc-attempt-sub{color:var(--dsw-alias-label-tertiary);font-size:10px;line-height:15px}
+.dsc-error{color:var(--dsw-alias-label-error)}
+.dsc-link{border:0;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:11px;line-height:18px;padding:1px 4px;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.dsc-action{display:inline-flex;align-items:center;gap:4px;height:calc(24px + var(--dsh-content-font-delta,0px));padding:0 4px;border:0;border-radius:var(--dsw-radius-sm);background:transparent;color:var(--dsw-alias-label-tertiary);font:inherit;font-size:11px;line-height:16px;cursor:pointer;font-variant-numeric:tabular-nums}
+.dsc-action:hover,.dsc-action:focus-visible{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary);outline:none}
+.dsc-inline-slot{display:inline-flex;align-items:center}
+.dsc-model{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:210px}
+.dsc-first-notice{position:fixed;right:16px;bottom:64px;z-index:1101;max-width:320px;padding:10px 12px;border:1px solid var(--dsw-alias-border-l1);border-radius:var(--dsw-radius-lg);background:var(--dsw-specific-menu);backdrop-filter:var(--dsw-menu-backdrop-filter);-webkit-backdrop-filter:var(--dsw-menu-backdrop-filter);box-shadow:var(--dsw-elevation-prominent);color:var(--dsw-alias-label-primary);font-size:12px;line-height:18px;display:flex;flex-direction:column;gap:6px}
+.dsc-first-notice button{align-self:flex-end;border:0;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;cursor:pointer;text-decoration:underline}
 `
 
     function createStore() {
@@ -2737,6 +3897,10 @@ window.__ModuleLoader__.load({
       if (reason !== null) rows.push([t('detail.error'), reason.text, reason.raw])
 
       const notice = noticeStatus(t, snapshot)
+      // Cost preferences live in the main status payload, so they can be edited
+      // here as well as in the cost panel: closing the cost pill must never
+      // leave the feature without a way back on.
+      const costView = costSetting(store)
 
       const switchOf = (checked, onClick, label, extraDisabled = false) => h('button', {
         type: 'button',
@@ -3174,6 +4338,53 @@ window.__ModuleLoader__.load({
           h(
             'div',
             { className: 'dsa-row' },
+            h('span', { className: 'dsa-grow' },
+              h('div', null, t('cost.enabled')),
+              h('div', { className: 'dsa-sub' }, enabled ? t('cost.panelHint') : t('cost.masterHint')),
+            ),
+            switchOf(costView.enabled, () => act({ action: 'set-cost-enabled', enabled: !costView.enabled }), t('cost.enabled'), !enabled),
+          ),
+          costView.enabled
+            ? h(React.Fragment, { key: 'cost-preferences' },
+              h(
+                'div',
+                { className: 'dsa-row' },
+                h('span', { className: 'dsa-grow' }, t('cost.currency')),
+                h(
+                  'select',
+                  {
+                    className: 'dsa-select',
+                    value: costView.currency,
+                    disabled: unreachable || staleHost,
+                    'aria-label': t('cost.currency'),
+                    title: t('cost.currency'),
+                    onChange: (event) => act({ action: 'set-currency', currency: event.target.value }),
+                  },
+                  ['CNY', 'USD'].map((code) => h('option', { key: code, value: code }, code)),
+                ),
+              ),
+              h(
+                'div',
+                { className: 'dsa-row' },
+                h('span', { className: 'dsa-grow' }, t('cost.subagents')),
+                h(
+                  'select',
+                  {
+                    className: 'dsa-select',
+                    value: costView.subagents,
+                    disabled: unreachable || staleHost,
+                    'aria-label': t('cost.subagents'),
+                    title: t('cost.subagents'),
+                    onChange: (event) => act({ action: 'set-cost-subagents', mode: event.target.value }),
+                  },
+                  [['aggregate', t('cost.aggregate')], ['self-only', t('cost.selfOnly')]]
+                    .map(([mode, label]) => h('option', { key: mode, value: mode }, label)),
+                ),
+              ))
+            : null,
+          h(
+            'div',
+            { className: 'dsa-row' },
             h('span', { className: 'dsa-grow' }, t('panel.language')),
             h(
               'select',
@@ -3280,6 +4491,527 @@ window.__ModuleLoader__.load({
             : null,
         ),
       )
+    }
+
+
+    // ---- cost statistics UI -------------------------------------------------
+    const COST_KEY = 'stayAwakeCost'
+    const COST_SYMBOLS = { CNY: '\u00a5', USD: '$' }
+
+    function formatCost(value, currency, decimals = 4) {
+      const symbol = COST_SYMBOLS[currency] ?? ''
+      if (typeof value !== 'number' || !Number.isFinite(value)) return '\u2014'
+      const digits = Math.max(0, Math.min(8, Number.isFinite(decimals) ? Math.round(decimals) : 4))
+      if (value > 0 && value < 10 ** -digits / 2) return `<${symbol}${(10 ** -digits).toFixed(digits)}`
+      return `${symbol}${value.toFixed(digits)}`
+    }
+
+    function costValue(row, currency) {
+      if (row === null || row === undefined) return null
+      const value = row[currency === 'USD' ? 'usd' : 'cny']
+      return typeof value === 'number' && Number.isFinite(value) ? value : null
+    }
+
+    function costAmountText(row, currency, decimals) {
+      const value = costValue(row, currency)
+      return value === null ? '\u2014' : formatCost(value, currency, decimals)
+    }
+
+    function costNumberText(value, currency, decimals) {
+      return typeof value === 'number' && Number.isFinite(value) ? formatCost(value, currency, decimals) : '\u2014'
+    }
+
+    /** Per-turn cost composition: the four token buckets and peak/off-peak. */
+    function costCompositionRows(t, summary, currency, decimals, includePeriod = true) {
+      const rows = []
+      const parts = summary?.bucketCost?.[currency === 'USD' ? 'usd' : 'cny']
+      if (parts !== null && parts !== undefined) {
+        rows.push([t('cost.inputMiss'), costNumberText(parts.miss, currency, decimals)])
+        rows.push([t('cost.inputHit'), costNumberText(parts.hit, currency, decimals)])
+        rows.push([t('cost.cacheWrite'), costNumberText(parts.write, currency, decimals)])
+        rows.push([t('cost.output'), costNumberText(parts.out, currency, decimals)])
+      }
+      if (includePeriod && summary?.peak !== undefined) rows.push([t('cost.peak'), `${costAmountText(summary.peak, currency, decimals)} / ${summary.peak.requests ?? 0}`])
+      if (includePeriod && summary?.offpeak !== undefined) rows.push([t('cost.offpeak'), `${costAmountText(summary.offpeak, currency, decimals)} / ${summary.offpeak.requests ?? 0}`])
+      return rows
+    }
+
+    function turnCostRows(t, summary, currency, decimals) {
+      const total = `${summary?.converted?.[currency.toLowerCase()] === true ? '\u2248' : ''}${costAmountText(summary?.cost ?? summary, currency, decimals)}`
+      const rows = [[t('cost.turnTotal'), total], ...costCompositionRows(t, summary, currency, decimals)]
+      rows.push([t('cost.self'), costAmountText(summary?.selfCost, currency, decimals)])
+      if (summary?.subCost !== undefined) rows.push([t('cost.sub'), costAmountText(summary.subCost, currency, decimals)])
+      if (summary?.unpriced > 0) rows.push([t('cost.unpriced'), String(summary.unpriced)])
+      return rows
+    }
+
+    function turnSummaryFor(view, turn) {
+      if (view === null || view === undefined) return null
+      const full = Array.isArray(view.turns) ? view.turns.find((entry) => entry.turn === turn) : null
+      if (full !== undefined && full !== null) return full
+      const compact = view.costByTurn?.[turn]
+      if (compact === undefined || compact === null) return null
+      return {
+        ...compact,
+        selfCost: compact.self ?? compact.selfCost ?? { cny: 0, usd: 0 },
+        subCost: compact.sub ?? compact.subCost ?? { cny: 0, usd: 0 },
+      }
+    }
+
+    function costSetting(store) {
+      const status = store.get().status
+      const cost = status !== null && typeof status === 'object' ? status.cost : null
+      const prefEnabled = cost === null ? true : cost.enabled !== false
+      // The stay-awake master switch hides every feature UI, cost statistics
+      // included; the cost preference itself is kept so turning the master back
+      // on restores the previous choice.
+      const masterEnabled = status === null || typeof status !== 'object' ? true : status.enabled !== false
+      return {
+        status,
+        enabled: prefEnabled,
+        active: masterEnabled && prefEnabled,
+        currency: cost !== null && cost.currency === 'USD' ? 'USD' : 'CNY',
+        decimals: cost !== null && Number.isFinite(cost.decimals) ? cost.decimals : 4,
+        subagents: cost !== null && cost.subagents === 'self-only' ? 'self-only' : 'aggregate',
+        noticeShown: cost !== null && cost.noticeShown === true,
+        info: cost !== null && cost.status !== null && typeof cost.status === 'object' ? cost.status : null,
+      }
+    }
+
+    function costTipRect(event) {
+      const rect = event.currentTarget.getBoundingClientRect()
+      const viewportWidth = globalThis.innerWidth ?? 1024
+      const viewportHeight = globalThis.innerHeight ?? 800
+      const width = Math.min(240, Math.max(120, viewportWidth - 16))
+      const left = Math.min(Math.max(8, rect.left), Math.max(8, viewportWidth - width - 8))
+      // Tooltips are short; open below unless that would run off the bottom.
+      const above = viewportHeight - rect.bottom < 230
+      return { left, top: above ? rect.top - 6 : rect.bottom + 6, above, width }
+    }
+
+    function costPanelStyle(rect) {
+      const viewportWidth = globalThis.innerWidth ?? 1024
+      const viewportHeight = globalThis.innerHeight ?? 800
+      const margin = 8
+      const gap = 8
+      const width = Math.min(360, Math.max(180, viewportWidth - margin * 2))
+      const left = Math.min(Math.max(margin, rect.left), Math.max(margin, viewportWidth - width - margin))
+      const spaceBelow = viewportHeight - rect.bottom - gap - margin
+      const spaceAbove = rect.top - gap - margin
+      // Prefer below the trigger when it fits; otherwise open upwards and pin the
+      // bottom edge so the tallest possible panel still stays inside the viewport.
+      if (spaceBelow >= 260 || spaceBelow >= spaceAbove) {
+        return {
+          left,
+          top: Math.max(margin, Math.min(rect.bottom + gap, viewportHeight - 120)),
+          width,
+          maxHeight: Math.max(120, Math.min(560, spaceBelow)),
+        }
+      }
+      return {
+        left,
+        bottom: Math.max(margin, viewportHeight - (rect.top - gap)),
+        width,
+        maxHeight: Math.max(120, Math.min(560, spaceAbove)),
+      }
+    }
+
+    function CostTip({ rows, rect, t }) {
+      if (rows.length === 0) return null
+      return inPortal(h('div', {
+        className: 'dsc-tip',
+        dir: 'auto',
+        style: { left: rect.left, top: rect.top, transform: rect.above ? 'translateY(-100%)' : 'none' },
+        role: 'tooltip',
+      }, rows.map((row, index) => h('div', { key: `${index}`, className: 'dsc-tip-row' },
+        h('span', null, row[0]),
+        h('strong', null, row[1])))))
+    }
+
+    function CostAttempt({ attempt, currency, decimals, t }) {
+      const line = attempt.unit !== null
+        ? `${attempt.tokens?.miss ?? 0} \u00d7 ${attempt.unit.inputMiss} / M, ${attempt.tokens?.hit ?? 0} \u00d7 ${attempt.unit.inputHit} / M, ${attempt.tokens?.out ?? 0} \u00d7 ${attempt.unit.output} / M`
+        : t('cost.unpricedItem')
+      return h('div', { className: 'dsc-attempt' },
+        h('div', { className: 'dsc-attempt-main' }, `${attempt.provider ?? '?'}/${attempt.model ?? '?'} \u00b7 ${attempt.period ?? 'flat'}`),
+        h('div', null, attempt.priced ? costAmountText(attempt.cost, currency, decimals) : '\u2014'),
+        h('div', { className: 'dsc-attempt-sub' }, line))
+    }
+
+    function CostDetails({ turn, sessionId, view, t, currency, decimals, onClose, rect }) {
+      const panelRef = React.useRef(null)
+      const [detail, setDetail] = React.useState(null)
+      const [error, setError] = React.useState(false)
+      React.useEffect(() => {
+        let cancelled = false
+        const query = new globalThis.URLSearchParams({ view: 'detail', sessionId: String(sessionId), turn: String(turn) })
+        globalThis.fetch(`${ROUTE}?${query.toString()}`, { credentials: 'same-origin', headers: { accept: 'application/json' } })
+          .then((response) => (response.ok ? response.json() : Promise.reject(new Error(String(response.status)))))
+          .then((value) => { if (!cancelled) setDetail(value) })
+          .catch(() => { if (!cancelled) setError(true) })
+        return () => { cancelled = true }
+      }, [turn, sessionId])
+      React.useEffect(() => {
+        const onKey = (event) => { if (event.key === 'Escape') onClose() }
+        const onPointer = (event) => {
+          if (panelRef.current !== null && !panelRef.current.contains(event.target)) onClose()
+        }
+        globalThis.document?.addEventListener('keydown', onKey)
+        globalThis.document?.addEventListener('pointerdown', onPointer, true)
+        return () => {
+          globalThis.document?.removeEventListener('keydown', onKey)
+          globalThis.document?.removeEventListener('pointerdown', onPointer, true)
+        }
+      }, [onClose])
+      const summary = turnSummaryFor(view, turn)
+      const groups = Array.isArray(detail?.groups) ? detail.groups : []
+      const rules = detail?.rules ?? null
+      const style = costPanelStyle(rect)
+      const tokenRows = summary?.tokens === undefined
+        ? null
+        : h('div', { className: 'dsc-section' },
+          h('div', { className: 'dsc-section-title' }, t('cost.tokens')),
+          h('div', { className: 'dsc-tip-row' }, h('span', null, t('cost.inputMiss')), h('span', null, `${summary.tokens.miss}`)),
+          h('div', { className: 'dsc-tip-row' }, h('span', null, t('cost.inputHit')), h('span', null, `${summary.tokens.hit}`)),
+          h('div', { className: 'dsc-tip-row' }, h('span', null, t('cost.cacheWrite')), h('span', null, `${summary.tokens.write}`)),
+          h('div', { className: 'dsc-tip-row' }, h('span', null, t('cost.output')), h('span', null, `${summary.tokens.out}`)))
+      const groupNodes = groups.length === 0
+        ? [h('div', { key: 'loading', className: 'dsc-muted' }, error ? t('cost.detailFailed') : t('cost.detailLoading'))]
+        : groups.map((group, groupIndex) => h('div', { key: `g${groupIndex}`, className: 'dsc-section' },
+          h('div', { className: 'dsc-section-title' }, group.role === 'self' ? t('cost.self') : (group.sessionName ?? group.sessionId)),
+          (group.attempts ?? []).map((attempt, index) => h(CostAttempt, { key: `a${index}`, attempt, currency, decimals, t }))))
+      return inPortal(h('div', { ref: panelRef, className: 'dsc-panel', style, role: 'dialog', 'aria-label': t('cost.turnDetail') },
+        h('div', { className: 'dsc-title' },
+          h('span', null, `${t('cost.turn')} ${turn}`),
+          h('button', { type: 'button', className: 'dsc-close', onClick: onClose, 'aria-label': t('cost.close') }, '\u00d7')),
+        h('div', { className: 'dsc-row dsc-tip-row' }, h('span', null, t('cost.total')), h('strong', null, costAmountText(summary?.cost ?? summary, currency, decimals))),
+        h('div', { className: 'dsc-row dsc-tip-row' }, h('span', null, t('cost.self')), h('strong', null, costAmountText(summary?.selfCost, currency, decimals))),
+        h('div', { className: 'dsc-row dsc-tip-row' }, h('span', null, t('cost.sub')), h('strong', null, costAmountText(summary?.subCost, currency, decimals))),
+        (() => {
+          const composition = costCompositionRows(t, summary, currency, decimals)
+          return composition.length === 0 ? null : h('div', { className: 'dsc-section' },
+            h('div', { className: 'dsc-section-title' }, t('cost.breakdown')),
+            composition.map((row, index) => h('div', { key: `c${index}`, className: 'dsc-tip-row' },
+              h('span', null, row[0]), h('span', null, row[1]))))
+        })(),
+        tokenRows,
+        h('hr', { className: 'dsc-rule' }),
+        groupNodes,
+        rules !== null
+          ? h('div', { className: 'dsc-section' },
+            h('div', { className: 'dsc-section-title' }, t('cost.rules')),
+            h('div', { className: 'dsc-muted' }, `${t('cost.workday')}: ${rules.workdayRule} \u00b7 ${rules.timezone}`),
+            h('div', { className: 'dsc-muted' }, `${t('cost.fxPolicy')}: ${rules.fxPolicy}`),
+            h('div', { className: 'dsc-muted' }, t('cost.formula')))
+          : null))
+    }
+
+    function CostTurnTail({ turn, seq, sessionId, useProjection, store, t }) {
+      const snapshot = useStore(store)
+      const setting = costSetting(store)
+      const view = useProjection(COST_KEY)
+      const [tip, setTip] = React.useState(null)
+      const [dialog, setDialog] = React.useState(null)
+      const turnNumber = typeof turn === 'number' ? turn : Number(turn?.turn ?? NaN)
+      if (!setting.active || !Number.isSafeInteger(turnNumber) || view === null || view === undefined) return null
+      const summary = turnSummaryFor(view, turnNumber)
+      if (summary === null) return null
+      // Turns with an inline amount in the host action row render there instead
+      // (CostMessageAction). The inline component registers its turn so this
+      // fallback line disappears even when the host wire predates messageId.
+      if (typeof summary.messageId === 'string' && summary.messageId !== '') return null
+      const inlineTurns = snapshot.inlineCostTurns
+      if (inlineTurns instanceof Set && inlineTurns.has(turnNumber)) return null
+      const currency = setting.currency
+      const amount = costAmountText(summary.cost ?? summary, currency, setting.decimals)
+      const converted = summary.converted?.[currency.toLowerCase()] === true
+      const rows = turnCostRows(t, summary, currency, setting.decimals)
+      return h(React.Fragment, null,
+        h('span', { className: 'dsc-root dsc-turn', dir: 'auto' },
+          h('button', {
+            type: 'button',
+            className: 'dsc-trigger',
+            'aria-haspopup': 'dialog',
+            'aria-expanded': dialog !== null,
+            onMouseEnter: (event) => setTip(costTipRect(event)),
+            onMouseLeave: () => setTip(null),
+            onClick: (event) => setDialog(costTipRect(event)),
+          },
+          h('span', { className: 'dsc-amount' }, `${converted ? '\u2248' : ''}${amount}`),
+          summary.subCost !== undefined && summary.subCost?.cny > 0 ? h('span', { className: 'dsc-badge' }, t('cost.withSub')) : null)),
+        tip !== null && dialog === null ? h(CostTip, { rows, rect: tip, t }) : null,
+        dialog !== null ? h(CostDetails, { turn: turnNumber, sessionId, view, t, currency, decimals: setting.decimals, status: snapshot.status, rect: dialog, onClose: () => setDialog(null) }) : null)
+    }
+
+    /**
+     * Per-turn amount shown in the host's message action row. The host opens
+     * `conversation.chat.assistant-actions` for the closing assistant message,
+     * so its `messageId` resolves the turn through the projection wire; the
+     * trigger then lives directly after the "usage" element in that row.
+     */
+    function CostMessageAction({ messageId, sessionId, useProjection, store, t }) {
+      const snapshot = useStore(store)
+      const setting = costSetting(store)
+      const view = useProjection(COST_KEY)
+      const [tip, setTip] = React.useState(null)
+      const [dialog, setDialog] = React.useState(null)
+      const placeholderRef = React.useRef(null)
+      const [hostSlot, setHostSlot] = React.useState(null)
+      const [inlineFallback, setInlineFallback] = React.useState(false)
+      const [domTurn, setDomTurn] = React.useState(null)
+      React.useLayoutEffect(() => {
+        const placeholder = placeholderRef.current
+        if (placeholder === null || typeof document === 'undefined') return undefined
+        // The usage trigger is the only dialog button in the action row; custom
+        // performance-usage modes may omit it, so fall back to the slot's own
+        // position in the icon cluster instead of dropping the amount.
+        const row = placeholder.parentElement
+        // The host marks the enclosing turn wrapper with data-turn-tail; resolve
+        // the turn from it when the wire has no messageId yet (older host code).
+        let resolvedTurn = null
+        try {
+          const root = typeof placeholder.closest === 'function' ? placeholder.closest('[data-turn-tail]') : null
+          const parsed = root === null ? NaN : Number(root.getAttribute('data-turn-tail'))
+          if (Number.isSafeInteger(parsed)) resolvedTurn = parsed
+        } catch {
+          resolvedTurn = null
+        }
+        setDomTurn(resolvedTurn)
+        // Walk up to the action row and find the trailing group holding the
+        // usage trigger (a dialog button) plus the timestamp. Some host builds
+        // may wrap slot children, so resolve by structure rather than by one
+        // fixed parent. When the host omits the usage trigger (custom
+        // performance-usage modes) keep the amount in the icon cluster.
+        let endInfo = null
+        let usage = null
+        for (let node = row; node !== null && endInfo === null; node = node.parentElement) {
+          const last = node.lastElementChild
+          const candidate = last === null ? null : last.querySelector('button[aria-haspopup="dialog"]')
+          if (candidate !== null) {
+            endInfo = last
+            usage = candidate
+          }
+        }
+        if (endInfo === null || usage === null) {
+          setInlineFallback(true)
+          return undefined
+        }
+        const slot = document.createElement('span')
+        slot.className = 'dsc-inline-slot'
+        usage.after(slot)
+        setHostSlot(slot)
+        setInlineFallback(false)
+        return () => {
+          if (slot.parentNode !== null) slot.parentNode.removeChild(slot)
+        }
+      }, [messageId])
+      const entry = view !== null && view !== undefined && Array.isArray(view.turns)
+        ? view.turns.find((item) => item.messageId === messageId)
+        : undefined
+      const turnNumber = entry !== undefined ? entry.turn : Number.isSafeInteger(domTurn) ? domTurn : NaN
+      // Claim the turn for the action row so the turn-tail fallback line hides
+      // in the same paint (a passive effect would flash the old line once).
+      React.useLayoutEffect(() => {
+        if (!Number.isSafeInteger(turnNumber) || !setting.active) return undefined
+        const claim = () => {
+          const current = store.get().inlineCostTurns
+          const next = new Set(current instanceof Set ? current : [])
+          next.add(turnNumber)
+          return next
+        }
+        store.set({ inlineCostTurns: claim() })
+        return () => {
+          const current = store.get().inlineCostTurns
+          const next = new Set(current instanceof Set ? current : [])
+          next.delete(turnNumber)
+          store.set({ inlineCostTurns: next })
+        }
+      }, [turnNumber, setting.enabled])
+      const summary = Number.isSafeInteger(turnNumber) ? turnSummaryFor(view, turnNumber) : null
+      const placeholder = h('span', { key: 'placeholder', ref: placeholderRef, style: { display: 'none' } })
+      if (!setting.active || !Number.isSafeInteger(turnNumber) || summary === null) return placeholder
+      const currency = setting.currency
+      const amount = costAmountText(summary.cost ?? summary, currency, setting.decimals)
+      const converted = summary.converted?.[currency.toLowerCase()] === true
+      const rows = turnCostRows(t, summary, currency, setting.decimals)
+      const trigger = h('button', {
+        type: 'button',
+        className: 'dsc-action',
+        dir: 'auto',
+        title: t('cost.turnDetail'),
+        'aria-haspopup': 'dialog',
+        'aria-expanded': dialog !== null,
+        onMouseEnter: (event) => setTip(costTipRect(event)),
+        onMouseLeave: () => setTip(null),
+        onClick: (event) => setDialog(costTipRect(event)),
+      },
+      h('span', { key: 'amount', className: 'dsc-amount' }, `${converted ? '\u2248' : ''}${amount}`))
+      return h(React.Fragment, null,
+        placeholder,
+        hostSlot !== null ? portalTo(trigger, hostSlot) : inlineFallback ? trigger : null,
+        tip !== null && dialog === null ? h(CostTip, { rows, rect: tip, t }) : null,
+        dialog !== null ? h(CostDetails, { turn: turnNumber, sessionId, view, t, currency, decimals: setting.decimals, status: snapshot.status, rect: dialog, onClose: () => setDialog(null) }) : null)
+    }
+
+    function CostPanel({ view, setting, store, t, rect, onClose }) {
+      const panelRef = React.useRef(null)
+      const [notice, setNotice] = React.useState('')
+      React.useEffect(() => {
+        const onKey = (event) => { if (event.key === 'Escape') onClose() }
+        const onPointer = (event) => {
+          if (panelRef.current !== null && !panelRef.current.contains(event.target)) onClose()
+        }
+        globalThis.document?.addEventListener('keydown', onKey)
+        globalThis.document?.addEventListener('pointerdown', onPointer, true)
+        return () => {
+          globalThis.document?.removeEventListener('keydown', onKey)
+          globalThis.document?.removeEventListener('pointerdown', onPointer, true)
+        }
+      }, [onClose])
+      // Read-only statistics: every preference (toggle / currency / subagent
+      // split) lives in the stay-awake settings panel. The only action here is
+      // refreshing the public price/fx/calendar data.
+      const refresh = async () => {
+        try {
+          const response = await globalThis.fetch(ROUTE, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'content-type': 'application/json', accept: 'application/json' },
+            body: JSON.stringify({ action: 'refresh-pricing' }),
+          })
+          const value = await response.json().catch(() => null)
+          if (!response.ok || value === null) throw new Error('failed')
+          store.set({ status: value })
+          setNotice(t('cost.saved'))
+          globalThis.setTimeout(() => setNotice(''), 1800)
+        } catch {
+          setNotice(t('cost.actionFailed'))
+        }
+      }
+      const totals = view?.totals ?? null
+      const info = setting.info
+      const currency = setting.currency
+      const decimals = setting.decimals
+      const tokens = totals?.tokens ?? null
+      const byModel = totals?.byModel !== null && typeof totals?.byModel === 'object' ? totals.byModel : {}
+      const models = Object.entries(byModel)
+        .map(([name, entry]) => ({ name, entry, value: costValue(entry.cost, currency) ?? 0 }))
+        .sort((left, right) => right.value - left.value)
+      const style = costPanelStyle(rect)
+      return inPortal(h('div', { ref: panelRef, className: 'dsc-panel', style, role: 'dialog', 'aria-label': t('cost.panelTitle') },
+        h('div', { className: 'dsc-title' },
+          h('span', null, t('cost.panelTitle')),
+          h('button', { type: 'button', className: 'dsc-close', onClick: onClose, 'aria-label': t('cost.close') }, '\u00d7')),
+        h('div', { className: 'dsc-row dsc-tip-row' }, h('span', null, t('cost.total')), h('strong', null, costAmountText(totals?.cost, currency, decimals))),
+        h('div', { className: 'dsc-row dsc-tip-row' }, h('span', null, t('cost.self')), h('span', null, costAmountText(totals?.selfCost, currency, decimals))),
+        h('div', { className: 'dsc-row dsc-tip-row' }, h('span', null, t('cost.sub')), h('span', null, costAmountText(totals?.subCost, currency, decimals))),
+        h('div', { className: 'dsc-row dsc-tip-row' }, h('span', null, t('cost.maintenance')), h('span', null, costAmountText(totals?.maintenance, currency, decimals))),
+        tokens !== null
+          ? h('div', { className: 'dsc-section' },
+            h('div', { className: 'dsc-section-title' }, t('cost.tokens')),
+            h('div', { className: 'dsc-tip-row' }, h('span', null, t('cost.inputMiss')), h('span', null, `${tokens.miss ?? 0}`)),
+            h('div', { className: 'dsc-tip-row' }, h('span', null, t('cost.inputHit')), h('span', null, `${tokens.hit ?? 0}`)),
+            h('div', { className: 'dsc-tip-row' }, h('span', null, t('cost.cacheWrite')), h('span', null, `${tokens.write ?? 0}`)),
+            h('div', { className: 'dsc-tip-row' }, h('span', null, t('cost.output')), h('span', null, `${tokens.out ?? 0}`)),
+            typeof totals?.cacheHitRate === 'number'
+              ? h('div', { className: 'dsc-tip-row' }, h('span', null, t('cost.cacheHit')), h('span', null, `${(totals.cacheHitRate * 100).toFixed(1)}%`))
+              : null)
+          : null,
+        (() => {
+          const composition = costCompositionRows(t, totals, currency, decimals, false)
+          return composition.length === 0 ? null : h('div', { className: 'dsc-section' },
+            h('div', { className: 'dsc-section-title' }, t('cost.breakdown')),
+            composition.map((row, index) => h('div', { key: `b${index}`, className: 'dsc-tip-row' },
+              h('span', null, row[0]), h('span', null, row[1]))))
+        })(),
+        h('hr', { className: 'dsc-rule' }),
+        h('div', { className: 'dsc-row dsc-tip-row' }, h('span', null, t('cost.turnsRequests')), h('span', null, `${totals?.turns ?? 0} / ${totals?.requests ?? 0}`)),
+        h('div', { className: 'dsc-row dsc-tip-row' }, h('span', null, t('cost.peak')), h('span', null, `${costAmountText(totals?.peak, currency, decimals)} / ${totals?.peak?.requests ?? 0}`)),
+        h('div', { className: 'dsc-row dsc-tip-row' }, h('span', null, t('cost.offpeak')), h('span', null, `${costAmountText(totals?.offpeak, currency, decimals)} / ${totals?.offpeak?.requests ?? 0}`)),
+        totals?.unpriced?.requests > 0
+          ? h('div', { className: 'dsc-section' },
+            h('div', { className: 'dsc-tip-row' }, h('span', null, t('cost.unpriced')), h('span', null, `${totals.unpriced.requests}`)),
+            (Array.isArray(totals.unpriced.models) && totals.unpriced.models.length > 0)
+              ? h('div', { className: 'dsc-muted' }, totals.unpriced.models.join(', '))
+              : null)
+          : null,
+        models.length > 0
+          ? h('div', { className: 'dsc-section' },
+            h('div', { className: 'dsc-section-title' }, t('cost.byModel')),
+            models.map(({ name, entry }) => h('div', { key: name, className: 'dsc-tip-row', title: `${t('cost.requests')}: ${entry.requests ?? 0}` },
+              h('span', { className: 'dsc-model' }, name),
+              h('span', null, costAmountText(entry.cost, currency, decimals)))))
+          : null,
+        (Array.isArray(totals?.subagents?.children) && totals.subagents.children.length > 0)
+          ? h('div', { className: 'dsc-section' },
+            h('div', { className: 'dsc-section-title' }, t('cost.subagentList')),
+            totals.subagents.children.map((child) => h('div', { key: child.sessionId, className: 'dsc-tip-row' },
+              h('span', { className: 'dsc-model' }, `${child.name}${child.status === 'running' ? ` · ${t('cost.subagentRunning')}` : ''}`),
+              h('span', null, costAmountText(child.cost, currency, decimals)))))
+          : null,
+        (view?.meta?.subagentCoverage === 'partial')
+          ? h('div', { className: 'dsc-muted' }, t('cost.coveragePartial'))
+          : null,
+        info !== null
+          ? h('div', { className: 'dsc-section' },
+            h('div', { className: 'dsc-section-title' }, t('cost.sources')),
+            h('div', { className: 'dsc-muted' }, `${t('cost.prices')}: ${(info.priceVersions ?? []).join(', ') || '\u2014'}`),
+            h('div', { className: 'dsc-muted' }, `${t('cost.fx')}: ${info.fx?.date ?? '\u2014'} (${info.fx?.usdPerCny ?? '\u2014'})`),
+            h('div', { className: 'dsc-muted' }, `${t('cost.calendar')}: ${(info.calendar?.years ?? []).join(', ') || '\u2014'}`),
+            info.stale === true ? h('div', { className: 'dsc-muted' }, t('cost.stale')) : null)
+          : null,
+        h('div', { className: 'dsc-setting' },
+          h('button', { type: 'button', className: 'dsc-link', onClick: refresh }, t('cost.refresh')),
+          h('span', { className: 'dsc-muted' }, notice)),
+        h('div', { className: 'dsc-muted' }, t('cost.footnote'))))
+    }
+
+    function CostDock({ sessionId, useProjection, store, t }) {
+      const snapshot = useStore(store)
+      const setting = costSetting(store)
+      const view = useProjection(COST_KEY)
+      const [tip, setTip] = React.useState(null)
+      const [open, setOpen] = React.useState(null)
+      const [notice, setNotice] = React.useState(false)
+      React.useEffect(() => {
+        if (setting.active && snapshot.status !== null && setting.noticeShown === false) setNotice(true)
+      }, [setting.enabled, setting.noticeShown, snapshot.status])
+      const dismissNotice = () => {
+        setNotice(false)
+        globalThis.fetch(ROUTE, {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'content-type': 'application/json', accept: 'application/json' },
+          body: JSON.stringify({ action: 'cost-notice-shown' }),
+        }).then((response) => (response.ok ? response.json() : null)).then((value) => { if (value !== null) store.set({ status: value }) }).catch(() => {})
+      }
+      if (!setting.active) return null
+      const currency = setting.currency
+      const totals = view?.totals ?? null
+      const amount = costAmountText(totals?.cost, currency, setting.decimals)
+      const rows = [
+        [t('cost.sessionTotal'), amount],
+        ...costCompositionRows(t, totals, currency, setting.decimals),
+        [t('cost.self'), costAmountText(totals?.selfCost, currency, setting.decimals)],
+        [t('cost.sub'), costAmountText(totals?.subCost, currency, setting.decimals)],
+        [t('cost.turnsRequests'), `${totals?.turns ?? 0} / ${totals?.requests ?? 0}`],
+      ]
+      return h(React.Fragment, null,
+        notice ? inPortal(h('div', { className: 'dsc-first-notice', role: 'status', dir: 'auto' },
+          h('span', null, t('cost.firstNotice')),
+          h('button', { type: 'button', onClick: dismissNotice }, t('cost.gotIt')))) : null,
+        h('span', { className: 'dsc-root dsc-pill', dir: 'auto' },
+          h('button', {
+            type: 'button',
+            className: 'dsc-trigger',
+            'aria-haspopup': 'dialog',
+            'aria-expanded': open !== null,
+            title: t('cost.openPanel'),
+            onMouseEnter: (event) => setTip(costTipRect(event)),
+            onMouseLeave: () => setTip(null),
+            onClick: (event) => setOpen(costTipRect(event)),
+          }, h('span', { className: 'dsc-amount' }, amount))),
+        tip !== null && open === null ? h(CostTip, { rows, rect: tip, t }) : null,
+        open !== null ? h(CostPanel, { view, setting, store, t, rect: open, onClose: () => setOpen(null) }) : null)
     }
 
     return {
@@ -3457,6 +5189,33 @@ window.__ModuleLoader__.load({
             flashNotice(stale ? 'stale' : 'failed', statusCode)
           }
         }
+
+        ctx.slots.inject('conversation.chat.assistant-actions', () =>
+          ctx.slots.register(
+            { name: 'conversation.chat.assistant-actions', id: 'stay-awake-cost', order: 50 },
+            function MessageCostAction(props) {
+              return h(CostMessageAction, { ...props, store, t })
+            },
+          ),
+        )
+
+        ctx.slots.inject('conversation.chat.turnTail', () =>
+          ctx.slots.register(
+            { name: 'conversation.chat.turnTail', id: 'stay-awake-cost', order: 50 },
+            function TurnCost(props) {
+              return h(CostTurnTail, { ...props, store, t })
+            },
+          ),
+        )
+
+        ctx.slots.inject('conversation.composer.dock', () =>
+          ctx.slots.register(
+            { name: 'conversation.composer.dock', id: 'cost', order: 2 },
+            function DockCost(props) {
+              return h(CostDock, { ...props, store, t })
+            },
+          ),
+        )
 
         ctx.slots.inject('conversation.composer.dock', () =>
           ctx.slots.register(

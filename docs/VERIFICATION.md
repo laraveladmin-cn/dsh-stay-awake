@@ -616,6 +616,13 @@
   状态点区分，故选用 `--dsw-alias-state-warn-primary`（琥珀/警告色），悬停反色填充。
 - 未验证：真实观感需刷新页面确认（纯客户端改动）。
 
+## 0.11.0 费用统计与计费规则（2026-12-07）
+
+- **自动化**：`node --test test/*.test.js` 197 项通过（+49，新增 `cost-calendar` / `cost-pricing` / `cost-projection` / `cost-service` / `cost-sources` / `cost-refresh` / `cost-server` / `cost-wiring` / `cost-layout` / `cost-ui`）：四桶与分档、按次费、倍数、1e-6 精度、峰谷窗口与法定工作日、快照历史与汇率换算、来源解析（DeepSeek Markdown、ECB XML、gov.cn 通知、holiday-cn、LiteLLM）、缓存读写、投影聚合、子代理归属 / 未归属、服务端 detail 与动作、协议 8、i18n 键一致性。
+- **真实公开源**（本机联网，2026-12-07）：`refresh()` 返回 deepseek ok（2 条规则）、ecb ok（2026-12-04，usdPerCny 0.149912）、calendar ok（gov.cn 2026+2027 官方）、litellm ok（4385 条规则）；缓存写入后重新构造服务，`revision` 一致、峰谷窗口保持 09:00–12:00 / 14:00–18:00。
+- **修复记录**：① 缓存重载会把已归一化的数字 peak windows 再按 `HH:MM` 解析，退回 0–1440（导致重启后全天按高峰计价）；`edge()` 同时接受数字分钟后修复，并加回归测试。② 刷新后的官方日历原先不落缓存，重启后要等下一次联网刷新；现随 `pricing-cache.json` 持久化。③ 实机点击费用胶囊时面板被 slot 祖先的 transform 偏移并裁切到窗口外：改为 react-dom portal 到 `document.body` + 视口夹紧/向上翻转，并新增 `cost-layout` 单测（4 项）。④ 守夜设置弹层缺少计费入口：补「计费统计」开关与 CNY/USD 选择（双入口），并加 `cost-ui` 静态接线测试（2 项）。⑤ 每轮金额首版落在 turnTail 独立行（宿主该插槽是纵向列），实机观感与「用量」分离：投影 wire 增加每轮收尾 assistant messageId，客户端改注册 `conversation.chat.assistant-actions`，在操作行「用量」元素后插入带 ¥ 图标的金额；宿主 wire 未更新时回退读取 `data-turn-tail` 定位轮次，并由操作行认领该轮以隐藏旧页脚行（历史超出 wire 窗口的轮次保留页脚单行回退），并补投影/接线/UI 测试。⑩ 插件详情页仍只描述保活/重试/提示音且预览为旧设置面板：19 语言 `meta.description` 增补费用统计（回合金额、悬停分项、会话面板、公开价目、隐私与总开关说明）；详情预览改为 640×300 费用统计示意图 `docs/images/detail.<locale>.svg`（zh / zh-Hant / en 本地化，其余语言用英文图），README 里指向已删除 `docs/preview.svg` 的说明一并修正；新增详情文档/预览图测试。⑨ 用户更关心输入/输出等分项费用：价目引擎按四桶单价拆出输入（未命中/命中）、缓存写、输出与高峰/空闲金额（按次费不摊入分类），悬停小计/回合明细/会话面板均展示；新增 `docs/images/cost.*.svg` 示意图与 19 语言面板图的三行计费设置，README/插件描述同步更新，补分项计价与文档配图测试。⑧ 对话里的「本轮合计」一直显示 `—`：`costAmountText` 收到的是整个轮次汇总（总金额在 `summary.cost` 下）而非金额对象，已改为 `summary.cost ?? summary`；同时按反馈去掉金额前的 ¥ 硬币图标，并补 UI 静态回归断言。⑦ 守夜「总开关」原只暂停防休眠、费用 UI 仍显示且价目仍自动刷新：改为总开关关闭时费用 UI 一并隐藏、价目自动更新暂停（计费偏好保留），守夜面板的计费开关同步禁用并提示，补 `costSetting`/刷新门控测试。⑥ 费用面板展开只有主代理/子代理且半透明、配置分散：面板改为只读统计（Token 四桶、缓存命中率、轮次/请求、峰谷、按模型、子代理明细、数据源），配置统一到守夜设置弹层（子代理口径也移过去），弹层背景改为宿主同款菜单色 + 背景模糊；新增 `cost.byModel`/`cost.cacheHit` 键并更新首启提示文案。
+- **未验证**：GUI 悬停 / 点击 / 键盘与暗色主题观感、真实界面里 dock / turnTail 的实际位置、真实账单与估算的差异、宿主重启后投影恢复、DSH Desktop 真实加载（当前 Web GUI 需要登录 token，无法自动打开页面确认）。
+
 ## 未验证（明确记录，不代替验证）
 
 | ID / 项 | 原因 | 何时可验 |
@@ -630,6 +637,10 @@
 | 弹层开关 → 状态文件落盘 | 需要真实点击一次 | 点击后检查 `~/.dsh/plugin-data/dsh-stay-awake/state.json` |
 | Windows 电源效果 | 无 Windows 真机；仅单测与命令生成验证 | 用户在 Windows 上 `powercfg /requests` |
 | Linux 电源效果 | 无 Linux 真机；仅单测与命令生成验证 | 用户在 Linux 上 `systemd-inhibit --list` |
+| 费用统计 UI（悬停/点击/位置/暗色主题） | 需要真实 GUI 交互与截图；Web GUI 需登录 token，无法自动确认 | 用户刷新页面后悬停/点击费用胶囊 |
+| 真实账单与估算差异 | 需要供应商后台账单与同一时间段用量对比 | 用户一个月后核对 |
+| 宿主重启后投影/缓存恢复 | 需要重启 Desktop 宿主 | 用户重启后查看历史会话与费用面板 |
+| 0.11.0 在 Desktop 宿主中加载 | 插件为 `link:` 开发态，需用户在插件管理中重载/重启 | 用户重载插件或重启 DSH 后确认 |
 
 ## 复现命令
 

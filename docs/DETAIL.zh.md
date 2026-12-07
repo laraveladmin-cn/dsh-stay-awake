@@ -1,1 +1,1 @@
-![「守夜」设置弹层示意图](images/panel.zh.svg)
+![费用统计与守夜设置示意图](images/detail.zh.svg)

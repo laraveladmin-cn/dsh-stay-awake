@@ -1,1 +1,1 @@
-![Schema del pannello Stay awake](images/panel.it.svg)
+![Schema di statistiche dei costi e impostazioni di Stay awake](images/detail.en.svg)
