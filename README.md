@@ -7,7 +7,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.12.0-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.12.1-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -126,7 +126,7 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 
 **前置条件**：DSH 0.2.x（Desktop 或 `dsh web`）。插件零第三方运行时依赖，不需要 Node 工具链。
 
-已发布到 npm：[`@laraveladmin/dsh-stay-awake@0.12.0`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+已发布到 npm：[`@laraveladmin/dsh-stay-awake@0.12.1`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### 方式一：从 npm 安装（推荐）
 
@@ -153,7 +153,7 @@ DSH 默认不带任何索引源。添加本项目随 npm 包发布的索引文�
 
 > 索引是插件市场的 format 1 文档，随每次发布更新，已用 DSH 自带校验器验证。
 > 备用地址：jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json`（发布后需缓存刷新才见到新版本）；
-> 或把版本号写死：`https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.0/files/market/index.json`
+> 或把版本号写死：`https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.1/files/market/index.json`
 
 ### 方式三：DSH 界面安装（从本地源码目录）
 

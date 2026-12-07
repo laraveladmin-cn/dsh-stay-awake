@@ -40,6 +40,13 @@ test('all cost preferences live in the stay-awake settings panel only', () => {
   assert.equal((source.match(/costCompositionRows\(/g) ?? []).length, 5) // definition + 4 call sites (turn rows, detail, session panel, dock hover)
   assert.ok(source.includes("t('cost.breakdown')"))
   assert.ok(source.includes('summary?.bucketCost'))
+  // The composer cost pill mirrors the host StatsPills geometry instead of
+  // sitting flush against its text (same font, line-height, 1px 8px padding,
+  // 6px gap, tertiary label color and hover surface).
+  assert.match(source, /\.dsc-pill\{[^}]*font-size:calc\(var\(--dsh-content-font-size-secondary,13px\) - 1px\)/u)
+  assert.match(source, /\.dsc-pill \.dsc-trigger\{[^}]*padding:1px 8px/u)
+  assert.match(source, /\.dsc-pill \.dsc-trigger\{[^}]*gap:6px/u)
+  assert.match(source, /\.dsc-pill \.dsc-trigger\{[^}]*color:var\(--dsw-alias-label-tertiary\)/u)
 })
 
 test('fixed popovers render through a react-dom portal with a fallback', () => {

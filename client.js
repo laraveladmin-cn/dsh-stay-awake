@@ -3313,7 +3313,12 @@ window.__ModuleLoader__.load({
 .dsc-trigger:hover,.dsc-trigger:focus-visible{color:var(--dsw-alias-label-primary);background:var(--dsw-alias-interactive-bg-hover);text-decoration-color:currentColor;outline:none}
 .dsc-amount{font-variant-numeric:tabular-nums}
 .dsc-badge{font-size:10px;line-height:14px;padding:0 4px;border-radius:999px;background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-tertiary)}
-.dsc-pill{display:inline-flex;align-items:center;gap:4px;margin-inline-start:8px}
+/* The composer cost pill mirrors the host StatsPills geometry (same font,
+   line-height, 1px 8px padding, 6px gap, tertiary color and hover surface). */
+.dsc-pill{display:inline-flex;align-items:center;min-width:0;margin-inline-start:8px;font-size:calc(var(--dsh-content-font-size-secondary,13px) - 1px);line-height:calc(20px + var(--dsh-content-font-delta-secondary,0px))}
+.dsc-pill .dsc-trigger{box-sizing:border-box;border-radius:var(--dsw-radius-sm);max-width:100%;color:var(--dsw-alias-label-tertiary);font:inherit;font-variant-numeric:tabular-nums;line-height:inherit;white-space:nowrap;background:0 0;border:none;align-items:center;gap:6px;padding:1px 8px;display:inline-flex;cursor:pointer;text-decoration:none}
+.dsc-pill .dsc-trigger:hover,.dsc-pill .dsc-trigger:focus-visible,.dsc-pill .dsc-trigger[aria-expanded=true]{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary);text-decoration:none;outline:none}
+@media (hover:hover){.dsc-pill .dsc-trigger:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary)}}
 .dsc-inline-slot{display:inline-flex;align-items:center;margin-inline-start:8px}
 .dsc-tip,.dsc-panel{position:fixed;z-index:1100;box-sizing:border-box;border:1px solid var(--dsw-alias-border-l1);border-radius:var(--dsw-radius-lg);background:var(--dsw-specific-menu);backdrop-filter:var(--dsw-menu-backdrop-filter);-webkit-backdrop-filter:var(--dsw-menu-backdrop-filter);box-shadow:var(--dsw-elevation-prominent);color:var(--dsw-alias-label-primary);font-size:12px;line-height:18px}
 .dsc-tip{padding:8px 10px;min-width:150px;max-width:280px;pointer-events:none}

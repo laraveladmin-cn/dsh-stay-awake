@@ -1,5 +1,13 @@
 # 变更记录 · Changelog
 
+## 0.12.1 — 2026-12-07
+
+### 输入框底部费用胶囊的间距与样式对齐宿主
+
+- 底部「费用」胶囊之前沿用对话金额的紧凑触发器样式：`padding:1px 4px`、`gap:4px`、11px 字号、悬停带虚线下划线，和旁边的「用量」「守夜」等 `StatsPills` 不一致，文字几乎贴着胶囊边缘；
+- 现在与宿主 Composer 统计胶囊完全同源：`padding:1px 8px`、`gap:6px`、字号 `calc(var(--dsh-content-font-size-secondary,13px) - 1px)`、行高 `calc(20px + var(--dsh-content-font-delta-secondary,0px))`、`--dsw-alias-label-tertiary` 文字色、`--dsw-alias-interactive-bg-hover` 悬停/展开背景、`--dsw-radius-sm` 圆角、tabular-nums；
+- 对话操作行/回合页脚里的金额仍保持紧凑样式，仅底部 Dock 胶囊改变；新增静态样式回归断言。
+
 ## 0.12.0 — 2026-12-07
 
 ### 多币种显示
