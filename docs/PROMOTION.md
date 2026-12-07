@@ -11,6 +11,8 @@
 - [x] npm 包 `@laraveladmin/dsh-stay-awake`，`description` 含 DSH 插件说明
 - [x] GitHub Discussions 已开启，Showcase 首帖：
       https://github.com/laraveladmin-cn/dsh-stay-awake/discussions/1
+- [x] 官方仓库「Show Your Plugins!」分类已发帖（含"非官方项目"声明）：
+      https://github.com/deepseek-ai/deepseek-harness/discussions/15047
 - [x] README（19 语言）、插件详情页（19 语言）、真实截图、下载走势图（每周自动更新）
 
 ## 2. 待你手动完成的动作
@@ -37,9 +39,10 @@ https://github.com/laraveladmin-cn/dsh-stay-awake
 
 建议配图：`docs/preview.png`（真实面板截图）+ `docs/images/downloads.svg`（走势）。
 
-### 2.2 官方渠道
+### 2.2 官方渠道（GitHub 部分已完成）
 
-- 官方 GitHub Discussions：https://github.com/deepseek-ai/deepseek-harness/discussions
+- ~~官方 GitHub Discussions：https://github.com/deepseek-ai/deepseek-harness/discussions~~
+  → 已由维护者代为发布到 **Show Your Plugins!** 分类：https://github.com/deepseek-ai/deepseek-harness/discussions/15047
   （发帖标题用本仓库 Discussions 首帖标题，正文见 `docs/PROMOTION.md` 第 3 节；**不要**声称"官方推荐"）
 - 关注官方公告的「官方插件市场 + 作者扶持计划」（token 赠助、技术讨论支持、作品推广）：开放申请后按表单提交，
   材料直接复用第 3 节描述 + 第 1 节链接。
