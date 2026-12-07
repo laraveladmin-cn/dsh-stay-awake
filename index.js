@@ -156,6 +156,12 @@ export function start(ctx, rawConfig, deps = {}) {
   const childInfo = new Map()
   /** Settled child facts captured at subagent/end (live Session may be gone). */
   const subagentLedger = new Map()
+  /**
+   * Last facts seen while a child was alive. Team members may never emit
+   * `subagent/end`; without this snapshot their cost vanished from the total
+   * when the agent was disposed, making the dock amount jump backwards.
+   */
+  const lastChildFacts = new Map()
   let ledgerRevision = 0
   const ledgerPath = costDataDir === null ? null : join(costDataDir, 'subagent-ledger.json')
 
@@ -208,6 +214,18 @@ export function start(ctx, rawConfig, deps = {}) {
 
   loadSubagentLedger()
 
+  function rememberSettledChild(id, parentSessionId, facts) {
+    if (typeof id !== 'string' || facts === null || facts === undefined || typeof facts !== 'object') return
+    lastChildFacts.set(id, facts)
+    if (typeof parentSessionId !== 'string') return
+    const current = subagentLedger.get(id)
+    if (current !== undefined && current.facts === facts && current.parentSessionId === parentSessionId) return
+    const entry = { parentSessionId, facts, at: clockNow() }
+    subagentLedger.set(id, entry)
+    ledgerRevision += 1
+    saveSubagentLedger()
+  }
+
   function rememberChild(info) {
     if (typeof info?.id !== 'string' || typeof info?.parentSessionId !== 'string') return
     const tracker = turnTracker.get(info.parentSessionId) ?? null
@@ -237,7 +255,7 @@ export function start(ctx, rawConfig, deps = {}) {
         // Fall through to the settled ledger.
       }
     }
-    return subagentLedger.get(id)?.facts ?? null
+    return subagentLedger.get(id)?.facts ?? lastChildFacts.get(id) ?? null
   }
 
   function collectChildren(parentSessionId) {
@@ -275,6 +293,13 @@ export function start(ctx, rawConfig, deps = {}) {
         const running = session !== null && (() => {
           try { return agentStatus(session) === 'running' } catch { return false }
         })()
+        if (session !== null && facts !== null) {
+          lastChildFacts.set(id, facts)
+        } else if (session === null && facts !== null && !subagentLedger.has(id)) {
+          // A child disappeared without a subagent/end event (team members);
+          // settle its last known facts now so the session total stays monotonic.
+          rememberSettledChild(id, info.parentSessionId, facts)
+        }
         if (facts === null) {
           if (!info.local) external += 1
           else missing = true
@@ -631,6 +656,10 @@ export function start(ctx, rawConfig, deps = {}) {
       ctx.on('agent/created', (payload) => {
         const agent = payload?.agent
         if (agent === undefined) return
+        const parentSessionId = agent?.session?.header?.parentSession
+        if (typeof parentSessionId === 'string' && typeof agent.id === 'string') {
+          rememberChild({ id: agent.id, parentSessionId, local: true })
+        }
         const status = statusOf(ctx, agent)
         if (status !== undefined) activity.setAgent(agent.id, status === 'running')
         sync()
@@ -638,6 +667,10 @@ export function start(ctx, rawConfig, deps = {}) {
       ctx.on('agent/disposed', (payload) => {
         const agent = payload?.agent
         if (agent === undefined) return
+        const parentSessionId = agent?.session?.header?.parentSession
+        if (typeof parentSessionId === 'string' && typeof agent.id === 'string') {
+          rememberSettledChild(agent.id, parentSessionId, factsFor(agent.id))
+        }
         activity.removeAgent(agent.id)
         sync()
       }),

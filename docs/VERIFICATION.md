@@ -714,3 +714,10 @@ node --test test/integration/macos-assertion.test.js
 - **修复**：提示音不再只依赖 `activity.hasWork` 的工作段结束边沿；普通 `turn/end` 后 1.5s 兜底检查，未响过且无活跃工作时按该轮结果补响一次（`lastRungAt` 去重）。`user/message` 判定前移并对 resume tracker 加保护。
 - **未验证**：真实桌面音频需人工确认（`afplay` 与系统提示音文件本机可得；若仍静音请检查系统输出音量/设备并点「试听」）。
 
+## 0.12.7 团队子代理费用保留（2026-12-07）
+
+- **自动化**：`node --test test/*.test.js` 216 项通过（+1：team 子代理销毁后其金额仍保留在合计）。
+- **根因**：`session-f66206e2…` 第一轮有 13 个 team 子会话；子会话只在 `subagent/end` 落 ledger，而 team 成员不发该事件，销毁后金额从合计消失，出现 1.5 → 1.2 → 1.48 的回跳。
+- **修复**：live 子会话 facts 记录为 lastChildFacts；`agent/disposed`/发现子会话消失时写入 `subagent-ledger.json`；team 子会话在 `agent/created` 登记 parent/turn。合计单调，不再回跳。
+- **未验证**：真实 GUI 的团队会话需重启宿主后复测；仅看主代理可在守夜设置改「子代理费用 → 仅主代理」。
+
