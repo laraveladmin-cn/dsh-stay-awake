@@ -20,7 +20,7 @@ test('cost cards reuse the host statistics-dialog anchoring numbers', () => {
 test('anchoring falls back to host-calibrated JS geometry', () => {
   assert.match(client, /function costAnchorSupported\(\)/u)
   assert.match(client, /function markCostAnchor\(element\)/u)
-  // fallback panel: margin 12, below gap 4, above gap 8
+  // fallback panel: margin 12, gap 4 on both sides (matches the dock statistics dialogs)
   const fallback = client.slice(client.indexOf('function costPanelStyle'))
   assert.match(fallback, /const margin = 12/u)
   assert.match(fallback, /rect\.bottom \+ 4/u)

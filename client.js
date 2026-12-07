@@ -3463,7 +3463,9 @@ window.__ModuleLoader__.load({
       const viewportH = win.innerHeight || doc.documentElement?.clientHeight || 0
       if (viewportW === 0 || viewportH === 0) return
       const margin = 12
-      const gap = 8
+      // Same distance as the dock statistics dialogs (activity/usage) and the cost
+      // card: 4px between the trigger and the panel, whichever side it opens on.
+      const gap = 4
       const clamp = (value, min, max) => Math.min(Math.max(value, min), max)
       // The height cap belongs to the viewport, not to the content: a taller
       // panel scrolls instead of poking out of a short window.
