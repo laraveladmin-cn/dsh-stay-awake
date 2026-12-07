@@ -47,7 +47,7 @@ test('a low-right trigger flips the panel above and clamps it to the right margi
   const { costPanelStyle } = layout(1242, 843)
   const style = costPanelStyle({ left: 1100, top: 800, bottom: 820 })
   assert.equal(style.left, 870) // 1242 - 360 - 12 (host margin)
-  assert.equal(style.bottom, 51) // 843 - (800 - 8)
+  assert.equal(style.bottom, 47) // 843 - (800 - 4)
   assert.equal(style.maxHeight, 560)
   assert.ok(style.bottom + style.maxHeight <= 843)
 })
@@ -68,7 +68,7 @@ test('the hover tooltip flips above only when the trigger is near the bottom', (
   assert.equal(below.left, 400)
   const above = costTipRect(trigger(400, 820, 840))
   assert.equal(above.above, true)
-  assert.equal(above.top, 812) // top 820 - 8
+  assert.equal(above.top, 816) // top 820 - 4
 })
 
 test('cost visibility follows the stay-awake master switch while the preference is kept', () => {

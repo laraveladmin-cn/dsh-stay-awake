@@ -4585,7 +4585,7 @@ window.__ModuleLoader__.load({
     // The CSS-anchor path is kept for a later, visually verified rollout. In the
     // current Electron runtime the panel rendered at its static position (i.e. it
     // never appeared), so the shipped behaviour is the JS fallback, calibrated to
-    // the same host geometry (12px margin, 4px below, 8px above).
+    // the same host geometry (12px margin, 4px gap on both sides).
     const COST_ANCHOR_ENABLED = false
     function costAnchorSupported() {
       if (!COST_ANCHOR_ENABLED) return false
@@ -4608,6 +4608,12 @@ window.__ModuleLoader__.load({
       }
     }
 
+    /** Raw trigger rect for dialogs: top/bottom describe the trigger, not the tooltip. */
+    function costTriggerRect(event) {
+      const rect = event.currentTarget.getBoundingClientRect()
+      return { left: rect.left, top: rect.top, bottom: rect.bottom }
+    }
+
     function costTipRect(event) {
       const rect = event.currentTarget.getBoundingClientRect()
       const viewportWidth = globalThis.innerWidth ?? 1024
@@ -4616,7 +4622,7 @@ window.__ModuleLoader__.load({
       const left = Math.min(Math.max(12, rect.left), Math.max(12, viewportWidth - width - 12))
       // Same distance convention as the click card: 4px below, 8px above.
       const above = viewportHeight - rect.bottom < 230
-      return { left, top: above ? rect.top - 8 : rect.bottom + 4, above, width }
+      return { left, top: above ? rect.top - 4 : rect.bottom + 4, above, width }
     }
 
     /**
@@ -4631,7 +4637,7 @@ window.__ModuleLoader__.load({
       const width = Math.min(360, Math.max(180, viewportWidth - margin * 2))
       const left = Math.min(Math.max(margin, rect.left), Math.max(margin, viewportWidth - width - margin))
       const spaceBelow = viewportHeight - rect.bottom - 4 - margin
-      const spaceAbove = rect.top - 8 - margin
+      const spaceAbove = rect.top - 4 - margin
       if (spaceBelow >= 260 || spaceBelow >= spaceAbove) {
         return {
           left,
@@ -4642,7 +4648,7 @@ window.__ModuleLoader__.load({
       }
       return {
         left,
-        bottom: Math.max(margin, viewportHeight - (rect.top - 8)),
+        bottom: Math.max(margin, viewportHeight - (rect.top - 4)),
         width,
         maxHeight: Math.max(120, Math.min(560, spaceAbove)),
       }
@@ -4769,7 +4775,7 @@ window.__ModuleLoader__.load({
             'aria-expanded': dialog !== null,
             onMouseEnter: (event) => { markCostAnchor(event.currentTarget); setTip(costTipRect(event)) },
             onMouseLeave: () => setTip(null),
-            onClick: (event) => { markCostAnchor(event.currentTarget); setDialog(costTipRect(event)) },
+            onClick: (event) => { markCostAnchor(event.currentTarget); setDialog(costTriggerRect(event)) },
           },
           h('span', { className: 'dsc-amount' }, `${converted ? '\u2248' : ''}${amount}`),
           summary.subCost !== undefined && summary.subCost?.cny > 0 ? h('span', { className: 'dsc-badge' }, t('cost.withSub')) : null)),
@@ -4877,7 +4883,7 @@ window.__ModuleLoader__.load({
         'aria-expanded': dialog !== null,
         onMouseEnter: (event) => setTip(costTipRect(event)),
         onMouseLeave: () => setTip(null),
-        onClick: (event) => setDialog(costTipRect(event)),
+        onClick: (event) => setDialog(costTriggerRect(event)),
       },
       h('span', { key: 'amount', className: 'dsc-amount' }, `${converted ? '\u2248' : ''}${amount}`))
       return h(React.Fragment, null,
@@ -5043,7 +5049,7 @@ window.__ModuleLoader__.load({
             title: t('cost.openPanel'),
             onMouseEnter: (event) => { markCostAnchor(event.currentTarget); setTip(costTipRect(event)) },
             onMouseLeave: () => setTip(null),
-            onClick: (event) => { markCostAnchor(event.currentTarget); setOpen(costTipRect(event)) },
+            onClick: (event) => { markCostAnchor(event.currentTarget); setOpen(costTriggerRect(event)) },
           }, h('span', { className: 'dsc-amount' }, amount))),
         tip !== null && open === null ? h(CostTip, { rows, rect: tip, t }) : null,
         open !== null ? h(CostPanel, { view, setting, store, t, rect: open, onClose: () => setOpen(null) }) : null)

@@ -24,12 +24,23 @@ test('anchoring falls back to host-calibrated JS geometry', () => {
   const fallback = client.slice(client.indexOf('function costPanelStyle'))
   assert.match(fallback, /const margin = 12/u)
   assert.match(fallback, /rect\.bottom \+ 4/u)
-  assert.match(fallback, /rect\.top - 8/u)
+  assert.match(fallback, /rect\.top - 4/u)
   // tips use the same 4/8 convention
   const tip = client.slice(client.indexOf('function costTipRect'), client.indexOf('function costPanelStyle'))
-  assert.match(tip, /rect\.top - 8/u)
+  assert.match(tip, /rect\.top - 4/u)
   assert.match(tip, /rect\.bottom \+ 4/u)
   // every opener marks its trigger as the anchor and both panels opt into it
   assert.ok(client.includes("markCostAnchor(event.currentTarget)"))
   assert.ok(client.includes("'dsc-panel dsc-anchored'"))
+})
+
+
+test('dialogs are positioned from the raw trigger rect, not the tooltip rect', () => {
+  assert.match(client, /function costTriggerRect\(event\)/u)
+  const dialogOpens = client.match(/onClick: \(event\) => .*set(?:Dialog|Open)\([^)]*\)/gu) ?? []
+  assert.ok(dialogOpens.length >= 3, `expected the three cost dialog triggers, got ${dialogOpens.length}`)
+  for (const line of dialogOpens) {
+    assert.match(line, /set(?:Dialog|Open)\(costTriggerRect\(event\)\)/u, `dialog opener must use costTriggerRect: ${line}`)
+  }
+  assert.ok(!client.includes('setDialog(costTipRect(event))'), 'tooltip rect must not position a dialog')
 })

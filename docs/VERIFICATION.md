@@ -642,6 +642,25 @@
   （12/4/8、宽度 360、焦点外关闭逻辑不变）；锚定代码保留待验证后启用。
 - 未验证：真实间距观感需刷新页面后目视确认。
 
+## 0.11.3 费用卡片间距 4px 校准（2026-12-07）
+
+- **反馈**：截图对比仍显示费用卡片与触发项距离比宿主统计卡片大。
+- **测量**：两张截图同缩放（dock 行高度一致）下，宿主卡片底边到触发行上沿 ≈4px；费用卡片 ≈8px——
+  与代码一致（向上翻转为 8px）。
+- **改法**：`costPanelStyle` 的翻转分支与 `costTipRect` 的向上分支均由 8px 改为 **4px**；
+  窗口边距 12px、下方间距 4px 不变；测试同步更新。
+- 未验证：需刷新后目视确认与 activity/usage 卡片一致。
+
+## 0.11.4 回合金额弹层位置修复（2026-12-07）
+
+- **反馈**：对话结果里点回合金额，弹层位置不对。
+- **根因**：点击入口把 `costTipRect(event)`（悬停提示矩形，仅 {left, top, above, width}，无 bottom）传给
+  `costPanelStyle`，后者按 `rect.top/rect.bottom` 计算落点 → 坐标错误；首版（0.11.0）即如此。
+- **改法**：新增 `costTriggerRect(event)` 返回真实 {left, top, bottom}，三处 dialog 入口（CostTurnTail、
+  CostMessageAction、CostDock）统一使用；tooltip 仍是 `costTipRect`。
+- 测试：新增断言三个入口使用 `costTriggerRect`、禁止 `setDialog(costTipRect(...))`；全量 203 项通过。
+- 未验证：需刷新后在对话中间/底部各点一次确认。
+
 ## 未验证（明确记录，不代替验证）
 
 | ID / 项 | 原因 | 何时可验 |
