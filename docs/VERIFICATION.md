@@ -734,3 +734,10 @@ node --test test/integration/macos-assertion.test.js
 - **行为**：`test-sound` 对同一 `kind` 正在播放时暂停（SIGSTOP），再次点击继续（SIGCONT）；不同 kind 切换播放；面板按钮文案同步为「试听/暂停/播放」，行内显示「正在播放/已暂停」。
 - **未验证**：真实 `afplay` 的暂停/继续听感与 Windows 回退（Windows 会返回 unavailable）需真机确认；插件卸载会停止播放器。
 
+## 0.12.10 试听改用浏览器音频（2026-12-07）
+
+- **自动化**：`node --test test/*.test.js` 221 项通过（+1：`cueFileFor` 自定义音频 MIME；另含 `view=cue` 路由测试）。
+- **根因**：0.12.9 对 `afplay` 发 SIGSTOP/SIGCONT，macOS CoreAudio 会重复播放冻结缓冲，听起来「卡好几遍」。
+- **修复**：「试听」改为浏览器 `<audio>` 播放宿主 `view=cue` 输出的音频字节，暂停/继续保留位置；宿主 `test-sound` 只做一次性兜底，不再 SIGSTOP。
+- **未验证**：真实浏览器对 WAV/自定义 cue 的播放、CSP 与音频设备需重启宿主并刷新页面确认；若预览加载失败会自动回退宿主播放。
+

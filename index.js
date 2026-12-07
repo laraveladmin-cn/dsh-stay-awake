@@ -114,6 +114,7 @@ export function start(ctx, rawConfig, deps = {}) {
     status: () => (typeof sound.status === 'function' ? { ...sound.status(), customAllowed: soundsDir !== null } : null),
     stop: () => (typeof sound.stop === 'function' ? sound.stop() : false),
     toggle: (kind) => (typeof sound.toggle === 'function' ? sound.toggle(kind) : null),
+    cue: (kind) => (typeof sound.cue === 'function' ? sound.cue(kind) : null),
     restore: (kind) => {
       if (soundsDir === null) return { ok: false, code: 'nostore' }
       const restored = restoreCustomSound({ kind, dir: soundsDir })

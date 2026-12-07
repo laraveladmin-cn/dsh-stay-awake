@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { amplifyDarwinCue, amplifyWav, buildSoundCommand, clearCustomSound, createSound, createSoundAdmin, findWavData, MAX_SOUND_BYTES, playLimitMs, restoreCustomSound, saveCustomSound, soundStatus } from '../lib/sound.js'
+import { amplifyDarwinCue, amplifyWav, buildSoundCommand, clearCustomSound, createSound, createSoundAdmin, cueFileFor, findWavData, MAX_SOUND_BYTES, playLimitMs, restoreCustomSound, saveCustomSound, soundStatus } from '../lib/sound.js'
 
 const log = { warn() {} }
 
@@ -306,4 +306,18 @@ test('the original file name is shown and survives reset/restore', () => {
   assert.equal(restored.ok, true)
   const afterRestore = soundStatus({ platform: 'linux', config: { ...config, successSound: restored.path }, active: null, dir })
   assert.equal(afterRestore.sources.success.name, '我的提示音.wav', 'restoring keeps the display name')
+})
+
+test('cueFileFor exposes a custom cue with a browser MIME type', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'dsh-cue-file-'))
+  const file = join(dir, 'ding.WAV')
+  writeFileSync(file, wav([1000], 0))
+  try {
+    const cue = cueFileFor({ platform: 'linux', kind: 'success', config: { successSound: file } })
+    assert.equal(cue.path, file)
+    assert.equal(cue.mime, 'audio/wav')
+    assert.equal(cueFileFor({ platform: 'win32', kind: 'success', config: {} }), null)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 })

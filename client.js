@@ -3852,6 +3852,16 @@ window.__ModuleLoader__.load({
       // Custom cue management: one hidden file input per kind, plus direct
       // status updates so a selection/stop is visible without waiting a poll.
       const fileInputs = React.useRef({})
+      // The test button previews through an <audio> element so pause/resume is
+      // real browser playback; OS-level SIGSTOP made afplay stutter.
+      const previewRef = React.useRef(new Map())
+      const [preview, setPreview] = React.useState(null) // { kind, paused }
+      React.useEffect(() => () => {
+        for (const audio of previewRef.current.values()) {
+          try { audio.pause() } catch { /* ignore */ }
+        }
+        previewRef.current.clear()
+      }, [])
       const applyStatus = (value) => {
         if (value !== null && typeof value === 'object') store.set({ status: value, failures: 0 })
       }
@@ -3868,8 +3878,43 @@ window.__ModuleLoader__.load({
         globalThis.setTimeout(refreshNow, 900)
         globalThis.setTimeout(refreshNow, 1800)
       }
-      const audition = (kind) => {
-        act({ action: 'test-sound', kind }).then(refreshSoon)
+      const audition = (kind, name = '') => {
+        const hostFallback = () => {
+          act({ action: 'test-sound', kind }).then(refreshSoon)
+        }
+        try {
+          let audio = previewRef.current.get(kind)
+          if (audio === undefined) {
+            audio = new globalThis.Audio(`${ROUTE}?view=cue&kind=${encodeURIComponent(kind)}&v=${encodeURIComponent(name)}`)
+            audio.preload = 'auto'
+            audio.addEventListener('ended', () => setPreview((current) => (current?.kind === kind ? null : current)))
+            audio.addEventListener('pause', () => setPreview((current) => (current?.kind === kind ? { kind, paused: true } : current)))
+            audio.addEventListener('play', () => setPreview({ kind, paused: false }))
+            audio.addEventListener('error', () => {
+              previewRef.current.delete(kind)
+              setPreview((current) => (current?.kind === kind ? null : current))
+              hostFallback()
+            })
+            previewRef.current.set(kind, audio)
+          }
+          if (preview !== null && preview.kind !== kind) {
+            const other = previewRef.current.get(preview.kind)
+            try { other?.pause?.() } catch { /* ignore */ }
+          }
+          if (audio.paused) {
+            if (audio.ended === true) audio.currentTime = 0
+            const started = audio.play()
+            if (started !== undefined && typeof started.catch === 'function') {
+              started.catch(() => { previewRef.current.delete(kind); hostFallback() })
+            }
+            setPreview({ kind, paused: false })
+          } else {
+            audio.pause()
+            setPreview({ kind, paused: true })
+          }
+        } catch {
+          hostFallback()
+        }
       }
       const notifyLocal = (key) => {
         store.set({ notice: key })
@@ -4072,9 +4117,12 @@ window.__ModuleLoader__.load({
             ? h('div', { className: 'dsa-note dsa-error', key: 'unsupported' }, t('panel.staleHost'))
             : rows.map(([kind, label]) => {
               const source = sources[kind] ?? { custom: false, name: '' }
-              const isPlaying = playing !== null && playing.kind === kind
-              const isPaused = isPlaying && playing.paused === true
-              const testLabel = isPlaying
+              const previewing = preview !== null && preview.kind === kind
+              const hostPlaying = !previewing && playing !== null && playing.kind === kind
+              const isActive = previewing || hostPlaying
+              const isPaused = previewing ? preview.paused : (hostPlaying && playing.paused === true)
+              const isPlaying = isActive && !isPaused
+              const testLabel = isActive
                 ? (isPaused ? t('sounds.play') : t('sounds.pause'))
                 : t('panel.testSound')
               return h(
@@ -4086,7 +4134,7 @@ window.__ModuleLoader__.load({
                   h('span', { className: 'dsa-sound-label' }, label),
                   h('span', { className: 'dsa-sound-name', title: source.name },
                     source.custom ? source.name : `${t('sounds.builtin')} · ${source.name}`,
-                    isPlaying
+                    isActive
                       ? h('span', { className: 'dsa-playing' }, ` · ${t(isPaused ? 'sounds.paused' : 'sounds.playing')}`)
                       : null),
                 ),
@@ -4103,7 +4151,7 @@ window.__ModuleLoader__.load({
                     type: 'button',
                     className: 'dsa-tab',
                     title: `${testLabel} — ${label}`,
-                    onClick: () => audition(kind),
+                    onClick: () => audition(kind, source.name),
                   }, testLabel),
                   source.custom
                     ? h('button', {

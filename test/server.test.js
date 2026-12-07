@@ -195,17 +195,29 @@ test('test-sound plays without persisting or changing state', async () => {
   assert.equal((await response.json()).testSound, 'played')
 })
 
-test('test-sound delegates to the audible toggle for the same cue', async () => {
-  const calls = []
-  const admin = {
-    status: () => null,
-    toggle: (kind) => { calls.push(kind); return 'paused' },
+test('the cue route streams a browser-playable preview file', async () => {
+  const { mkdtempSync, writeFileSync, rmSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const dir = mkdtempSync(join(tmpdir(), 'dsh-cue-preview-'))
+  const file = join(dir, 'Glass.wav')
+  const bytes = Buffer.from('RIFFmockwave')
+  writeFileSync(file, bytes)
+  try {
+    const admin = {
+      status: () => null,
+      cue: (kind) => (kind === 'success' ? { path: file, mime: 'audio/wav' } : null),
+    }
+    const { handler } = createHandler({ soundsAdmin: admin })
+    const ok = await handler(new Request('http://127.0.0.1/api/stay-awake?view=cue&kind=success'))
+    assert.equal(ok.status, 200)
+    assert.equal(ok.headers.get('content-type'), 'audio/wav')
+    assert.equal((await ok.arrayBuffer()).byteLength, bytes.length)
+    const missing = await handler(new Request('http://127.0.0.1/api/stay-awake?view=cue&kind=error'))
+    assert.equal(missing.status, 404)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
   }
-  const { handler, played } = createHandler({ soundsAdmin: admin })
-  const response = await post(handler, { action: 'test-sound', kind: 'success' })
-  assert.equal((await response.json()).testSound, 'paused')
-  assert.deepEqual(calls, ['success'])
-  assert.deepEqual(played, [], 'the toggle owns playback, not the raw player')
 })
 
 test('test-sound can audition the error and question cues', async () => {
