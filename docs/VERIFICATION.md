@@ -707,3 +707,10 @@ pgrep -fl 'caffeinate -i -w'
 node --test test/*.test.js
 node --test test/integration/macos-assertion.test.js
 ```
+
+## 0.12.5 完成提示音兜底（2026-12-07）
+
+- **自动化**：`node --test test/*.test.js` 215 项通过（+2：漏掉工作段边沿时按 turn 时长补响、`soundMinSeconds` 按 turn 时长判定）。
+- **修复**：提示音不再只依赖 `activity.hasWork` 的工作段结束边沿；普通 `turn/end` 后 1.5s 兜底检查，未响过且无活跃工作时按该轮结果补响一次（`lastRungAt` 去重）。`user/message` 判定前移并对 resume tracker 加保护。
+- **未验证**：真实桌面音频需人工确认（`afplay` 与系统提示音文件本机可得；若仍静音请检查系统输出音量/设备并点「试听」）。
+

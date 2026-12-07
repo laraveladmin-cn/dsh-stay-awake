@@ -360,6 +360,12 @@ export function start(ctx, rawConfig, deps = {}) {
   const goalSessions = new Set()
   /** A goal disarmed during this segment: its completion rings once at the end. */
   let goalJustFinished = false
+  /** Turn start per session, so a missed activity edge can still use the real duration. */
+  const turnStartedAt = new Map()
+  /** Per-session turn-end fallback timers; cleared when superseded. */
+  const completionTimers = new Map()
+  /** Last time a cue actually played, so the fallback never double-rings. */
+  let lastRungAt = 0
 
   function maybeRing(durationMs) {
     try {
@@ -373,10 +379,44 @@ export function start(ctx, rawConfig, deps = {}) {
       if (!goalEnded && config.soundOnlyUserTasks && !pendingUserSound) return
       if (config.soundMinSeconds > 0 && durationMs < config.soundMinSeconds * 1000) return
       const kind = config.soundOnError && lastEnding === 'error' ? 'error' : 'success'
-      sound.play(kind)
+      if (sound.play(kind)) lastRungAt = clockNow()
     } catch (error) {
       log.warn(`stay-awake: notification sound failed: ${describe(error)}`)
     }
+  }
+
+  /**
+   * Safety net for a turn that ends while the activity edge is missed or too
+   * short to pass `soundMinSeconds`: ring from the turn's own duration instead.
+   */
+  const scheduleTimer = typeof deps.setTimer === 'function' ? deps.setTimer : globalThis.setTimeout.bind(globalThis)
+  const cancelTimer = typeof deps.clearTimer === 'function' ? deps.clearTimer : globalThis.clearTimeout.bind(globalThis)
+
+  function scheduleCompletionFallback(sessionId, kind, startedAt, endedAt, userTask) {
+    const previous = completionTimers.get(sessionId)
+    if (previous !== undefined) {
+      try { cancelTimer(previous) } catch { /* ignore */ }
+    }
+    const timer = scheduleTimer(() => {
+      completionTimers.delete(sessionId)
+      try {
+        if (!config.enabled || !config.sound) return
+        if (lastEnding === 'silent' || lastEndingSession !== sessionId) return
+        if (lastRungAt >= endedAt) return
+        if (activity.hasWork(config)) return
+        if (goalSessions.has(sessionId) && !goalJustFinished) return
+        if (config.soundOnlyUserTasks && !userTask) return
+        const duration = Number.isFinite(startedAt) ? endedAt - startedAt : Number.POSITIVE_INFINITY
+        if (config.soundMinSeconds > 0 && duration < config.soundMinSeconds * 1000) return
+        const currentKind = config.soundOnError && lastEnding === 'error' ? 'error' : 'success'
+        if (currentKind !== kind) return
+        if (sound.play(currentKind)) lastRungAt = clockNow()
+      } catch (error) {
+        log.warn(`stay-awake: fallback notification sound failed: ${describe(error)}`)
+      }
+    }, 1_500)
+    if (typeof timer?.unref === 'function') timer.unref()
+    completionTimers.set(sessionId, timer)
   }
 
   // ---- automatic retry of a turn that died with the network ----
@@ -573,6 +613,12 @@ export function start(ctx, rawConfig, deps = {}) {
   }
 
   ctx.effect(() => () => controller.dispose(), 'stay-awake: assertion')
+  ctx.effect(() => () => {
+    for (const timer of completionTimers.values()) {
+      try { cancelTimer(timer) } catch { /* ignore */ }
+    }
+    completionTimers.clear()
+  }, 'stay-awake: completion sound timers')
 
   ctx.effect(() => {
     const disposers = [
@@ -609,23 +655,38 @@ export function start(ctx, rawConfig, deps = {}) {
         // the work) and are not part of the sound decision: their turns are
         // routinely closed by the parent, which used to look like a failure.
         const ordinary = session?.header?.parentSession === undefined && session?.header?.origin !== 'subagent'
-        if (ordinary) resumeTracker.observe(session.id, event)
-        if (event?.type === 'user/message') {
+        // Sound state is decided before the resume tracker runs: a retry-tracker
+        // error must never swallow the completion cue state.
+        if (ordinary && event?.type === 'user/message') {
           // A subagent's internal prompt is not a task the user started, so it
           // must not make a background completion audible.
-          if (ordinary) pendingUserSound = true
-          return
+          pendingUserSound = true
         }
-        if (event?.type === 'turn/end') {
+        if (ordinary && event?.type === 'turn/start') {
+          // A user message normally marks this; a turn that starts without one
+          // (host reload mid-turn, auto-resume) still counts as a user task.
+          pendingUserSound = true
+          turnStartedAt.set(session.id, clockNow())
+        }
+        if (ordinary && event?.type === 'turn/end') {
           // The *last* ordinary turn decides the cue: a failure the user then
           // retried into a success must not keep the failure sound.
-          if (ordinary) {
-            const kind = event.data?.reason?.kind
-            lastEnding = kind === 'error' ? 'error' : kind === 'completed' ? 'done' : 'silent'
-            lastEndingSession = session?.id ?? null
-          }
-          return
+          const endedAt = clockNow()
+          const startedAt = turnStartedAt.get(session.id)
+          turnStartedAt.delete(session.id)
+          const userTask = pendingUserSound
+          const kind = event.data?.reason?.kind
+          lastEnding = kind === 'error' ? 'error' : kind === 'completed' ? 'done' : 'silent'
+          lastEndingSession = session?.id ?? null
+          const cueKind = config.soundOnError && lastEnding === 'error' ? 'error' : 'success'
+          scheduleCompletionFallback(session.id, cueKind, startedAt, endedAt, userTask)
         }
+        try {
+          if (ordinary) resumeTracker.observe(session.id, event)
+        } catch (error) {
+          log.warn(`stay-awake: resume tracker failed: ${describe(error)}`)
+        }
+        if (event?.type === 'user/message' || event?.type === 'turn/end') return
         if (config.includeMaintenance !== true) return
         if (event?.type === 'compaction/start') {
           activity.openMaintenance(session.id, event.data?.compactionId)

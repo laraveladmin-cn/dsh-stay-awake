@@ -410,6 +410,29 @@ test('a disabled sound switch stays silent', () => {
   assert.deepEqual(sound.calls, [])
 })
 
+test('a missed activity edge still rings from the turn duration', async () => {
+  const { clock, ctx, sound } = createRig({ soundMinSeconds: 0 })
+  const session = { id: 's1' }
+  ctx.emit('session/event', session, { type: 'user/message', data: {} })
+  ctx.emit('session/event', session, { type: 'turn/start', data: { turn: 1 } })
+  await clock.advance(5_000)
+  ctx.emit('session/event', session, { type: 'turn/end', data: { turn: 1, reason: { kind: 'completed' } } })
+  assert.deepEqual(sound.calls, [], 'the activity edge is what normally rings')
+  await clock.advance(1_600)
+  assert.deepEqual(sound.calls, ['success'])
+})
+
+test('the fallback uses the turn duration for soundMinSeconds', async () => {
+  const { clock, ctx, sound } = createRig({ soundMinSeconds: 20 })
+  const session = { id: 's1' }
+  ctx.emit('session/event', session, { type: 'user/message', data: {} })
+  ctx.emit('session/event', session, { type: 'turn/start', data: { turn: 1 } })
+  await clock.advance(5_000)
+  ctx.emit('session/event', session, { type: 'turn/end', data: { turn: 1, reason: { kind: 'completed' } } })
+  await clock.advance(1_600)
+  assert.deepEqual(sound.calls, [])
+})
+
 test('a segment shorter than soundMinSeconds stays silent', async () => {
   const { clock, agents, ctx, sound } = createRig({ soundMinSeconds: 20 })
   const session = { id: 's1' }
