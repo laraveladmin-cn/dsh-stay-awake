@@ -37,7 +37,7 @@ test('the settings panel opens below a top dock trigger and stays inside the vie
   const style = costPanelStyle({ left: 644, top: 227, bottom: 247 })
   assert.equal(style.left, 644)
   assert.equal(style.width, 360)
-  assert.equal(style.top, 255)
+  assert.equal(style.top, 251) // bottom 247 + host gap 4
   assert.equal(style.bottom, undefined)
   assert.equal(style.maxHeight, 560)
   assert.ok(style.top + style.maxHeight <= 843)
@@ -46,7 +46,7 @@ test('the settings panel opens below a top dock trigger and stays inside the vie
 test('a low-right trigger flips the panel above and clamps it to the right margin', () => {
   const { costPanelStyle } = layout(1242, 843)
   const style = costPanelStyle({ left: 1100, top: 800, bottom: 820 })
-  assert.equal(style.left, 874) // 1242 - 360 - 8
+  assert.equal(style.left, 870) // 1242 - 360 - 12 (host margin)
   assert.equal(style.bottom, 51) // 843 - (800 - 8)
   assert.equal(style.maxHeight, 560)
   assert.ok(style.bottom + style.maxHeight <= 843)
@@ -55,8 +55,8 @@ test('a low-right trigger flips the panel above and clamps it to the right margi
 test('a narrow viewport shrinks the panel instead of overflowing', () => {
   const { costPanelStyle } = layout(260, 200)
   const style = costPanelStyle({ left: 250, top: 60, bottom: 70 })
-  assert.equal(style.width, 244) // 260 - 2 * 8
-  assert.equal(style.left, 8)
+  assert.equal(style.width, 236) // 260 - 2 * 12 (host margin)
+  assert.equal(style.left, 12)
   assert.ok(style.top + style.maxHeight <= 200)
 })
 
@@ -64,11 +64,11 @@ test('the hover tooltip flips above only when the trigger is near the bottom', (
   const { costTipRect } = layout(1242, 843)
   const below = costTipRect(trigger(400, 100, 120))
   assert.equal(below.above, false)
-  assert.equal(below.top, 126)
+  assert.equal(below.top, 124) // bottom 120 + 4
   assert.equal(below.left, 400)
   const above = costTipRect(trigger(400, 820, 840))
   assert.equal(above.above, true)
-  assert.equal(above.top, 814)
+  assert.equal(above.top, 812) // top 820 - 8
 })
 
 test('cost visibility follows the stay-awake master switch while the preference is kept', () => {

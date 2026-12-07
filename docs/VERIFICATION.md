@@ -623,6 +623,17 @@
 - **修复记录**：① 缓存重载会把已归一化的数字 peak windows 再按 `HH:MM` 解析，退回 0–1440（导致重启后全天按高峰计价）；`edge()` 同时接受数字分钟后修复，并加回归测试。② 刷新后的官方日历原先不落缓存，重启后要等下一次联网刷新；现随 `pricing-cache.json` 持久化。③ 实机点击费用胶囊时面板被 slot 祖先的 transform 偏移并裁切到窗口外：改为 react-dom portal 到 `document.body` + 视口夹紧/向上翻转，并新增 `cost-layout` 单测（4 项）。④ 守夜设置弹层缺少计费入口：补「计费统计」开关与 CNY/USD 选择（双入口），并加 `cost-ui` 静态接线测试（2 项）。⑤ 每轮金额首版落在 turnTail 独立行（宿主该插槽是纵向列），实机观感与「用量」分离：投影 wire 增加每轮收尾 assistant messageId，客户端改注册 `conversation.chat.assistant-actions`，在操作行「用量」元素后插入带 ¥ 图标的金额；宿主 wire 未更新时回退读取 `data-turn-tail` 定位轮次，并由操作行认领该轮以隐藏旧页脚行（历史超出 wire 窗口的轮次保留页脚单行回退），并补投影/接线/UI 测试。⑩ 插件详情页仍只描述保活/重试/提示音且预览为旧设置面板：19 语言 `meta.description` 增补费用统计（回合金额、悬停分项、会话面板、公开价目、隐私与总开关说明）；详情预览改为 640×300 费用统计示意图 `docs/images/detail.<locale>.svg`（zh / zh-Hant / en 本地化，其余语言用英文图），README 里指向已删除 `docs/preview.svg` 的说明一并修正；新增详情文档/预览图测试。⑨ 用户更关心输入/输出等分项费用：价目引擎按四桶单价拆出输入（未命中/命中）、缓存写、输出与高峰/空闲金额（按次费不摊入分类），悬停小计/回合明细/会话面板均展示；新增 `docs/images/cost.*.svg` 示意图与 19 语言面板图的三行计费设置，README/插件描述同步更新，补分项计价与文档配图测试。⑧ 对话里的「本轮合计」一直显示 `—`：`costAmountText` 收到的是整个轮次汇总（总金额在 `summary.cost` 下）而非金额对象，已改为 `summary.cost ?? summary`；同时按反馈去掉金额前的 ¥ 硬币图标，并补 UI 静态回归断言。⑦ 守夜「总开关」原只暂停防休眠、费用 UI 仍显示且价目仍自动刷新：改为总开关关闭时费用 UI 一并隐藏、价目自动更新暂停（计费偏好保留），守夜面板的计费开关同步禁用并提示，补 `costSetting`/刷新门控测试。⑥ 费用面板展开只有主代理/子代理且半透明、配置分散：面板改为只读统计（Token 四桶、缓存命中率、轮次/请求、峰谷、按模型、子代理明细、数据源），配置统一到守夜设置弹层（子代理口径也移过去），弹层背景改为宿主同款菜单色 + 背景模糊；新增 `cost.byModel`/`cost.cacheHit` 键并更新首启提示文案。
 - **未验证**：GUI 悬停 / 点击 / 键盘与暗色主题观感、真实界面里 dock / turnTail 的实际位置、真实账单与估算的差异、宿主重启后投影恢复、DSH Desktop 真实加载（当前 Web GUI 需要登录 token，无法自动打开页面确认）。
 
+## 0.11.1 费用卡片锚定统一（2026-12-07）
+
+- **反馈**：输入框下方费用项点开的卡片与 activity/usage 统计弹层距离不一致。
+- **依据**：从已安装 DSH bundle 提取宿主 CSS：统计弹层使用 CSS Anchor Positioning，
+  `top: max(12px, calc(anchor(bottom) + 4px))`，翻转规则 `--dsh-stat-opposite` 使用
+  `calc(anchor(bottom) + 8px)` / 12px 边距，左缘 `max(12px, anchor(left))`。
+- **改法**：费用触发器设置 `anchor-name: --dsh-dsc-anchor`；`.dsc-anchored` 卡片使用
+  `position-anchor` + 宿主同款 top/left + `@position-try --dsh-dsc-above/--dsh-dsc-wide`；
+  不支持或在 RTL 下回退 JS（margin 12 / below 4 / above 8）；tooltip 同步 4/8；宽度不变。
+- 测试：`test/cost-anchor.test.js` 断言锚定规则与回退数值；未做浏览器目视验证（需刷新后确认）。
+
 ## 未验证（明确记录，不代替验证）
 
 | ID / 项 | 原因 | 何时可验 |

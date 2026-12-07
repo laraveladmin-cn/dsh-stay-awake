@@ -3298,6 +3298,9 @@ window.__ModuleLoader__.load({
 .dsc-tip,.dsc-panel{position:fixed;z-index:1100;box-sizing:border-box;border:1px solid var(--dsw-alias-border-l1);border-radius:var(--dsw-radius-lg);background:var(--dsw-specific-menu);backdrop-filter:var(--dsw-menu-backdrop-filter);-webkit-backdrop-filter:var(--dsw-menu-backdrop-filter);box-shadow:var(--dsw-elevation-prominent);color:var(--dsw-alias-label-primary);font-size:12px;line-height:18px}
 .dsc-tip{padding:8px 10px;min-width:150px;max-width:280px;pointer-events:none}
 .dsc-panel{padding:12px;width:min(360px,calc(100vw - 24px));max-height:min(560px,calc(100vh - 24px));overflow:auto}
+.dsc-anchored{position-anchor:--dsh-dsc-anchor;top:max(12px,calc(anchor(bottom) + 4px));left:max(12px,anchor(left));right:auto;bottom:auto;max-height:calc(100dvh - 24px);position-try-fallbacks:--dsh-dsc-above,--dsh-dsc-wide}
+@position-try --dsh-dsc-above{top:auto;bottom:max(12px,calc(100dvh - anchor(top) + 8px));left:max(12px,anchor(left))}
+@position-try --dsh-dsc-wide{left:auto;right:12px;top:max(12px,calc(anchor(bottom) + 4px));bottom:auto}
 .dsc-tip-row,.dsc-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .dsc-tip-row{color:var(--dsw-alias-label-secondary);font-size:11px;line-height:16px}
 .dsc-tip-row strong{color:var(--dsw-alias-label-primary);font-weight:600}
@@ -4578,39 +4581,63 @@ window.__ModuleLoader__.load({
       }
     }
 
+    const COST_ANCHOR = '--dsh-dsc-anchor'
+    /** Host statistics dialogs use CSS anchor positioning; mirror it when the browser supports it. */
+    function costAnchorSupported() {
+      try {
+        return typeof globalThis.CSS?.supports === 'function'
+          && globalThis.CSS.supports('position-anchor', COST_ANCHOR)
+          && globalThis.CSS.supports('anchor-name', COST_ANCHOR)
+          && globalThis.document?.documentElement?.dir !== 'rtl'
+      } catch {
+        return false
+      }
+    }
+    /** The open trigger becomes the anchor; only one cost card is open at a time. */
+    function markCostAnchor(element) {
+      if (!costAnchorSupported() || element === null || element === undefined) return
+      try {
+        element.style?.setProperty('anchor-name', COST_ANCHOR)
+      } catch {
+        // styling is cosmetic
+      }
+    }
+
     function costTipRect(event) {
       const rect = event.currentTarget.getBoundingClientRect()
       const viewportWidth = globalThis.innerWidth ?? 1024
       const viewportHeight = globalThis.innerHeight ?? 800
-      const width = Math.min(240, Math.max(120, viewportWidth - 16))
-      const left = Math.min(Math.max(8, rect.left), Math.max(8, viewportWidth - width - 8))
-      // Tooltips are short; open below unless that would run off the bottom.
+      const width = Math.min(240, Math.max(120, viewportWidth - 24))
+      const left = Math.min(Math.max(12, rect.left), Math.max(12, viewportWidth - width - 12))
+      // Same distance convention as the click card: 4px below, 8px above.
       const above = viewportHeight - rect.bottom < 230
-      return { left, top: above ? rect.top - 6 : rect.bottom + 6, above, width }
+      return { left, top: above ? rect.top - 8 : rect.bottom + 4, above, width }
     }
 
+    /**
+     * Fallback geometry when CSS anchor positioning is unavailable (or in RTL).
+     * Numbers mirror the host statistics dialogs: 12px viewport margin, 4px gap
+     * below, 8px gap when flipped above, left edge aligned to the trigger.
+     */
     function costPanelStyle(rect) {
       const viewportWidth = globalThis.innerWidth ?? 1024
       const viewportHeight = globalThis.innerHeight ?? 800
-      const margin = 8
-      const gap = 8
+      const margin = 12
       const width = Math.min(360, Math.max(180, viewportWidth - margin * 2))
       const left = Math.min(Math.max(margin, rect.left), Math.max(margin, viewportWidth - width - margin))
-      const spaceBelow = viewportHeight - rect.bottom - gap - margin
-      const spaceAbove = rect.top - gap - margin
-      // Prefer below the trigger when it fits; otherwise open upwards and pin the
-      // bottom edge so the tallest possible panel still stays inside the viewport.
+      const spaceBelow = viewportHeight - rect.bottom - 4 - margin
+      const spaceAbove = rect.top - 8 - margin
       if (spaceBelow >= 260 || spaceBelow >= spaceAbove) {
         return {
           left,
-          top: Math.max(margin, Math.min(rect.bottom + gap, viewportHeight - 120)),
+          top: Math.max(margin, Math.min(rect.bottom + 4, viewportHeight - 120)),
           width,
           maxHeight: Math.max(120, Math.min(560, spaceBelow)),
         }
       }
       return {
         left,
-        bottom: Math.max(margin, viewportHeight - (rect.top - gap)),
+        bottom: Math.max(margin, viewportHeight - (rect.top - 8)),
         width,
         maxHeight: Math.max(120, Math.min(560, spaceAbove)),
       }
@@ -4618,10 +4645,11 @@ window.__ModuleLoader__.load({
 
     function CostTip({ rows, rect, t }) {
       if (rows.length === 0) return null
+      const anchored = costAnchorSupported()
       return inPortal(h('div', {
-        className: 'dsc-tip',
+        className: anchored ? 'dsc-tip dsc-anchored' : 'dsc-tip',
         dir: 'auto',
-        style: { left: rect.left, top: rect.top, transform: rect.above ? 'translateY(-100%)' : 'none' },
+        style: anchored ? undefined : { left: rect.left, top: rect.top, transform: rect.above ? 'translateY(-100%)' : 'none' },
         role: 'tooltip',
       }, rows.map((row, index) => h('div', { key: `${index}`, className: 'dsc-tip-row' },
         h('span', null, row[0]),
@@ -4666,7 +4694,8 @@ window.__ModuleLoader__.load({
       const summary = turnSummaryFor(view, turn)
       const groups = Array.isArray(detail?.groups) ? detail.groups : []
       const rules = detail?.rules ?? null
-      const style = costPanelStyle(rect)
+      const anchored = costAnchorSupported()
+      const style = anchored ? undefined : costPanelStyle(rect)
       const tokenRows = summary?.tokens === undefined
         ? null
         : h('div', { className: 'dsc-section' },
@@ -4680,7 +4709,7 @@ window.__ModuleLoader__.load({
         : groups.map((group, groupIndex) => h('div', { key: `g${groupIndex}`, className: 'dsc-section' },
           h('div', { className: 'dsc-section-title' }, group.role === 'self' ? t('cost.self') : (group.sessionName ?? group.sessionId)),
           (group.attempts ?? []).map((attempt, index) => h(CostAttempt, { key: `a${index}`, attempt, currency, decimals, t }))))
-      return inPortal(h('div', { ref: panelRef, className: 'dsc-panel', style, role: 'dialog', 'aria-label': t('cost.turnDetail') },
+      return inPortal(h('div', { ref: panelRef, className: anchored ? 'dsc-panel dsc-anchored' : 'dsc-panel', style, role: 'dialog', 'aria-label': t('cost.turnDetail') },
         h('div', { className: 'dsc-title' },
           h('span', null, `${t('cost.turn')} ${turn}`),
           h('button', { type: 'button', className: 'dsc-close', onClick: onClose, 'aria-label': t('cost.close') }, '\u00d7')),
@@ -4733,9 +4762,9 @@ window.__ModuleLoader__.load({
             className: 'dsc-trigger',
             'aria-haspopup': 'dialog',
             'aria-expanded': dialog !== null,
-            onMouseEnter: (event) => setTip(costTipRect(event)),
+            onMouseEnter: (event) => { markCostAnchor(event.currentTarget); setTip(costTipRect(event)) },
             onMouseLeave: () => setTip(null),
-            onClick: (event) => setDialog(costTipRect(event)),
+            onClick: (event) => { markCostAnchor(event.currentTarget); setDialog(costTipRect(event)) },
           },
           h('span', { className: 'dsc-amount' }, `${converted ? '\u2248' : ''}${amount}`),
           summary.subCost !== undefined && summary.subCost?.cny > 0 ? h('span', { className: 'dsc-badge' }, t('cost.withSub')) : null)),
@@ -4897,8 +4926,9 @@ window.__ModuleLoader__.load({
       const models = Object.entries(byModel)
         .map(([name, entry]) => ({ name, entry, value: costValue(entry.cost, currency) ?? 0 }))
         .sort((left, right) => right.value - left.value)
-      const style = costPanelStyle(rect)
-      return inPortal(h('div', { ref: panelRef, className: 'dsc-panel', style, role: 'dialog', 'aria-label': t('cost.panelTitle') },
+      const anchored = costAnchorSupported()
+      const style = anchored ? undefined : costPanelStyle(rect)
+      return inPortal(h('div', { ref: panelRef, className: anchored ? 'dsc-panel dsc-anchored' : 'dsc-panel', style, role: 'dialog', 'aria-label': t('cost.panelTitle') },
         h('div', { className: 'dsc-title' },
           h('span', null, t('cost.panelTitle')),
           h('button', { type: 'button', className: 'dsc-close', onClick: onClose, 'aria-label': t('cost.close') }, '\u00d7')),
@@ -5006,9 +5036,9 @@ window.__ModuleLoader__.load({
             'aria-haspopup': 'dialog',
             'aria-expanded': open !== null,
             title: t('cost.openPanel'),
-            onMouseEnter: (event) => setTip(costTipRect(event)),
+            onMouseEnter: (event) => { markCostAnchor(event.currentTarget); setTip(costTipRect(event)) },
             onMouseLeave: () => setTip(null),
-            onClick: (event) => setOpen(costTipRect(event)),
+            onClick: (event) => { markCostAnchor(event.currentTarget); setOpen(costTipRect(event)) },
           }, h('span', { className: 'dsc-amount' }, amount))),
         tip !== null && open === null ? h(CostTip, { rows, rect: tip, t }) : null,
         open !== null ? h(CostPanel, { view, setting, store, t, rect: open, onClose: () => setOpen(null) }) : null)
