@@ -39,7 +39,9 @@ test('dialogs are positioned from the raw trigger rect, not the tooltip rect', (
   assert.match(client, /function costTriggerRect\(event\)/u)
   const direct = (client.match(/set(?:Dialog|Open)\(costTriggerRect\(event\)\)/gu) ?? []).length
   const viaRow = (client.match(/setDialog\(dialogRect\(event\)\)/gu) ?? []).length
-  assert.equal(direct + viaRow, 3, `all three cost dialog openers must resolve the trigger rect, got ${direct}+${viaRow}`)
+  const viaDock = (client.match(/setOpen\(costDockRect\(costTriggerRect\(event\)\)\)/gu) ?? []).length
+  assert.equal(direct + viaRow + viaDock, 3,
+    `all three cost dialog openers must resolve the trigger rect, got direct=${direct} row=${viaRow} dock=${viaDock}`)
   assert.ok(client.includes('const dialogRect = (event) =>'))
   assert.ok(client.includes('const base = costTriggerRect(event)'))
   assert.ok(!client.includes('setDialog(costTipRect(event))'), 'a tooltip rect must not position a dialog')
