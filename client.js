@@ -4617,6 +4617,19 @@ window.__ModuleLoader__.load({
       return { left: rect.left, top: rect.top, bottom: rect.bottom }
     }
 
+    /** Vertical anchor shared with the host usage control, when it is visible. */
+    function costDockRect(base) {
+      try {
+        const host = globalThis.document?.querySelector?.('[data-composer-stat="usage"]')
+        if (host === null || host === undefined || typeof host.getBoundingClientRect !== 'function') return base
+        const rect = host.getBoundingClientRect()
+        if (!(rect.width > 0 || rect.height > 0)) return base
+        return { left: base.left, top: rect.top, bottom: rect.bottom }
+      } catch {
+        return base
+      }
+    }
+
     function costTipRect(event) {
       const rect = event.currentTarget.getBoundingClientRect()
       const viewportWidth = globalThis.innerWidth ?? 1024
@@ -5066,7 +5079,7 @@ window.__ModuleLoader__.load({
             title: t('cost.openPanel'),
             onMouseEnter: (event) => { markCostAnchor(event.currentTarget); setTip(costTipRect(event)) },
             onMouseLeave: () => setTip(null),
-            onClick: (event) => { markCostAnchor(event.currentTarget); setOpen(costTriggerRect(event)) },
+            onClick: (event) => { markCostAnchor(event.currentTarget); setOpen(costDockRect(costTriggerRect(event))) },
           }, h('span', { className: 'dsc-amount' }, amount))),
         tip !== null && open === null ? h(CostTip, { rows, rect: tip, t }) : null,
         open !== null ? h(CostPanel, { view, setting, store, t, rect: open, onClose: () => setOpen(null) }) : null)

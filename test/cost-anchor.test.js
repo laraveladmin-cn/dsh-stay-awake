@@ -58,3 +58,9 @@ test('the action-row card aligns to the host usage button, with spacing around t
   assert.match(client, /\.dsc-inline-slot\{[^}]*margin-inline-start:8px/u)
   assert.match(client, /\.dsc-pill\{[^}]*margin-inline-start:8px/u)
 })
+
+
+test('the dock cost card shares the host usage control baseline', () => {
+  assert.ok(client.includes('data-composer-stat="usage"'), 'dock anchor must resolve the host usage control')
+  assert.ok(client.includes('setOpen(costDockRect(costTriggerRect(event)))'), 'dock dialog must use the shared vertical anchor')
+})
