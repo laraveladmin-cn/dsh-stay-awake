@@ -216,7 +216,7 @@ wanted = config.enabled && hasWork
 | `caffeinatePath` | string | `/usr/bin/caffeinate` | 高级覆盖 |
 | `sound` | boolean | `true` | 任务结束提示音（弹层开关） |
 | `soundOnError` | boolean | `true` | 失败/中断用不同音效 |
-| `soundMinSeconds` | number | `20` | 短于该时长不响，0 = 都响 |
+| `soundMinSeconds` | number | `0` | 0 = 每轮用户任务完成都响；设为正数则短于该时长不响 |
 | `soundOnlyUserTasks` | boolean | `true` | 只响用户发起的任务，自主轮次不响 |
 | `successSound` | string | 平台默认 | 自定义完成音文件（绝对路径） |
 | `errorSound` | string | 平台默认 | 自定义失败音文件 |
@@ -374,7 +374,7 @@ wanted = config.enabled && hasWork
 | FR-10.2 | 工作段包含会话、维护期、后台任务；因此「后台构建跑完」会响，「会话先空闲但后台仍在跑」不响 |
 | FR-10.3 | 多会话并发只在全部结束时响一次；子代理 / workflow 子任务不单独响 |
 | FR-10.4 | 仅响**用户发起的任务**：连接 `session/event` 的 `user/message` 置位待响标记，工作段结束时消费；goal/定时任务等自主轮次不响（`soundOnlyUserTasks`，默认 true） |
-| FR-10.5 | 最短任务时长 `soundMinSeconds`（默认 20 秒）：短于该时长的工作段不响，避免快速问答打断 |
+| FR-10.5 | 默认每轮用户任务完成都响，包括一两秒的「你好」；可按需把 `soundMinSeconds` 设为正数作为最短时长（默认 0，不限制） |
 | FR-10.6 | 成功与失败区分音效：工作段内最后一次 `turn/end` 的 `reason.kind ∈ {error, aborted, interrupted, blocked}` 用错误音，否则用完成音 |
 | FR-10.7 | **宿主端播放**（不依赖浏览器自动播放策略，DSH 窗口最小化/后台也能响）：macOS `afplay`、Windows `System.Media.SystemSounds`、Linux `paplay`（不可用时静默降级） |
 | FR-10.8 | 播放必须异步、不阻塞事件循环；子进程 `unref`，5 秒未结束则忽略；同一秒内最多播放一次 |
@@ -581,7 +581,7 @@ Idle ──wanted──▶ Holding ──!wanted──▶ Releasing ──超时
 | AC-12 | 卸载 | 插件管理器中卸载 | 断言立即消失；无残留进程 |
 | AC-13 | 持有中 | 关闭 `enabled`（会话仍在跑） | ≤ 2s 内释放，不走防抖 |
 | AC-14 | 与其它防休眠插件共存 | 两者同时持有 | 断言并存、互不影响；卸载任一方不误杀对方进程 |
-| AC-15 | 提示音开启 | 用户发起的 ≥20 秒任务跑完 | 听到一次完成音，控制台/日志无异常 |
+| AC-15 | 提示音开启 | 用户发起的任务跑完（含 1 秒的「你好」） | 听到一次完成音，控制台/日志无异常 |
 | AC-16 | 提示音开启 | 任务中按停止或触发错误结束 | 听到失败音（与完成音不同） |
 | AC-17 | 关闭弹层「完成提示音」 | 跑完一个任务 | 没有声音 |
 | AC-18 | 提示音开启 | `run_in_background` 的 30 秒任务跑完 | 响一次，且不早于后台进程结束 |

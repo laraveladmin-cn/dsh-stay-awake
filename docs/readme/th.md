@@ -9,7 +9,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.12.5-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.12.6-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -105,7 +105,7 @@
 
 **ข้อกำหนด**: DSH 0.2.x (Desktop หรือ `dsh web`) ปลั๊กอินไม่มี dependency รันไทม์จากบุคคลที่สาม และไม่ต้องใช้ Node toolchain
 
-เผยแพร่บน npm: [`@laraveladmin/dsh-stay-awake@0.12.5`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+เผยแพร่บน npm: [`@laraveladmin/dsh-stay-awake@0.12.6`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### วิธีที่ 1 — ติดตั้งจาก npm (แนะนำ)
 
@@ -132,7 +132,7 @@ DSH ไม่ได้มาพร้อมแหล่งดัชนีใด 
 
 > ดัชนีเป็นเอกสาร format 1 ของตลาดปลั๊กอิน อัปเดตทุกครั้งที่ออกเวอร์ชัน และผ่านการตรวจสอบด้วย validator ของ DSH เอง
 > ทางเลือก: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json` (ต้องล้างแคชก่อนจึงจะเห็นเวอร์ชันใหม่)
-> หรือ URL มิเรอร์ที่ล็อกเวอร์ชัน: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.5/files/market/index.json`
+> หรือ URL มิเรอร์ที่ล็อกเวอร์ชัน: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.6/files/market/index.json`
 
 ### วิธีที่ 3 — ติดตั้งจาก UI ของ DSH (ไดเรกทอรีซอร์สในเครื่อง)
 
@@ -200,7 +200,7 @@ DSH ไม่ได้มาพร้อมแหล่งดัชนีใด 
     caffeinatePath: /usr/bin/caffeinate   # macOS เท่านั้น, การเขียนทับขั้นสูง
     sound: true                  # สวิตช์หลักของเสียง (สวิตช์ในแผง)
     soundOnError: true           # ใช้เสียงต่างกันเมื่อล้มเหลว
-    soundMinSeconds: 20          # เงียบถ้าสั้นกว่านี้, 0 = ดังเสมอ
+    soundMinSeconds: 0          # เงียบถ้าสั้นกว่านี้, 0 = ดังเสมอ
     soundOnlyUserTasks: true     # ไม่สนใจรอบอัตโนมัติ
     soundOnQuestion: true        # ดังเมื่อมีคำถาม/รออนุมัติ (ไม่มีสวิตช์แยก)
     questionSound: ''            # ไฟล์เสียง "ถึงตาคุณ" กำหนดเอง (พาธแบบเต็ม)

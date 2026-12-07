@@ -9,7 +9,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.12.5-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.12.6-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -105,7 +105,7 @@ Les schémas ci-dessus sont générés par langue. Une capture réelle du pannea
 
 **Prérequis** : DSH 0.2.x (Desktop ou `dsh web`). Le plugin n'a aucune dépendance d'exécution tierce et ne nécessite pas de toolchain Node.
 
-Publié sur npm : [`@laraveladmin/dsh-stay-awake@0.12.5`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+Publié sur npm : [`@laraveladmin/dsh-stay-awake@0.12.6`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### Option 1 — installer depuis npm (recommandé)
 
@@ -132,7 +132,7 @@ DSH ne fournit aucune source d'index. Ajoutez le fichier d'index publié par ce 
 
 > L'index est un document plugin-market de format 1, mis à jour à chaque version et validé avec le validateur de DSH.
 > Alternative : jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json` (son cache doit être purgé avant qu'il n'expose une nouvelle version) ;
-> ou une URL de miroir figée sur la version : `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.5/files/market/index.json`
+> ou une URL de miroir figée sur la version : `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.6/files/market/index.json`
 
 ### Option 3 — installer depuis l'interface DSH (répertoire source local)
 
@@ -200,7 +200,7 @@ Surchargez la ligne par id dans le `cordis.patch.yml` du profil :
     caffeinatePath: /usr/bin/caffeinate   # macOS uniquement, surcharge avancée
     sound: true                  # interrupteur principal des sons (interrupteur du panneau)
     soundOnError: true           # son différent pour les échecs
-    soundMinSeconds: 20          # rester silencieux en dessous de cette durée, 0 = toujours
+    soundMinSeconds: 0          # rester silencieux en dessous de cette durée, 0 = toujours
     soundOnlyUserTasks: true     # ignorer les tours autonomes
     soundOnQuestion: true        # sonner quand une question/autorisation attend (pas d'interrupteur séparé)
     questionSound: ''            # fichier son personnalisé « votre tour » (chemin absolu)

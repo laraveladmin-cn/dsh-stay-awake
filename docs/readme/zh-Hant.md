@@ -9,7 +9,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.12.5-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.12.6-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -44,7 +44,7 @@ DSH 執行長時間任務時，你離開電腦，系統便依閒置策略休眠�
 - **目標／自主工作**：各階段完成時保持安靜；整個目標解除時響一次；中途出現提問或核准時仍會響。
 - **失敗**：只有該回合**真的發生錯誤**（`error`）時才響。你主動按下停止、核准被拒、子代理被父代理收尾、`max-tokens` 或 `forked` 都不算；當一個工作區段包含多個回合時，由**最後一個普通會話回合**決定，因此重試成功後不會再響失敗提示音。
 - **輪到你**：代理提出問題（`ask_user_question`），或工具呼叫正在等待核准——立即響起，預設為 `Ping`。這是唯一能在回合尚未結束時發出的提示；沒有它，代理只會默默等你。偵測方式是每 1.5 秒讀取一次主機的 `sessionState.pendingInput`（在本機進行，不連網）。單短提示音容易被忽略，因此會**每 20 秒重複一次，直到你回答**（最多 10 分鐘），並在問題被回答的那一刻停止。
-- 短於 20 秒的區段保持安靜；自主的目標／排程回合也保持安靜（提問與核准仍會響）。
+- 預設**每一輪使用者任務完成都響**（包括一兩秒的「你好」）；需要安靜時可把 `soundMinSeconds` 設成最短時長（0 = 不限制，預設 0）。自主的目標／排程回合仍保持安靜（提問與核准會響）。
 - 面板的**提示音**總開關涵蓋以上三種；三個小按鈕（完成／失敗／提醒）可分別試聽。
 - 音效檔案、音量、最短時長，以及提問是否響鈴，都在 `cordis.patch.yml` 中設定。
 
@@ -107,7 +107,7 @@ DSH 執行長時間任務時，你離開電腦，系統便依閒置策略休眠�
 
 **需求**：DSH 0.2.x（Desktop 或 `dsh web`）。此外掛沒有第三方執行階段相依套件，也不需要 Node 工具鏈。
 
-已發布至 npm：[`@laraveladmin/dsh-stay-awake@0.12.5`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+已發布至 npm：[`@laraveladmin/dsh-stay-awake@0.12.6`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### 方式 1 — 從 npm 安裝（推薦）
 
@@ -134,7 +134,7 @@ DSH 不隨附任何索引來源。加入這個 npm 套件所發布的索引檔�
 
 > 索引是外掛市場的 format 1 文件，隨每次發布更新，並已用 DSH 自帶的驗證器驗證。
 > 備用來源：jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json`（必須先清除快取，才會顯示新版本）；
-> 或使用鎖定版本的鏡像網址：`https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.5/files/market/index.json`
+> 或使用鎖定版本的鏡像網址：`https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.6/files/market/index.json`
 
 ### 方式 3 — 從 DSH 介面安裝（本機原始碼目錄）
 
@@ -202,7 +202,7 @@ DSH 不隨附任何索引來源。加入這個 npm 套件所發布的索引檔�
     caffeinatePath: /usr/bin/caffeinate   # 僅 macOS，進階覆寫
     sound: true                  # 提示音總開關（面板開關）
     soundOnError: true           # 失敗時使用不同音效
-    soundMinSeconds: 20          # 低於此時長不響，0 = 一律響
+    soundMinSeconds: 0          # 低於此時長不響，0 = 一律響
     soundOnlyUserTasks: true     # 忽略自主回合
     soundOnQuestion: true        # 有提問／核准在等待時響（無獨立開關）
     questionSound: ''            # 自訂「輪到你」音效檔（絕對路徑）

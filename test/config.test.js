@@ -45,7 +45,7 @@ test('sound defaults are enabled and tunable', () => {
   const { config } = normalizeConfig(undefined)
   assert.equal(config.sound, true)
   assert.equal(config.soundOnError, true)
-  assert.equal(config.soundMinSeconds, 20)
+  assert.equal(config.soundMinSeconds, 0)
   assert.equal(config.soundOnlyUserTasks, true)
   assert.equal(config.soundVolume, 1)
   assert.equal(config.soundMaxSeconds, 0)
