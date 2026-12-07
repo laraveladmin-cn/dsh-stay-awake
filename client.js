@@ -3204,8 +3204,8 @@ window.__ModuleLoader__.load({
 /* Narrow docks: the host activity/usage pills truncate first; collapse our
    state label (the moon + state dot stay) and tighten both plugin pills so the
    cost amount keeps its full value instead of adding to the squeeze. */
-@media (max-width:900px){.dsa-label{display:none}.dsa-pill{gap:4px;padding-inline:6px}.dsa-pill-slot{margin-inline-start:0}}
-@media (max-width:720px){.dsc-pill{margin-inline-start:4px}.dsc-pill .dsc-trigger{gap:4px;padding-inline:4px}}
+@media (max-width:1180px){.dsa-label{display:none}.dsa-pill{gap:4px;padding-inline:6px}.dsa-pill-slot{margin-inline-start:0}}
+@media (max-width:900px){.dsc-pill{margin-inline-start:4px}.dsc-pill .dsc-trigger{gap:4px;padding-inline:4px}}
 .dsa-panel{position:fixed;z-index:1100;box-sizing:border-box;height:fit-content;min-height:0;border:0;border-radius:var(--dsw-radius-lg);background:var(--dsw-specific-menu);backdrop-filter:var(--dsw-menu-backdrop-filter);--dsw-elevation-stroke-color:var(--dsw-alias-border-l1);box-shadow:var(--dsw-elevation-prominent);color:var(--dsw-alias-label-secondary);width:max-content;min-width:min(300px,100vw - 24px);max-width:min(440px,100vw - 24px);max-height:calc(100dvh - 24px);overflow:hidden auto;margin:0;padding:16px;font-size:12px;line-height:18px;cursor:default;pointer-events:auto;text-align:start;visibility:hidden}
 .dsa-panel[data-positioned="true"]{visibility:visible}
 .dsa-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:8px;color:var(--dsw-alias-label-primary);font-weight:500}

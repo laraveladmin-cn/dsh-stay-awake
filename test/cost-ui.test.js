@@ -49,8 +49,8 @@ test('all cost preferences live in the stay-awake settings panel only', () => {
   assert.match(source, /\.dsc-pill \.dsc-trigger\{[^}]*color:var\(--dsw-alias-label-tertiary\)/u)
   // Narrow docks keep the cost value intact: collapse the stay-awake label and
   // tighten both plugin pills before the host activity/usage text truncates.
-  assert.match(source, /@media \(max-width:900px\)\{[^}]*\.dsa-label\{display:none\}/u)
-  assert.match(source, /@media \(max-width:720px\)\{[\s\S]*?\.dsc-pill \.dsc-trigger\{[^}]*padding-inline:4px/u)
+  assert.match(source, /@media \(max-width:1180px\)\{[\s\S]*?\.dsa-label\{display:none\}/u)
+  assert.match(source, /@media \(max-width:900px\)\{[\s\S]*?\.dsc-pill \.dsc-trigger\{[^}]*padding-inline:4px/u)
 })
 
 test('fixed popovers render through a react-dom portal with a fallback', () => {
