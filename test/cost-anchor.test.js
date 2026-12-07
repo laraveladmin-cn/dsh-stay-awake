@@ -37,10 +37,8 @@ test('anchoring falls back to host-calibrated JS geometry', () => {
 
 test('dialogs are positioned from the raw trigger rect, not the tooltip rect', () => {
   assert.match(client, /function costTriggerRect\(event\)/u)
-  const dialogOpens = client.match(/onClick: \(event\) => .*set(?:Dialog|Open)\([^)]*\)/gu) ?? []
-  assert.ok(dialogOpens.length >= 3, `expected the three cost dialog triggers, got ${dialogOpens.length}`)
-  for (const line of dialogOpens) {
-    assert.match(line, /set(?:Dialog|Open)\(costTriggerRect\(event\)\)/u, `dialog opener must use costTriggerRect: ${line}`)
-  }
-  assert.ok(!client.includes('setDialog(costTipRect(event))'), 'tooltip rect must not position a dialog')
+  const uses = (client.match(/set(?:Dialog|Open)\(costTriggerRect\(event\)\)/gu) ?? []).length
+  assert.equal(uses, 3, `all three cost dialog openers must use costTriggerRect, got ${uses}`)
+  assert.ok(!client.includes('setDialog(costTipRect(event))'), 'a tooltip rect must not position a dialog')
+  assert.ok(!client.includes('setOpen(costTipRect(event))'), 'a tooltip rect must not position a dialog')
 })
