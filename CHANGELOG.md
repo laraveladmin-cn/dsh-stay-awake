@@ -1,5 +1,20 @@
 # 变更记录 · Changelog
 
+## 0.12.0 — 2026-12-07
+
+### 多币种显示
+
+- **币种从 CNY/USD 扩展到 18 种**：CNY、TWD、HKD、USD、EUR、GBP、JPY、KRW、INR、IDR、THB、VND、RUB、TRY、PLN、SAR、AED、BRL；守夜设置弹层的「默认币种」下拉覆盖全部选项（中文名随界面语言用 `Intl.DisplayNames` 本地化）。
+- **默认跟随界面语言**：未手动选择过币种时，首次使用按当前界面语言取国家/地区默认（zh→CNY、zh-Hant→TWD、en→USD、de/es/fr/it/nl/pt→EUR、ja→JPY、ko→KRW、hi→INR、id→IDR、pl→PLN、ru→RUB、ar→SAR、th→THB、tr→TRY、vi→VND），切换界面语言仍会跟随；手动选择后写入 `state.json` 并固定。
+- **精确与近似的边界**：CNY/USD 金额使用请求发生时的单价与汇率精确值；其他显示币种由客户端按**最新公开汇率**从 CNY/USD 换算，统一加 `≈` 前缀，明细面板同时给出说明。汇率来源：ECB 官方 XML 为主、社区 currency-api（jsDelivr）补齐 TWD/VND/SAR/AED/RUB 等 ECB 未覆盖货币、内置快照最后；仍写入 `pricing-cache.json` 并随每日刷新更新。
+- **价格不变**：价目仍按 CNY/USD 官方表（含显式 USD 表）计算；多币种只影响显示换算，`cost.pricing.file` / 自定义模型规则口径不变。
+- **卡片交互**：点击金额 / 费用总计展开**详情卡片**，再点同一处关闭、再点再开（开→关→开循环），金额本身始终保留；点其它金额入口会把卡片切到新位置，不再「先关闭再闪开」。
+- **修复点击后整块费用消失**：详情矩形原先在 `setState` 的 updater 里读取 `event.currentTarget`，React 延迟执行 updater 时该值为 null，第三次点击会抛错并卸载整个费用组件；现在在事件回调里先算好矩形再更新状态（本地用 jsdom+React 验证 开→关→开 循环与组件不消失）。
+- **弹层不跳动**：守夜设置弹层里的「默认币种」「子代理费用」两行改为常驻（关闭计费统计时仅置灰禁用），切换「计费统计」开关不再改变卡片的 fit-content 高度/位置。
+- 需要重启宿主让状态接口返回新汇率与 `currencyExplicit/currencyConfigured` 字段；客户端刷新后生效。
+- 测试 197 → **213** 通过：新增币种目录/语言映射、ECB 多币种解析、社区汇率解析与兜底、配置/服务端多币种校验、客户端换算与目录一致性、卡片 toggle 交互测试。
+- 文档同步：README 19 语言配置示例与费用章节、`locale/*.json` 描述、REQUIREMENTS、需求 01、VERIFICATION。
+
 ## 0.11.7 — 2026-12-07
 
 ### Dock 里「用量」与「费用」卡片同基线

@@ -73,7 +73,8 @@ test('the hover tooltip flips above only when the trigger is near the bottom', (
 
 test('cost visibility follows the stay-awake master switch while the preference is kept', () => {
   const context = vm.createContext({})
-  vm.runInContext(`${extractFunction('costSetting')}\nthis.__costSetting = costSetting`, context)
+  const codes = /const COST_CURRENCY_CODES = \[[^\]]+\]/u.exec(source)[0]
+  vm.runInContext(`let activeDisplayFx = null\n${codes}\n${extractFunction('costSetting')}\nthis.__costSetting = costSetting`, context)
   const setting = (status) => context.__costSetting({ get: () => ({ status }) })
   const base = {
     enabled: true,
@@ -87,4 +88,22 @@ test('cost visibility follows the stay-awake master switch while the preference 
   const preferenceOff = { ...base, cost: { ...base.cost, enabled: false } }
   assert.equal(setting(preferenceOff).active, false)
   assert.equal(setting(null).active, true)
+})
+
+test('non-CNY/USD amounts convert from the request-time CNY value and are marked approximate', () => {
+  const context = vm.createContext({})
+  const symbols = /const COST_SYMBOLS = \{[\s\S]*?\n    \}/u.exec(source)[0]
+  const functions = ['formatCost', 'displayFx', 'approximateCurrency', 'costValue', 'costText', 'costAmountText']
+    .map((name) => extractFunction(name)).join('\n')
+  vm.runInContext(`let activeDisplayFx = null\n${symbols}\n${functions}\nthis.__currency = { setFx(currency, usdPerCny, rates) { activeDisplayFx = { currency, usdPerCny, rates } }, costValue, costAmountText }`, context)
+  const currency = context.__currency
+  currency.setFx('EUR', 0.15, { EUR: 0.9 })
+  assert.ok(Math.abs(currency.costValue({ cny: 10 }, 'EUR') - (10 * 0.15) / 0.9) < 1e-12)
+  assert.equal(currency.costValue({ cny: 10 }, 'CNY'), 10)
+  assert.equal(currency.costAmountText({ cny: 10 }, 'CNY', 4), '¥10.0000')
+  assert.equal(currency.costAmountText({ cny: 10 }, 'EUR', 4), '≈€1.6667')
+  currency.setFx('JPY', 0.15, { JPY: 0.0065 })
+  assert.ok(currency.costValue({ usd: 2 }, 'JPY') > 300) // fallback from the USD figure
+  currency.setFx('SAR', 0.15, {})
+  assert.equal(currency.costValue({ cny: 10 }, 'SAR'), null) // no rate → never guess
 })

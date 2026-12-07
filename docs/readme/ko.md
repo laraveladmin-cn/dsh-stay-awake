@@ -9,7 +9,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.11.7-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.12.0-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -71,7 +71,7 @@
 - **과금 규칙**: 요청 시점의 단가·환율 스냅샷으로 계산하므로 이후 가격이 바뀌어도 과거 금액은 그대로입니다. 구간 요금, 요청당 요금, 배율, CNY/USD, 캐시 읽기/쓰기를 지원합니다. 내부는 1e-6 위안 정수로 누적하고 소수 4자리로 표시(`0.0001` 미만은 `<0.0001`). DeepSeek 피크/오프피크는 **중국 법정 근무일(대체 근무 포함)** 기준이며 피크는 09:00–12:00, 14:00–18:00(베이징 시간), 오프피크는 반값입니다. `workdayRule`로 `official` / `weekday` 전환 가능.
 - **가격·환율·달력 자동 갱신**: 매일 DeepSeek 공식 가격 페이지(Markdown), ECB 공식 환율 XML, gov.cn 공휴일 공지에서 조합합니다. 공식 소스를 못 쓰면 커뮤니티 소스(LiteLLM, holiday-cn)로 대체하고 패널에 출처를 표시합니다. 실패하면 마지막 캐시를 쓰고 내장 2025–2027이 최후 수단이므로 **가격표를 직접 관리할 필요가 없습니다**. 갱신 결과는 `pricing-cache.json`에 저장되어 재시작 후 바로 사용됩니다.
 - **서드파티 모델**: 요청별 `assistant/message.source`의 provider/model로 규칙을 맞춥니다. 일반 모델은 커뮤니티 소스의 list price를 쓰고, 게이트웨이 할증이나 사설 가격은 `cost.pricing.models` / `cost.pricing.file`로 덮어쓸 수 있습니다. 세션 중 모델을 바꿔도 이전 턴은 당시 규칙을 유지합니다.
-- **스위치와 통화**: 비용 패널은 읽기 전용 통계입니다. "비용 통계" 스위치, 전역 표시 통화(CNY / USD), 서브에이전트 기준은 Stay Awake 설정 패널에서 한곳에서 변경하며 `state.json`에 저장됩니다. 끄면 두 UI가 숨겨지고 가격 갱신도 중지됩니다. 메인 스위치가 꺼져 있으면 비용 통계도 숨겨집니다(설정은 유지됩니다).
+- **스위치와 통화**: 비용 패널은 읽기 전용 통계입니다. "비용 통계" 스위치, 전역 표시 통화(CNY / TWD / HKD / USD / EUR / GBP / JPY / KRW / INR / IDR / THB / VND / RUB / TRY / PLN / SAR / AED / BRL), 서브에이전트 기준은 Stay Awake 설정 패널에서 한곳에서 변경하며 `state.json`에 저장됩니다. 끄면 두 UI가 숨겨지고 가격 갱신도 중지됩니다. 메인 스위치가 꺼져 있으면 비용 통계도 숨겨집니다(설정은 유지됩니다).
 - **미정가 모델**: token은 그대로 집계하고 금액은 `—`로 표시하며 설정을 안내합니다. 다른 모델 가격으로 조용히 대체하지 않습니다.
 - **프라이버시**: 호스트 이벤트의 모델 이름과 token 사용량만 읽고 프롬프트/응답은 읽지 않으며, 대화 데이터를 제3자에게 보내지 않습니다.
 
@@ -105,7 +105,7 @@
 
 **요구 사항**: DSH 0.2.x(Desktop 또는 `dsh web`). 플러그인에는 타사 런타임 의존성이 없고 Node 툴체인도 필요하지 않습니다.
 
-npm에 게시됨: [`@laraveladmin/dsh-stay-awake@0.11.7`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+npm에 게시됨: [`@laraveladmin/dsh-stay-awake@0.12.0`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### 방법 1 — npm에서 설치(권장)
 
@@ -132,7 +132,7 @@ DSH에는 인덱스 소스가 포함되어 있지 않습니다. 이 npm 패키�
 
 > 인덱스는 플러그인 마켓 format 1 문서이며 릴리스마다 갱신되고 DSH 자체 검증기로 검증됩니다.
 > 대안: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json`(새 릴리스가 노출되려면 캐시를 비워야 함);
-> 또는 버전 고정 미러 URL: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.11.7/files/market/index.json`
+> 또는 버전 고정 미러 URL: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.0/files/market/index.json`
 
 ### 방법 3 — DSH UI에서 설치(로컬 소스 디렉터리)
 
@@ -224,7 +224,7 @@ DSH의 에이전트에게 이렇게 보냅니다:
     autoResumeMaxAttempts: 3                # 실패당 최대 자동 재시도 횟수
     cost:                       # 비용 통계 (패널의 스위치/통화 변경은 state.json에 저장)
       enabled: true             # 전체 스위치. 끄면 두 UI 숨김 + 가격 갱신 중지
-      currency: CNY             # CNY / USD, 전역 표시 통화
+      currency: CNY             # CNY / TWD / HKD / USD / EUR / GBP / JPY / KRW / INR / IDR / THB / VND / RUB / TRY / PLN / SAR / AED / BRL
       decimals: 4               # 금액 소수 자릿수
       timezone: Asia/Shanghai   # 피크/오프피크와 "오늘" 판정 시간대
       workdayRule: legal        # legal = 법정 근무일(대체 근무 포함); official = 월~금에서 공휴일 제외; weekday = 주말만

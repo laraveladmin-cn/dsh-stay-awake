@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Resta sveglio",
-    "description": "Mantiene la macchina sveglia solo mentre è in corso lavoro senza supervisione — turni dell'agente, attività in background e compattazione manuale — poi rilascia automaticamente. Dopo un'interruzione di rete riprova il turno fallito e un suono distinto avvisa quando serve una tua risposta o approvazione. Mostra anche il costo di ogni turno e della sessione dall'uso dell'host e da prezzi pubblici aggiornati ogni giorno (dettaglio input/cache/output e picco/valle); le impostazioni dei costi sono nel pannello Stay awake.",
+    "description": "Mantiene la macchina sveglia solo mentre è in corso lavoro senza supervisione — turni dell'agente, attività in background e compattazione manuale — poi rilascia automaticamente. Dopo un'interruzione di rete riprova il turno fallito e un suono distinto avvisa quando serve una tua risposta o approvazione. Mostra anche il costo di ogni turno e della sessione dall'uso dell'host e da prezzi pubblici aggiornati ogni giorno (dettaglio input/cache/output e picco/valle); le impostazioni dei costi sono nel pannello Stay awake. 18 display currencies are supported (the first run follows the interface language); CNY/USD use the exact request-time values, while other currencies are converted with the latest public FX rates and marked ≈.",
     "detail": "docs/DETAIL.it.md"
   }
 }

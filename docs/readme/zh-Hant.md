@@ -9,7 +9,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.11.7-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.12.0-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -73,7 +73,7 @@ DSH 執行長時間任務時，你離開電腦，系統便依閒置策略休眠�
 - **計費規則**：按每次請求發生時的單價 / 匯率快照計價，改價不影響歷史；支援分檔、按次費、倍率、CNY/USD 與快取讀寫；內部以 1e-6 元整數累加，顯示 4 位小數（不足 `0.0001` 顯示 `<0.0001`）。DeepSeek 按**中國法定工作日（含調休）**區分峰谷：高峰 09:00–12:00、14:00–18:00（台北時間），空閒時段五折；`workdayRule` 可切 `official`（週一至五扣假日）或 `weekday`（非中國 provider）。
 - **價目 / 匯率 / 日曆自動更新**：每日從公開源組裝——DeepSeek 官方定價頁（Markdown）、ECB 官方匯率 XML、gov.cn 節假日通知；官方源不可用時回退社群源（LiteLLM、holiday-cn）並在面板標註來源；失敗保留上次成功快取，內建 2025–2027 為最後退路，**不需要手工維護價格表**。刷新結果寫入 `pricing-cache.json`，重啟後立即可用。
 - **第三方模型**：按每次請求的 `assistant/message.source` 匹配 provider/model；常見模型由社群源提供 list price，網關加價或私有價用 `cost.pricing.models` / `cost.pricing.file` 覆蓋；會話中途切換模型，舊輪保留舊規則。
-- **開關與幣別**：費用面板僅做唯讀統計；「計費統計」開關、全域幣別（CNY / USD）與子代理口徑統一在守夜設定彈層修改，偏好寫入 `state.json`；關閉後兩處 UI 隱藏且不再更新價目。 總開關關閉時計費統計一併隱藏（偏好保留，重新開啟總開關即恢復）。
+- **開關與幣別**：費用面板僅做唯讀統計；「計費統計」開關、全域幣別（CNY / TWD / HKD / USD / EUR / GBP / JPY / KRW / INR / IDR / THB / VND / RUB / TRY / PLN / SAR / AED / BRL）與子代理口徑統一在守夜設定彈層修改，偏好寫入 `state.json`。首次使用預設跟隨介面語言（zh→CNY、zh-Hant→TWD、en→USD、de/es/fr/it/nl/pt→EUR、ja→JPY、ko→KRW、hi→INR、id→IDR、pl→PLN、ru→RUB、ar→SAR、th→THB、tr→TRY、vi→VND），之後手動選擇會持久化；CNY / USD 使用請求時的精確單價與匯率，其他幣別按最新公開匯率換算並標 ≈。關閉後兩處 UI 隱藏且不再更新價目。 總開關關閉時計費統計一併隱藏（偏好保留，重新開啟總開關即恢復）。
 - **未定價**：token 照常累計，金額顯示 `—` 並提示設定；不會靜默用其它模型的價格頂替。
 - **隱私**：只讀宿主事件裡的模型名與 token 用量，不讀提示詞/回覆內容，不向第三方傳送會話資料。
 
@@ -107,7 +107,7 @@ DSH 執行長時間任務時，你離開電腦，系統便依閒置策略休眠�
 
 **需求**：DSH 0.2.x（Desktop 或 `dsh web`）。此外掛沒有第三方執行階段相依套件，也不需要 Node 工具鏈。
 
-已發布至 npm：[`@laraveladmin/dsh-stay-awake@0.11.7`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+已發布至 npm：[`@laraveladmin/dsh-stay-awake@0.12.0`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### 方式 1 — 從 npm 安裝（推薦）
 
@@ -134,7 +134,7 @@ DSH 不隨附任何索引來源。加入這個 npm 套件所發布的索引檔�
 
 > 索引是外掛市場的 format 1 文件，隨每次發布更新，並已用 DSH 自帶的驗證器驗證。
 > 備用來源：jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json`（必須先清除快取，才會顯示新版本）；
-> 或使用鎖定版本的鏡像網址：`https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.11.7/files/market/index.json`
+> 或使用鎖定版本的鏡像網址：`https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.0/files/market/index.json`
 
 ### 方式 3 — 從 DSH 介面安裝（本機原始碼目錄）
 
@@ -226,7 +226,7 @@ DSH 不隨附任何索引來源。加入這個 npm 套件所發布的索引檔�
     autoResumeMaxAttempts: 3                # 每次失敗最多自動重試次數
     cost:                       # 費用統計（面板改開關/幣別會寫入 state.json）
       enabled: true             # 總開關；關閉後兩處 UI 隱藏且不更新價目
-      currency: CNY             # CNY / USD，全域顯示幣別
+      currency: CNY             # CNY / TWD / HKD / USD / EUR / GBP / JPY / KRW / INR / IDR / THB / VND / RUB / TRY / PLN / SAR / AED / BRL，預設跟隨介面語言
       decimals: 4               # 金額最多幾位小數
       timezone: Asia/Shanghai   # 峰谷與「今天」的判定時區
       workdayRule: legal        # legal = 法定工作日含調休；official = 週一至五扣假日；weekday = 只看週末

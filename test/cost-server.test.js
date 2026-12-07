@@ -37,6 +37,7 @@ test('status includes the cost block and protocol 8', async () => {
   assert.equal(body.protocol, 8)
   assert.equal(body.cost.enabled, true)
   assert.equal(body.cost.currency, 'CNY')
+  assert.equal(body.cost.currencyExplicit, false)
   assert.equal(body.cost.status.revision, 'rev')
 })
 
@@ -46,16 +47,18 @@ test('cost actions update config and notify persistence', async () => {
   assert.equal(body.cost.enabled, false)
   body = await (await post(handler, { action: 'set-currency', currency: 'USD' })).json()
   assert.equal(body.cost.currency, 'USD')
+  body = await (await post(handler, { action: 'set-currency', currency: 'JPY' })).json()
+  assert.equal(body.cost.currency, 'JPY')
   body = await (await post(handler, { action: 'set-cost-subagents', mode: 'self-only' })).json()
   assert.equal(body.cost.subagents, 'self-only')
   body = await (await post(handler, { action: 'refresh-pricing' })).json()
   assert.equal(body.pricingRefresh.ok, true)
-  assert.equal(changes.length, 3)
+  assert.equal(changes.length, 4)
 })
 
 test('invalid cost actions are rejected', async () => {
   const { handler } = createHandler()
-  assert.equal((await post(handler, { action: 'set-currency', currency: 'EUR' })).status, 400)
+  assert.equal((await post(handler, { action: 'set-currency', currency: 'XYZ' })).status, 400)
   assert.equal((await post(handler, { action: 'set-cost-enabled', enabled: 'yes' })).status, 400)
   assert.equal((await post(handler, { action: 'set-cost-subagents', mode: 'nope' })).status, 400)
 })

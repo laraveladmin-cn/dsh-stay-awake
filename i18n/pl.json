@@ -4,7 +4,7 @@
   "fallback": "en",
   "meta": {
     "title": "Nie usypiaj",
-    "description": "Utrzymuje komputer w stanie aktywnym tylko wtedy, gdy trwa praca bez nadzoru — tury agenta, zadania w tle i ręczna kompakcja — a potem automatycznie zwalnia. Po utracie sieci ponawia nieudaną turę, a osobny dźwięk informuje, gdy potrzebna jest Twoja odpowiedź lub zgoda. Pokazuje też koszt każdej tury i sesji na podstawie zużycia hosta i codziennie aktualizowanych cen publicznych (rozbicie wejście/cache/wyjście oraz szczyt/poza szczytem); ustawienia kosztów są w panelu Stay awake.",
+    "description": "Utrzymuje komputer w stanie aktywnym tylko wtedy, gdy trwa praca bez nadzoru — tury agenta, zadania w tle i ręczna kompakcja — a potem automatycznie zwalnia. Po utracie sieci ponawia nieudaną turę, a osobny dźwięk informuje, gdy potrzebna jest Twoja odpowiedź lub zgoda. Pokazuje też koszt każdej tury i sesji na podstawie zużycia hosta i codziennie aktualizowanych cen publicznych (rozbicie wejście/cache/wyjście oraz szczyt/poza szczytem); ustawienia kosztów są w panelu Stay awake. 18 display currencies are supported (the first run follows the interface language); CNY/USD use the exact request-time values, while other currencies are converted with the latest public FX rates and marked ≈.",
     "detail": "docs/DETAIL.pl.md"
   },
   "strings": {
@@ -145,7 +145,8 @@
     "cost.byModel": "By model",
     "cost.cacheHit": "Cache hit rate",
     "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
-    "cost.breakdown": "Cost breakdown"
+    "cost.breakdown": "Cost breakdown",
+    "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
   },
   "aliases": [
     "pl"

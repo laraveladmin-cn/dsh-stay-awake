@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
+import vm from 'node:vm'
+
+import { CURRENCY_CODES, LANGUAGE_CURRENCY } from '../lib/cost/currencies.js'
 
 // The cost UI cannot be rendered in this zero-dependency suite, so these
 // assertions guard the two integration points that broke on a real host:
@@ -12,7 +15,8 @@ test('all cost preferences live in the stay-awake settings panel only', () => {
   // Toggle, currency and subagent scope are edited in one place; the cost
   // panel is a read-only statistics view.
   assert.equal((source.match(/set-cost-enabled/g) ?? []).length, 1)
-  assert.equal((source.match(/set-currency/g) ?? []).length, 1)
+  // Panel select + automatic first-run language default (no settings UI).
+  assert.equal((source.match(/set-currency/g) ?? []).length, 2)
   assert.equal((source.match(/set-cost-subagents/g) ?? []).length, 1)
   assert.equal((source.match(/t\('cost\.panelHint'\)/g) ?? []).length, 1)
   // The master switch hides cost UI and disables the cost switch in the panel.
@@ -27,6 +31,10 @@ test('all cost preferences live in the stay-awake settings panel only', () => {
   assert.ok(panelSource.includes("t('cost.byModel')"))
   assert.ok(panelSource.includes("t('cost.cacheHit')"))
   assert.ok(panelSource.includes("t('cost.inputMiss')"))
+  // The currency/subagent rows must stay mounted (only disabled) so toggling
+  // the cost switch cannot change the fit-content panel height.
+  assert.ok(!/costView\.enabled\s*\?\s*h\(React\.Fragment/u.test(source))
+  assert.equal((source.match(/!costView\.enabled/g) ?? []).length, 3)
   // Hover subtotal, turn detail and session panel all show the per-bucket cost
   // composition (the peak/off-peak rows come from the same helper).
   assert.equal((source.match(/costCompositionRows\(/g) ?? []).length, 5) // definition + 4 call sites (turn rows, detail, session panel, dock hover)
@@ -63,4 +71,33 @@ test('the per-turn amount lives in the host action row next to the usage display
   // The action row claims its turn so the fallback line hides in the same paint.
   assert.ok(source.includes('inlineCostTurns'))
   assert.ok(source.includes('React.useLayoutEffect(() => {\n        if (!Number.isSafeInteger(turnNumber)'))
+})
+
+test('the bundled currency table matches the host catalog and language defaults', () => {
+  const codesSource = /const COST_CURRENCY_CODES = \[[^\]]+\]/u.exec(source)[0]
+  const codes = vm.runInNewContext(`${codesSource}; COST_CURRENCY_CODES`)
+  assert.deepEqual(Array.from(codes), [...CURRENCY_CODES])
+  const mapSource = /const COST_LANGUAGE_CURRENCY = \{[\s\S]*?\n    \}/u.exec(source)[0]
+  const mapping = vm.runInNewContext(`${mapSource}; COST_LANGUAGE_CURRENCY`)
+  assert.deepEqual({ ...mapping }, { ...LANGUAGE_CURRENCY })
+})
+
+test('cost triggers toggle their card instead of only reopening it', () => {
+  // Three entry points: turn footer, message action row, composer cost pill.
+  assert.equal((source.match(/'data-dsc-trigger': 'true'/g) ?? []).length, 3)
+  assert.equal((source.match(/setDialog\(\(current\) => \(current === null/g) ?? []).length, 2)
+  assert.equal((source.match(/setOpen\(\(current\) => \(current === null/g) ?? []).length, 1)
+  // The outside-pointerdown handler ignores the owning trigger, so the click
+  // handler owns the close transition (a second click closes, never flashes).
+  assert.equal((source.match(/target\.closest\('\[data-dsc-trigger\]'\) === anchorElement/g) ?? []).length, 2)
+})
+
+test('dialog rects are read before setState so click cycles open → close → open', () => {
+  // React may execute a functional state updater during a later render, when
+  // event.currentTarget is already null. Reading it inside the updater made the
+  // third click throw and removed the whole cost UI.
+  assert.ok(!/set(?:Dialog|Open)\(\(current\) => [^\n]*\bevent\./u.test(source))
+  assert.ok(source.includes('const rect = costTriggerRect(event)'))
+  assert.ok(source.includes('const rect = dialogRect(event)'))
+  assert.ok(source.includes('const rect = costDockRect(costTriggerRect(event))'))
 })

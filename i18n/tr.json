@@ -4,7 +4,7 @@
   "fallback": "en",
   "meta": {
     "title": "Uyanık kal",
-    "description": "Bilgisayarı yalnızca gözetimsiz iş sürerken uyanık tutar — ajan turları, arka plan işleri ve elle sıkıştırma — sonra otomatik bırakır. Ağ kesilirse başarısız olan turu yeniden dener ve yanıtınızın ya da onayınızın gerektiğinde ayrı bir ses çalar. Ayrıca her turun ve oturumun maliyetini host kullanımı ve günlük güncellenen genel fiyatlardan gösterir (giriş/önbellek/çıkış ve yoğun/yoğun olmayan dökümü); maliyet ayarları Stay awake panelinde.",
+    "description": "Bilgisayarı yalnızca gözetimsiz iş sürerken uyanık tutar — ajan turları, arka plan işleri ve elle sıkıştırma — sonra otomatik bırakır. Ağ kesilirse başarısız olan turu yeniden dener ve yanıtınızın ya da onayınızın gerektiğinde ayrı bir ses çalar. Ayrıca her turun ve oturumun maliyetini host kullanımı ve günlük güncellenen genel fiyatlardan gösterir (giriş/önbellek/çıkış ve yoğun/yoğun olmayan dökümü); maliyet ayarları Stay awake panelinde. 18 display currencies are supported (the first run follows the interface language); CNY/USD use the exact request-time values, while other currencies are converted with the latest public FX rates and marked ≈.",
     "detail": "docs/DETAIL.tr.md"
   },
   "strings": {
@@ -145,7 +145,8 @@
     "cost.byModel": "By model",
     "cost.cacheHit": "Cache hit rate",
     "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
-    "cost.breakdown": "Cost breakdown"
+    "cost.breakdown": "Cost breakdown",
+    "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
   },
   "aliases": [
     "tr"

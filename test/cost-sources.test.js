@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import {
   parseDeepSeekMarkdown, deepseekRules, parseEcbXml, parseHolidayCn,
-  parseGovNotice, parseLiteLlm, fetchText,
+  parseGovNotice, parseLiteLlm, parseCurrencyApi, fetchText,
 } from '../lib/cost/sources.js'
 
 const deepseekMd = `
@@ -42,6 +42,9 @@ test('ECB XML derives USD per CNY from EUR crosses', () => {
   assert.equal(rate.usd, 1.0801)
   assert.equal(rate.cny, 7.2049)
   assert.ok(Math.abs(rate.usdPerCny - 1.0801 / 7.2049) < 1e-12)
+  assert.equal(rate.rates.USD, 1)
+  assert.equal(rate.rates.EUR, 1.0801)
+  assert.ok(Math.abs(rate.rates.CNY - 1.0801 / 7.2049) < 1e-12)
   assert.throws(() => parseEcbXml('<xml/>'), /ecb-currency-missing/)
 })
 
@@ -88,4 +91,19 @@ test('fetchText enforces HTTPS, timeout and max bytes', async () => {
   await assert.rejects(fetchText('https://example.com/a', { fetchImpl: async () => new Response('x', { status: 500 }) }), /http-500/)
   await assert.rejects(fetchText('https://example.com/a', { fetchImpl: async () => new Response('abcdef', { status: 200 }), maxBytes: 2 }), /too-large/)
   assert.equal(calls.length, 1)
+})
+
+test('community currency-api fills the currencies the ECB does not publish', () => {
+  const rates = parseCurrencyApi({
+    date: '2026-12-06',
+    usd: { cny: 7.2, twd: 32, sar: 3.75, aed: 3.6725, vnd: 26_000, eur: 0.92, notacode: 1 },
+  })
+  assert.equal(rates.date, '2026-12-06')
+  assert.equal(rates.rates.USD, 1)
+  assert.ok(Math.abs(rates.rates.CNY - 1 / 7.2) < 1e-12)
+  assert.ok(Math.abs(rates.rates.TWD - 1 / 32) < 1e-12)
+  assert.ok(Math.abs(rates.rates.SAR - 1 / 3.75) < 1e-12)
+  assert.equal(rates.rates.NOTACODE, undefined)
+  assert.throws(() => parseCurrencyApi({}), /currency-api-invalid/)
+  assert.throws(() => parseCurrencyApi({ usd: {} }), /currency-api-empty/)
 })

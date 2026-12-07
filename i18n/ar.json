@@ -4,7 +4,7 @@
   "fallback": "en",
   "meta": {
     "title": "ابقَ مستيقظًا",
-    "description": "يبقي الجهاز مستيقظًا فقط أثناء وجود عمل بلا مراقبة — أدوار الوكيل والمهام الخلفية والضغط اليدوي — ثم يحرره تلقائيًا. عند انقطاع الشبكة يعيد المحاولة للدور الفاشل، ويُصدر صوتًا مميزًا عندما يحتاج إلى إجابتك أو موافقتك. ويعرض أيضًا تكلفة كل دور والجلسة من استخدام المضيف والأسعار العامة المحدَّثة يوميًا (تفصيل الإدخال/الذاكرة المؤقتة/الإخراج والذروة/خارج الذروة)؛ جميع إعدادات التكلفة في لوحة Stay awake.",
+    "description": "يبقي الجهاز مستيقظًا فقط أثناء وجود عمل بلا مراقبة — أدوار الوكيل والمهام الخلفية والضغط اليدوي — ثم يحرره تلقائيًا. عند انقطاع الشبكة يعيد المحاولة للدور الفاشل، ويُصدر صوتًا مميزًا عندما يحتاج إلى إجابتك أو موافقتك. ويعرض أيضًا تكلفة كل دور والجلسة من استخدام المضيف والأسعار العامة المحدَّثة يوميًا (تفصيل الإدخال/الذاكرة المؤقتة/الإخراج والذروة/خارج الذروة)؛ جميع إعدادات التكلفة في لوحة Stay awake. 18 display currencies are supported (the first run follows the interface language); CNY/USD use the exact request-time values, while other currencies are converted with the latest public FX rates and marked ≈.",
     "detail": "docs/DETAIL.ar.md"
   },
   "strings": {
@@ -145,7 +145,8 @@
     "cost.byModel": "By model",
     "cost.cacheHit": "Cache hit rate",
     "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
-    "cost.breakdown": "Cost breakdown"
+    "cost.breakdown": "Cost breakdown",
+    "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
   },
   "rtl": true,
   "aliases": [

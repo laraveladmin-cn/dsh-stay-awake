@@ -37,11 +37,13 @@ test('anchoring falls back to host-calibrated JS geometry', () => {
 
 test('dialogs are positioned from the raw trigger rect, not the tooltip rect', () => {
   assert.match(client, /function costTriggerRect\(event\)/u)
-  const direct = (client.match(/set(?:Dialog|Open)\(costTriggerRect\(event\)\)/gu) ?? []).length
-  const viaRow = (client.match(/setDialog\(dialogRect\(event\)\)/gu) ?? []).length
-  const viaDock = (client.match(/setOpen\(costDockRect\(costTriggerRect\(event\)\)\)/gu) ?? []).length
-  assert.equal(direct + viaRow + viaDock, 3,
-    `all three cost dialog openers must resolve the trigger rect, got direct=${direct} row=${viaRow} dock=${viaDock}`)
+  // Each opener toggles (second click closes), so the rect resolution sits
+  // inside the functional setState updater.
+  assert.ok(client.includes('const rect = costTriggerRect(event)'))
+  assert.ok(client.includes('const rect = dialogRect(event)'))
+  assert.ok(client.includes('const rect = costDockRect(costTriggerRect(event))'))
+  assert.ok(client.includes('setDialog((current) => (current === null ? rect : null))'))
+  assert.ok(client.includes('setOpen((current) => (current === null ? rect : null))'))
   assert.ok(client.includes('const dialogRect = (event) =>'))
   assert.ok(client.includes('const base = costTriggerRect(event)'))
   assert.ok(!client.includes('setDialog(costTipRect(event))'), 'a tooltip rect must not position a dialog')
@@ -64,5 +66,5 @@ test('the action-row card aligns to the host usage button, with spacing around t
 
 test('the dock cost card shares the host usage control baseline', () => {
   assert.ok(client.includes('data-composer-stat="usage"'), 'dock anchor must resolve the host usage control')
-  assert.ok(client.includes('setOpen(costDockRect(costTriggerRect(event)))'), 'dock dialog must use the shared vertical anchor')
+  assert.ok(client.includes('costDockRect(costTriggerRect(event))'), 'dock dialog must use the shared vertical anchor')
 })

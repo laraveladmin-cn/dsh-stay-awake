@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Wakker blijven",
-    "description": "Houdt de machine alleen wakker zolang er onbeheerd werk loopt — agentbeurten, achtergrondtaken en handmatige compactering — en geeft daarna automatisch vrij. Na een netwerkstoring wordt de mislukte beurt opnieuw geprobeerd, en een apart geluid meldt wanneer je antwoord of goedkeuring nodig is. Het toont ook de kosten per beurt en per sessie op basis van hostgebruik en dagelijks bijgewerkte openbare prijzen (uitsplitsing invoer/cache/uitvoer en piek/dal); alle kosteninstellingen staan in het Stay awake-paneel.",
+    "description": "Houdt de machine alleen wakker zolang er onbeheerd werk loopt — agentbeurten, achtergrondtaken en handmatige compactering — en geeft daarna automatisch vrij. Na een netwerkstoring wordt de mislukte beurt opnieuw geprobeerd, en een apart geluid meldt wanneer je antwoord of goedkeuring nodig is. Het toont ook de kosten per beurt en per sessie op basis van hostgebruik en dagelijks bijgewerkte openbare prijzen (uitsplitsing invoer/cache/uitvoer en piek/dal); alle kosteninstellingen staan in het Stay awake-paneel. 18 display currencies are supported (the first run follows the interface language); CNY/USD use the exact request-time values, while other currencies are converted with the latest public FX rates and marked ≈.",
     "detail": "docs/DETAIL.nl.md"
   }
 }

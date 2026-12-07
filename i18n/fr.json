@@ -4,7 +4,7 @@
   "fallback": null,
   "meta": {
     "title": "Rester éveillé",
-    "description": "Maintient la machine éveillée uniquement pendant du travail sans surveillance — tours d'agent, tâches de fond et compactage manuel — puis libère automatiquement. Après une coupure réseau, le tour échoué est relancé, et un son distinct signale qu'une réponse ou une autorisation est attendue. Il affiche aussi le coût de chaque tour et de la session à partir de l'usage de l'hôte et de tarifs publics mis à jour chaque jour (détail entrée/cache/sortie et heures pleines/creuses) ; les réglages de coût sont dans le panneau Stay awake.",
+    "description": "Maintient la machine éveillée uniquement pendant du travail sans surveillance — tours d'agent, tâches de fond et compactage manuel — puis libère automatiquement. Après une coupure réseau, le tour échoué est relancé, et un son distinct signale qu'une réponse ou une autorisation est attendue. Il affiche aussi le coût de chaque tour et de la session à partir de l'usage de l'hôte et de tarifs publics mis à jour chaque jour (détail entrée/cache/sortie et heures pleines/creuses) ; les réglages de coût sont dans le panneau Stay awake. 18 display currencies are supported (the first run follows the interface language); CNY/USD use the exact request-time values, while other currencies are converted with the latest public FX rates and marked ≈.",
     "detail": "docs/DETAIL.fr.md"
   },
   "strings": {
@@ -145,7 +145,8 @@
     "cost.byModel": "By model",
     "cost.cacheHit": "Cache hit rate",
     "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
-    "cost.breakdown": "Cost breakdown"
+    "cost.breakdown": "Cost breakdown",
+    "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
   },
   "aliases": [
     "fr"

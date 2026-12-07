@@ -190,7 +190,8 @@ window.__ModuleLoader__.load({
         "cost.byModel": "按模型",
         "cost.cacheHit": "缓存命中率",
         "cost.masterHint": "总开关关闭时，计费统计会一并隐藏（偏好保留，重新打开总开关即恢复）。",
-        "cost.breakdown": "费用构成"
+        "cost.breakdown": "费用构成",
+        "cost.fxApprox": "非人民币 / 美元金额按最新公开汇率换算并标 ≈，仅供参考；CNY / USD 使用请求时的单价与汇率精确值。"
       },
       "zh-Hant": {
         "brand": "守夜",
@@ -330,7 +331,8 @@ window.__ModuleLoader__.load({
         "cost.byModel": "按模型",
         "cost.cacheHit": "快取命中率",
         "cost.masterHint": "總開關關閉時，計費統計會一併隱藏（偏好保留，重新開啟總開關即恢復）。",
-        "cost.breakdown": "費用構成"
+        "cost.breakdown": "費用構成",
+        "cost.fxApprox": "非人民幣 / 美元金額按最新公開匯率換算並標 ≈，僅供參考；CNY / USD 使用請求時的單價與匯率精確值。"
       },
       "en": {
         "brand": "Stay awake",
@@ -470,7 +472,8 @@ window.__ModuleLoader__.load({
         "cost.byModel": "By model",
         "cost.cacheHit": "Cache hit rate",
         "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
-        "cost.breakdown": "Cost breakdown"
+        "cost.breakdown": "Cost breakdown",
+        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
       },
       "ar": {
         "brand": "ابقَ مستيقظًا",
@@ -610,7 +613,8 @@ window.__ModuleLoader__.load({
         "cost.byModel": "By model",
         "cost.cacheHit": "Cache hit rate",
         "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
-        "cost.breakdown": "Cost breakdown"
+        "cost.breakdown": "Cost breakdown",
+        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
       },
       "de": {
         "brand": "Wach bleiben",
@@ -750,7 +754,8 @@ window.__ModuleLoader__.load({
         "cost.byModel": "By model",
         "cost.cacheHit": "Cache hit rate",
         "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
-        "cost.breakdown": "Cost breakdown"
+        "cost.breakdown": "Cost breakdown",
+        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
       },
       "es": {
         "brand": "Mantener despierto",
@@ -890,7 +895,8 @@ window.__ModuleLoader__.load({
         "cost.byModel": "By model",
         "cost.cacheHit": "Cache hit rate",
         "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
-        "cost.breakdown": "Cost breakdown"
+        "cost.breakdown": "Cost breakdown",
+        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
       },
       "fr": {
         "brand": "Rester éveillé",
@@ -1030,7 +1036,8 @@ window.__ModuleLoader__.load({
         "cost.byModel": "By model",
         "cost.cacheHit": "Cache hit rate",
         "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
-        "cost.breakdown": "Cost breakdown"
+        "cost.breakdown": "Cost breakdown",
+        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
       },
       "hi": {
         "brand": "जागते रहें",
@@ -1170,7 +1177,8 @@ window.__ModuleLoader__.load({
         "cost.byModel": "By model",
         "cost.cacheHit": "Cache hit rate",
         "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
-        "cost.breakdown": "Cost breakdown"
+        "cost.breakdown": "Cost breakdown",
+        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
       },
       "id": {
         "brand": "Tetap bangun",
@@ -1310,7 +1318,8 @@ window.__ModuleLoader__.load({
         "cost.byModel": "By model",
         "cost.cacheHit": "Cache hit rate",
         "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
-        "cost.breakdown": "Cost breakdown"
+        "cost.breakdown": "Cost breakdown",
+        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
       },
       "it": {
         "brand": "Resta sveglio",
@@ -1450,7 +1459,8 @@ window.__ModuleLoader__.load({
         "cost.byModel": "By model",
         "cost.cacheHit": "Cache hit rate",
         "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
-        "cost.breakdown": "Cost breakdown"
+        "cost.breakdown": "Cost breakdown",
+        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
       },
       "ja": {
         "brand": "スリープ防止",
@@ -1590,7 +1600,8 @@ window.__ModuleLoader__.load({
         "cost.byModel": "By model",
         "cost.cacheHit": "Cache hit rate",
         "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
-        "cost.breakdown": "Cost breakdown"
+        "cost.breakdown": "Cost breakdown",
+        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
       },
       "ko": {
         "brand": "절전 방지",
@@ -1730,7 +1741,8 @@ window.__ModuleLoader__.load({
         "cost.byModel": "By model",
         "cost.cacheHit": "Cache hit rate",
         "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
-        "cost.breakdown": "Cost breakdown"
+        "cost.breakdown": "Cost breakdown",
+        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
       },
       "nl": {
         "brand": "Wakker blijven",
@@ -1870,7 +1882,8 @@ window.__ModuleLoader__.load({
         "cost.byModel": "By model",
         "cost.cacheHit": "Cache hit rate",
         "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
-        "cost.breakdown": "Cost breakdown"
+        "cost.breakdown": "Cost breakdown",
+        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
       },
       "pl": {
         "brand": "Nie usypiaj",
@@ -2010,7 +2023,8 @@ window.__ModuleLoader__.load({
         "cost.byModel": "By model",
         "cost.cacheHit": "Cache hit rate",
         "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
-        "cost.breakdown": "Cost breakdown"
+        "cost.breakdown": "Cost breakdown",
+        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
       },
       "pt": {
         "brand": "Manter acordado",
@@ -2150,7 +2164,8 @@ window.__ModuleLoader__.load({
         "cost.byModel": "By model",
         "cost.cacheHit": "Cache hit rate",
         "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
-        "cost.breakdown": "Cost breakdown"
+        "cost.breakdown": "Cost breakdown",
+        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
       },
       "ru": {
         "brand": "Не спать",
@@ -2290,7 +2305,8 @@ window.__ModuleLoader__.load({
         "cost.byModel": "By model",
         "cost.cacheHit": "Cache hit rate",
         "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
-        "cost.breakdown": "Cost breakdown"
+        "cost.breakdown": "Cost breakdown",
+        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
       },
       "th": {
         "brand": "กันหลับ",
@@ -2430,7 +2446,8 @@ window.__ModuleLoader__.load({
         "cost.byModel": "By model",
         "cost.cacheHit": "Cache hit rate",
         "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
-        "cost.breakdown": "Cost breakdown"
+        "cost.breakdown": "Cost breakdown",
+        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
       },
       "tr": {
         "brand": "Uyanık kal",
@@ -2570,7 +2587,8 @@ window.__ModuleLoader__.load({
         "cost.byModel": "By model",
         "cost.cacheHit": "Cache hit rate",
         "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
-        "cost.breakdown": "Cost breakdown"
+        "cost.breakdown": "Cost breakdown",
+        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
       },
       "vi": {
         "brand": "Giữ thức",
@@ -2710,7 +2728,8 @@ window.__ModuleLoader__.load({
         "cost.byModel": "By model",
         "cost.cacheHit": "Cache hit rate",
         "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
-        "cost.breakdown": "Cost breakdown"
+        "cost.breakdown": "Cost breakdown",
+        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
       }
     }
     const RTL_LOCALES = ["ar"]
@@ -3726,7 +3745,7 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function Panel({ store, t, act, rtlOf, followOption, languageLabel }) {
+    function Panel({ store, t, act, rtlOf, followOption, languageLabel, currencyLabel }) {
       const snapshot = useStore(store)
       const rtl = rtlOf()
       const open = snapshot.open === true
@@ -4350,44 +4369,45 @@ window.__ModuleLoader__.load({
             ),
             switchOf(costView.enabled, () => act({ action: 'set-cost-enabled', enabled: !costView.enabled }), t('cost.enabled'), !enabled),
           ),
-          costView.enabled
-            ? h(React.Fragment, { key: 'cost-preferences' },
+          // Both preference rows stay mounted while "Cost statistics" is off:
+          // unmounting them changed the fit-content panel height on every
+          // toggle, which made the card visibly jump. They are merely disabled.
+          h(React.Fragment, { key: 'cost-preferences' },
+            h(
+              'div',
+              { className: 'dsa-row' },
+              h('span', { className: 'dsa-grow' }, t('cost.currency')),
               h(
-                'div',
-                { className: 'dsa-row' },
-                h('span', { className: 'dsa-grow' }, t('cost.currency')),
-                h(
-                  'select',
-                  {
-                    className: 'dsa-select',
-                    value: costView.currency,
-                    disabled: unreachable || staleHost,
-                    'aria-label': t('cost.currency'),
-                    title: t('cost.currency'),
-                    onChange: (event) => act({ action: 'set-currency', currency: event.target.value }),
-                  },
-                  ['CNY', 'USD'].map((code) => h('option', { key: code, value: code }, code)),
-                ),
+                'select',
+                {
+                  className: 'dsa-select',
+                  value: costView.currency,
+                  disabled: unreachable || staleHost || !costView.enabled,
+                  'aria-label': t('cost.currency'),
+                  title: t('cost.currency'),
+                  onChange: (event) => act({ action: 'set-currency', currency: event.target.value }),
+                },
+                COST_CURRENCY_CODES.map((code) => h('option', { key: code, value: code }, currencyLabel(code))),
               ),
+            ),
+            h(
+              'div',
+              { className: 'dsa-row' },
+              h('span', { className: 'dsa-grow' }, t('cost.subagents')),
               h(
-                'div',
-                { className: 'dsa-row' },
-                h('span', { className: 'dsa-grow' }, t('cost.subagents')),
-                h(
-                  'select',
-                  {
-                    className: 'dsa-select',
-                    value: costView.subagents,
-                    disabled: unreachable || staleHost,
-                    'aria-label': t('cost.subagents'),
-                    title: t('cost.subagents'),
-                    onChange: (event) => act({ action: 'set-cost-subagents', mode: event.target.value }),
-                  },
-                  [['aggregate', t('cost.aggregate')], ['self-only', t('cost.selfOnly')]]
-                    .map(([mode, label]) => h('option', { key: mode, value: mode }, label)),
-                ),
-              ))
-            : null,
+                'select',
+                {
+                  className: 'dsa-select',
+                  value: costView.subagents,
+                  disabled: unreachable || staleHost || !costView.enabled,
+                  'aria-label': t('cost.subagents'),
+                  title: t('cost.subagents'),
+                  onChange: (event) => act({ action: 'set-cost-subagents', mode: event.target.value }),
+                },
+                [['aggregate', t('cost.aggregate')], ['self-only', t('cost.selfOnly')]]
+                  .map(([mode, label]) => h('option', { key: mode, value: mode }, label)),
+              ),
+            )),
           h(
             'div',
             { className: 'dsa-row' },
@@ -4502,7 +4522,22 @@ window.__ModuleLoader__.load({
 
     // ---- cost statistics UI -------------------------------------------------
     const COST_KEY = 'stayAwakeCost'
-    const COST_SYMBOLS = { CNY: '\u00a5', USD: '$' }
+    const COST_CURRENCY_CODES = ['CNY', 'TWD', 'HKD', 'USD', 'EUR', 'GBP', 'JPY', 'KRW', 'INR', 'IDR', 'THB', 'VND', 'RUB', 'TRY', 'PLN', 'SAR', 'AED', 'BRL']
+    const COST_SYMBOLS = {
+      CNY: '\u00a5', TWD: 'NT$', HKD: 'HK$', USD: '$', EUR: '\u20ac', GBP: '\u00a3',
+      JPY: '\u00a5', KRW: '\u20a9', INR: '\u20b9', IDR: 'Rp', THB: '\u0e3f', VND: '\u20ab',
+      RUB: '\u20bd', TRY: '\u20ba', PLN: 'z\u0142', SAR: 'SR', AED: '\u062f.\u0625', BRL: 'R$',
+    }
+    // Display currency defaults per shipped UI language (see lib/cost/currencies.js).
+    const COST_LANGUAGE_CURRENCY = {
+      zh: 'CNY', 'zh-Hant': 'TWD', en: 'USD', ar: 'SAR', de: 'EUR', es: 'EUR', fr: 'EUR',
+      hi: 'INR', id: 'IDR', it: 'EUR', ja: 'JPY', ko: 'KRW', nl: 'EUR', pl: 'PLN',
+      pt: 'EUR', ru: 'RUB', th: 'THB', tr: 'TRY', vi: 'VND',
+    }
+    // Set by costSetting() on every render: CNY/USD come straight from the wire,
+    // other currencies are converted with the latest public FX rates and shown
+    // with a leading "≈".
+    let activeDisplayFx = null
 
     function formatCost(value, currency, decimals = 4) {
       const symbol = COST_SYMBOLS[currency] ?? ''
@@ -4512,25 +4547,66 @@ window.__ModuleLoader__.load({
       return `${symbol}${value.toFixed(digits)}`
     }
 
+    function displayFx(currency) {
+      if (activeDisplayFx === null || activeDisplayFx.currency !== currency) return null
+      if (currency === 'CNY' || currency === 'USD') return null
+      const rate = activeDisplayFx.rates?.[currency]
+      const usdPerCny = activeDisplayFx.usdPerCny
+      if (!Number.isFinite(rate) || rate <= 0 || !Number.isFinite(usdPerCny)) return null
+      return { rate, usdPerCny }
+    }
+
+    function approximateCurrency(currency) {
+      return displayFx(currency) !== null
+    }
+
     function costValue(row, currency) {
       if (row === null || row === undefined) return null
-      const value = row[currency === 'USD' ? 'usd' : 'cny']
-      return typeof value === 'number' && Number.isFinite(value) ? value : null
+      if (currency === 'CNY' || currency === 'USD') {
+        const value = row[currency === 'USD' ? 'usd' : 'cny']
+        return typeof value === 'number' && Number.isFinite(value) ? value : null
+      }
+      const fx = displayFx(currency)
+      if (fx === null) return null
+      if (typeof row.cny === 'number' && Number.isFinite(row.cny)) return (row.cny * fx.usdPerCny) / fx.rate
+      if (typeof row.usd === 'number' && Number.isFinite(row.usd)) return row.usd / fx.rate
+      return null
+    }
+
+    function costText(value, currency, decimals) {
+      if (typeof value !== 'number' || !Number.isFinite(value)) return '\u2014'
+      return `${approximateCurrency(currency) ? '\u2248' : ''}${formatCost(value, currency, decimals)}`
     }
 
     function costAmountText(row, currency, decimals) {
-      const value = costValue(row, currency)
-      return value === null ? '\u2014' : formatCost(value, currency, decimals)
+      return costText(costValue(row, currency), currency, decimals)
     }
 
     function costNumberText(value, currency, decimals) {
-      return typeof value === 'number' && Number.isFinite(value) ? formatCost(value, currency, decimals) : '\u2014'
+      return costText(value, currency, decimals)
+    }
+
+    /** Token-bucket costs for the selected display currency. */
+    function costPartsFor(summary, currency) {
+      const parts = summary?.bucketCost
+      if (parts === null || parts === undefined) return null
+      if (currency === 'CNY') return parts.cny ?? null
+      if (currency === 'USD') return parts.usd ?? null
+      const cny = parts.cny
+      const fx = displayFx(currency)
+      if (cny === null || cny === undefined || fx === null) return null
+      return {
+        miss: (cny.miss * fx.usdPerCny) / fx.rate,
+        hit: (cny.hit * fx.usdPerCny) / fx.rate,
+        write: (cny.write * fx.usdPerCny) / fx.rate,
+        out: (cny.out * fx.usdPerCny) / fx.rate,
+      }
     }
 
     /** Per-turn cost composition: the four token buckets and peak/off-peak. */
     function costCompositionRows(t, summary, currency, decimals, includePeriod = true) {
       const rows = []
-      const parts = summary?.bucketCost?.[currency === 'USD' ? 'usd' : 'cny']
+      const parts = costPartsFor(summary, currency)
       if (parts !== null && parts !== undefined) {
         rows.push([t('cost.inputMiss'), costNumberText(parts.miss, currency, decimals)])
         rows.push([t('cost.inputHit'), costNumberText(parts.hit, currency, decimals)])
@@ -4572,15 +4648,25 @@ window.__ModuleLoader__.load({
       // included; the cost preference itself is kept so turning the master back
       // on restores the previous choice.
       const masterEnabled = status === null || typeof status !== 'object' ? true : status.enabled !== false
+      const currency = COST_CURRENCY_CODES.includes(cost?.currency) ? cost.currency : 'CNY'
+      const info = cost !== null && cost.status !== null && typeof cost.status === 'object' ? cost.status : null
+      const fx = info !== null && info.fx !== null && typeof info.fx === 'object' ? info.fx : null
+      activeDisplayFx = {
+        currency,
+        usdPerCny: Number.isFinite(fx?.usdPerCny) ? fx.usdPerCny : null,
+        rates: fx?.rates !== null && typeof fx?.rates === 'object' ? fx.rates : null,
+      }
       return {
         status,
         enabled: prefEnabled,
         active: masterEnabled && prefEnabled,
-        currency: cost !== null && cost.currency === 'USD' ? 'USD' : 'CNY',
+        currency,
+        currencyExplicit: cost?.currencyExplicit === true,
+        fx,
         decimals: cost !== null && Number.isFinite(cost.decimals) ? cost.decimals : 4,
         subagents: cost !== null && cost.subagents === 'self-only' ? 'self-only' : 'aggregate',
         noticeShown: cost !== null && cost.noticeShown === true,
-        info: cost !== null && cost.status !== null && typeof cost.status === 'object' ? cost.status : null,
+        info,
       }
     }
 
@@ -4693,7 +4779,7 @@ window.__ModuleLoader__.load({
         h('div', { className: 'dsc-attempt-sub' }, line))
     }
 
-    function CostDetails({ turn, sessionId, view, t, currency, decimals, onClose, rect }) {
+    function CostDetails({ turn, sessionId, view, t, currency, decimals, onClose, rect, anchorElement }) {
       const panelRef = React.useRef(null)
       const [detail, setDetail] = React.useState(null)
       const [error, setError] = React.useState(false)
@@ -4709,7 +4795,11 @@ window.__ModuleLoader__.load({
       React.useEffect(() => {
         const onKey = (event) => { if (event.key === 'Escape') onClose() }
         const onPointer = (event) => {
-          if (panelRef.current !== null && !panelRef.current.contains(event.target)) onClose()
+          const target = event.target
+          // The trigger toggles the card in its own click handler; closing here
+          // first made a second click flash the card closed and open again.
+          if (target !== null && typeof target.closest === 'function' && target.closest('[data-dsc-trigger]') === anchorElement) return
+          if (panelRef.current !== null && !panelRef.current.contains(target)) onClose()
         }
         globalThis.document?.addEventListener('keydown', onKey)
         globalThis.document?.addEventListener('pointerdown', onPointer, true)
@@ -4717,7 +4807,7 @@ window.__ModuleLoader__.load({
           globalThis.document?.removeEventListener('keydown', onKey)
           globalThis.document?.removeEventListener('pointerdown', onPointer, true)
         }
-      }, [onClose])
+      }, [onClose, anchorElement])
       const summary = turnSummaryFor(view, turn)
       const groups = Array.isArray(detail?.groups) ? detail.groups : []
       const rules = detail?.rules ?? null
@@ -4768,6 +4858,7 @@ window.__ModuleLoader__.load({
       const view = useProjection(COST_KEY)
       const [tip, setTip] = React.useState(null)
       const [dialog, setDialog] = React.useState(null)
+      const triggerRef = React.useRef(null)
       const turnNumber = typeof turn === 'number' ? turn : Number(turn?.turn ?? NaN)
       if (!setting.active || !Number.isSafeInteger(turnNumber) || view === null || view === undefined) return null
       const summary = turnSummaryFor(view, turnNumber)
@@ -4786,17 +4877,26 @@ window.__ModuleLoader__.load({
         h('span', { className: 'dsc-root dsc-turn', dir: 'auto' },
           h('button', {
             type: 'button',
+            ref: triggerRef,
             className: 'dsc-trigger',
             'aria-haspopup': 'dialog',
             'aria-expanded': dialog !== null,
+            'data-dsc-trigger': 'true',
             onMouseEnter: (event) => { markCostAnchor(event.currentTarget); setTip(costTipRect(event)) },
             onMouseLeave: () => setTip(null),
-            onClick: (event) => { markCostAnchor(event.currentTarget); setDialog(costTriggerRect(event)) },
+            onClick: (event) => {
+              markCostAnchor(event.currentTarget)
+              triggerRef.current = event.currentTarget
+              // Resolve the rect before setState: React may run the updater
+              // during a later render, when event.currentTarget is already null.
+              const rect = costTriggerRect(event)
+              setDialog((current) => (current === null ? rect : null))
+            },
           },
           h('span', { className: 'dsc-amount' }, `${converted ? '\u2248' : ''}${amount}`),
           summary.subCost !== undefined && summary.subCost?.cny > 0 ? h('span', { className: 'dsc-badge' }, t('cost.withSub')) : null)),
         tip !== null && dialog === null ? h(CostTip, { rows, rect: tip, t }) : null,
-        dialog !== null ? h(CostDetails, { turn: turnNumber, sessionId, view, t, currency, decimals: setting.decimals, status: snapshot.status, rect: dialog, onClose: () => setDialog(null) }) : null)
+        dialog !== null ? h(CostDetails, { turn: turnNumber, sessionId, view, t, currency, decimals: setting.decimals, status: snapshot.status, rect: dialog, anchorElement: triggerRef.current, onClose: () => setDialog(null) }) : null)
     }
 
     /**
@@ -4812,6 +4912,7 @@ window.__ModuleLoader__.load({
       const [tip, setTip] = React.useState(null)
       const [dialog, setDialog] = React.useState(null)
       const placeholderRef = React.useRef(null)
+      const triggerRef = React.useRef(null)
       const [hostSlot, setHostSlot] = React.useState(null)
       const [inlineFallback, setInlineFallback] = React.useState(false)
       const [domTurn, setDomTurn] = React.useState(null)
@@ -4906,30 +5007,40 @@ window.__ModuleLoader__.load({
       }
       const trigger = h('button', {
         type: 'button',
+        ref: triggerRef,
         className: 'dsc-action',
         dir: 'auto',
         title: t('cost.turnDetail'),
         'aria-haspopup': 'dialog',
         'aria-expanded': dialog !== null,
+        'data-dsc-trigger': 'true',
         onMouseEnter: (event) => setTip(costTipRect(event)),
         onMouseLeave: () => setTip(null),
-        onClick: (event) => setDialog(dialogRect(event)),
+        onClick: (event) => {
+          triggerRef.current = event.currentTarget
+          const rect = dialogRect(event)
+          setDialog((current) => (current === null ? rect : null))
+        },
       },
       h('span', { key: 'amount', className: 'dsc-amount' }, `${converted ? '\u2248' : ''}${amount}`))
       return h(React.Fragment, null,
         placeholder,
         hostSlot !== null ? portalTo(trigger, hostSlot) : inlineFallback ? trigger : null,
         tip !== null && dialog === null ? h(CostTip, { rows, rect: tip, t }) : null,
-        dialog !== null ? h(CostDetails, { turn: turnNumber, sessionId, view, t, currency, decimals: setting.decimals, status: snapshot.status, rect: dialog, onClose: () => setDialog(null) }) : null)
+        dialog !== null ? h(CostDetails, { turn: turnNumber, sessionId, view, t, currency, decimals: setting.decimals, status: snapshot.status, rect: dialog, anchorElement: triggerRef.current, onClose: () => setDialog(null) }) : null)
     }
 
-    function CostPanel({ view, setting, store, t, rect, onClose }) {
+    function CostPanel({ view, setting, store, t, rect, onClose, anchorElement }) {
       const panelRef = React.useRef(null)
       const [notice, setNotice] = React.useState('')
       React.useEffect(() => {
         const onKey = (event) => { if (event.key === 'Escape') onClose() }
         const onPointer = (event) => {
-          if (panelRef.current !== null && !panelRef.current.contains(event.target)) onClose()
+          const target = event.target
+          // Same toggle contract as the per-turn detail: the trigger owns the
+          // open/close transition, outside clicks close the card.
+          if (target !== null && typeof target.closest === 'function' && target.closest('[data-dsc-trigger]') === anchorElement) return
+          if (panelRef.current !== null && !panelRef.current.contains(target)) onClose()
         }
         globalThis.document?.addEventListener('keydown', onKey)
         globalThis.document?.addEventListener('pointerdown', onPointer, true)
@@ -4937,7 +5048,7 @@ window.__ModuleLoader__.load({
           globalThis.document?.removeEventListener('keydown', onKey)
           globalThis.document?.removeEventListener('pointerdown', onPointer, true)
         }
-      }, [onClose])
+      }, [onClose, anchorElement])
       // Read-only statistics: every preference (toggle / currency / subagent
       // split) lives in the stay-awake settings panel. The only action here is
       // refreshing the public price/fx/calendar data.
@@ -5034,19 +5145,47 @@ window.__ModuleLoader__.load({
         h('div', { className: 'dsc-setting' },
           h('button', { type: 'button', className: 'dsc-link', onClick: refresh }, t('cost.refresh')),
           h('span', { className: 'dsc-muted' }, notice)),
+        approximateCurrency(setting.currency)
+          ? h('div', { className: 'dsc-muted' }, t('cost.fxApprox'))
+          : null,
         h('div', { className: 'dsc-muted' }, t('cost.footnote'))))
     }
 
-    function CostDock({ sessionId, useProjection, store, t }) {
+    function CostDock({ sessionId, useProjection, store, t, localeTag }) {
       const snapshot = useStore(store)
       const setting = costSetting(store)
       const view = useProjection(COST_KEY)
       const [tip, setTip] = React.useState(null)
       const [open, setOpen] = React.useState(null)
       const [notice, setNotice] = React.useState(false)
+      const triggerRef = React.useRef(null)
       React.useEffect(() => {
         if (setting.active && snapshot.status !== null && setting.noticeShown === false) setNotice(true)
       }, [setting.enabled, setting.noticeShown, snapshot.status])
+      // No explicit currency (state or cordis.patch.yml) yet → follow the
+      // active interface language's country default and persist it. The effect
+      // keeps following language switches until the user picks a currency.
+      const autoCurrencyBlocked = React.useRef(false)
+      React.useEffect(() => {
+        const status = snapshot.status
+        const cost = status !== null && typeof status === 'object' ? status.cost : null
+        if (cost === null || typeof cost !== 'object') return
+        if (autoCurrencyBlocked.current) return
+        if (cost.currencyExplicit === true || cost.currencyConfigured === true) return
+        const mapped = typeof localeTag === 'function' ? COST_LANGUAGE_CURRENCY[localeTag()] : undefined
+        if (typeof mapped !== 'string' || mapped === cost.currency) return
+        globalThis.fetch(ROUTE, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'content-type': 'application/json', accept: 'application/json' },
+          body: JSON.stringify({ action: 'set-currency', currency: mapped }),
+        }).then((response) => (response.ok ? response.json() : null)).then((value) => {
+          if (value !== null) store.set({ status: value })
+        }).catch(() => {
+          // Older hosts reject unknown currencies; stop retrying every poll.
+          autoCurrencyBlocked.current = true
+        })
+      }, [snapshot.status, localeTag, store])
       const dismissNotice = () => {
         setNotice(false)
         globalThis.fetch(ROUTE, {
@@ -5073,16 +5212,23 @@ window.__ModuleLoader__.load({
         h('span', { className: 'dsc-root dsc-pill', dir: 'auto' },
           h('button', {
             type: 'button',
+            ref: triggerRef,
             className: 'dsc-trigger',
             'aria-haspopup': 'dialog',
             'aria-expanded': open !== null,
             title: t('cost.openPanel'),
+            'data-dsc-trigger': 'true',
             onMouseEnter: (event) => { markCostAnchor(event.currentTarget); setTip(costTipRect(event)) },
             onMouseLeave: () => setTip(null),
-            onClick: (event) => { markCostAnchor(event.currentTarget); setOpen(costDockRect(costTriggerRect(event))) },
+            onClick: (event) => {
+              markCostAnchor(event.currentTarget)
+              triggerRef.current = event.currentTarget
+              const rect = costDockRect(costTriggerRect(event))
+              setOpen((current) => (current === null ? rect : null))
+            },
           }, h('span', { className: 'dsc-amount' }, amount))),
         tip !== null && open === null ? h(CostTip, { rows, rect: tip, t }) : null,
-        open !== null ? h(CostPanel, { view, setting, store, t, rect: open, onClose: () => setOpen(null) }) : null)
+        open !== null ? h(CostPanel, { view, setting, store, t, rect: open, anchorElement: triggerRef.current, onClose: () => setOpen(null) }) : null)
     }
 
     return {
@@ -5134,6 +5280,18 @@ window.__ModuleLoader__.load({
           return native === null
             ? t('panel.languageFollow')
             : `${t('panel.languageFollow')} · ${languageOptionLabel(native)}`
+        }
+        /** Localized currency name via Intl, with the code as a stable suffix. */
+        const currencyLabel = (code) => {
+          try {
+            const locale = effectiveLocale()
+            const tag = locale === 'zh-Hant' ? 'zh-TW' : locale === 'zh' ? 'zh-CN' : locale
+            const name = new globalThis.Intl.DisplayNames([tag], { type: 'currency' }).of(code)
+            if (typeof name === 'string' && name.trim() !== '' && name !== code) return `${name}（${code}）`
+          } catch {
+            // Older runtimes without Intl.DisplayNames fall back to the code.
+          }
+          return code
         }
 
         if (stylesheet !== null) {
@@ -5283,7 +5441,7 @@ window.__ModuleLoader__.load({
           ctx.slots.register(
             { name: 'conversation.composer.dock', id: 'cost', order: 2 },
             function DockCost(props) {
-              return h(CostDock, { ...props, store, t })
+              return h(CostDock, { ...props, store, t, localeTag: effectiveLocale })
             },
           ),
         )
@@ -5301,7 +5459,7 @@ window.__ModuleLoader__.load({
           ctx.slots.register(
             { name: 'shell.overlay', id: 'stay-awake-panel', order: 40 },
             function StayAwakePanel() {
-              return h(Panel, { store, t, act, rtlOf, followOption, languageLabel: languageOptionLabel })
+              return h(Panel, { store, t, act, rtlOf, followOption, languageLabel: languageOptionLabel, currencyLabel })
             },
           ),
         )

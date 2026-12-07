@@ -4,7 +4,7 @@
   "fallback": "en",
   "meta": {
     "title": "กันหลับ",
-    "description": "คงเครื่องให้ตื่นเฉพาะเมื่อมีงานที่ไม่มีคนเฝ้าอยู่ — รอบของเอเจนต์ งานเบื้องหลัง และการบีบอัดด้วยมือ — แล้วปลดอัตโนมัติเมื่อเสร็จ หากเครือข่ายขาดจะลองรอบที่ล้มเหลวอีกครั้ง และมีเสียงแยกเมื่อต้องให้คุณตอบหรืออนุมัติ ยังแสดงค่าใช้จ่ายของแต่ละเทิร์นและเซสชันจาก usage ของโฮสต์และราคาสาธารณะที่อัปเดตทุกวัน (รายละเอียดอินพุต/แคช/เอาต์พุตและพีค/ออฟพีค) การตั้งค่าค่าใช้จ่ายอยู่ในแผง Stay awake",
+    "description": "คงเครื่องให้ตื่นเฉพาะเมื่อมีงานที่ไม่มีคนเฝ้าอยู่ — รอบของเอเจนต์ งานเบื้องหลัง และการบีบอัดด้วยมือ — แล้วปลดอัตโนมัติเมื่อเสร็จ หากเครือข่ายขาดจะลองรอบที่ล้มเหลวอีกครั้ง และมีเสียงแยกเมื่อต้องให้คุณตอบหรืออนุมัติ ยังแสดงค่าใช้จ่ายของแต่ละเทิร์นและเซสชันจาก usage ของโฮสต์และราคาสาธารณะที่อัปเดตทุกวัน (รายละเอียดอินพุต/แคช/เอาต์พุตและพีค/ออฟพีค) การตั้งค่าค่าใช้จ่ายอยู่ในแผง Stay awake 18 display currencies are supported (the first run follows the interface language); CNY/USD use the exact request-time values, while other currencies are converted with the latest public FX rates and marked ≈.",
     "detail": "docs/DETAIL.th.md"
   },
   "aliases": [
@@ -148,6 +148,7 @@
     "cost.byModel": "By model",
     "cost.cacheHit": "Cache hit rate",
     "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
-    "cost.breakdown": "Cost breakdown"
+    "cost.breakdown": "Cost breakdown",
+    "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
   }
 }

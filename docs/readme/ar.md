@@ -9,7 +9,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.11.7-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.12.0-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -71,7 +71,7 @@
 - **قواعد الفوترة**: يُحسب كل طلب بلقطة الأسعار وسعر الصرف وقت الطلب، لذا لا يعيد تغيير السعر لاحقًا كتابة السجل. تدعم الشرائح ورسوم الطلب والمعاملات وCNY/USD وقراءة/كتابة الذاكرة المؤقتة؛ ويُجمع داخليًا بأعداد صحيحة من 1e-6 CNY ويُعرض بأربعة أرقام عشرية (أقل من `0.0001` يظهر `<0.0001`). تتبع ذروة/خارج ذروة DeepSeek **أيام العمل القانونية الصينية (بما فيها عطل نهاية الأسبوع التعويضية)**: الذروة 09:00–12:00 و14:00–18:00 بتوقيت بكين، وخارج الذروة بنصف السعر؛ ويمكن لـ`workdayRule` التبديل إلى `official` أو `weekday`.
 - **تحديث الأسعار / أسعار الصرف / التقويم تلقائيًا**: يجمع الملحق يوميًا مصادر عامة — صفحة أسعار DeepSeek الرسمية (Markdown)، وملف ECB المرجعي لأسعار الصرف، وإشعارات العطل من gov.cn. إذا تعذّر مصدر رسمي يعود إلى مصادر المجتمع (LiteLLM وholiday-cn) ويشير إلى المصدر في اللوحة؛ وعند الفشل يحتفظ بآخر ذاكرة ناجحة، وبيانات 2025–2027 المدمجة هي الملاذ الأخير، لذا **لا حاجة لصيانة ملف أسعار يدويًا أبدًا**. تُخزَّن البيانات المحدَّثة في `pricing-cache.json` لتعمل إعادة التشغيل فورًا.
 - **نماذج الأطراف الثالثة**: تُطابَق القواعد مع provider/model لكل طلب (`assistant/message.source`). تأتي النماذج الشائعة من مصادر المجتمع بسعر القائمة؛ وتُستبدل هوامش البوابة أو الأسعار الخاصة عبر `cost.pricing.models` / `cost.pricing.file`؛ وتغيير النموذج في منتصف الجلسة يُبقي الأدوار القديمة على قواعدها.
-- **المفتاح والعملة**: لوحة التكلفة للعرض فقط. تُعدَّل كل التفضيلات — مفتاح «إحصاءات التكلفة» والعملة العامة (CNY / USD) وطريقة احتساب الوكلاء الفرعيين — في لوحة إعدادات Stay Awake وتُحفظ في `state.json`؛ الإيقاف يخفي الواجهتين ويوقف تحديث الأسعار. وعند إيقاف المفتاح الرئيسي تُخفى إحصاءات التكلفة أيضًا مع الاحتفاظ بالتفضيل.
+- **المفتاح والعملة**: لوحة التكلفة للعرض فقط. تُعدَّل كل التفضيلات — مفتاح «إحصاءات التكلفة» والعملة العامة (CNY / TWD / HKD / USD / EUR / GBP / JPY / KRW / INR / IDR / THB / VND / RUB / TRY / PLN / SAR / AED / BRL) وطريقة احتساب الوكلاء الفرعيين — في لوحة إعدادات Stay Awake وتُحفظ في `state.json`؛ الإيقاف يخفي الواجهتين ويوقف تحديث الأسعار. وعند إيقاف المفتاح الرئيسي تُخفى إحصاءات التكلفة أيضًا مع الاحتفاظ بالتفضيل.
 - **النماذج غير المسعّرة**: تُحتسب الرموز كما هي ويظهر المبلغ `—` مع تلميح للإعداد؛ ولا يُستبدل بسعر نموذج آخر بصمت.
 - **الخصوصية**: لا يُقرأ إلا اسم النموذج واستهلاك الرموز من أحداث المضيف؛ ولا تُلمس المطالبات والردود، ولا تُرسل بيانات المحادثة إلى أي طرف ثالث.
 
@@ -105,7 +105,7 @@
 
 **المتطلبات**: DSH 0.2.x (Desktop أو `dsh web`). لا تملك الإضافة أي اعتماديات تشغيل خارجية ولا تحتاج إلى سلسلة أدوات Node.
 
-منشورة على npm: [`@laraveladmin/dsh-stay-awake@0.11.7`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+منشورة على npm: [`@laraveladmin/dsh-stay-awake@0.12.0`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### الخيار 1 — التثبيت من npm (موصى به)
 
@@ -132,7 +132,7 @@ plugin_manager action: install_bundle target: @laraveladmin/dsh-stay-awake
 
 > الفهرس مستند بصيغة plugin-market format 1، يُحدَّث مع كل إصدار ويُتحقَّق منه بأداة التحقق الخاصة بـ DSH.
 > بديل: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json` (يجب إفراغ ذاكرته المؤقتة قبل أن يكشف عن إصدار جديد);
-> أو عنوان مرآة مثبّت الإصدار: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.11.7/files/market/index.json`
+> أو عنوان مرآة مثبّت الإصدار: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.0/files/market/index.json`
 
 ### الخيار 3 — التثبيت من واجهة DSH (دليل مصدر محلي)
 
@@ -224,7 +224,7 @@ plugin_manager action: install_bundle target: @laraveladmin/dsh-stay-awake
     autoResumeMaxAttempts: 3                # محاولات إعادة تلقائية لكل فشل
     cost:                       # إحصاءات التكلفة (مفتاح/عملة اللوحة يُكتبان في state.json)
       enabled: true             # المفتاح العام؛ الإيقاف يخفي الواجهتين ويوقف تحديث الأسعار
-      currency: CNY             # CNY / USD، عملة العرض العامة
+      currency: CNY             # CNY / TWD / HKD / USD / EUR / GBP / JPY / KRW / INR / IDR / THB / VND / RUB / TRY / PLN / SAR / AED / BRL
       decimals: 4               # الحد الأقصى للأرقام العشرية
       timezone: Asia/Shanghai   # المنطقة الزمنية للذروة/خارج الذروة و«اليوم»
       workdayRule: legal        # legal = أيام العمل القانونية مع عطل التعويض؛ official = الاثنين–الجمعة دون العطل؛ weekday = عطلة الأسبوع فقط

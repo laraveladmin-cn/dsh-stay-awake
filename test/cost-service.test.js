@@ -39,10 +39,12 @@ test('local pricing file is loaded and takes precedence over built-in', () => {
 
 test('applyState accepts cost preferences and clamps invalid config', () => {
   const normalized = normalizeConfig({
-    cost: { currency: 'EUR', decimals: 99, subagents: 'x', workdayRule: 'x', pricingUpdate: { mode: 'remote', intervalHours: 1 } },
+    cost: { currency: 'XYZ', decimals: 99, subagents: 'x', workdayRule: 'x', pricingUpdate: { mode: 'remote', intervalHours: 1 } },
   })
   assert.equal(normalized.config.cost.currency, 'CNY')
   assert.equal(normalized.config.cost.decimals, 6)
+  assert.equal(normalizeConfig({ cost: { currency: 'EUR' } }).config.cost.currency, 'EUR')
+  assert.equal(normalizeConfig({ cost: { currency: 'JPY' } }).config.cost.currency, 'JPY')
   assert.equal(normalized.config.cost.subagents, 'aggregate')
   assert.equal(normalized.config.cost.workdayRule, 'legal')
   assert.equal(normalized.config.cost.pricingUpdate.mode, 'auto')
@@ -61,6 +63,9 @@ test('status exposes deterministic revisions and fx/calendar views', () => {
   assert.equal(status.ready, true)
   assert.ok(status.revision.length > 0)
   assert.equal(status.fx.date, '2026-12-04')
+  assert.equal(status.fx.rates.USD, 1)
+  assert.ok(Math.abs(status.fx.rates.CNY - status.fx.usdPerCny) < 1e-12)
+  for (const code of ['TWD', 'JPY', 'SAR', 'VND', 'EUR']) assert.ok(status.fx.rates[code] > 0, code)
   assert.deepEqual(status.calendar.years, [2025, 2026, 2027])
   assert.equal(status.stale, true) // built-in has no fetchedAt
 })

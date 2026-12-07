@@ -9,7 +9,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.11.7-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.12.0-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -71,7 +71,7 @@ Muestra en la propia conversación cuánto costó cada petición al modelo. Se c
 - **Reglas de facturación**: cada petición se calcula con la instantánea de precios y tipo de cambio del momento, así que los cambios de precio posteriores no reescriben el historial. Se admiten tramos, coste por petición, multiplicadores, CNY/USD y lectura/escritura de caché; internamente se acumula en enteros de 1e-6 CNY y se muestran 4 decimales (por debajo de `0.0001`, `<0.0001`). El pico/valle de DeepSeek sigue los **días laborables legales chinos (incluidos fines de semana compensatorios)**: pico 09:00–12:00 y 14:00–18:00 hora de Pekín, valle a mitad de precio; `workdayRule` permite `official` o `weekday`.
 - **Precios / tipos de cambio / calendario actualizados solos**: cada día el plugin compone fuentes públicas — la página oficial de precios de DeepSeek (Markdown), el XML de tipos de referencia del BCE y los avisos de festivos de gov.cn. Si una fuente oficial no está disponible, recurre a fuentes comunitarias (LiteLLM, holiday-cn) e indica la fuente en el panel; ante fallos conserva la última caché válida y los datos integrados 2025–2027 son el último recurso, así que **nunca hay que mantener un JSON de precios a mano**. Los datos actualizados se guardan en `pricing-cache.json`, por lo que reiniciar funciona al instante.
 - **Modelos de terceros**: las reglas casan con el provider/model de cada petición (`assistant/message.source`). Los modelos habituales llegan como list price desde la fuente comunitaria; los recargos de pasarela o precios privados se sobrescriben con `cost.pricing.models` / `cost.pricing.file`; cambiar de modelo a mitad de sesión mantiene los turnos antiguos con sus reglas.
-- **Interruptor y moneda**: el panel de costes es solo lectura. Todas las preferencias —el interruptor «Estadísticas de costes», la moneda global (CNY / USD) y el criterio de subagentes— se editan en el panel de ajustes de Stay Awake y se guardan en `state.json`; desactivarlo oculta ambas interfaces y detiene las actualizaciones de precios. Con el interruptor principal apagado también se ocultan las estadísticas de costes (la preferencia se conserva).
+- **Interruptor y moneda**: el panel de costes es solo lectura. Todas las preferencias —el interruptor «Estadísticas de costes», la moneda global (CNY / TWD / HKD / USD / EUR / GBP / JPY / KRW / INR / IDR / THB / VND / RUB / TRY / PLN / SAR / AED / BRL) y el criterio de subagentes— se editan en el panel de ajustes de Stay Awake y se guardan en `state.json`; desactivarlo oculta ambas interfaces y detiene las actualizaciones de precios. Con el interruptor principal apagado también se ocultan las estadísticas de costes (la preferencia se conserva).
 - **Modelos sin precio**: los tokens se siguen contando y el importe muestra `—` con una indicación de configuración; nunca se sustituye en silencio por el precio de otro modelo.
 - **Privacidad**: solo se leen nombres de modelo y consumo de tokens de los eventos del host; los prompts y las respuestas no se tocan y no se envía ningún dato de la conversación a terceros.
 
@@ -105,7 +105,7 @@ Los esquemas anteriores se generan por idioma. Una captura real del panel en fun
 
 **Requisitos**: DSH 0.2.x (Desktop o `dsh web`). El plugin no tiene dependencias de terceros en tiempo de ejecución y no necesita una toolchain de Node.
 
-Publicado en npm: [`@laraveladmin/dsh-stay-awake@0.11.7`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+Publicado en npm: [`@laraveladmin/dsh-stay-awake@0.12.0`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### Opción 1 — instalar desde npm (recomendado)
 
@@ -132,7 +132,7 @@ DSH no incluye ninguna fuente de índices. Añade el archivo de índice que publ
 
 > El índice es un documento de plugin-market en formato 1, se actualiza con cada versión y se valida con el validador propio de DSH.
 > Alternativa: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json` (hay que purgar su caché antes de que exponga una versión nueva);
-> o una URL de espejo fijada a la versión: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.11.7/files/market/index.json`
+> o una URL de espejo fijada a la versión: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.0/files/market/index.json`
 
 ### Opción 3 — instalar desde la interfaz de DSH (directorio de código local)
 
@@ -224,7 +224,7 @@ Sobrescribe la fila por id en el `cordis.patch.yml` del perfil:
     autoResumeMaxAttempts: 3                # reintentos automáticos por fallo
     cost:                       # estadísticas de costes (interruptor/moneda del panel escriben state.json)
       enabled: true             # interruptor general; apagado oculta ambas UI y detiene la actualización de precios
-      currency: CNY             # CNY / USD, moneda global
+      currency: CNY             # CNY / TWD / HKD / USD / EUR / GBP / JPY / KRW / INR / IDR / THB / VND / RUB / TRY / PLN / SAR / AED / BRL
       decimals: 4               # máximo de decimales
       timezone: Asia/Shanghai   # zona horaria para pico/valle y "hoy"
       workdayRule: legal        # legal = días laborables legales con fines de semana compensatorios; official = lun-vie menos festivos; weekday = solo fines de semana

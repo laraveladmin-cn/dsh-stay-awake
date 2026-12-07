@@ -9,7 +9,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.11.7-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.12.0-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -71,7 +71,7 @@
 - **กติกาคิดเงิน**: แต่ละคำขอคิดด้วยสแนปช็อตราคา/อัตราแลกเปลี่ยน ณ เวลานั้น การเปลี่ยนราคาภายหลังจึงไม่ย้อนแก้ประวัติ รองรับขั้นบันได ค่าธรรมเนียมต่อคำขอ ตัวคูณ CNY/USD และการอ่าน/เขียนแคช ภายในบวกด้วยจำนวนเต็ม 1e-6 หยวน และแสดงทศนิยม 4 ตำแหน่ง (ต่ำกว่า `0.0001` แสดง `<0.0001`) พีค/ออฟพีคของ DeepSeek อิง**วันทำงานตามกฎหมายจีน (รวมวันหยุดชดเชย)** พีค 09:00–12:00 และ 14:00–18:00 เวลาปักกิ่ง ออฟพีคราคาครึ่ง; `workdayRule` สลับเป็น `official` หรือ `weekday` ได้
 - **ราคา / อัตราแลกเปลี่ยน / ปฏิทินอัปเดตอัตโนมัติ**: ทุกวันปลั๊กอินประกอบแหล่งข้อมูลสาธารณะ — หน้าราคาทางการของ DeepSeek (Markdown), XML อัตราอ้างอิง ECB และประกาศวันหยุดจาก gov.cn หากแหล่งทางการใช้ไม่ได้จะถอยไปใช้แหล่งชุมชน (LiteLLM, holiday-cn) และระบุแหล่งในแผง เมื่อล้มเหลวจะใช้แคชที่สำเร็จล่าสุด และข้อมูลฝังใน 2025–2027 เป็นทางสุดท้าย จึง**ไม่ต้องดูแลไฟล์ JSON ราคาด้วยมือ**. ข้อมูลที่อัปเดตแล้วเก็บใน `pricing-cache.json` รีสตาร์ตแล้วใช้ได้ทันที
 - **โมเดลบุคคลที่สาม**: กติกาจับคู่กับ provider/model ของแต่ละคำขอ (`assistant/message.source`) โมเดลทั่วไปมาจากแหล่งชุมชนเป็น list price ส่วนมาร์กอัปของเกตเวย์หรือราคาส่วนตัวแทนที่ได้ด้วย `cost.pricing.models` / `cost.pricing.file` การสลับโมเดลกลางเซสชันทำให้เทิร์นเก่ายังใช้กติกาเดิม
-- **สวิตช์และสกุลเงิน**: แผงค่าใช้จ่ายเป็นแบบอ่านอย่างเดียว การตั้งค่าทั้งหมด — สวิตช์ "สถิติค่าใช้จ่าย" สกุลเงินทั้งระบบ (CNY / USD) และวิธีนับซับเอเจนต์ — แก้ไขในแผงตั้งค่า Stay Awake และบันทึกใน `state.json` ปิดแล้วซ่อน UI ทั้งสองและหยุดอัปเดตราคา เมื่อสวิตช์หลักปิดอยู่ สถิติค่าใช้จ่ายจะถูกซ่อนด้วย (การตั้งค่ายังคงอยู่)
+- **สวิตช์และสกุลเงิน**: แผงค่าใช้จ่ายเป็นแบบอ่านอย่างเดียว การตั้งค่าทั้งหมด — สวิตช์ "สถิติค่าใช้จ่าย" สกุลเงินทั้งระบบ (CNY / TWD / HKD / USD / EUR / GBP / JPY / KRW / INR / IDR / THB / VND / RUB / TRY / PLN / SAR / AED / BRL) และวิธีนับซับเอเจนต์ — แก้ไขในแผงตั้งค่า Stay Awake และบันทึกใน `state.json` ปิดแล้วซ่อน UI ทั้งสองและหยุดอัปเดตราคา เมื่อสวิตช์หลักปิดอยู่ สถิติค่าใช้จ่ายจะถูกซ่อนด้วย (การตั้งค่ายังคงอยู่)
 - **โมเดลที่ยังไม่กำหนดราคา**: ยังนับโทเคนและแสดง `—` พร้อมคำใบ้การตั้งค่า ไม่มีการแทนที่ด้วยราคาของโมเดลอื่นแบบเงียบ ๆ
 - **ความเป็นส่วนตัว**: อ่านเฉพาะชื่อโมเดลและการใช้โทเคนจากอีเวนต์ของโฮสต์ ไม่แตะพรอมป์และคำตอบ และไม่ส่งข้อมูลบทสนทนาให้บุคคลที่สาม
 
@@ -105,7 +105,7 @@
 
 **ข้อกำหนด**: DSH 0.2.x (Desktop หรือ `dsh web`) ปลั๊กอินไม่มี dependency รันไทม์จากบุคคลที่สาม และไม่ต้องใช้ Node toolchain
 
-เผยแพร่บน npm: [`@laraveladmin/dsh-stay-awake@0.11.7`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+เผยแพร่บน npm: [`@laraveladmin/dsh-stay-awake@0.12.0`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### วิธีที่ 1 — ติดตั้งจาก npm (แนะนำ)
 
@@ -132,7 +132,7 @@ DSH ไม่ได้มาพร้อมแหล่งดัชนีใด 
 
 > ดัชนีเป็นเอกสาร format 1 ของตลาดปลั๊กอิน อัปเดตทุกครั้งที่ออกเวอร์ชัน และผ่านการตรวจสอบด้วย validator ของ DSH เอง
 > ทางเลือก: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json` (ต้องล้างแคชก่อนจึงจะเห็นเวอร์ชันใหม่)
-> หรือ URL มิเรอร์ที่ล็อกเวอร์ชัน: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.11.7/files/market/index.json`
+> หรือ URL มิเรอร์ที่ล็อกเวอร์ชัน: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.0/files/market/index.json`
 
 ### วิธีที่ 3 — ติดตั้งจาก UI ของ DSH (ไดเรกทอรีซอร์สในเครื่อง)
 
@@ -224,7 +224,7 @@ DSH ไม่ได้มาพร้อมแหล่งดัชนีใด 
     autoResumeMaxAttempts: 3                # จำนวนครั้งลองใหม่อัตโนมัติสูงสุดต่อความล้มเหลว
     cost:                       # สถิติค่าใช้จ่าย (สวิตช์/สกุลเงินในแผงเขียนลง state.json)
       enabled: true             # สวิตช์หลัก; ปิดแล้วซ่อน UI ทั้งสองและหยุดอัปเดตราคา
-      currency: CNY             # CNY / USD, สกุลเงินที่แสดงทั้งระบบ
+      currency: CNY             # CNY / TWD / HKD / USD / EUR / GBP / JPY / KRW / INR / IDR / THB / VND / RUB / TRY / PLN / SAR / AED / BRL
       decimals: 4               # จำนวนทศนิยมสูงสุด
       timezone: Asia/Shanghai   # เขตเวลาสำหรับพีค/ออฟพีคและ "วันนี้"
       workdayRule: legal        # legal = วันทำงานตามกฎหมายรวมวันหยุดชดเชย; official = จ.-ศ. หักวันหยุด; weekday = เฉพาะสุดสัปดาห์

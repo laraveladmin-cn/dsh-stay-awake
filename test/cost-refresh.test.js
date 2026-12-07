@@ -23,6 +23,10 @@ const ecb = `<?xml version="1.0"?><Envelope><Cube><Cube time='2026-12-04'><Cube 
 const notice = `<html><body><p>经国务院批准，现将2026年元旦、春节、清明节放假调休日期的具体安排通知如下。</p><p>一、元旦：1月1日（周四）至3日（周六）放假调休，共3天。1月4日（周日）上班。</p><p>二、春节：2月15日（周日）至23日（周一）放假调休，共9天。2月14日、2月28日上班。</p><p>三、清明节：4月4日（周六）至6日（周一）放假，共3天。</p><p>国务院办公厅 2025年11月4日</p></body></html>`
 const holidayCn = (year) => JSON.stringify({ days: [{ date: `${year}-01-01`, isOffDay: true }, { date: `${year}-01-04`, isOffDay: false }], papers: [`https://www.gov.cn/notice-${year}`] })
 const litellm = JSON.stringify({ 'openai/gpt-5': { mode: 'chat', litellm_provider: 'openai', input_cost_per_token: 0.000002, output_cost_per_token: 0.000008 } })
+const communityFx = JSON.stringify({
+  date: '2026-12-06',
+  usd: { cny: 6.67, twd: 33.068, sar: 3.75, aed: 3.6725, vnd: 26_207.7, eur: 0.9233, jpy: 160.69 },
+})
 const deepseekUsdUrl = 'https://api-docs.deepseek.com/quick_start/pricing.md'
 
 function fakeFetch(url) {
@@ -31,7 +35,8 @@ function fakeFetch(url) {
       : url.includes('holiday-cn') ? holidayCn(url.match(/(\d{4})\.json/)[1])
         : url.includes('gov.cn') ? notice
           : url.includes('litellm') ? litellm
-            : null
+            : url.includes('currency-api') ? communityFx
+              : null
   if (text === null) return Promise.resolve(new Response('not found', { status: 404 }))
   return Promise.resolve(new Response(text, { status: 200, headers: { 'content-type': 'text/plain' } }))
 }
@@ -47,6 +52,10 @@ test('refresh assembles official prices, FX, calendar and community prices with 
     assert.equal(rule.peak.rule, 'legal')
     assert.equal(service.fxAt('2026-12-07').usdPerCny, 1.0801 / 7.2049)
     assert.ok(service.calendar.isWorkday('2026-01-04', 'official') === false)
+    assert.equal(service.status().sources.community.ok, true)
+    assert.equal(service.status().fx.communityDate, '2026-12-06')
+    assert.ok(Math.abs(service.status().fx.rates.TWD - 1 / 33.068) < 1e-9)
+    assert.ok(service.status().fx.rates.JPY > 0)
     assert.ok(service.calendar.isWorkday('2026-01-04', 'legal') === true)
     assert.equal(service.resolveRule('openai', 'gpt-5', '2026-12-07')?.source, 'community')
     assert.ok(existsSync(join(dir, 'pricing-cache.json')))
@@ -56,6 +65,7 @@ test('refresh assembles official prices, FX, calendar and community prices with 
     // refreshed official calendar, and produce the same advertised revision.
     assert.deepEqual(reloaded.resolveRule('deepseek', 'deepseek-flash', '2026-12-07').peak.windows, [{ start: 540, end: 720 }, { start: 840, end: 1080 }])
     assert.equal(reloaded.calendar.isWorkday('2026-01-04', 'legal'), true)
+    assert.equal(reloaded.status().fx.communityDate, '2026-12-06')
     assert.equal(reloaded.status().revision, service.status().revision)
   } finally {
     rmSync(dir, { recursive: true, force: true })

@@ -4,7 +4,7 @@
   "fallback": null,
   "meta": {
     "title": "Mantener despierto",
-    "description": "Mantiene la máquina despierta solo mientras hay trabajo sin supervisión — turnos de agente, tareas en segundo plano y compactación manual — y luego libera automáticamente. Tras un corte de red reintenta el turno que falló, y un sonido distinto avisa cuando se espera tu respuesta o aprobación. También muestra el coste de cada turno y de la sesión a partir del uso del host y de precios públicos actualizados a diario (desglose de entrada/caché/salida y pico/valle); los ajustes de coste están en el panel Stay awake.",
+    "description": "Mantiene la máquina despierta solo mientras hay trabajo sin supervisión — turnos de agente, tareas en segundo plano y compactación manual — y luego libera automáticamente. Tras un corte de red reintenta el turno que falló, y un sonido distinto avisa cuando se espera tu respuesta o aprobación. También muestra el coste de cada turno y de la sesión a partir del uso del host y de precios públicos actualizados a diario (desglose de entrada/caché/salida y pico/valle); los ajustes de coste están en el panel Stay awake. 18 display currencies are supported (the first run follows the interface language); CNY/USD use the exact request-time values, while other currencies are converted with the latest public FX rates and marked ≈.",
     "detail": "docs/DETAIL.es.md"
   },
   "strings": {
@@ -145,7 +145,8 @@
     "cost.byModel": "By model",
     "cost.cacheHit": "Cache hit rate",
     "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
-    "cost.breakdown": "Cost breakdown"
+    "cost.breakdown": "Cost breakdown",
+    "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
   },
   "aliases": [
     "es"

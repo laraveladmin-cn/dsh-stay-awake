@@ -9,7 +9,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.11.7-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.12.0-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -71,7 +71,7 @@ DSH के लंबे कार्य चुपचाप खत्म हो �
 - **बिलिंग नियम**: हर अनुरोध उस समय के दाम/विनिमय दर स्नैपशॉट से गिना जाता है, इसलिए बाद के दाम बदलाव इतिहास को नहीं बदलते। टियर, प्रति-अनुरोध शुल्क, गुणक, CNY/USD और कैश पढ़ना/लिखना समर्थित है; भीतर 1e-6 CNY पूर्णांकों में जोड़ होता है और 4 दशमलव तक दिखता है (`0.0001` से कम पर `<0.0001`)। DeepSeek पीक/ऑफ़-पीक **चीनी वैधानिक कार्यदिवसों (मेक-अप सप्ताहांत सहित)** पर आधारित है: पीक 09:00–12:00 और 14:00–18:00 बीजिंग समय, ऑफ़-पीक आधे दाम पर; `workdayRule` से `official` या `weekday` चुना जा सकता है।
 - **दाम / विनिमय दर / कैलेंडर स्वतः अपडेट**: हर दिन प्लगइन सार्वजनिक स्रोत जोड़ता है — DeepSeek का आधिकारिक मूल्य पृष्ठ (Markdown), ECB संदर्भ दर XML और gov.cn अवकाश सूचनाएँ। आधिकारिक स्रोत उपलब्ध न हो तो समुदाय स्रोत (LiteLLM, holiday-cn) पर लौटता है और पैनल में स्रोत बताता है; विफलता पर पिछला सफल कैश बना रहता है और अंतर्निहित 2025–2027 अंतिम विकल्प हैं, इसलिए **मूल्य JSON हाथ से बनाए रखने की ज़रूरत कभी नहीं**. अपडेट किया गया डेटा `pricing-cache.json` में सहेजा जाता है, इसलिए पुनः आरंभ तुरंत काम करता है।
 - **तृतीय-पक्ष मॉडल**: नियम हर अनुरोध के provider/model (`assistant/message.source`) से मेल खाते हैं। सामान्य मॉडल समुदाय स्रोत से list price के रूप में आते हैं; गेटवे मार्कअप या निजी दाम `cost.pricing.models` / `cost.pricing.file` से बदले जा सकते हैं; सत्र के बीच में मॉडल बदलने पर पुराने टर्न अपने पुराने नियमों पर रहते हैं।
-- **स्विच और मुद्रा**: लागत पैनल केवल पढ़ने के लिए है। सभी सेटिंग्स — "लागत आँकड़े" स्विच, वैश्विक मुद्रा (CNY / USD) और सबएजेंट गणना — Stay Awake सेटिंग पैनल में बदली जाती हैं और `state.json` में सहेजी जाती हैं; बंद करने पर दोनों UI छिप जाते हैं और मूल्य अपडेट रुक जाते हैं। मुख्य स्विच बंद होने पर लागत आँकड़े भी छिप जाते हैं (सेटिंग सुरक्षित रहती है)।
+- **स्विच और मुद्रा**: लागत पैनल केवल पढ़ने के लिए है। सभी सेटिंग्स — "लागत आँकड़े" स्विच, वैश्विक मुद्रा (CNY / TWD / HKD / USD / EUR / GBP / JPY / KRW / INR / IDR / THB / VND / RUB / TRY / PLN / SAR / AED / BRL) और सबएजेंट गणना — Stay Awake सेटिंग पैनल में बदली जाती हैं और `state.json` में सहेजी जाती हैं; बंद करने पर दोनों UI छिप जाते हैं और मूल्य अपडेट रुक जाते हैं। मुख्य स्विच बंद होने पर लागत आँकड़े भी छिप जाते हैं (सेटिंग सुरक्षित रहती है)।
 - **बिना दाम वाले मॉडल**: टोकन फिर भी गिने जाते हैं और राशि `—` दिखती है, साथ में कॉन्फ़िग संकेत; किसी दूसरे मॉडल का दाम चुपचाप नहीं लगाया जाता।
 - **गोपनीयता**: होस्ट इवेंट्स से केवल मॉडल नाम और टोकन खपत पढ़ी जाती है; प्रॉम्प्ट और उत्तर कभी नहीं छुए जाते और बातचीत का डेटा किसी तीसरे पक्ष को नहीं भेजा जाता।
 
@@ -105,7 +105,7 @@ DSH के लंबे कार्य चुपचाप खत्म हो �
 
 **आवश्यकताएँ**: DSH 0.2.x (Desktop या `dsh web`)। प्लगइन की कोई तृतीय-पक्ष रनटाइम निर्भरता नहीं है और किसी Node टूलचेन की ज़रूरत नहीं है।
 
-npm पर प्रकाशित: [`@laraveladmin/dsh-stay-awake@0.11.7`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+npm पर प्रकाशित: [`@laraveladmin/dsh-stay-awake@0.12.0`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### विकल्प 1 — npm से इंस्टॉल करें (अनुशंसित)
 
@@ -132,7 +132,7 @@ DSH कोई इंडेक्स स्रोत नहीं देता।
 
 > इंडेक्स plugin-market format 1 दस्तावेज़ है, हर रिलीज़ के साथ अपडेट होता है और DSH के अपने वैलिडेटर से सत्यापित होता है।
 > विकल्प: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json` (नई रिलीज़ दिखाने से पहले इसका कैश साफ करना होगा);
-> या संस्करण-पिन किया गया मिरर URL: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.11.7/files/market/index.json`
+> या संस्करण-पिन किया गया मिरर URL: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.0/files/market/index.json`
 
 ### विकल्प 3 — DSH UI से इंस्टॉल करें (स्थानीय स्रोत डायरेक्टरी)
 
@@ -224,7 +224,7 @@ DSH में एजेंट को यह भेजें:
     autoResumeMaxAttempts: 3                # प्रति विफलता स्वचालित प्रयास
     cost:                       # लागत आँकड़े (पैनल में स्विच/मुद्रा state.json में लिखी जाती है)
       enabled: true             # मुख्य स्विच; बंद करने पर दोनों UI छिपते हैं और मूल्य अपडेट रुकते हैं
-      currency: CNY             # CNY / USD, वैश्विक प्रदर्शन मुद्रा
+      currency: CNY             # CNY / TWD / HKD / USD / EUR / GBP / JPY / KRW / INR / IDR / THB / VND / RUB / TRY / PLN / SAR / AED / BRL
       decimals: 4               # अधिकतम दशमलव अंक
       timezone: Asia/Shanghai   # पीक/ऑफ़-पीक और "आज" का टाइमज़ोन
       workdayRule: legal        # legal = वैधानिक कार्यदिवस, मेक-अप सप्ताहांत सहित; official = सोम–शुक्र घटा अवकाश; weekday = केवल सप्ताहांत

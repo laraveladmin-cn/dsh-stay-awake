@@ -9,7 +9,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.11.7-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.12.0-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -71,7 +71,7 @@ Hiển thị ngay trong cuộc trò chuyện mỗi yêu cầu tới mô hình t�
 - **Quy tắc tính tiền**: mỗi yêu cầu được tính theo ảnh chụp giá/tỷ giá tại thời điểm đó, nên thay đổi giá về sau không viết lại lịch sử. Hỗ trợ bậc giá, phí mỗi yêu cầu, hệ số nhân, CNY/USD và đọc/ghi bộ đệm; bên trong cộng bằng số nguyên 1e-6 CNY và hiển thị 4 chữ số thập phân (dưới `0.0001` hiện `<0.0001`). Cao điểm/ngoài cao điểm của DeepSeek theo **ngày làm việc pháp định của Trung Quốc (gồm cuối tuần làm bù)**: cao điểm 09:00–12:00 và 14:00–18:00 giờ Bắc Kinh, ngoài cao điểm bằng nửa giá; `workdayRule` có thể chuyển sang `official` hoặc `weekday`.
 - **Giá / tỷ giá / lịch tự cập nhật**: mỗi ngày plugin tổng hợp các nguồn công khai — trang giá chính thức của DeepSeek (Markdown), XML tỷ giá tham chiếu ECB và thông báo ngày lễ của gov.cn. Nếu nguồn chính thức không dùng được, nó lùi về nguồn cộng đồng (LiteLLM, holiday-cn) và ghi rõ nguồn trong bảng; khi lỗi sẽ giữ bộ đệm tốt gần nhất và dữ liệu tích hợp 2025–2027 là phương án cuối, nên **không bao giờ phải tự duy trì JSON giá**. Dữ liệu cập nhật được lưu trong `pricing-cache.json`, nên khởi động lại là dùng được ngay.
 - **Mô hình bên thứ ba**: quy tắc khớp provider/model của từng yêu cầu (`assistant/message.source`). Mô hình phổ biến lấy list price từ nguồn cộng đồng; phụ thu của gateway hoặc giá riêng được ghi đè bằng `cost.pricing.models` / `cost.pricing.file`; đổi mô hình giữa phiên vẫn giữ lượt cũ theo quy tắc cũ.
-- **Công tắc và tiền tệ**: bảng chi phí chỉ để xem. Mọi tùy chọn — công tắc "Thống kê chi phí", tiền tệ toàn cục (CNY / USD) và cách tính subagent — đều sửa trong bảng cài đặt Stay Awake và lưu trong `state.json`; tắt đi sẽ ẩn cả hai giao diện và dừng cập nhật giá. Khi công tắc chính tắt, thống kê chi phí cũng bị ẩn (tùy chọn vẫn được giữ).
+- **Công tắc và tiền tệ**: bảng chi phí chỉ để xem. Mọi tùy chọn — công tắc "Thống kê chi phí", tiền tệ toàn cục (CNY / TWD / HKD / USD / EUR / GBP / JPY / KRW / INR / IDR / THB / VND / RUB / TRY / PLN / SAR / AED / BRL) và cách tính subagent — đều sửa trong bảng cài đặt Stay Awake và lưu trong `state.json`; tắt đi sẽ ẩn cả hai giao diện và dừng cập nhật giá. Khi công tắc chính tắt, thống kê chi phí cũng bị ẩn (tùy chọn vẫn được giữ).
 - **Mô hình chưa có giá**: token vẫn được đếm và số tiền hiện `—` kèm gợi ý cấu hình; không bao giờ âm thầm thay bằng giá của mô hình khác.
 - **Quyền riêng tư**: chỉ đọc tên mô hình và mức dùng token từ sự kiện của host; không đụng tới prompt hay câu trả lời và không gửi dữ liệu hội thoại cho bên thứ ba.
 
@@ -105,7 +105,7 @@ Các sơ đồ trên được tạo theo từng ngôn ngữ. Một ảnh chụp 
 
 **Yêu cầu**: DSH 0.2.x (Desktop hoặc `dsh web`). Plugin không có phụ thuộc runtime bên thứ ba và không cần bộ công cụ Node.
 
-Đã phát hành trên npm: [`@laraveladmin/dsh-stay-awake@0.11.7`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+Đã phát hành trên npm: [`@laraveladmin/dsh-stay-awake@0.12.0`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### Tùy chọn 1 — cài từ npm (khuyến nghị)
 
@@ -132,7 +132,7 @@ DSH không kèm nguồn chỉ mục nào. Hãy thêm tệp chỉ mục mà gói 
 
 > Chỉ mục là một tài liệu plugin-market format 1, được cập nhật mỗi bản phát hành và được kiểm định bằng bộ kiểm định của chính DSH.
 > Thay thế: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json` (phải xóa bộ nhớ đệm trước khi nó lộ ra bản phát hành mới);
-> hoặc URL gương ghim phiên bản: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.11.7/files/market/index.json`
+> hoặc URL gương ghim phiên bản: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.0/files/market/index.json`
 
 ### Tùy chọn 3 — cài từ giao diện DSH (thư mục nguồn cục bộ)
 
@@ -224,7 +224,7 @@ Ghi đè dòng theo id trong `cordis.patch.yml` của profile:
     autoResumeMaxAttempts: 3                # số lần thử lại tự động cho mỗi lần thất bại
     cost:                       # thống kê chi phí (công tắc/tiền tệ trong bảng ghi vào state.json)
       enabled: true             # công tắc chính; tắt sẽ ẩn cả hai giao diện và dừng cập nhật giá
-      currency: CNY             # CNY / USD, tiền tệ hiển thị toàn cục
+      currency: CNY             # CNY / TWD / HKD / USD / EUR / GBP / JPY / KRW / INR / IDR / THB / VND / RUB / TRY / PLN / SAR / AED / BRL
       decimals: 4               # số chữ số thập phân tối đa
       timezone: Asia/Shanghai   # múi giờ cho cao điểm/ngoài cao điểm và "hôm nay"
       workdayRule: legal        # legal = ngày làm việc pháp định gồm cuối tuần làm bù; official = T2-T6 trừ ngày lễ; weekday = chỉ cuối tuần

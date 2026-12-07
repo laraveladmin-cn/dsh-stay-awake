@@ -9,7 +9,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.11.7-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.12.0-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -71,7 +71,7 @@ Her model isteğinin maliyetini doğrudan sohbette gösterir. Host'un zaten yayd
 - **Faturalama kuralları**: her istek, o andaki fiyat/kur anlık görüntüsüyle hesaplanır; sonraki fiyat değişiklikleri geçmişi yeniden yazmaz. Kademeler, istek başına ücret, çarpanlar, CNY/USD ve önbellek okuma/yazma desteklenir; içeride 1e-6 CNY tam sayılarıyla toplanır ve 4 ondalık gösterilir (`0.0001` altında `<0.0001`). DeepSeek yoğun/yoğun olmayan saatler **Çin resmî iş günlerine (telafi hafta sonları dahil)** göre belirlenir: yoğun 09:00–12:00 ve 14:00–18:00 Pekin saati, yoğun olmayan yarı fiyat; `workdayRule` ile `official` veya `weekday` seçilebilir.
 - **Fiyatlar / kurlar / takvim otomatik güncellenir**: her gün eklenti kamu kaynaklarını birleştirir — resmî DeepSeek fiyat sayfası (Markdown), ECB referans kur XML'i ve gov.cn tatil duyuruları. Resmî kaynak yoksa topluluk kaynaklarına (LiteLLM, holiday-cn) düşer ve panelde kaynağı belirtir; hata durumunda son iyi önbellek korunur ve gömülü 2025–2027 verileri son çaredir, yani **fiyat JSON'unu elle tutmak hiç gerekmez**. Güncel veriler `pricing-cache.json` içine yazılır, yeniden başlatma hemen çalışır.
 - **Üçüncü taraf modeller**: kurallar her isteğin provider/model'iyle eşleşir (`assistant/message.source`). Yaygın modeller topluluk kaynağından list price olarak gelir; ağ geçidi farkları veya özel fiyatlar `cost.pricing.models` / `cost.pricing.file` ile geçersiz kılınır; oturum ortasında model değişse bile eski turlar eski kurallarında kalır.
-- **Anahtar ve para birimi**: maliyet paneli salt okunurdur. Tüm tercihler — "Maliyet istatistikleri" anahtarı, genel para birimi (CNY / USD) ve alt ajan hesabı — Stay Awake ayar panelinde değiştirilir ve `state.json` içinde saklanır; kapatmak iki arayüzü de gizler ve fiyat güncellemelerini durdurur. Ana anahtar kapalıyken maliyet istatistikleri de gizlenir (tercih korunur).
+- **Anahtar ve para birimi**: maliyet paneli salt okunurdur. Tüm tercihler — "Maliyet istatistikleri" anahtarı, genel para birimi (CNY / TWD / HKD / USD / EUR / GBP / JPY / KRW / INR / IDR / THB / VND / RUB / TRY / PLN / SAR / AED / BRL) ve alt ajan hesabı — Stay Awake ayar panelinde değiştirilir ve `state.json` içinde saklanır; kapatmak iki arayüzü de gizler ve fiyat güncellemelerini durdurur. Ana anahtar kapalıyken maliyet istatistikleri de gizlenir (tercih korunur).
 - **Fiyatı olmayan modeller**: token'lar yine sayılır ve tutar `—` olarak ayar ipucuyla gösterilir; başka bir modelin fiyatı sessizce yerine konmaz.
 - **Gizlilik**: yalnızca host olaylarındaki model adları ve token tüketimi okunur; istemler ve yanıtlar hiç okunmaz ve sohbet verisi üçüncü taraflara gönderilmez.
 
@@ -105,7 +105,7 @@ Yukarıdaki şemalar dile göre üretilir. Çalışan panelin gerçek bir görü
 
 **Gereksinimler**: DSH 0.2.x (Desktop veya `dsh web`). Eklentinin üçüncü taraf çalışma zamanı bağımlılığı yoktur ve Node araç zinciri gerektirmez.
 
-npm'de yayımlandı: [`@laraveladmin/dsh-stay-awake@0.11.7`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+npm'de yayımlandı: [`@laraveladmin/dsh-stay-awake@0.12.0`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### Seçenek 1 — npm'den kurulum (önerilir)
 
@@ -132,7 +132,7 @@ DSH herhangi bir dizin kaynağıyla gelmez. Bu npm paketinin yayımladığı diz
 
 > Dizin, plugin-market format 1 biçiminde bir belgedir; her sürümle güncellenir ve DSH'nin kendi doğrulayıcısıyla doğrulanır.
 > Alternatif: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json` (yeni bir sürümü göstermeden önce önbelleği temizlenmelidir);
-> veya sürüme sabitlenmiş ayna adresi: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.11.7/files/market/index.json`
+> veya sürüme sabitlenmiş ayna adresi: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.0/files/market/index.json`
 
 ### Seçenek 3 — DSH arayüzünden kurulum (yerel kaynak dizini)
 
@@ -224,7 +224,7 @@ Profilin `cordis.patch.yml` dosyasında satırı id ile geçersiz kılın:
     autoResumeMaxAttempts: 3                # başarısızlık başına otomatik deneme
     cost:                       # maliyet istatistikleri (paneldeki anahtar/para birimi state.json'a yazılır)
       enabled: true             # ana anahtar; kapalıyken iki arayüz de gizlenir ve fiyat güncellemeleri durur
-      currency: CNY             # CNY / USD, genel görüntüleme para birimi
+      currency: CNY             # CNY / TWD / HKD / USD / EUR / GBP / JPY / KRW / INR / IDR / THB / VND / RUB / TRY / PLN / SAR / AED / BRL
       decimals: 4               # en fazla ondalık basamak
       timezone: Asia/Shanghai   # yoğun/yoğun olmayan ve "bugün" için saat dilimi
       workdayRule: legal        # legal = resmî iş günleri (telafi hafta sonları dahil); official = Pzt-Cum eksi tatiller; weekday = yalnız hafta sonu

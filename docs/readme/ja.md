@@ -9,7 +9,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.11.7-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.12.0-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -71,7 +71,7 @@
 - **課金ルール**：各リクエストはその時点の単価・為替のスナップショットで計算するため、後の値上げで過去が変わりません。段階料金、従量課金、倍率、CNY/USD、キャッシュ読み書きに対応。内部は 1e-6 元の整数で累積し、表示は小数 4 桁（`0.0001` 未満は `<0.0001`）。DeepSeek のピーク/オフピークは**中国の法定就業日（振替出勤を含む）**で判定し、ピークは 09:00–12:00 と 14:00–18:00（北京時間）、オフピークは半額。`workdayRule` で `official` / `weekday` に切り替え可能です。
 - **価格・為替・カレンダーの自動更新**：毎日、DeepSeek 公式価格ページ（Markdown）、ECB 公式為替 XML、gov.cn の祝日通知から組み立てます。公式が使えないときはコミュニティ源（LiteLLM、holiday-cn）にフォールバックし、パネルに由来を表示。失敗時は前回のキャッシュを使い、内蔵の 2025–2027 が最後の砦なので**価格表を手で保守する必要はありません**。更新結果は `pricing-cache.json` に保存され、再起動後すぐ使えます。
 - **サードパーティモデル**：各リクエストの `assistant/message.source` の provider/model で照合。一般的なモデルはコミュニティ源の list price を使い、ゲートウェイ加価やプライベート価格は `cost.pricing.models` / `cost.pricing.file` で上書きできます。セッション途中のモデル切替でも過去ターンは当時のルールのままです。
-- **スイッチと通貨**：費用パネルは読み取り専用の統計です。「費用統計」スイッチ、全体の表示通貨（CNY / USD）、サブエージェントの扱いは Stay Awake 設定パネルでまとめて変更し、`state.json` に保存されます。オフにすると両方の UI が消え、価格更新も停止します。 メインスイッチがオフのときは費用統計も非表示になります（設定は保持されます）。
+- **スイッチと通貨**：費用パネルは読み取り専用の統計です。「費用統計」スイッチ、全体の表示通貨（CNY / TWD / HKD / USD / EUR / GBP / JPY / KRW / INR / IDR / THB / VND / RUB / TRY / PLN / SAR / AED / BRL）、サブエージェントの扱いは Stay Awake 設定パネルでまとめて変更し、`state.json` に保存されます。オフにすると両方の UI が消え、価格更新も停止します。 メインスイッチがオフのときは費用統計も非表示になります（設定は保持されます）。
 - **未定価モデル**：token は数えたうえで金額は `—` と表示し設定を促します。他のモデルの価格で黙って置き換えることはありません。
 - **プライバシー**：ホストイベントのモデル名と token 使用量だけを読み、プロンプトや応答は読みません。会話データを第三者へ送信することもありません。
 
@@ -105,7 +105,7 @@
 
 **要件**: DSH 0.2.x（Desktop または `dsh web`）。プラグインにサードパーティのランタイム依存はなく、Node ツールチェーンも不要です。
 
-npm で公開しています: [`@laraveladmin/dsh-stay-awake@0.11.7`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+npm で公開しています: [`@laraveladmin/dsh-stay-awake@0.12.0`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### 方法 1 — npm からインストール（推奨）
 
@@ -132,7 +132,7 @@ DSH にはインデックスソースが同梱されていません。この npm
 
 > インデックスはプラグインマーケットの format 1 ドキュメントで、リリースごとに更新され、DSH 独自のバリデータで検証されています。
 > 代替: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json`（新しいリリースを反映するにはキャッシュの削除が必要です）。
-> またはバージョン固定のミラー URL: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.11.7/files/market/index.json`
+> またはバージョン固定のミラー URL: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.0/files/market/index.json`
 
 ### 方法 3 — DSH UI からインストール（ローカルソースディレクトリ）
 
@@ -224,7 +224,7 @@ DSH のエージェントに次のように送ります:
     autoResumeMaxAttempts: 3                # 1 回の失敗あたりの自動再試行回数
     cost:                       # 費用の集計（パネルでのスイッチ/通貨変更は state.json に保存）
       enabled: true             # 全体スイッチ。オフで両方の UI を隠し価格更新も停止
-      currency: CNY             # CNY / USD、全体の表示通貨
+      currency: CNY             # CNY / TWD / HKD / USD / EUR / GBP / JPY / KRW / INR / IDR / THB / VND / RUB / TRY / PLN / SAR / AED / BRL
       decimals: 4               # 金額の小数桁数
       timezone: Asia/Shanghai   # ピーク/オフピークと「今日」の判定タイムゾーン
       workdayRule: legal        # legal = 法定就業日（振替出勤含む）; official = 平日から祝日を除く; weekday = 週末のみ

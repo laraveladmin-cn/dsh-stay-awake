@@ -4,7 +4,7 @@
   "fallback": null,
   "meta": {
     "title": "Wach bleiben",
-    "description": "Hält den Rechner nur wach, solange unbeaufsichtigte Arbeit läuft — Agent-Turns, Hintergrundjobs und manuelle Kompaktierung — und gibt danach automatisch frei. Nach einem Netzausfall wird der fehlgeschlagene Durchlauf wiederholt, und ein eigener Ton meldet, wenn eine Antwort oder Freigabe nötig ist. Außerdem zeigt es die Kosten jeder Runde und Sitzung anhand der Host-Nutzung und täglich aktualisierter öffentlicher Preise (Eingabe/Cache/Ausgabe und Peak/Off-Peak); alle Kosteneinstellungen liegen im Stay-awake-Panel.",
+    "description": "Hält den Rechner nur wach, solange unbeaufsichtigte Arbeit läuft — Agent-Turns, Hintergrundjobs und manuelle Kompaktierung — und gibt danach automatisch frei. Nach einem Netzausfall wird der fehlgeschlagene Durchlauf wiederholt, und ein eigener Ton meldet, wenn eine Antwort oder Freigabe nötig ist. Außerdem zeigt es die Kosten jeder Runde und Sitzung anhand der Host-Nutzung und täglich aktualisierter öffentlicher Preise (Eingabe/Cache/Ausgabe und Peak/Off-Peak); alle Kosteneinstellungen liegen im Stay-awake-Panel. 18 display currencies are supported (the first run follows the interface language); CNY/USD use the exact request-time values, while other currencies are converted with the latest public FX rates and marked ≈.",
     "detail": "docs/DETAIL.de.md"
   },
   "strings": {
@@ -145,7 +145,8 @@
     "cost.byModel": "By model",
     "cost.cacheHit": "Cache hit rate",
     "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
-    "cost.breakdown": "Cost breakdown"
+    "cost.breakdown": "Cost breakdown",
+    "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
   },
   "aliases": [
     "de"

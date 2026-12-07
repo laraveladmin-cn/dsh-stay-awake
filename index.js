@@ -70,6 +70,14 @@ export function start(ctx, rawConfig, deps = {}) {
   const config = applyState(normalized.config, loaded.state)
 
   let costNoticeShown = loaded.state.costNoticeShown === true
+  // Until the user picks a currency (or the client applies the language
+  // default once), state.json does not pin one and config stays authoritative.
+  let costCurrencyExplicit = typeof loaded.state.costCurrency === 'string'
+  // A currency written in cordis.patch.yml is an explicit preference too; the
+  // client then must not apply the interface-language default over it.
+  const costCurrencyConfigured = rawConfig !== null && typeof rawConfig === 'object'
+    && rawConfig.cost !== null && typeof rawConfig.cost === 'object'
+    && rawConfig.cost.currency !== undefined
 
   const persist = () => {
     if (deps.statePath === false) return
@@ -83,7 +91,7 @@ export function start(ctx, rawConfig, deps = {}) {
       ...(config.errorSound ? { errorSound: config.errorSound } : {}),
       ...(config.questionSound ? { questionSound: config.questionSound } : {}),
       costEnabled: config.cost.enabled,
-      costCurrency: config.cost.currency,
+      ...(costCurrencyExplicit ? { costCurrency: config.cost.currency } : {}),
       costSubagents: config.cost.subagents,
       costNoticeShown,
     })
@@ -796,6 +804,9 @@ export function start(ctx, rawConfig, deps = {}) {
       costDetail,
       costNoticeShown: () => costNoticeShown,
       onCostNoticeShown: () => { costNoticeShown = true; persist() },
+      costCurrencyExplicit: () => costCurrencyExplicit,
+      onCostCurrencyExplicit: () => { costCurrencyExplicit = true },
+      costCurrencyConfigured: () => costCurrencyConfigured,
     })
     scope.effect(() => {
       let dispose
