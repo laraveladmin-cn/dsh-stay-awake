@@ -3201,6 +3201,11 @@ window.__ModuleLoader__.load({
 .dsa-pill > svg{flex:none;width:14px;height:14px}
 .dsa-label{text-overflow:ellipsis;min-width:0;overflow:hidden}
 .dsa-dot{width:5px;height:5px;border-radius:50%;flex:none}
+/* Narrow docks: the host activity/usage pills truncate first; collapse our
+   state label (the moon + state dot stay) and tighten both plugin pills so the
+   cost amount keeps its full value instead of adding to the squeeze. */
+@media (max-width:900px){.dsa-label{display:none}.dsa-pill{gap:4px;padding-inline:6px}.dsa-pill-slot{margin-inline-start:0}}
+@media (max-width:720px){.dsc-pill{margin-inline-start:4px}.dsc-pill .dsc-trigger{gap:4px;padding-inline:4px}}
 .dsa-panel{position:fixed;z-index:1100;box-sizing:border-box;height:fit-content;min-height:0;border:0;border-radius:var(--dsw-radius-lg);background:var(--dsw-specific-menu);backdrop-filter:var(--dsw-menu-backdrop-filter);--dsw-elevation-stroke-color:var(--dsw-alias-border-l1);box-shadow:var(--dsw-elevation-prominent);color:var(--dsw-alias-label-secondary);width:max-content;min-width:min(300px,100vw - 24px);max-width:min(440px,100vw - 24px);max-height:calc(100dvh - 24px);overflow:hidden auto;margin:0;padding:16px;font-size:12px;line-height:18px;cursor:default;pointer-events:auto;text-align:start;visibility:hidden}
 .dsa-panel[data-positioned="true"]{visibility:visible}
 .dsa-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:8px;color:var(--dsw-alias-label-primary);font-weight:500}
@@ -3666,6 +3671,7 @@ window.__ModuleLoader__.load({
       const snapshot = useStore(store)
       const rtl = rtlOf()
       const view = classify(snapshot.status, snapshot.failures)
+      const stateText = `${t('brand')} · ${t(`state.${view.key}`)}`
       const playingAt = snapshot.status?.sounds?.playing?.startedAt ?? null
       // The stop glyph sits outside the pill's flow, so showing/hiding it never
       // reflows the dock. It stays a moment after the cue ends so a short chime
@@ -3698,7 +3704,8 @@ window.__ModuleLoader__.load({
             'data-dsa-anchor': 'stay-awake',
             'data-expanded': snapshot.open === true ? 'true' : 'false',
             dir: rtl ? 'rtl' : 'ltr',
-            title: t('panel.open'),
+            title: stateText,
+            'aria-label': stateText,
             onClick: () => store.toggle(),
           },
           h(
@@ -3706,7 +3713,8 @@ window.__ModuleLoader__.load({
             {
               type: 'button',
               className: 'dsa-pill-main',
-              title: t('panel.open'),
+              title: stateText,
+              'aria-label': stateText,
               'aria-expanded': snapshot.open === true,
               'aria-haspopup': 'dialog',
               onClick: (event) => {
@@ -3715,7 +3723,7 @@ window.__ModuleLoader__.load({
               },
             },
             h(Moon, { key: 'icon', color: toneColor(view.tone) }),
-            h('span', { key: 'label', className: 'dsa-label' }, `${t('brand')} · ${t(`state.${view.key}`)}`),
+            h('span', { key: 'label', className: 'dsa-label' }, stateText),
           ),
           view.tone === 'idle'
             ? null
