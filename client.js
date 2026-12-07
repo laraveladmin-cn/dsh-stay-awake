@@ -3204,8 +3204,8 @@ window.__ModuleLoader__.load({
 /* Narrow docks: the host activity/usage pills truncate first; collapse our
    state label (the moon + state dot stay) and tighten both plugin pills so the
    cost amount keeps its full value instead of adding to the squeeze. */
-@media (max-width:1180px){.dsa-label{display:none}.dsa-pill{gap:4px;padding-inline:6px}.dsa-pill-slot{margin-inline-start:0}}
-@media (max-width:900px){.dsc-pill{margin-inline-start:4px}.dsc-pill .dsc-trigger{gap:4px;padding-inline:4px}}
+@media (max-width:1180px){.dsa-label{display:none}.dsa-pill{gap:4px;padding-inline:6px;flex:0 0 auto}.dsa-pill-slot{margin-inline-start:0}.dsc-pill{margin-inline:2px 4px}.dsc-pill .dsc-trigger{gap:4px;padding-inline:6px}}
+@media (max-width:900px){.dsc-pill{margin-inline:0 2px}.dsc-pill .dsc-trigger{gap:4px;padding-inline:4px}}
 .dsa-panel{position:fixed;z-index:1100;box-sizing:border-box;height:fit-content;min-height:0;border:0;border-radius:var(--dsw-radius-lg);background:var(--dsw-specific-menu);backdrop-filter:var(--dsw-menu-backdrop-filter);--dsw-elevation-stroke-color:var(--dsw-alias-border-l1);box-shadow:var(--dsw-elevation-prominent);color:var(--dsw-alias-label-secondary);width:max-content;min-width:min(300px,100vw - 24px);max-width:min(440px,100vw - 24px);max-height:calc(100dvh - 24px);overflow:hidden auto;margin:0;padding:16px;font-size:12px;line-height:18px;cursor:default;pointer-events:auto;text-align:start;visibility:hidden}
 .dsa-panel[data-positioned="true"]{visibility:visible}
 .dsa-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:8px;color:var(--dsw-alias-label-primary);font-weight:500}
@@ -3223,6 +3223,8 @@ window.__ModuleLoader__.load({
 .dsa-row{display:flex;align-items:center;gap:12px;min-height:24px}
 .dsa-row+.dsa-row{margin-top:6px}
 .dsa-grow{flex:1 1 auto;min-width:0}
+.dsa-row-label{display:inline-flex;align-items:center;gap:6px;min-width:0}
+.dsa-row-label svg{flex:none;color:var(--dsw-alias-label-tertiary)}
 .dsa-sub{color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:16px}
 .dsa-switch{flex:0 0 auto;width:34px;height:18px;border-radius:9px;border:0;background:var(--dsw-alias-state-idle-primary);position:relative;cursor:pointer;padding:0;transition:background .15s ease}
 .dsa-switch::after{content:'';position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:var(--dsw-alias-bg-base);transition:transform .15s ease}
@@ -3320,7 +3322,7 @@ window.__ModuleLoader__.load({
 .dsc-badge{font-size:10px;line-height:14px;padding:0 4px;border-radius:999px;background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-tertiary)}
 /* The composer cost pill mirrors the host StatsPills geometry (same font,
    line-height, 1px 8px padding, 6px gap, tertiary color and hover surface). */
-.dsc-pill{display:inline-flex;align-items:center;min-width:0;margin-inline-start:8px;font-size:calc(var(--dsh-content-font-size-secondary,13px) - 1px);line-height:calc(20px + var(--dsh-content-font-delta-secondary,0px))}
+.dsc-pill{display:inline-flex;align-items:center;flex:0 0 auto;min-width:max-content;white-space:nowrap;margin-inline-start:8px;font-size:calc(var(--dsh-content-font-size-secondary,13px) - 1px);line-height:calc(20px + var(--dsh-content-font-delta-secondary,0px))}
 .dsc-pill .dsc-trigger{box-sizing:border-box;border-radius:var(--dsw-radius-sm);max-width:100%;color:var(--dsw-alias-label-tertiary);font:inherit;font-variant-numeric:tabular-nums;line-height:inherit;white-space:nowrap;background:0 0;border:none;align-items:center;gap:6px;padding:1px 8px;display:inline-flex;cursor:pointer;text-decoration:none}
 .dsc-pill .dsc-trigger:hover,.dsc-pill .dsc-trigger:focus-visible,.dsc-pill .dsc-trigger[aria-expanded=true]{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary);text-decoration:none;outline:none}
 @media (hover:hover){.dsc-pill .dsc-trigger:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary)}}
@@ -3614,6 +3616,23 @@ window.__ModuleLoader__.load({
           stroke: 'currentColor',
           strokeWidth: 1.6,
           strokeLinecap: 'round',
+          strokeLinejoin: 'round',
+        }),
+      )
+    }
+
+    function LanguageIcon() {
+      // A globe makes the "interface language" row self-explanatory at a glance.
+      return h(
+        'svg',
+        { viewBox: '0 0 16 16', width: 14, height: 14, 'aria-hidden': true, style: { display: 'block' } },
+        h('circle', { cx: 8, cy: 8, r: 5.8, fill: 'none', stroke: 'currentColor', strokeWidth: 1.3 }),
+        h('path', { d: 'M2.2 8h11.6', fill: 'none', stroke: 'currentColor', strokeWidth: 1.2, strokeLinecap: 'round' }),
+        h('path', {
+          d: 'M8 2.2c1.8 1.6 2.8 3.6 2.8 5.8S9.8 12.4 8 14c-1.8-1.6-2.8-3.6-2.8-5.8S6.2 3.8 8 2.2Z',
+          fill: 'none',
+          stroke: 'currentColor',
+          strokeWidth: 1.2,
           strokeLinejoin: 'round',
         }),
       )
@@ -4424,7 +4443,7 @@ window.__ModuleLoader__.load({
           h(
             'div',
             { className: 'dsa-row' },
-            h('span', { className: 'dsa-grow' }, t('panel.language')),
+            h('span', { className: 'dsa-grow dsa-row-label' }, h(LanguageIcon), t('panel.language')),
             h(
               'select',
               {

@@ -51,6 +51,15 @@ test('all cost preferences live in the stay-awake settings panel only', () => {
   // tighten both plugin pills before the host activity/usage text truncates.
   assert.match(source, /@media \(max-width:1180px\)\{[\s\S]*?\.dsa-label\{display:none\}/u)
   assert.match(source, /@media \(max-width:900px\)\{[\s\S]*?\.dsc-pill \.dsc-trigger\{[^}]*padding-inline:4px/u)
+  // The cost pill is non-shrinking and nowrap: a squeezed dock used to make it
+  // overflow its box (extra left whitespace plus overlap with stay-awake).
+  assert.match(source, /\.dsc-pill\{[^}]*flex:0 0 auto/u)
+  assert.match(source, /\.dsc-pill\{[^}]*min-width:max-content/u)
+  assert.match(source, /@media \(max-width:1180px\)\{[\s\S]*?\.dsc-pill\{margin-inline:2px 4px\}/u)
+  // The interface-language row carries a globe icon before its label.
+  assert.match(source, /\.dsa-row-label\{display:inline-flex;align-items:center;gap:6px/u)
+  assert.ok(source.includes("h('span', { className: 'dsa-grow dsa-row-label' }, h(LanguageIcon), t('panel.language'))"))
+  assert.ok(source.includes('function LanguageIcon()'))
 })
 
 test('fixed popovers render through a react-dom portal with a fallback', () => {
