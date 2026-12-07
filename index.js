@@ -113,6 +113,7 @@ export function start(ctx, rawConfig, deps = {}) {
   const soundsAdmin = {
     status: () => (typeof sound.status === 'function' ? { ...sound.status(), customAllowed: soundsDir !== null } : null),
     stop: () => (typeof sound.stop === 'function' ? sound.stop() : false),
+    toggle: (kind) => (typeof sound.toggle === 'function' ? sound.toggle(kind) : null),
     restore: (kind) => {
       if (soundsDir === null) return { ok: false, code: 'nostore' }
       const restored = restoreCustomSound({ kind, dir: soundsDir })
@@ -695,6 +696,11 @@ export function start(ctx, rawConfig, deps = {}) {
   }
 
   ctx.effect(() => () => controller.dispose(), 'stay-awake: assertion')
+  // A paused afplay child is SIGSTOPped; stop it before the plugin unloads so
+  // it cannot linger as an orphaned stopped process.
+  ctx.effect(() => () => {
+    try { sound.stop?.() } catch { /* unload is best effort */ }
+  }, 'stay-awake: sound player')
   ctx.effect(() => () => {
     for (const timer of completionTimers.values()) {
       try { cancelTimer(timer) } catch { /* ignore */ }

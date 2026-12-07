@@ -149,6 +149,9 @@
     "cost.cacheHit": "Cache hit rate",
     "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
     "cost.breakdown": "Cost breakdown",
-    "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
+    "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate.",
+    "sounds.pause": "Pause",
+    "sounds.play": "Play",
+    "sounds.paused": "Paused"
   }
 }

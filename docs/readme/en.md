@@ -7,7 +7,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.12.8-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.12.9-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -47,7 +47,7 @@ Three moments each get one cue, played on the machine that runs the DSH host —
 - **Failed**: only when the turn **really errored** (`error`). Built-in low two-note cue. A stop you pressed, a rejected approval, a subagent wound down by its parent, `max-tokens` or `forked` do not count; when a work segment contains several turns, the **last ordinary-session turn** decides, so a retried success no longer rings the failure cue.
 - **Your turn**: the agent asked a question (`ask_user_question`) or a tool call waits for approval — rings immediately, with a neutral built-in chime. This is the only cue that can fire while the turn is still open; without it the agent would wait for you in silence. It is detected by reading the Host's `sessionState.pendingInput` every 1.5 seconds (local, no network). One short cue is easy to miss, so it **repeats every 20 seconds until you answer** (capped at 10 minutes) and stops the moment the question is answered.
 - **Every completed user turn rings by default**, including a one-second "hi"; set `soundMinSeconds` to a positive value to stay silent for shorter work (0 = no minimum, the default). Autonomous goal/scheduled rounds stay silent (questions and approvals still ring).
-- The panel's **Sounds** master switch covers all three; three small buttons (Done / Error / Alert) audition each cue.
+- The panel's **Sounds** master switch covers all three; three small buttons (Done / Error / Alert) audition each cue. Clicking the same playing cue again **pauses** it, and the next click resumes; choosing another cue switches to it.
 - Sound files, volume, the minimum duration and whether questions ring live in `cordis.patch.yml`.
 
 ## Retry after reconnect
@@ -110,7 +110,7 @@ The schematics above are generated per language. An actual capture of the runnin
 
 **Requirements**: DSH 0.2.x (Desktop or `dsh web`). The plugin has no third-party runtime dependencies and needs no Node toolchain.
 
-Published on npm: [`@laraveladmin/dsh-stay-awake@0.12.8`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+Published on npm: [`@laraveladmin/dsh-stay-awake@0.12.9`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### Option 1 — install from npm (recommended)
 
@@ -137,7 +137,7 @@ DSH ships no index source. Add the index file this npm package publishes and the
 
 > The index is a plugin-market format 1 document, updated with every release and validated with DSH's own validator.
 > Alternate: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json` (its cache must be purged before it exposes a new release);
-> or a version-pinned mirror URL: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.8/files/market/index.json`
+> or a version-pinned mirror URL: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.9/files/market/index.json`
 
 ### Option 3 — install from the DSH UI (local source directory)
 

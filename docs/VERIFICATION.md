@@ -728,3 +728,9 @@ node --test test/integration/macos-assertion.test.js
 - **修复**：跟踪 goal active 状态；goal 轮 `turn/end` 网络错误后进入待恢复；探测通过后调用 `goals.resume(agent)` 重新 arm，普通轮次仍走空 retry 消息。
 - **未验证**：真实目标模式断网→重连需重启宿主后复测；若 goal 驱动已 armed 但空闲，会回退到空 retry 消息并记录失败原因。
 
+## 0.12.9 试听按钮暂停/继续（2026-12-07）
+
+- **自动化**：`node --test test/*.test.js` 220 项通过（+2：同一音频暂停/继续与跨音频切换、服务端 test-sound 委托 toggle）。
+- **行为**：`test-sound` 对同一 `kind` 正在播放时暂停（SIGSTOP），再次点击继续（SIGCONT）；不同 kind 切换播放；面板按钮文案同步为「试听/暂停/播放」，行内显示「正在播放/已暂停」。
+- **未验证**：真实 `afplay` 的暂停/继续听感与 Windows 回退（Windows 会返回 unavailable）需真机确认；插件卸载会停止播放器。
+

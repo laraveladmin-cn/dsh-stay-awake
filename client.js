@@ -191,7 +191,10 @@ window.__ModuleLoader__.load({
         "cost.cacheHit": "缓存命中率",
         "cost.masterHint": "总开关关闭时，计费统计会一并隐藏（偏好保留，重新打开总开关即恢复）。",
         "cost.breakdown": "费用构成",
-        "cost.fxApprox": "非人民币 / 美元金额按最新公开汇率换算并标 ≈，仅供参考；CNY / USD 使用请求时的单价与汇率精确值。"
+        "cost.fxApprox": "非人民币 / 美元金额按最新公开汇率换算并标 ≈，仅供参考；CNY / USD 使用请求时的单价与汇率精确值。",
+        "sounds.pause": "暂停",
+        "sounds.play": "播放",
+        "sounds.paused": "已暂停"
       },
       "zh-Hant": {
         "brand": "守夜",
@@ -332,7 +335,10 @@ window.__ModuleLoader__.load({
         "cost.cacheHit": "快取命中率",
         "cost.masterHint": "總開關關閉時，計費統計會一併隱藏（偏好保留，重新開啟總開關即恢復）。",
         "cost.breakdown": "費用構成",
-        "cost.fxApprox": "非人民幣 / 美元金額按最新公開匯率換算並標 ≈，僅供參考；CNY / USD 使用請求時的單價與匯率精確值。"
+        "cost.fxApprox": "非人民幣 / 美元金額按最新公開匯率換算並標 ≈，僅供參考；CNY / USD 使用請求時的單價與匯率精確值。",
+        "sounds.pause": "暫停",
+        "sounds.play": "播放",
+        "sounds.paused": "已暫停"
       },
       "en": {
         "brand": "Stay awake",
@@ -473,7 +479,10 @@ window.__ModuleLoader__.load({
         "cost.cacheHit": "Cache hit rate",
         "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
         "cost.breakdown": "Cost breakdown",
-        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
+        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate.",
+        "sounds.pause": "Pause",
+        "sounds.play": "Play",
+        "sounds.paused": "Paused"
       },
       "ar": {
         "brand": "ابقَ مستيقظًا",
@@ -614,7 +623,10 @@ window.__ModuleLoader__.load({
         "cost.cacheHit": "Cache hit rate",
         "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
         "cost.breakdown": "Cost breakdown",
-        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
+        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate.",
+        "sounds.pause": "Pause",
+        "sounds.play": "Play",
+        "sounds.paused": "Paused"
       },
       "de": {
         "brand": "Wach bleiben",
@@ -755,7 +767,10 @@ window.__ModuleLoader__.load({
         "cost.cacheHit": "Cache hit rate",
         "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
         "cost.breakdown": "Cost breakdown",
-        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
+        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate.",
+        "sounds.pause": "Pause",
+        "sounds.play": "Play",
+        "sounds.paused": "Paused"
       },
       "es": {
         "brand": "Mantener despierto",
@@ -896,7 +911,10 @@ window.__ModuleLoader__.load({
         "cost.cacheHit": "Cache hit rate",
         "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
         "cost.breakdown": "Cost breakdown",
-        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
+        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate.",
+        "sounds.pause": "Pause",
+        "sounds.play": "Play",
+        "sounds.paused": "Paused"
       },
       "fr": {
         "brand": "Rester éveillé",
@@ -1037,7 +1055,10 @@ window.__ModuleLoader__.load({
         "cost.cacheHit": "Cache hit rate",
         "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
         "cost.breakdown": "Cost breakdown",
-        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
+        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate.",
+        "sounds.pause": "Pause",
+        "sounds.play": "Play",
+        "sounds.paused": "Paused"
       },
       "hi": {
         "brand": "जागते रहें",
@@ -1178,7 +1199,10 @@ window.__ModuleLoader__.load({
         "cost.cacheHit": "Cache hit rate",
         "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
         "cost.breakdown": "Cost breakdown",
-        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
+        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate.",
+        "sounds.pause": "Pause",
+        "sounds.play": "Play",
+        "sounds.paused": "Paused"
       },
       "id": {
         "brand": "Tetap bangun",
@@ -1319,7 +1343,10 @@ window.__ModuleLoader__.load({
         "cost.cacheHit": "Cache hit rate",
         "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
         "cost.breakdown": "Cost breakdown",
-        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
+        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate.",
+        "sounds.pause": "Pause",
+        "sounds.play": "Play",
+        "sounds.paused": "Paused"
       },
       "it": {
         "brand": "Resta sveglio",
@@ -1460,7 +1487,10 @@ window.__ModuleLoader__.load({
         "cost.cacheHit": "Cache hit rate",
         "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
         "cost.breakdown": "Cost breakdown",
-        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
+        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate.",
+        "sounds.pause": "Pause",
+        "sounds.play": "Play",
+        "sounds.paused": "Paused"
       },
       "ja": {
         "brand": "スリープ防止",
@@ -1601,7 +1631,10 @@ window.__ModuleLoader__.load({
         "cost.cacheHit": "Cache hit rate",
         "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
         "cost.breakdown": "Cost breakdown",
-        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
+        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate.",
+        "sounds.pause": "Pause",
+        "sounds.play": "Play",
+        "sounds.paused": "Paused"
       },
       "ko": {
         "brand": "절전 방지",
@@ -1742,7 +1775,10 @@ window.__ModuleLoader__.load({
         "cost.cacheHit": "Cache hit rate",
         "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
         "cost.breakdown": "Cost breakdown",
-        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
+        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate.",
+        "sounds.pause": "Pause",
+        "sounds.play": "Play",
+        "sounds.paused": "Paused"
       },
       "nl": {
         "brand": "Wakker blijven",
@@ -1883,7 +1919,10 @@ window.__ModuleLoader__.load({
         "cost.cacheHit": "Cache hit rate",
         "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
         "cost.breakdown": "Cost breakdown",
-        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
+        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate.",
+        "sounds.pause": "Pause",
+        "sounds.play": "Play",
+        "sounds.paused": "Paused"
       },
       "pl": {
         "brand": "Nie usypiaj",
@@ -2024,7 +2063,10 @@ window.__ModuleLoader__.load({
         "cost.cacheHit": "Cache hit rate",
         "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
         "cost.breakdown": "Cost breakdown",
-        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
+        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate.",
+        "sounds.pause": "Pause",
+        "sounds.play": "Play",
+        "sounds.paused": "Paused"
       },
       "pt": {
         "brand": "Manter acordado",
@@ -2165,7 +2207,10 @@ window.__ModuleLoader__.load({
         "cost.cacheHit": "Cache hit rate",
         "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
         "cost.breakdown": "Cost breakdown",
-        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
+        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate.",
+        "sounds.pause": "Pause",
+        "sounds.play": "Play",
+        "sounds.paused": "Paused"
       },
       "ru": {
         "brand": "Не спать",
@@ -2306,7 +2351,10 @@ window.__ModuleLoader__.load({
         "cost.cacheHit": "Cache hit rate",
         "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
         "cost.breakdown": "Cost breakdown",
-        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
+        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate.",
+        "sounds.pause": "Pause",
+        "sounds.play": "Play",
+        "sounds.paused": "Paused"
       },
       "th": {
         "brand": "กันหลับ",
@@ -2447,7 +2495,10 @@ window.__ModuleLoader__.load({
         "cost.cacheHit": "Cache hit rate",
         "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
         "cost.breakdown": "Cost breakdown",
-        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
+        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate.",
+        "sounds.pause": "Pause",
+        "sounds.play": "Play",
+        "sounds.paused": "Paused"
       },
       "tr": {
         "brand": "Uyanık kal",
@@ -2588,7 +2639,10 @@ window.__ModuleLoader__.load({
         "cost.cacheHit": "Cache hit rate",
         "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
         "cost.breakdown": "Cost breakdown",
-        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
+        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate.",
+        "sounds.pause": "Pause",
+        "sounds.play": "Play",
+        "sounds.paused": "Paused"
       },
       "vi": {
         "brand": "Giữ thức",
@@ -2729,7 +2783,10 @@ window.__ModuleLoader__.load({
         "cost.cacheHit": "Cache hit rate",
         "cost.masterHint": "Cost statistics are hidden while the main switch is off; the preference is kept and restored when you turn the main switch back on.",
         "cost.breakdown": "Cost breakdown",
-        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate."
+        "cost.fxApprox": "Amounts in other currencies are converted with the latest public FX rates and marked ≈; CNY / USD use the exact request-time price and rate.",
+        "sounds.pause": "Pause",
+        "sounds.play": "Play",
+        "sounds.paused": "Paused"
       }
     }
     const RTL_LOCALES = ["ar"]
@@ -4016,6 +4073,10 @@ window.__ModuleLoader__.load({
             : rows.map(([kind, label]) => {
               const source = sources[kind] ?? { custom: false, name: '' }
               const isPlaying = playing !== null && playing.kind === kind
+              const isPaused = isPlaying && playing.paused === true
+              const testLabel = isPlaying
+                ? (isPaused ? t('sounds.play') : t('sounds.pause'))
+                : t('panel.testSound')
               return h(
                 'div',
                 { className: 'dsa-sound-row', key: kind },
@@ -4025,7 +4086,9 @@ window.__ModuleLoader__.load({
                   h('span', { className: 'dsa-sound-label' }, label),
                   h('span', { className: 'dsa-sound-name', title: source.name },
                     source.custom ? source.name : `${t('sounds.builtin')} · ${source.name}`,
-                    isPlaying ? h('span', { className: 'dsa-playing' }, ` · ${t('sounds.playing')}`) : null),
+                    isPlaying
+                      ? h('span', { className: 'dsa-playing' }, ` · ${t(isPaused ? 'sounds.paused' : 'sounds.playing')}`)
+                      : null),
                 ),
                 h(
                   'div',
@@ -4039,9 +4102,9 @@ window.__ModuleLoader__.load({
                   h('button', {
                     type: 'button',
                     className: 'dsa-tab',
-                    title: `${t('panel.testSound')} — ${label}`,
+                    title: `${testLabel} — ${label}`,
                     onClick: () => audition(kind),
-                  }, t('panel.testSound')),
+                  }, testLabel),
                   source.custom
                     ? h('button', {
                         type: 'button',
@@ -5420,7 +5483,10 @@ window.__ModuleLoader__.load({
          */
         function noticeFor(body, value) {
           if (body?.action !== 'test-sound') return 'saved'
-          return value?.testSound === 'unavailable' ? 'testUnavailable' : 'testPlayed'
+          if (value?.testSound === 'unavailable') return 'testUnavailable'
+          // Pause/resume is visible in the button itself; do not flash a toast.
+          if (value?.testSound === 'paused' || value?.testSound === 'resumed') return null
+          return 'testPlayed'
         }
 
         async function act(body) {
@@ -5444,7 +5510,8 @@ window.__ModuleLoader__.load({
             }
             const value = await response.json()
             store.set({ status: value, failures: 0 })
-            flashNotice(noticeFor(body, value), null)
+            const notice = noticeFor(body, value)
+            if (notice !== null) flashNotice(notice, null)
           } catch (error) {
             const stale = error instanceof Error && error.message === 'stale-host'
             flashNotice(stale ? 'stale' : 'failed', statusCode)

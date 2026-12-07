@@ -7,7 +7,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.12.8-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.12.9-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -58,7 +58,7 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 - **你主动停止**：静音。你就在键盘前按的停止，不需要"过来看看"，也不会再误响完成音。
 - **目标（goal）/自主任务**：阶段完成保持静音；整个 goal 结束（activation 解除）后的那一整段结束才响一次；中途需要你回答/审批时照常响。
 - 默认**每一轮用户任务完成都响**（包括一两秒的「你好」）；需要安静时可把 `soundMinSeconds` 设成最短时长（0 = 不限制，默认 0）。goal/定时任务等自主轮次不响，避免连响（但提问/审批仍然会提醒你）。
-- 弹层「提示音」总开关控制全部三种；旁边三个小按钮「完成 / 失败 / 提醒」可分别试听。
+- 弹层「提示音」总开关控制全部三种；旁边三个小按钮「完成 / 失败 / 提醒」可分别试听。**正在播放的同一音频再点一次会暂停，再点继续播放**；换另一种音频会直接切换。
 - 音效文件、音量、最短时长、是否提醒提问在 `cordis.patch.yml` 配置。
 
 ## 断网自动重试
@@ -126,7 +126,7 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 
 **前置条件**：DSH 0.2.x（Desktop 或 `dsh web`）。插件零第三方运行时依赖，不需要 Node 工具链。
 
-已发布到 npm：[`@laraveladmin/dsh-stay-awake@0.12.8`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+已发布到 npm：[`@laraveladmin/dsh-stay-awake@0.12.9`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### 方式一：从 npm 安装（推荐）
 
@@ -153,7 +153,7 @@ DSH 默认不带任何索引源。添加本项目随 npm 包发布的索引文�
 
 > 索引是插件市场的 format 1 文档，随每次发布更新，已用 DSH 自带校验器验证。
 > 备用地址：jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json`（发布后需缓存刷新才见到新版本）；
-> 或把版本号写死：`https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.8/files/market/index.json`
+> 或把版本号写死：`https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.9/files/market/index.json`
 
 ### 方式三：DSH 界面安装（从本地源码目录）
 

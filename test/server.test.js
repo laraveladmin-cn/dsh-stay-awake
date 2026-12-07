@@ -195,6 +195,19 @@ test('test-sound plays without persisting or changing state', async () => {
   assert.equal((await response.json()).testSound, 'played')
 })
 
+test('test-sound delegates to the audible toggle for the same cue', async () => {
+  const calls = []
+  const admin = {
+    status: () => null,
+    toggle: (kind) => { calls.push(kind); return 'paused' },
+  }
+  const { handler, played } = createHandler({ soundsAdmin: admin })
+  const response = await post(handler, { action: 'test-sound', kind: 'success' })
+  assert.equal((await response.json()).testSound, 'paused')
+  assert.deepEqual(calls, ['success'])
+  assert.deepEqual(played, [], 'the toggle owns playback, not the raw player')
+})
+
 test('test-sound can audition the error and question cues', async () => {
   const { handler, played } = createHandler()
   const error = await post(handler, { action: 'test-sound', kind: 'error' })

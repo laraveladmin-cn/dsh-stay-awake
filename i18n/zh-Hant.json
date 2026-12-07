@@ -146,7 +146,10 @@
     "cost.cacheHit": "快取命中率",
     "cost.masterHint": "總開關關閉時，計費統計會一併隱藏（偏好保留，重新開啟總開關即恢復）。",
     "cost.breakdown": "費用構成",
-    "cost.fxApprox": "非人民幣 / 美元金額按最新公開匯率換算並標 ≈，僅供參考；CNY / USD 使用請求時的單價與匯率精確值。"
+    "cost.fxApprox": "非人民幣 / 美元金額按最新公開匯率換算並標 ≈，僅供參考；CNY / USD 使用請求時的單價與匯率精確值。",
+    "sounds.pause": "暫停",
+    "sounds.play": "播放",
+    "sounds.paused": "已暫停"
   },
   "aliases": [
     "zh-hant",

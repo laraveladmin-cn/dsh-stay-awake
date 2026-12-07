@@ -227,6 +227,24 @@ test('the admin throttles non-forced cues but the test button bypasses it', () =
   assert.equal(admin.play('success', { force: true }), true)
 })
 
+test('the test button pauses and resumes the same cue', () => {
+  let now = 0
+  const signals = []
+  const child = { on() {}, unref() {}, kill: (signal) => signals.push(signal) }
+  const admin = createSoundAdmin({
+    platform: 'linux', config: {}, log, now: () => now, spawn: () => child,
+  })
+  assert.equal(admin.toggle('success'), 'played')
+  assert.equal(admin.status().playing.paused, false)
+  assert.equal(admin.toggle('success'), 'paused')
+  assert.equal(admin.status().playing.paused, true)
+  assert.ok(signals.includes('SIGSTOP'))
+  assert.equal(admin.toggle('success'), 'resumed')
+  assert.equal(admin.status().playing.paused, false)
+  assert.ok(signals.includes('SIGCONT'))
+  assert.equal(admin.toggle('error'), 'played', 'another cue replaces the paused one')
+})
+
 test('custom cue storage validates kind, extension and size', () => {
   const dir = mkdtempSync(join(tmpdir(), 'dsh-cue-store-'))
   const wavBytes = wav([1000], 0)
