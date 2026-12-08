@@ -9,7 +9,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.12.10-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.12.12-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -105,7 +105,7 @@ DSH के लंबे कार्य चुपचाप खत्म हो �
 
 **आवश्यकताएँ**: DSH 0.2.x (Desktop या `dsh web`)। प्लगइन की कोई तृतीय-पक्ष रनटाइम निर्भरता नहीं है और किसी Node टूलचेन की ज़रूरत नहीं है।
 
-npm पर प्रकाशित: [`@laraveladmin/dsh-stay-awake@0.12.10`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+npm पर प्रकाशित: [`@laraveladmin/dsh-stay-awake@0.12.12`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### विकल्प 1 — npm से इंस्टॉल करें (अनुशंसित)
 
@@ -132,7 +132,7 @@ DSH कोई इंडेक्स स्रोत नहीं देता।
 
 > इंडेक्स plugin-market format 1 दस्तावेज़ है, हर रिलीज़ के साथ अपडेट होता है और DSH के अपने वैलिडेटर से सत्यापित होता है।
 > विकल्प: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json` (नई रिलीज़ दिखाने से पहले इसका कैश साफ करना होगा);
-> या संस्करण-पिन किया गया मिरर URL: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.10/files/market/index.json`
+> या संस्करण-पिन किया गया मिरर URL: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.12/files/market/index.json`
 
 ### विकल्प 3 — DSH UI से इंस्टॉल करें (स्थानीय स्रोत डायरेक्टरी)
 
@@ -353,7 +353,7 @@ lib/auto-resume.js नेटवर्क लौटने के बाद पु
 lib/server.js     सम-मूल स्थिति रूट
 i18n/             अनुवाद स्रोत (प्रति लोकेल एक JSON + नाम तालिका)
 scripts/build-i18n.mjs  एम्बेडेड शब्दकोश और locale/<locale>.json बनाता है
-docs/DETAIL*.md   प्लगइन विवरण-पेज दस्तावेज़ (एक पूर्वावलोकन छवि)
+docs/DETAIL*.md   प्लगइन विवरण-पेज दस्तावेज़ (indicator + panel + detail)
 docs/images/detail.en.svg  प्लगइन विवरण-पेज पूर्वावलोकन
 docs/REQUIREMENTS.md  आवश्यकताएँ और स्वीकृति मानदंड
 docs/VERIFICATION.md  वास्तविक-मशीन सत्यापन रिकॉर्ड और ज्ञात कमियाँ

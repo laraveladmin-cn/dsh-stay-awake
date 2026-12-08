@@ -9,7 +9,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.12.10-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.12.12-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -101,13 +101,13 @@ DSH 執行長時間任務時，你離開電腦，系統便依閒置策略休眠�
 
 > 以上是依實際版面繪製的**示意圖**；配色會跟隨目前啟用的 DSH 主題，文字與控制項均與實作一致。真實截圖必須從執行中的 GUI 擷取，目前尚未隨附。
 >
-> DSH 外掛頁面會顯示 `docs/images/detail.zh-Hant.svg` 費用統計示意圖（`meta.detail` 指向 `docs/DETAIL*.md`）。
+> DSH 外掛頁面的詳情頁會依序顯示狀態列、設定彈層與費用統計三張本地化示意圖，頂部可用 19 種語言跳轉到對應語言的完整 README（`meta.detail` 指向 `docs/DETAIL*.md`）。
 
 ## 安裝
 
 **需求**：DSH 0.2.x（Desktop 或 `dsh web`）。此外掛沒有第三方執行階段相依套件，也不需要 Node 工具鏈。
 
-已發布至 npm：[`@laraveladmin/dsh-stay-awake@0.12.10`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+已發布至 npm：[`@laraveladmin/dsh-stay-awake@0.12.12`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### 方式 1 — 從 npm 安裝（推薦）
 
@@ -134,7 +134,7 @@ DSH 不隨附任何索引來源。加入這個 npm 套件所發布的索引檔�
 
 > 索引是外掛市場的 format 1 文件，隨每次發布更新，並已用 DSH 自帶的驗證器驗證。
 > 備用來源：jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json`（必須先清除快取，才會顯示新版本）；
-> 或使用鎖定版本的鏡像網址：`https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.10/files/market/index.json`
+> 或使用鎖定版本的鏡像網址：`https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.12/files/market/index.json`
 
 ### 方式 3 — 從 DSH 介面安裝（本機原始碼目錄）
 
@@ -355,8 +355,8 @@ lib/auto-resume.js 網路恢復後的重試排程器
 lib/server.js     同源狀態路由
 i18n/             翻譯來源（每個語系一個 JSON 加一份名稱對照表）
 scripts/build-i18n.mjs  產生內嵌字典與 locale/<locale>.json
-docs/DETAIL*.md   外掛詳情頁文件（一張預覽圖）
-docs/images/detail.zh-Hant.svg  外掛詳情頁預覽
+docs/DETAIL*.md   外掛詳情頁文件（語言切換 + 狀態列/設定彈層/費用三張預覽）
+docs/images/{indicator,panel,detail}.*.svg  詳情頁預覽圖（19 語言）
 docs/REQUIREMENTS.md  需求與驗收標準
 docs/VERIFICATION.md  真機驗證記錄與已知缺口
 test/             單元與接線測試

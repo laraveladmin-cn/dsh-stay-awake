@@ -9,7 +9,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.12.10-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.12.12-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -106,7 +106,7 @@ Powyższe schematy są generowane dla każdego języka. Rzeczywisty zrzut dział
 
 **Wymagania**: DSH 0.2.x (Desktop lub `dsh web`). Wtyczka nie ma zewnętrznych zależności środowiska uruchomieniowego i nie wymaga zestawu narzędzi Node.
 
-Opublikowana w npm: [`@laraveladmin/dsh-stay-awake@0.12.10`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+Opublikowana w npm: [`@laraveladmin/dsh-stay-awake@0.12.12`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### Opcja 1 — instalacja z npm (zalecana)
 
@@ -133,7 +133,7 @@ DSH nie dostarcza żadnego źródła indeksu. Dodaj plik indeksu publikowany prz
 
 > Indeks to dokument formatu 1 rynku wtyczek, aktualizowany przy każdym wydaniu i weryfikowany własnym walidatorem DSH.
 > Alternatywnie: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json` (pamięć podręczną trzeba wyczyścić, zanim pojawi się nowe wydanie);
-> lub adres lustra z przypiętą wersją: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.10/files/market/index.json`
+> lub adres lustra z przypiętą wersją: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.12/files/market/index.json`
 
 ### Opcja 3 — instalacja przez interfejs DSH (lokalny katalog źródłowy)
 
@@ -354,7 +354,7 @@ lib/auto-resume.js harmonogram ponowień po powrocie sieci
 lib/server.js     trasa stanu w tej samej origin
 i18n/             źródła tłumaczeń (jeden JSON na lokalizację + tabela nazw)
 scripts/build-i18n.mjs  generuje wbudowane słowniki i locale/<locale>.json
-docs/DETAIL*.md   dokumenty strony szczegółów wtyczki (jeden obraz podglądu)
+docs/DETAIL*.md   dokumenty strony szczegółów wtyczki (indicator + panel + detail)
 docs/images/detail.en.svg  podgląd strony szczegółów wtyczki
 docs/REQUIREMENTS.md  wymagania i kryteria akceptacji
 docs/VERIFICATION.md  zapis weryfikacji na rzeczywistej maszynie i znane luki

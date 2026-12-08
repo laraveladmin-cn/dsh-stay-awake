@@ -9,7 +9,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.12.10-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.12.12-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -105,7 +105,7 @@
 
 **要件**: DSH 0.2.x（Desktop または `dsh web`）。プラグインにサードパーティのランタイム依存はなく、Node ツールチェーンも不要です。
 
-npm で公開しています: [`@laraveladmin/dsh-stay-awake@0.12.10`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+npm で公開しています: [`@laraveladmin/dsh-stay-awake@0.12.12`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### 方法 1 — npm からインストール（推奨）
 
@@ -132,7 +132,7 @@ DSH にはインデックスソースが同梱されていません。この npm
 
 > インデックスはプラグインマーケットの format 1 ドキュメントで、リリースごとに更新され、DSH 独自のバリデータで検証されています。
 > 代替: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json`（新しいリリースを反映するにはキャッシュの削除が必要です）。
-> またはバージョン固定のミラー URL: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.10/files/market/index.json`
+> またはバージョン固定のミラー URL: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.12/files/market/index.json`
 
 ### 方法 3 — DSH UI からインストール（ローカルソースディレクトリ）
 
@@ -353,7 +353,7 @@ lib/auto-resume.js ネットワーク復帰後の再試行スケジューラー
 lib/server.js     同一オリジンの状態ルート
 i18n/             翻訳ソース（ロケールごとに 1 つの JSON と名前表）
 scripts/build-i18n.mjs  埋め込み辞書と locale/<locale>.json を生成
-docs/DETAIL*.md   プラグイン詳細ページのドキュメント（プレビュー画像 1 枚）
+docs/DETAIL*.md   プラグイン詳細ページのドキュメント(indicator + panel + detail)
 docs/images/detail.en.svg  プラグイン詳細ページのプレビュー
 docs/REQUIREMENTS.md  要件と受け入れ基準
 docs/VERIFICATION.md  実機検証記録と既知のギャップ

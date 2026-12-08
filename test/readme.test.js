@@ -54,13 +54,27 @@ test('every README shows a cost schematic and the shipped files exist', () => {
   }
 })
 
-test('every detail document is one image line with a shipped preview', () => {
+test('every detail document carries the language switcher and three shipped previews', () => {
   for (const code of LOCALES) {
     const doc = readFileSync(join(ROOT, 'docs', `DETAIL.${code}.md`), 'utf8').trim()
-    const match = /^!\[[^\]]*\]\((images\/detail\.[^)]+)\)$/u.exec(doc)
-    assert.ok(match !== null, `${code} DETAIL must be exactly one preview image line`)
-    const image = join(ROOT, 'docs', match[1])
-    assert.ok(existsSync(image), `${code} preview image must exist`)
-    assert.ok(statSync(image).size < 5 * 1024 * 1024, `${code} preview image must stay under 5 MiB`)
+    const lines = doc.split('\n').filter(Boolean)
+    assert.equal(lines.length, 4, `${code} DETAIL must be a switcher plus three preview images`)
+    assert.ok(lines[0].includes(`**${label(code)}**`), `${code} DETAIL must bold its own language`)
+    const expected = [
+      `images/indicator.${code}.svg`,
+      `images/panel.${code}.svg`,
+      ['zh', 'zh-Hant', 'en'].includes(code) ? `images/detail.${code}.svg` : 'images/detail.en.svg',
+    ]
+    const images = lines.slice(1).map((line) => {
+      const match = /^!\[[^\]]*\]\((images\/[^)]+)\)$/u.exec(line)
+      assert.ok(match !== null, `${code} DETAIL preview must be an image line`)
+      return match[1]
+    })
+    assert.deepEqual(images, expected, `${code} DETAIL preview order`)
+    for (const image of images) {
+      const file = join(ROOT, 'docs', image)
+      assert.ok(existsSync(file), `${code} preview image ${image} must exist`)
+      assert.ok(statSync(file).size < 5 * 1024 * 1024, `${code} preview image must stay under 5 MiB`)
+    }
   }
 })

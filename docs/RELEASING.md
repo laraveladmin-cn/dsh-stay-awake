@@ -8,15 +8,16 @@
 - [ ] 改动已合并，`git status` 干净
 - [ ] `CHANGELOG.md` 写了新版本一节（用户能看到改了什么）
 - [ ] `package.json` 的 `version` 按 semver 更新（修 bug → patch，新功能 → minor，破坏性 → major）
-- [ ] 改了 `i18n/*.json` 的，已跑 `node scripts/build-i18n.mjs`
+- [ ] 改了 `i18n/*.json` 的，已跑 `node scripts/build-i18n.mjs`；改了详情页/README 文案的，已跑 `node scripts/build-details.mjs`
 - [ ] 宿主端有改动（`index.js`、`lib/`）→ 发布后必须提示用户 **⌘Q 重启 DSH**
 
 ## 1. 重建生成物并自检
 
 ```bash
 node scripts/build-i18n.mjs --check     # 19 种语言键集合一致、生成物同步（改过 i18n 时）
+node scripts/build-details.mjs --check  # 19 份 DETAIL 文档与 i18n 源同步
 node scripts/build-index.mjs            # package.json → market/index.json（版本号必须同步）
-npm test                                # 全量测试（当前基线 197 项，必须全绿）
+npm test                                # 全量测试（当前基线 222 项，必须全绿）
 npm pack --dry-run                      # 确认包内容：约 140 文件
 ```
 
@@ -116,4 +117,4 @@ node scripts/build-index.mjs --purge-only
 - 更新只替换包，`cordis.patch.yml` 配置和 `~/.dsh/plugin-data/dsh-stay-awake/state.json` 都会保留。
 - DSH 更新后把依赖保存为**精确版本**，所以不会自动跟随 `latest`，下次发版仍需用户手动更新一次。
 - 发布相关脚本：`scripts/npm-login.py`、`scripts/publish-npm.py`、`scripts/build-index.mjs`、
-  `scripts/build-i18n.mjs`、`scripts/build-downloads-chart.mjs`。
+  `scripts/build-i18n.mjs`、`scripts/build-details.mjs`、`scripts/build-downloads-chart.mjs`。

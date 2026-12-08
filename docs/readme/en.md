@@ -7,7 +7,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.12.10-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.12.12-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -104,13 +104,13 @@ The schematics above are generated per language. An actual capture of the runnin
 
 > These are **schematics** drawn from the real layout; the palette follows the active DSH theme and the wording and controls match the implementation. Real screenshots have to be captured from a running GUI and are not bundled yet.
 >
-> The DSH plugin page shows the cost-statistics schematic from `docs/images/detail.en.svg`; `meta.detail` points at `docs/DETAIL*.md`.
+> The DSH plugin page shows the status-bar, settings-panel and cost-statistics schematics from `docs/images/`; the language switcher at the top links to the full README in all 19 languages (`meta.detail` points at `docs/DETAIL*.md`).
 
 ## Install
 
 **Requirements**: DSH 0.2.x (Desktop or `dsh web`). The plugin has no third-party runtime dependencies and needs no Node toolchain.
 
-Published on npm: [`@laraveladmin/dsh-stay-awake@0.12.10`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+Published on npm: [`@laraveladmin/dsh-stay-awake@0.12.12`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### Option 1 — install from npm (recommended)
 
@@ -137,7 +137,7 @@ DSH ships no index source. Add the index file this npm package publishes and the
 
 > The index is a plugin-market format 1 document, updated with every release and validated with DSH's own validator.
 > Alternate: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json` (its cache must be purged before it exposes a new release);
-> or a version-pinned mirror URL: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.10/files/market/index.json`
+> or a version-pinned mirror URL: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.12/files/market/index.json`
 
 ### Option 3 — install from the DSH UI (local source directory)
 
@@ -359,8 +359,8 @@ lib/auto-resume.js retry scheduler after the network returns
 lib/server.js     same-origin status route
 i18n/             translation sources (one JSON per locale + a name table)
 scripts/build-i18n.mjs  generates the embedded dictionaries and locale/<locale>.json
-docs/DETAIL*.md   plugin detail-page documents (one preview image)
-docs/images/detail.en.svg  plugin detail-page preview
+docs/DETAIL*.md   plugin detail-page documents (language switcher + three previews)
+docs/images/{indicator,panel,detail}.*.svg  detail-page previews (19 locales)
 docs/REQUIREMENTS.md  requirements and acceptance criteria
 docs/VERIFICATION.md  real-machine verification record and known gaps
 test/             unit and wiring tests

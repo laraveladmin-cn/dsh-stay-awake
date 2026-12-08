@@ -119,28 +119,51 @@ test('every language name is translated into every interface language', () => {
   assert.ok(client.includes('languageOptionLabel'), 'options must render native（translated）')
 })
 
-test('every locale declares a localized plugin-detail document', () => {
+test('every locale declares a detail document with a language switcher and three previews', () => {
+  const repo = 'https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main'
+  const readmeUrl = (code) => code === 'zh' ? `${repo}/README.md` : `${repo}/docs/readme/${code}.md`
+  const labels = new Map(EXPECTED.map((code) => [code, load(code).label]))
+
   for (const code of EXPECTED) {
     const detail = load(code).meta.detail
     assert.equal(detail, `docs/DETAIL.${code}.md`, `${code} meta.detail`)
-    const doc = readFileSync(join(ROOT, detail), 'utf8').trim()
-    assert.equal(doc.split('\n').filter(Boolean).length, 1, `${detail} must be exactly one image line`)
-    const imageMatch = /^!\[[^\]]+\]\((images\/[^)]+)\)$/u.exec(doc)
-    assert.ok(imageMatch !== null, `${detail} must reference one image`)
-    const expectedImage = ['zh', 'zh-Hant', 'en'].includes(code) ? `images/detail.${code}.svg` : 'images/detail.en.svg'
-    assert.equal(imageMatch[1], expectedImage, `${detail} image`)
-    let svg = ''
-    try {
-      svg = readFileSync(join(ROOT, 'docs', imageMatch[1]), 'utf8')
-    } catch {
-      svg = ''
+    const lines = readFileSync(join(ROOT, detail), 'utf8').trim().split('\n').filter(Boolean)
+    assert.equal(lines.length, 4, `${detail} must be a language line plus exactly three image lines`)
+
+    const nav = lines[0]
+    for (const target of DISPLAY_ORDER) {
+      const name = labels.get(target)
+      if (target === code) {
+        assert.ok(nav.includes(`**${name}**`), `${detail} must bold the current language ${name}`)
+      } else {
+        assert.ok(
+          nav.includes(`[${name}](${readmeUrl(target)})`),
+          `${detail} must link ${name} to ${readmeUrl(target)}`,
+        )
+      }
     }
-    assert.ok(svg.includes('<svg'), `${imageMatch[1]} must exist and be an SVG`)
+
+    const expectedImages = [
+      `images/indicator.${code}.svg`,
+      `images/panel.${code}.svg`,
+      ['zh', 'zh-Hant', 'en'].includes(code) ? `images/detail.${code}.svg` : 'images/detail.en.svg',
+    ]
+    const imageLines = lines.slice(1).map((line) => /^!\[[^\]]+\]\((images\/[^)]+)\)$/u.exec(line))
+    assert.deepEqual(imageLines.map((match) => match && match[1]), expectedImages, `${detail} preview order`)
+    for (const image of expectedImages) {
+      const svg = readFileSync(join(ROOT, 'docs', image), 'utf8')
+      assert.ok(svg.includes('<svg'), `${image} must exist and be an SVG`)
+    }
   }
+
   // The Chinese README keeps the real capture; it must stay a real PNG.
   const png = readFileSync(join(ROOT, 'docs', 'preview.png'))
   assert.deepEqual([...png.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 'preview.png must be a PNG')
   assert.ok(png.length > 20_000, 'preview.png should be the real screenshot')
+})
+
+test('the generated detail documents are up to date', () => {
+  execFileSync(process.execPath, [join(ROOT, 'scripts', 'build-details.mjs'), '--check'], { stdio: 'pipe' })
 })
 
 test('right-to-left locales are declared in the data and generated', () => {

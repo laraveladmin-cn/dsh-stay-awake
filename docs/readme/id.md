@@ -9,7 +9,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.12.10-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.12.12-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -105,7 +105,7 @@ Skema di atas dihasilkan per bahasa. Tangkapan panel yang sedang berjalan ada di
 
 **Persyaratan**: DSH 0.2.x (Desktop atau `dsh web`). Plugin tidak memiliki dependensi runtime pihak ketiga dan tidak memerlukan toolchain Node.
 
-Diterbitkan di npm: [`@laraveladmin/dsh-stay-awake@0.12.10`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+Diterbitkan di npm: [`@laraveladmin/dsh-stay-awake@0.12.12`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### Opsi 1 — instal dari npm (disarankan)
 
@@ -132,7 +132,7 @@ DSH tidak menyertakan sumber indeks apa pun. Tambahkan berkas indeks yang diterb
 
 > Indeks adalah dokumen plugin-market format 1, diperbarui setiap rilis dan divalidasi dengan validator milik DSH.
 > Alternatif: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json` (cache-nya harus dibersihkan sebelum menampilkan rilis baru);
-> atau URL mirror yang dipatok versi: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.10/files/market/index.json`
+> atau URL mirror yang dipatok versi: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.12/files/market/index.json`
 
 ### Opsi 3 — instal dari UI DSH (direktori sumber lokal)
 
@@ -353,7 +353,7 @@ lib/auto-resume.js penjadwal percobaan ulang setelah jaringan kembali
 lib/server.js     rute status same-origin
 i18n/             sumber terjemahan (satu JSON per lokal + tabel nama)
 scripts/build-i18n.mjs  menghasilkan kamus tertanam dan locale/<locale>.json
-docs/DETAIL*.md   dokumen halaman detail plugin (satu gambar pratinjau)
+docs/DETAIL*.md   dokumen halaman detail plugin (indicator + panel + detail)
 docs/images/detail.en.svg  pratinjau halaman detail plugin
 docs/REQUIREMENTS.md  persyaratan dan kriteria penerimaan
 docs/VERIFICATION.md  catatan verifikasi mesin nyata dan celah yang diketahui

@@ -7,7 +7,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.12.10-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.12.12-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -120,13 +120,13 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 > 以上为按实际布局绘制的**示意图**，实际配色随 DSH 亮/暗主题变化；文字与控件与实现一致。
 > 真实截图需要在本机 GUI 中截取，仓库暂未收录。
 >
-> DSH 插件页的详情页会显示 `docs/images/detail.zh.svg` 费用统计示意图（`meta.detail` 指向 `docs/DETAIL*.md`）。
+> DSH 插件页的详情页依次显示状态栏、设置弹层和费用统计三张本地化示意图，顶部可用 19 种语言跳转到对应语言的完整 README（`meta.detail` 指向 `docs/DETAIL*.md`）。
 
 ## 安装
 
 **前置条件**：DSH 0.2.x（Desktop 或 `dsh web`）。插件零第三方运行时依赖，不需要 Node 工具链。
 
-已发布到 npm：[`@laraveladmin/dsh-stay-awake@0.12.10`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+已发布到 npm：[`@laraveladmin/dsh-stay-awake@0.12.12`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### 方式一：从 npm 安装（推荐）
 
@@ -153,7 +153,7 @@ DSH 默认不带任何索引源。添加本项目随 npm 包发布的索引文�
 
 > 索引是插件市场的 format 1 文档，随每次发布更新，已用 DSH 自带校验器验证。
 > 备用地址：jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json`（发布后需缓存刷新才见到新版本）；
-> 或把版本号写死：`https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.10/files/market/index.json`
+> 或把版本号写死：`https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.12/files/market/index.json`
 
 ### 方式三：DSH 界面安装（从本地源码目录）
 
@@ -398,8 +398,8 @@ lib/auto-resume.js 断网恢复后的自动重试调度
 lib/server.js     同源状态路由
 i18n/             翻译源（每语言一个 JSON + 名称对照表）
 scripts/build-i18n.mjs  生成内嵌字典与 locale/<locale>.json
-docs/DETAIL*.md   插件详情页文档（一张预览图）
-docs/images/detail.zh.svg  插件详情页预览图
+docs/DETAIL*.md   插件详情页文档（语言切换 + 状态栏/设置弹层/费用三张预览）
+docs/images/{indicator,panel,detail}.*.svg  详情页预览图（19 语言）
 docs/REQUIREMENTS.md  需求规格与验收标准
 docs/VERIFICATION.md  真机验证记录与未验证项
 test/             单元测试与接线测试

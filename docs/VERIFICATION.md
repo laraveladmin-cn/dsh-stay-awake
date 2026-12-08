@@ -741,3 +741,10 @@ node --test test/integration/macos-assertion.test.js
 - **修复**：「试听」改为浏览器 `<audio>` 播放宿主 `view=cue` 输出的音频字节，暂停/继续保留位置；宿主 `test-sound` 只做一次性兜底，不再 SIGSTOP。
 - **未验证**：真实浏览器对 WAV/自定义 cue 的播放、CSP 与音频设备需重启宿主并刷新页面确认；若预览加载失败会自动回退宿主播放。
 
+
+## 0.12.12 插件详情页多图与语言跳转（2026-12-08）
+
+- **自动化**：`node --test test/*.test.js` 222 项通过（详情页 19 语言链接、三图顺序、图片存在性、生成器 `--check`；新增 1 项、原单图断言改写）。
+- **生成物**：`node scripts/build-details.mjs` 已生成 19 份 `docs/DETAIL.<locale>.md`；`node scripts/build-index.mjs` 已把市场索引版本更新为 0.12.12。
+- **真实 DSH Web**：headless Chrome 打开「插件 → 守夜 → 查看」，详情页显示 v0.12.12；顶部导航渲染 19 个语言链接（当前「简体中文」加粗，其余指向 GitHub 对应 README）；下方三张图依次为 `indicator.zh.svg`（420×88）、`panel.zh.svg`（470×614）、`detail.zh.svg`（640×300），滚动到可见后 `naturalWidth > 0`。截图 `/tmp/detail-test.png`。
+- **未验证**：其它 18 个语言详情页仅由测试校验生成物，未逐语言人工打开；GitHub 跳转依赖外网访问。
