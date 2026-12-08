@@ -749,3 +749,11 @@ node --test test/integration/macos-assertion.test.js
 - **真实 DSH Web**：headless Chrome 打开「插件 → 守夜 → 查看」，详情页显示 v0.12.12；顶部导航渲染 19 个语言链接（当前「简体中文」加粗，其余指向 GitHub 对应 README）；下方三张图依次为 `indicator.zh.svg`（420×88）、`panel.zh.svg`（470×614）、`detail.zh.svg`（640×300），滚动到可见后 `naturalWidth > 0`。截图 `/tmp/detail-test.png`。
 - **发布**：npmjs `latest` = 0.12.12，shasum `6c39329132bd0403bbe9fe6168c32ab09dae4855`；commit `9736b75`，tag `v0.12.12` 已推 Gitee/GitHub；jsDelivr 版本头为 0.12.12。
 - **未验证**：其它 18 个语言详情页仅由测试校验生成物，未逐语言人工打开；GitHub 跳转依赖外网访问。
+
+## 0.12.13 README/插件详情页 QQ 群（2026-12-08）
+
+- **自动化**：`node --test test/*.test.js` 222 项通过（详情页 7 行/4 图、QQ 群号、外部二维码 URL、二维码不进 npm 包的断言）。
+- **打包隔离**：`npm pack --dry-run` 为 0.12.13、141 files、457.0 kB；`docs/images/qq-group.png` 被 `!docs/images/qq-group.png` 排除，二维码图片未进入安装包；详情页/README 使用 jsDelivr 外链。
+- **真实 DSH Web**：详情页显示 v0.12.13，三张本地预览图正常；末尾 QQ 卡片显示群号 391528810，二维码 `https://cdn.jsdelivr.net/gh/laraveladmin-cn/dsh-stay-awake@main/docs/images/qq-group.png` 加载成功（480×757）。截图 `/Users/zhangshiping/code/test/dsh-detail-qq.png`。
+- **README**：根 README 与 19 份本地化 README 的「加入讨论 / Join the discussion」节均显示群号与 320px 二维码；本机 npm README 预览与 GitHub 渲染依赖外链可用性。
+- **未验证**：其它 18 个语言的详情页 QQ 卡片只由生成/测试校验，未逐语言打开；QQ 群二维码长期有效性由群主维护。
