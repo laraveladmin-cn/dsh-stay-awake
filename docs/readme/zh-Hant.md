@@ -9,7 +9,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.12.14-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.12.15-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -52,7 +52,7 @@ DSH 執行長時間任務時，你離開電腦，系統便依閒置策略休眠�
 
 闔上筆電上蓋會讓執行中的回合失去連線：DSH 會以退避方式重試 `TRANSPORT` / `TIMEOUT` 五次，然後停下來等你按下「重試」。這項功能會在**網路恢復後替你按下那個按鈕**。
 
-- **觸發條件**：某個回合以網路類錯誤結束（預設 `TRANSPORT` / `TIMEOUT`），而且你確實送出過輸入、模型請求也確實曾發出。使用者主動中止、等待核准、速率限制與伺服器錯誤都不會觸發。
+- **觸發條件**：某個回合以網路類錯誤結束（預設 `TRANSPORT` / `TIMEOUT`），而且你確實送出過輸入、模型請求也確實曾發出。另外，錯誤碼為 `SERVER` 但訊息明確是 DNS/代理解析失敗（如 `ENOTFOUND`、`cannot resolve tunnel destination`）時也視為網路失敗；使用者主動中止、等待核准、速率限制與真正的伺服器錯誤都不會觸發。
 - **觸發時機**：外掛每 15 秒對 `api.deepseek.com:443` 做一次 **TCP 連線探測**——只進行握手，不傳送任何請求資料，也不讀取會話內容。第一次探測成功時就會重試。主機休眠期間計時器會暫停，因此喚醒後它只會繼續等待，直到 Wi-Fi 真正連上。
 - **重試方式**：與「重試」按鈕完全相同——送出一則**空的 `retry` 訊息**重跑失敗的步驟。不會把文字注入對話，已完成的工具呼叫也不會重播。
 - **額度**：每次失敗最多自動重試 **3** 次，有效期 **60 分鐘**。你自己送出的訊息，或之後成功的回合，都會重設額度。子代理會話不受處理（由父代理負責該次失敗）。
@@ -107,7 +107,7 @@ DSH 執行長時間任務時，你離開電腦，系統便依閒置策略休眠�
 
 **需求**：DSH 0.2.x（Desktop 或 `dsh web`）。此外掛沒有第三方執行階段相依套件，也不需要 Node 工具鏈。
 
-已發布至 npm：[`@laraveladmin/dsh-stay-awake@0.12.14`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+已發布至 npm：[`@laraveladmin/dsh-stay-awake@0.12.15`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### 方式 1 — 從 npm 安裝（推薦）
 
@@ -134,7 +134,7 @@ DSH 不隨附任何索引來源。加入這個 npm 套件所發布的索引檔�
 
 > 索引是外掛市場的 format 1 文件，隨每次發布更新，並已用 DSH 自帶的驗證器驗證。
 > 備用來源：jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json`（必須先清除快取，才會顯示新版本）；
-> 或使用鎖定版本的鏡像網址：`https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.14/files/market/index.json`
+> 或使用鎖定版本的鏡像網址：`https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.15/files/market/index.json`
 
 ### 方式 3 — 從 DSH 介面安裝（本機原始碼目錄）
 

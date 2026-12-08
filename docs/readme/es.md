@@ -9,7 +9,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.12.14-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.12.15-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -105,7 +105,7 @@ Los esquemas anteriores se generan por idioma. Una captura real del panel en fun
 
 **Requisitos**: DSH 0.2.x (Desktop o `dsh web`). El plugin no tiene dependencias de terceros en tiempo de ejecución y no necesita una toolchain de Node.
 
-Publicado en npm: [`@laraveladmin/dsh-stay-awake@0.12.14`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+Publicado en npm: [`@laraveladmin/dsh-stay-awake@0.12.15`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### Opción 1 — instalar desde npm (recomendado)
 
@@ -132,7 +132,7 @@ DSH no incluye ninguna fuente de índices. Añade el archivo de índice que publ
 
 > El índice es un documento de plugin-market en formato 1, se actualiza con cada versión y se valida con el validador propio de DSH.
 > Alternativa: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json` (hay que purgar su caché antes de que exponga una versión nueva);
-> o una URL de espejo fijada a la versión: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.14/files/market/index.json`
+> o una URL de espejo fijada a la versión: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.15/files/market/index.json`
 
 ### Opción 3 — instalar desde la interfaz de DSH (directorio de código local)
 

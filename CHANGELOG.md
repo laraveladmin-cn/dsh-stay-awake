@@ -1,5 +1,14 @@
 # 变更记录 · Changelog
 
+## 0.12.15 — 2026-12-08
+
+### DNS/代理类 SERVER 错误也纳入断网自动重试
+
+- 现象：`session-b468cea5…` 最后 turn24 最终以 `turn/end` code `SERVER` 结束，错误消息是 `502 "cannot resolve tunnel destination api.deepseek.com (ENOTFOUND)"`；网络恢复后没有自动开始。
+- 根因：守夜默认只自动恢复 `TRANSPORT` / `TIMEOUT`，而该轮内部虽有 TRANSPORT/TIMEOUT 重试，最终由代理归为 `SERVER`，因此没有进入待重试队列。DSH 自身仍认为该轮可手动重试。
+- 修复：`SERVER` 只有在错误消息明确包含 DNS/代理/连接特征（`ENOTFOUND`、`EAI_AGAIN`、DNS/resolver、tunnel destination、socket hang up 等）时才视为网络失败；真正的普通服务端 5xx 仍不会自动重跑。显式把 `SERVER` 放进 `autoResumeCodes` 时仍按用户配置处理。
+- 验证：新增「SERVER + ENOTFOUND 可恢复」「SERVER + 普通 500 不恢复」测试；`npm test` 223 → **225** 通过。此前的失败会话因为队列只在内存中、且当时未入队，需要手动点一次「重试」；补丁对后续同类失败生效。
+
 ## 0.12.14 — 2026-12-08
 
 ### 费用浮层可用鼠标移入并保持

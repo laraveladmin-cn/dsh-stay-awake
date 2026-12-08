@@ -7,7 +7,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.12.14-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.12.15-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -65,7 +65,7 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 
 合盖休眠会让正在跑的那一轮断网失败：DSH 自己会按 `TRANSPORT` / `TIMEOUT` 退避重试 5 次，仍失败就停下等你点「重试」。这个功能在**网络恢复后替你按下那个按钮**。
 
-- **触发条件**：某一轮以网络类错误结束（默认 `TRANSPORT` / `TIMEOUT`），且真的发起过模型请求；普通轮次需要有你发出的输入，**目标模式（goal）的自主轮次不需要**。用户主动中断、等待审批、限流/服务端错误都不会触发。
+- **触发条件**：某一轮以网络类错误结束（默认 `TRANSPORT` / `TIMEOUT`），且真的发起过模型请求；普通轮次需要有你发出的输入，**目标模式（goal）的自主轮次不需要**。另外，错误码为 `SERVER` 但消息明确是 DNS/代理解析失败（如 `ENOTFOUND`、`cannot resolve tunnel destination`）时也按网络失败处理；用户主动中断、等待审批、限流和真实的普通服务端错误不会触发。
 - **生效时机**：每 15 秒对 `api.deepseek.com:443` 做一次 **TCP 连接探测**——只建连，不发任何数据、不读会话内容；通了才重试。宿主休眠时定时器本来就会暂停，唤醒后 Wi-Fi 还没连上就继续等。
 - **重试方式**：普通轮次等价于界面上的「重试」按钮——发一条**空内容的 retry 消息**重跑失败的那一步；目标模式则调用 `goals.resume` 重新 arm goal driver，由它继续下一轮，不会往对话里塞文字，也不会重放已完成的工具调用。
 - **上限**：每个会话每次故障最多自动重试 **3 次**、**60 分钟**内有效；你在这期间自己发了消息、或这一轮后来成功完成，计数就重置。子代理会话不处理（由父会话负责）。
@@ -126,7 +126,7 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 
 **前置条件**：DSH 0.2.x（Desktop 或 `dsh web`）。插件零第三方运行时依赖，不需要 Node 工具链。
 
-已发布到 npm：[`@laraveladmin/dsh-stay-awake@0.12.14`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+已发布到 npm：[`@laraveladmin/dsh-stay-awake@0.12.15`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### 方式一：从 npm 安装（推荐）
 
@@ -153,7 +153,7 @@ DSH 默认不带任何索引源。添加本项目随 npm 包发布的索引文�
 
 > 索引是插件市场的 format 1 文档，随每次发布更新，已用 DSH 自带校验器验证。
 > 备用地址：jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json`（发布后需缓存刷新才见到新版本）；
-> 或把版本号写死：`https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.14/files/market/index.json`
+> 或把版本号写死：`https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.15/files/market/index.json`
 
 ### 方式三：DSH 界面安装（从本地源码目录）
 
@@ -238,7 +238,7 @@ DSH 默认不带任何索引源。添加本项目随 npm 包发布的索引文�
     successSound: ''             # 自定义完成音文件（绝对路径，默认用内置归一化音）
     errorSound: ''               # 自定义失败音文件
     autoResume: true             # 断网自动重试（弹层开关）
-    autoResumeCodes: [TRANSPORT, TIMEOUT]   # 触发自动重试的失败码
+    autoResumeCodes: [TRANSPORT, TIMEOUT]   # 触发自动重试的失败码（SERVER 另有 DNS/代理特判）
     autoResumeProbeHost: api.deepseek.com   # 探测目标（TCP，不发送数据）
     autoResumeProbePort: 443
     autoResumeProbeIntervalMs: 15000        # 探测间隔

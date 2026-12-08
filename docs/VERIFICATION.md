@@ -765,3 +765,11 @@ node --test test/integration/macos-assertion.test.js
 - **验证**：`node --test test/*.test.js` 223 项通过（新增 `test/cost-ui.test.js` 回归断言）。真实 Chromium（DSH Web GUI）用 CDP 验证：单轮金额 hover 后浮层出现（`data-side="above"`、`pointer-events:auto`）；鼠标穿过 4px 间隔进入浮层保持；移出两者后 350ms 内关闭；底部会话胶囊同样通过；点击金额底部边缘仍能打开固定详情面板。
 - **发布**：npmjs `latest`=0.12.14，shasum `d3c6684a2f42019461f3d5ce9a129bb83ff2502e`；commit `15ca507`，tag `v0.12.14` 已推 Gitee/GitHub；jsDelivr purge 200。
 - **未验证**：Safari/Firefox 的手感；键盘 Tab 聚焦（本次只做鼠标悬停）。
+
+## 0.12.15 DNS/代理类 SERVER 错误自动恢复（2026-12-08）
+
+- **反馈**：`session-b468cea5-e70e-49ce-8fe6-77ce281ac692` 最后 turn24 以 502 `cannot resolve tunnel destination api.deepseek.com (ENOTFOUND)` 失败；恢复网络后没有自动开始。
+- **根因**：该轮最终 `turn/end` 错误码为 `SERVER`；守夜默认只自动恢复 `TRANSPORT`/`TIMEOUT`，没有把这一轮加入待重试队列。当前 `api.deepseek.com:443` TCP/DNS 已恢复，所以不是探测问题。
+- **修复**：`SERVER` 增加 DNS/代理/连接错误消息特判（`ENOTFOUND`、`EAI_AGAIN`、DNS/resolver、tunnel destination、socket hang up 等）；普通服务端 5xx 不自动重试。`autoResumeCodes` 显式包含 `SERVER` 时仍按用户配置生效。
+- **自动化**：`npm test` 225 项通过（新增 SERVER+ENOTFOUND 可恢复、SERVER+普通 500 不恢复两项）。
+- **未验证/说明**：该历史会话的失败发生在旧版本运行期间，队列不持久化，不会自动补跑；需手动点一次「重试」，后续同类失败由新逻辑自动恢复。

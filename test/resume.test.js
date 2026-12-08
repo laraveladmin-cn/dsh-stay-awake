@@ -9,13 +9,13 @@ import { createResumeTracker } from '../lib/resume.js'
 const log = { warn() {}, info() {} }
 
 /** The event sequence of one turn that started from a user message and died. */
-function failedTurn(code = 'TRANSPORT') {
+function failedTurn(code = 'TRANSPORT', message = 'connection lost') {
   return [
     { type: 'turn/start', seq: 1, data: { turn: 1 } },
     { type: 'user/message', seq: 2, surfaceOp: 'append', data: { source: { kind: 'user' }, content: [{ type: 'text', text: 'run the tests' }] } },
     { type: 'step/start', seq: 3, data: { turn: 1, step: 1 } },
     { type: 'assistant/attempt', seq: 4, data: { turn: 1, step: 1, stream: [] } },
-    { type: 'turn/end', seq: 5, data: { turn: 1, reason: { kind: 'error', error: { code, message: 'connection lost' } } } },
+    { type: 'turn/end', seq: 5, data: { turn: 1, reason: { kind: 'error', error: { code, message } } } },
   ]
 }
 
@@ -52,6 +52,23 @@ test('a successful attempt clears the failed-attempt flag', () => {
     { type: 'assistant/message', seq: 4, data: { turn: 1, step: 1, message: {}, stream: [] } },
     { type: 'turn/end', seq: 5, data: { turn: 1, reason: { kind: 'error', error: { code: 'TRANSPORT' } } } },
   ])
+  assert.deepEqual(tracker.pending(), [])
+})
+
+test('a DNS/proxy failure reported as SERVER is recoverable', () => {
+  const tracker = createResumeTracker()
+  feed(tracker, 's1', failedTurn(
+    'SERVER',
+    '502 "cannot resolve tunnel destination api.deepseek.com (ENOTFOUND): local name resolution failed and a fresh resolver thread also failed"',
+  ))
+  const pending = tracker.pending()
+  assert.equal(pending.length, 1)
+  assert.equal(pending[0].sessionId, 's1')
+})
+
+test('a genuine SERVER failure is still ignored', () => {
+  const tracker = createResumeTracker()
+  feed(tracker, 's1', failedTurn('SERVER', 'internal server error: upstream returned 500'))
   assert.deepEqual(tracker.pending(), [])
 })
 
