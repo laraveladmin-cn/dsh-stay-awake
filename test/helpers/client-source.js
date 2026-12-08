@@ -23,6 +23,7 @@ export const CLIENT_MODULES = [
   '51-sounds.js',
   '60-cost.js',
   '61-cost-turn.js',
+  '61-cost-roll.js',
   '62-cost-panel.js',
   '90-apply.js',
 ]

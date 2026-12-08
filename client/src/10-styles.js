@@ -133,6 +133,15 @@
 .dsc-trigger{display:inline-flex;align-items:center;gap:4px;border:0;border-radius:var(--dsw-radius-sm);background:transparent;color:inherit;font:inherit;padding:1px 4px;cursor:pointer;white-space:nowrap;text-decoration:underline dotted transparent;text-underline-offset:3px}
 .dsc-trigger:hover,.dsc-trigger:focus-visible{color:var(--dsw-alias-label-primary);background:var(--dsw-alias-interactive-bg-hover);text-decoration-color:currentColor;outline:none}
 .dsc-amount{font-variant-numeric:tabular-nums}
+.dsc-roll-amount{display:inline-flex;align-items:center;position:relative;font-variant-numeric:tabular-nums}
+.dsc-roll-visual{display:inline-flex;align-items:center;height:1.25em;line-height:1;overflow:hidden}
+.dsc-roll-fixed{display:inline-flex;align-items:center;white-space:pre;line-height:1.25em}
+.dsc-roll-digit{display:inline-block;position:relative;width:1ch;height:1.25em;overflow:hidden;clip-path:inset(0);vertical-align:middle}
+.dsc-roll-strip{display:block;position:absolute;inset-inline-start:0;top:0}
+.dsc-roll-cell{display:flex;align-items:center;justify-content:center;height:1.25em;line-height:1}
+.dsc-roll-sep{display:inline-flex;align-items:center;width:.34em;text-align:center;line-height:1.25em}
+.dsc-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){.dsc-roll-strip{transition:none}}
 .dsc-badge{font-size:10px;line-height:14px;padding:0 4px;border-radius:999px;background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-tertiary)}
 /* The composer cost pill mirrors the host StatsPills geometry (same font,
    line-height, 1px 8px padding, 6px gap, tertiary color and hover surface). */

@@ -166,9 +166,10 @@
       if (!setting.active) return null
       const currency = setting.currency
       const totals = view?.totals ?? null
-      const amount = costAmountText(totals?.cost, currency, setting.decimals)
+      const amountText = costAmountText(totals?.cost, currency, setting.decimals)
+      const working = snapshot.status !== null && typeof snapshot.status === 'object' && snapshot.status.holding === true
       const rows = [
-        [t('cost.sessionTotal'), amount],
+        [t('cost.sessionTotal'), amountText],
         ...costCompositionRows(t, totals, currency, setting.decimals),
         [t('cost.self'), costAmountText(totals?.selfCost, currency, setting.decimals)],
         [t('cost.sub'), costAmountText(totals?.subCost, currency, setting.decimals)],
@@ -195,7 +196,12 @@
               const rect = costDockRect(costTriggerRect(event))
               setOpen((current) => (current === null ? rect : null))
             },
-          }, h('span', { className: 'dsc-amount' }, amount))),
+          }, h(CostRollAmount, {
+            value: costValue(totals?.cost, currency),
+            currency,
+            decimals: setting.decimals,
+            active: working,
+          }))),
         tipHover.tip !== null && open === null ? h(CostTip, { rows, rect: tipHover.tip, t, onMouseEnter: tipHover.cancel, onMouseLeave: tipHover.scheduleClose }) : null,
         open !== null ? h(CostPanel, { view, setting, store, t, rect: open, anchorElement: triggerRef.current, onClose: () => setOpen(null) }) : null)
     }

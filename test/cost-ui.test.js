@@ -145,3 +145,50 @@ test('cost hover cards can be entered and stay open while the pointer is over th
   assert.equal((source.match(/onMouseEnter: tipHover\.cancel/g) ?? []).length, 3)
   assert.equal((source.match(/onMouseLeave: tipHover\.scheduleClose/g) ?? []).length, 6)
 })
+
+test('the dock keeps every decimal and spins each wheel at its place rate', () => {
+  // The wheel is geared to the value, not to the final digit: +100 turns the
+  // units wheel ten full revolutions, the tens wheel one, and the hundreds
+  // wheel one step. Small deltas therefore spin lower wheels visibly faster.
+  const roll = readFileSync(new URL('../client/src/61-cost-roll.js', import.meta.url), 'utf8')
+  assert.ok(roll.includes("const precise = Math.max(0, Math.min(8, Number.isFinite(decimals) ? Math.round(decimals) : 4))"))
+  assert.ok(roll.includes("const text = numeric ? value.toFixed(precise) : ''"))
+  assert.ok(roll.includes('const exactText = costText(numeric ? value : null, currency, precise)'))
+  assert.ok(!/toFixed\(2\)/u.test(roll), 'the dock must not hard-code two decimals')
+  // Each digit advances by the number of whole steps implied by the value
+  // delta in its own decimal place: +100 turns the units wheel ten times, the
+  // tens wheel once, and the hundreds wheel one step.
+  assert.ok(roll.includes('const valueDelta = previousValue === null ? 0 : value - previousValue'))
+  assert.ok(roll.includes('function costRollSteps(deltaValue, place)'))
+  assert.ok(roll.includes('let steps = costRollSteps(valueDelta, place)'))
+  assert.ok(roll.includes('if (steps === 0 && target !== fromDigit) steps = 1'))
+  assert.ok(roll.includes('state.anim = { from, delta: steps, target, started: now, duration }'))
+  const stepsSource = /    function costRollSteps\([\s\S]*?\n    \}/u.exec(roll)[0]
+  const costRollSteps = vm.runInNewContext(`${stepsSource}; costRollSteps`)
+  assert.equal(costRollSteps(100, 0), 100, 'units wheel: 10 revolutions for +100')
+  assert.equal(costRollSteps(100, 1), 10, 'tens wheel: 1 revolution for +100')
+  assert.equal(costRollSteps(100, 2), 1, 'hundreds wheel: 1 step for +100')
+  assert.equal(costRollSteps(0.01, -4), 100, 'ten-thousandths wheel: 10 revolutions for +0.01')
+  assert.equal(costRollSteps(0.001, -4), 10, 'ten-thousandths wheel: 1 revolution for +0.001')
+  assert.equal(costRollSteps(0.001, -3), 1, 'thousandths wheel: 1 step for +0.001')
+  // A multi-revolution wheel has to wrap inside its eleven-cell strip.
+  assert.ok(roll.includes('const wrapped = ((coordinate % 10) + 10) % 10'))
+  // The next roll is paced by the previous sample gap but leaves a settled
+  // window before the next sample, so digits are readable between increments.
+  assert.ok(roll.includes('intervalRef.current = gap'))
+  assert.ok(roll.includes('intervalRef.current * COST_ROLL_DURATION_RATIO'))
+  assert.ok(roll.includes('const COST_ROLL_DURATION_RATIO = 0.68'))
+  // When the hold ends, snap every reel to a whole digit instead of leaving
+  // the wheel frozen between two glyphs.
+  assert.ok(roll.includes('if (!numeric || active !== true || reduced)'))
+  assert.ok(roll.includes('settleDigits()'))
+  // App passes the user's configured precision, not a display shortcut.
+  assert.match(source, /decimals: setting\.decimals/u)
+  // Every cell is a full line tall; clipping a reel would show a half glyph.
+  assert.match(source, /\.dsc-roll-digit\{[^}]*height:1\.25em/u)
+  // The cell clips its absolute reel; the reel is positioned with `top`
+  // rather than transform so the clip is honoured during compositing.
+  assert.match(source, /\.dsc-roll-digit\{[^}]*overflow:hidden/u)
+  assert.match(source, /\.dsc-roll-cell\{[^}]*height:1\.25em/u)
+  assert.match(source, /\.dsc-roll-visual\{[^}]*height:1\.25em/u)
+})
