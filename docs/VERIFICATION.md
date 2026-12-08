@@ -783,4 +783,5 @@ node --test test/integration/macos-assertion.test.js
 - **拆分歧义修复**：重构后用户反馈「费用相关功能坏了、计费都不显示」。根因是拆分 `client.js` 时遗漏顶层常量 `COST_KEY`（只在费用组件内引用，bundle 仍能加载，渲染时抛 `ReferenceError: COST_KEY is not defined`，费用组件全部不挂载）。补回 `const COST_KEY = 'stayAwakeCost'`，并新增会真正执行 slot 组件的回归测试；删掉该常量时测试可复现 ReferenceError。
 - **自动化**：`npm test` **229** 项通过；新增 `test/structure.test.js`（全仓手写 js/mjs ≤800 行、`build-client --check`、`MODULES` 顺序一致、`client.js` 可被 mock module loader 加载、slot 组件可在 fake projection 下执行）；`npm pack --dry-run` 为 0.12.16、148 files、452.9 kB。
 - **真实 DSH Web 验证**（headless Chrome + 当前 Web GUI `http://127.0.0.1:59782/`）：页面恢复单轮金额 `¥0.8405` 与 `用量 15.1M tok`，输入框底部会话合计 `¥48.8832`；点击状态胶囊打开设置弹层，状态显示「保持中」、活跃源/范围/后端正常，19 语言与费用设置项齐全；过程中浏览器无未捕获异常。
-- **未验证**：声音实际播放/上传与断网重试的真实网络切换（本次只验证 UI 与现有 229 项自动化）；未发布到 npm。
+- **发布**：commit `34e9d16`（含 `COST_KEY` 修复与 slot 运行时回归测试），tag `v0.12.16` 已推 Gitee/GitHub；npmjs `latest`=0.12.16，shasum `1e70953d09fa6f9bb193786cbd32f00841057e3a`；jsDelivr purge 返回 200。
+- **未验证**：声音实际播放/上传与断网重试的真实网络切换（本次只验证 UI 与现有 229 项自动化）。
