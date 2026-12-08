@@ -74,3 +74,81 @@ test('the generated browser bundle loads as a DSH client module', () => {
   assert.equal(typeof plugin?.apply, 'function')
   assert.equal(Array.from(plugin.inject).join(','), 'slots,locale')
 })
+
+test('cost and stay-awake slot components can execute against a host projection', () => {
+  // The bundle-level smoke test only proves that the module loads. When the
+  // client sources were split, `const COST_KEY` was left behind in the old
+  // bundled file; every cost component then threw a ReferenceError at render
+  // time while the bundle itself still loaded, so this executes the registered
+  // slots with a fake React and a projection.
+  const React = {
+    createElement(type, props, ...children) {
+      const input = { ...(props ?? {}), children }
+      return typeof type === 'function' ? type(input) : { type, props: input }
+    },
+    Fragment: 'fragment',
+    useState: (value) => [typeof value === 'function' ? value() : value, () => {}],
+    useEffect: () => {},
+    useLayoutEffect: () => {},
+    useRef: () => ({ current: null }),
+    useMemo: (fn) => fn(),
+    useCallback: (fn) => fn,
+    useSyncExternalStore: (_store, get) => get(),
+  }
+  const requireModule = (name) => name === 'react' ? React : undefined
+  let plugin = null
+  const context = {
+    window: { __ModuleLoader__: { load: (meta) => { plugin = meta.factory(requireModule) } } },
+    require: requireModule,
+    console,
+  }
+  context.globalThis = context
+  vm.runInNewContext(readFileSync(join(ROOT, 'client.js'), 'utf8'), context)
+
+  const registrations = []
+  plugin.apply({
+    effect: () => () => {},
+    locale: { getLocale: () => ({ active: 'en' }), subscribe: () => () => {} },
+    slots: {
+      inject: (_name, register) => register(),
+      register: (config, Component) => { registrations.push({ config, Component }); return () => {} },
+    },
+  })
+  const view = {
+    turns: [{
+      turn: 1,
+      messageId: 'message-1',
+      cost: { cny: 1.25, usd: 0.18 },
+      selfCost: { cny: 1.1, usd: 0.16 },
+      subCost: { cny: 0.15, usd: 0.02 },
+      tokens: { miss: 10, hit: 20, write: 0, out: 5 },
+      bucketCost: {
+        cny: { miss: 0.1, hit: 0.2, write: 0, out: 0.3 },
+        usd: { miss: 0.01, hit: 0.02, write: 0, out: 0.03 },
+      },
+      converted: { cny: true, usd: true },
+      peak: { cny: 0, usd: 0, requests: 0 },
+      offpeak: { cny: 0, usd: 0, requests: 0 },
+    }],
+    totals: {
+      cost: { cny: 1.25, usd: 0.18 },
+      selfCost: { cny: 1.1, usd: 0.16 },
+      subCost: { cny: 0.15, usd: 0.02 },
+      turns: 1,
+      requests: 1,
+      bucketCost: {
+        cny: { miss: 0.1, hit: 0.2, write: 0, out: 0.3 },
+        usd: { miss: 0.01, hit: 0.02, write: 0, out: 0.03 },
+      },
+    },
+  }
+  const useProjection = () => view
+  for (const { config, Component } of registrations) {
+    const props = config.id === 'stay-awake-cost'
+      ? { messageId: 'message-1', turn: 1, sessionId: 'session-1', useProjection }
+      : config.id === 'cost'
+        ? { sessionId: 'session-1', useProjection }
+        : {}
+    assert.doesNotThrow(() => Component(props), `${config.name}:${config.id}`)
+  }
+})

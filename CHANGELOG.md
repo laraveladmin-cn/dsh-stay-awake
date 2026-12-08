@@ -7,7 +7,8 @@
 - `client.js` 拆成 `client/src/*.js` 功能模块（入口、i18n、样式、store、状态、指示器、设置/支持面板、声音、费用、apply），由 `scripts/build-client.mjs` 用 esbuild 压缩回单文件 `client.js`；设置弹层的声音视图独立成 `SoundsView`。
 - 宿主 `start()` 主体移到 `lib/runtime/start.js`，子代理账本/树收集、声音管理、费用详情分别抽到 `lib/runtime/subagents.js`、`sounds-admin.js`、`cost-detail.js`；`index.js` 只保留注册与转发。
 - 费用投影拆成 `lib/cost/projection.js`（fold）、`projection/state.js`（状态 helpers）、`projection/detail.js`（读侧计价）。
-- 新增 `test/structure.test.js` 守护单文件 ≤800 行、构建物同步、`client.js` 可加载；手写代码文件均不超过 800 行；`npm test` → **228** 通过。
+- 新增 `test/structure.test.js` 守护单文件 ≤800 行、构建物同步、`client.js` 可加载；手写代码文件均不超过 800 行。
+- 修复拆分时遗漏的客户端顶层常量 `COST_KEY`：它只被费用组件引用、bundle 仍可正常加载，但渲染时会抛 `ReferenceError`，导致所有费用金额/胶囊消失；补回常量并新增真正执行 slot 组件的回归测试；`npm test` → **229** 通过。
 
 ## 0.12.15 — 2026-12-08
 

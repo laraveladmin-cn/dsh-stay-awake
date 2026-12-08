@@ -1,4 +1,5 @@
 // Cost formatting, layout and detail widgets.
+    const COST_KEY = 'stayAwakeCost'
     const COST_CURRENCY_CODES = ['CNY', 'TWD', 'HKD', 'USD', 'EUR', 'GBP', 'JPY', 'KRW', 'INR', 'IDR', 'THB', 'VND', 'RUB', 'TRY', 'PLN', 'SAR', 'AED', 'BRL']
     const COST_SYMBOLS = {
       CNY: '\u00a5', TWD: 'NT$', HKD: 'HK$', USD: '$', EUR: '\u20ac', GBP: '\u00a3',

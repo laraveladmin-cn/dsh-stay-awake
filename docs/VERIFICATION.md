@@ -780,5 +780,7 @@ node --test test/integration/macos-assertion.test.js
 - **客户端构建**：新增 `scripts/build-client.mjs`（esbuild 压缩单文件，`--check` 校验）；`scripts/build-i18n.mjs` 改为生成 `client/src/01-i18n.js`；`client.js` 仍是被 DSH 加载的单个 bundle（182 行）。
 - **宿主**：`index.js` 29 行；`lib/runtime/start.js` 797 行，`subagents.js` 194、`sounds-admin.js` 44、`cost-detail.js` 36、`status.js` 23。
 - **投影**：`lib/cost/projection.js` 150、`projection/state.js` 95、`projection/detail.js` 634。
-- **自动化**：`npm test` **228** 项通过；新增 `test/structure.test.js`（全仓手写 js/mjs ≤800 行、`build-client --check`、`MODULES` 顺序一致、`client.js` 可被 mock module loader 加载）；`npm pack --dry-run` 为 0.12.16、148 files、452.9 kB、shasum `ec34227e4446c8806927aa8e095c8f4b6c90f780`。
-- **未验证**：真实 DSH Web 中设置弹层/声音视图与费用 UI 的完整交互（本次只做 bundle 加载冒烟与源码/构建一致性测试）；未发布到 npm。
+- **拆分歧义修复**：重构后用户反馈「费用相关功能坏了、计费都不显示」。根因是拆分 `client.js` 时遗漏顶层常量 `COST_KEY`（只在费用组件内引用，bundle 仍能加载，渲染时抛 `ReferenceError: COST_KEY is not defined`，费用组件全部不挂载）。补回 `const COST_KEY = 'stayAwakeCost'`，并新增会真正执行 slot 组件的回归测试；删掉该常量时测试可复现 ReferenceError。
+- **自动化**：`npm test` **229** 项通过；新增 `test/structure.test.js`（全仓手写 js/mjs ≤800 行、`build-client --check`、`MODULES` 顺序一致、`client.js` 可被 mock module loader 加载、slot 组件可在 fake projection 下执行）；`npm pack --dry-run` 为 0.12.16、148 files、452.9 kB。
+- **真实 DSH Web 验证**（headless Chrome + 当前 Web GUI `http://127.0.0.1:59782/`）：页面恢复单轮金额 `¥0.8405` 与 `用量 15.1M tok`，输入框底部会话合计 `¥48.8832`；点击状态胶囊打开设置弹层，状态显示「保持中」、活跃源/范围/后端正常，19 语言与费用设置项齐全；过程中浏览器无未捕获异常。
+- **未验证**：声音实际播放/上传与断网重试的真实网络切换（本次只验证 UI 与现有 229 项自动化）；未发布到 npm。
