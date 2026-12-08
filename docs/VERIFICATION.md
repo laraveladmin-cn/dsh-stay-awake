@@ -763,4 +763,5 @@ node --test test/integration/macos-assertion.test.js
 - **现象**：金额 hover 出的费用明细在鼠标离开金额的瞬间关闭；浮层 `pointer-events:none`，且触发表与浮层之间有 4px 间隔，鼠标无法移入浮层。
 - **修复**：浮层改为可交互（`pointer-events:auto`、`user-select:text`），在视觉间隙上增加 4px 命中桥；离开金额后延迟 160ms 关闭，移入浮层取消计时；移出浮层再计时，回到金额或浮层取消。覆盖单轮金额、输入框底部会话合计胶囊，以及旧协议的回退金额行。
 - **验证**：`node --test test/*.test.js` 223 项通过（新增 `test/cost-ui.test.js` 回归断言）。真实 Chromium（DSH Web GUI）用 CDP 验证：单轮金额 hover 后浮层出现（`data-side="above"`、`pointer-events:auto`）；鼠标穿过 4px 间隔进入浮层保持；移出两者后 350ms 内关闭；底部会话胶囊同样通过；点击金额底部边缘仍能打开固定详情面板。
+- **发布**：npmjs `latest`=0.12.14，shasum `d3c6684a2f42019461f3d5ce9a129bb83ff2502e`；commit `15ca507`，tag `v0.12.14` 已推 Gitee/GitHub；jsDelivr purge 200。
 - **未验证**：Safari/Firefox 的手感；键盘 Tab 聚焦（本次只做鼠标悬停）。
