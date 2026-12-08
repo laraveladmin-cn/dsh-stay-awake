@@ -792,3 +792,4 @@ node --test test/integration/macos-assertion.test.js
 - **自动化**：`npm test` **230** 项通过；新增 `costRollSteps` 齿轮比例断言（+100 的个/十/百位 = 100/10/1 步，+0.01 的末位/千分位 = 100/10 步，+0.001 的末位 = 10 步）、完整小数位、停止对齐断言。
 - **无头浏览器 harness**：`/tmp/cost-roll-harness/gear.html` 加载当前 `client/src/61-cost-roll.js`；以 1.2s 间隔分别输入 +0.01 和 +0.001，采样各轮 `top`：+0.01 时末位轮转动约 80ms 已跨越多格，+0.001 同时段只前进约 1–2 格（约 10 倍转速差）；动画结束后所有轮位 `top/15` 为整数，`¥3.2096`/`¥3.2006` 完整显示。工作状态切空闲时 `settleDigits()` 立即归位。
 - **未验证**：真实 DSH Web 页面的最终视觉需用户刷新页面确认；未生成/提交任何预览图片（本次已清理工作区临时截图）。
+- **发布**：commit `c70fe17`、tag `v0.13.0` 已推 Gitee/GitHub；npmjs `latest`=0.13.0，shasum `f8477daed7bc67af7d34613bb5753a9bbbe9d40e`（与本地 `npm pack` 一致）；jsDelivr purge 返回 200。
