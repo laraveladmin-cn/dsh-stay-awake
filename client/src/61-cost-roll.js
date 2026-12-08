@@ -1,15 +1,15 @@
 // Animated composer-dock cost amount.
 //
 // The amount always shows every configured decimal. When a turn is holding the
-// machine awake, a digit that changes rolls upwards to its new value; digits
-// that do not change stay perfectly still. Each roll finishes well before the
-// next host sample so the amount rests on complete digits between increments
-// and stays readable at a glance.
+// machine awake, each wheel turns by the value delta in its own decimal place,
+// and the animation follows the host sample cadence with almost no dead time
+// between samples. If the host stops sending samples the wheels settle on the
+// last exact amount; when the hold ends every wheel snaps to whole digits.
 
-    const COST_ROLL_MIN_MS = 90
-    const COST_ROLL_MAX_MS = 1200
+    const COST_ROLL_MIN_MS = 160
+    const COST_ROLL_MAX_MS = 4000
     const COST_ROLL_DEFAULT_INTERVAL_MS = 600
-    const COST_ROLL_DURATION_RATIO = 0.68
+    const COST_ROLL_DURATION_RATIO = 0.98
 
 
     // A decimal wheel advances one cell for every whole unit of the value in

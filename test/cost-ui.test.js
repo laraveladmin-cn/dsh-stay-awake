@@ -173,11 +173,12 @@ test('the dock keeps every decimal and spins each wheel at its place rate', () =
   assert.equal(costRollSteps(0.001, -3), 1, 'thousandths wheel: 1 step for +0.001')
   // A multi-revolution wheel has to wrap inside its eleven-cell strip.
   assert.ok(roll.includes('const wrapped = ((coordinate % 10) + 10) % 10'))
-  // The next roll is paced by the previous sample gap but leaves a settled
-  // window before the next sample, so digits are readable between increments.
+  // The roll follows almost the whole previous sample gap. A new sample
+  // arrives just as the previous roll completes, so rolls join without a
+  // visible dead stop while the host is still publishing cost samples.
   assert.ok(roll.includes('intervalRef.current = gap'))
   assert.ok(roll.includes('intervalRef.current * COST_ROLL_DURATION_RATIO'))
-  assert.ok(roll.includes('const COST_ROLL_DURATION_RATIO = 0.68'))
+  assert.ok(roll.includes('const COST_ROLL_DURATION_RATIO = 0.98'))
   // When the hold ends, snap every reel to a whole digit instead of leaving
   // the wheel frozen between two glyphs.
   assert.ok(roll.includes('if (!numeric || active !== true || reduced)'))
