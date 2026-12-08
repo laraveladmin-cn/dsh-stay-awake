@@ -54,24 +54,30 @@ test('every README shows a cost schematic and the shipped files exist', () => {
   }
 })
 
-test('every detail document carries the language switcher and three shipped previews', () => {
+test('every detail document carries three previews and an external QQ community card', () => {
+  const qqImage = 'https://cdn.jsdelivr.net/gh/laraveladmin-cn/dsh-stay-awake@main/docs/images/qq-group.png'
+  const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))
+  assert.ok(pkg.files.includes('!docs/images/qq-group.png'), 'the QQ image must not be packed into the plugin')
+  assert.ok(existsSync(join(ROOT, 'docs/images/qq-group.png')), 'the QQ image must exist in the repository')
+
   for (const code of LOCALES) {
     const doc = readFileSync(join(ROOT, 'docs', `DETAIL.${code}.md`), 'utf8').trim()
     const lines = doc.split('\n').filter(Boolean)
-    assert.equal(lines.length, 4, `${code} DETAIL must be a switcher plus three preview images`)
+    assert.equal(lines.length, 7, `${code} DETAIL must be a switcher, three previews and a QQ card`)
     assert.ok(lines[0].includes(`**${label(code)}**`), `${code} DETAIL must bold its own language`)
+    assert.ok(doc.includes('391528810'), `${code} DETAIL must include the QQ group number`)
     const expected = [
       `images/indicator.${code}.svg`,
       `images/panel.${code}.svg`,
       ['zh', 'zh-Hant', 'en'].includes(code) ? `images/detail.${code}.svg` : 'images/detail.en.svg',
+      qqImage,
     ]
-    const images = lines.slice(1).map((line) => {
-      const match = /^!\[[^\]]*\]\((images\/[^)]+)\)$/u.exec(line)
-      assert.ok(match !== null, `${code} DETAIL preview must be an image line`)
-      return match[1]
-    })
+    const images = lines.map((line) => {
+      const match = /^!\[[^\]]*\]\(([^)]+)\)$/u.exec(line)
+      return match === null ? undefined : match[1]
+    }).filter((image) => image !== undefined)
     assert.deepEqual(images, expected, `${code} DETAIL preview order`)
-    for (const image of images) {
+    for (const image of expected.slice(0, 3)) {
       const file = join(ROOT, 'docs', image)
       assert.ok(existsSync(file), `${code} preview image ${image} must exist`)
       assert.ok(statSync(file).size < 5 * 1024 * 1024, `${code} preview image must stay under 5 MiB`)

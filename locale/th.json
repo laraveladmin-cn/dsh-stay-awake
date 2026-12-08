@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "กันหลับ",
-    "description": "คงเครื่องให้ตื่นเฉพาะเมื่อมีงานที่ไม่มีคนเฝ้าอยู่ — รอบของเอเจนต์ งานเบื้องหลัง และการบีบอัดด้วยมือ — แล้วปลดอัตโนมัติเมื่อเสร็จ หากเครือข่ายขาดจะลองรอบที่ล้มเหลวอีกครั้ง และมีเสียงแยกเมื่อต้องให้คุณตอบหรืออนุมัติ ยังแสดงค่าใช้จ่ายของแต่ละเทิร์นและเซสชันจาก usage ของโฮสต์และราคาสาธารณะที่อัปเดตทุกวัน (รายละเอียดอินพุต/แคช/เอาต์พุตและพีค/ออฟพีค) การตั้งค่าค่าใช้จ่ายอยู่ในแผง Stay awake 18 display currencies are supported (the first run follows the interface language); CNY/USD use the exact request-time values, while other currencies are converted with the latest public FX rates and marked ≈.",
+    "description": "คงเครื่องให้ตื่นเฉพาะเมื่อมีงานที่ไม่มีคนเฝ้าอยู่ — รอบของเอเจนต์ งานเบื้องหลัง และการบีบอัดด้วยมือ — แล้วปลดอัตโนมัติเมื่อเสร็จ หากเครือข่ายขาดจะลองรอบที่ล้มเหลวอีกครั้ง และมีเสียงแยกเมื่อต้องให้คุณตอบหรืออนุมัติ ยังแสดงค่าใช้จ่ายของแต่ละเทิร์นและเซสชันจาก usage ของโฮสต์และราคาสาธารณะที่อัปเดตทุกวัน (รายละเอียดอินพุต/แคช/เอาต์พุตและพีค/ออฟพีค) การตั้งค่าค่าใช้จ่ายอยู่ในแผง Stay awake 18 display currencies are supported (the first run follows the interface language); CNY/USD use the exact request-time values, while other currencies are converted with the latest public FX rates and marked ≈. กลุ่ม QQ สำหรับพูดคุย: 391528810 (ยินดีรับข้อเสนอแนะและคำถาม)",
     "detail": "docs/DETAIL.th.md"
   }
 }

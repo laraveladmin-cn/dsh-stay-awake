@@ -4,7 +4,7 @@
   "fallback": "en",
   "meta": {
     "title": "Uyanık kal",
-    "description": "Bilgisayarı yalnızca gözetimsiz iş sürerken uyanık tutar — ajan turları, arka plan işleri ve elle sıkıştırma — sonra otomatik bırakır. Ağ kesilirse başarısız olan turu yeniden dener ve yanıtınızın ya da onayınızın gerektiğinde ayrı bir ses çalar. Ayrıca her turun ve oturumun maliyetini host kullanımı ve günlük güncellenen genel fiyatlardan gösterir (giriş/önbellek/çıkış ve yoğun/yoğun olmayan dökümü); maliyet ayarları Stay awake panelinde. 18 display currencies are supported (the first run follows the interface language); CNY/USD use the exact request-time values, while other currencies are converted with the latest public FX rates and marked ≈.",
+    "description": "Bilgisayarı yalnızca gözetimsiz iş sürerken uyanık tutar — ajan turları, arka plan işleri ve elle sıkıştırma — sonra otomatik bırakır. Ağ kesilirse başarısız olan turu yeniden dener ve yanıtınızın ya da onayınızın gerektiğinde ayrı bir ses çalar. Ayrıca her turun ve oturumun maliyetini host kullanımı ve günlük güncellenen genel fiyatlardan gösterir (giriş/önbellek/çıkış ve yoğun/yoğun olmayan dökümü); maliyet ayarları Stay awake panelinde. 18 display currencies are supported (the first run follows the interface language); CNY/USD use the exact request-time values, while other currencies are converted with the latest public FX rates and marked ≈. Tartışma için QQ grubu: 391528810 (geri bildirim ve sorular memnuniyetle karşılanır).",
     "detail": "docs/DETAIL.tr.md"
   },
   "strings": {

@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Wach bleiben",
-    "description": "Hält den Rechner nur wach, solange unbeaufsichtigte Arbeit läuft — Agent-Turns, Hintergrundjobs und manuelle Kompaktierung — und gibt danach automatisch frei. Nach einem Netzausfall wird der fehlgeschlagene Durchlauf wiederholt, und ein eigener Ton meldet, wenn eine Antwort oder Freigabe nötig ist. Außerdem zeigt es die Kosten jeder Runde und Sitzung anhand der Host-Nutzung und täglich aktualisierter öffentlicher Preise (Eingabe/Cache/Ausgabe und Peak/Off-Peak); alle Kosteneinstellungen liegen im Stay-awake-Panel. 18 display currencies are supported (the first run follows the interface language); CNY/USD use the exact request-time values, while other currencies are converted with the latest public FX rates and marked ≈.",
+    "description": "Hält den Rechner nur wach, solange unbeaufsichtigte Arbeit läuft — Agent-Turns, Hintergrundjobs und manuelle Kompaktierung — und gibt danach automatisch frei. Nach einem Netzausfall wird der fehlgeschlagene Durchlauf wiederholt, und ein eigener Ton meldet, wenn eine Antwort oder Freigabe nötig ist. Außerdem zeigt es die Kosten jeder Runde und Sitzung anhand der Host-Nutzung und täglich aktualisierter öffentlicher Preise (Eingabe/Cache/Ausgabe und Peak/Off-Peak); alle Kosteneinstellungen liegen im Stay-awake-Panel. 18 display currencies are supported (the first run follows the interface language); CNY/USD use the exact request-time values, while other currencies are converted with the latest public FX rates and marked ≈. QQ-Gruppe für den Austausch: 391528810 (Feedback und Fragen willkommen).",
     "detail": "docs/DETAIL.de.md"
   }
 }

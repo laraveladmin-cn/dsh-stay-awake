@@ -5,3 +5,9 @@
 ![절전 방지 설정 열기](images/panel.ko.svg)
 
 ![Cost statistics](images/detail.en.svg)
+
+## 토론에 참여하기
+
+QQ 그룹: **391528810** — 스캔하여 참여하세요.
+
+![LaravelAdmin QQ 그룹 QR 코드](https://cdn.jsdelivr.net/gh/laraveladmin-cn/dsh-stay-awake@main/docs/images/qq-group.png)

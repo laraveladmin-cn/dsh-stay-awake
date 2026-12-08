@@ -9,7 +9,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.12.12-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.12.13-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -105,7 +105,7 @@ Các sơ đồ trên được tạo theo từng ngôn ngữ. Một ảnh chụp 
 
 **Yêu cầu**: DSH 0.2.x (Desktop hoặc `dsh web`). Plugin không có phụ thuộc runtime bên thứ ba và không cần bộ công cụ Node.
 
-Đã phát hành trên npm: [`@laraveladmin/dsh-stay-awake@0.12.12`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+Đã phát hành trên npm: [`@laraveladmin/dsh-stay-awake@0.12.13`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### Tùy chọn 1 — cài từ npm (khuyến nghị)
 
@@ -132,7 +132,7 @@ DSH không kèm nguồn chỉ mục nào. Hãy thêm tệp chỉ mục mà gói 
 
 > Chỉ mục là một tài liệu plugin-market format 1, được cập nhật mỗi bản phát hành và được kiểm định bằng bộ kiểm định của chính DSH.
 > Thay thế: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json` (phải xóa bộ nhớ đệm trước khi nó lộ ra bản phát hành mới);
-> hoặc URL gương ghim phiên bản: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.12/files/market/index.json`
+> hoặc URL gương ghim phiên bản: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.13/files/market/index.json`
 
 ### Tùy chọn 3 — cài từ giao diện DSH (thư mục nguồn cục bộ)
 
@@ -369,6 +369,12 @@ npm publish                                        # package.json đặt publish
 ```
 
 `npm pack --dry-run` hiển thị nội dung tarball (khoảng 20 tệp, không gồm test).
+
+## Tham gia thảo luận
+
+Có câu hỏi, góp ý hoặc muốn trò chuyện về plugin DSH? Tham gia nhóm QQ LaravelAdmin: **391528810**.
+
+<img src="https://cdn.jsdelivr.net/gh/laraveladmin-cn/dsh-stay-awake@main/docs/images/qq-group.png" width="320" alt="Mã QR nhóm QQ LaravelAdmin">
 
 ## Ủng hộ dự án
 

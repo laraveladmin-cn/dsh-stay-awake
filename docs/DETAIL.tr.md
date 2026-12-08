@@ -5,3 +5,9 @@
 ![Stay awake ayarlarını aç](images/panel.tr.svg)
 
 ![Cost statistics](images/detail.en.svg)
+
+## Tartışmaya katılın
+
+QQ grubu: **391528810** — katılmak için tarayın.
+
+![LaravelAdmin QQ grup QR kodu](https://cdn.jsdelivr.net/gh/laraveladmin-cn/dsh-stay-awake@main/docs/images/qq-group.png)

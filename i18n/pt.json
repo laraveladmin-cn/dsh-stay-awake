@@ -4,7 +4,7 @@
   "fallback": null,
   "meta": {
     "title": "Manter acordado",
-    "description": "Mantém a máquina acordada apenas enquanto há trabalho sem supervisão — turnos do agente, tarefas em segundo plano e compactação manual — e libera automaticamente depois. Se a rede cair, repete o turno que falhou, e um som distinto avisa quando precisa da sua resposta ou aprovação. Também mostra o custo de cada turno e da sessão a partir do uso do host e de preços públicos atualizados diariamente (detalhe de entrada/cache/saída e pico/vale); as definições de custo ficam no painel Stay awake. 18 display currencies are supported (the first run follows the interface language); CNY/USD use the exact request-time values, while other currencies are converted with the latest public FX rates and marked ≈.",
+    "description": "Mantém a máquina acordada apenas enquanto há trabalho sem supervisão — turnos do agente, tarefas em segundo plano e compactação manual — e libera automaticamente depois. Se a rede cair, repete o turno que falhou, e um som distinto avisa quando precisa da sua resposta ou aprovação. Também mostra o custo de cada turno e da sessão a partir do uso do host e de preços públicos atualizados diariamente (detalhe de entrada/cache/saída e pico/vale); as definições de custo ficam no painel Stay awake. 18 display currencies are supported (the first run follows the interface language); CNY/USD use the exact request-time values, while other currencies are converted with the latest public FX rates and marked ≈. Grupo QQ para discussão: 391528810 (feedback e perguntas bem-vindos).",
     "detail": "docs/DETAIL.pt.md"
   },
   "strings": {

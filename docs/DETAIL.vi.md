@@ -5,3 +5,9 @@
 ![Mở cài đặt Stay awake](images/panel.vi.svg)
 
 ![Cost statistics](images/detail.en.svg)
+
+## Tham gia thảo luận
+
+Nhóm QQ: **391528810** — quét để tham gia.
+
+![Mã QR nhóm QQ LaravelAdmin](https://cdn.jsdelivr.net/gh/laraveladmin-cn/dsh-stay-awake@main/docs/images/qq-group.png)

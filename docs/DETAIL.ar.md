@@ -5,3 +5,9 @@
 ![فتح إعدادات Stay awake](images/panel.ar.svg)
 
 ![Cost statistics](images/detail.en.svg)
+
+## انضم إلى النقاش
+
+مجموعة QQ: **391528810** — امسح الرمز للانضمام.
+
+![رمز QR لمجموعة QQ الخاصة بـ LaravelAdmin](https://cdn.jsdelivr.net/gh/laraveladmin-cn/dsh-stay-awake@main/docs/images/qq-group.png)

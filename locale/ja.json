@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "スリープ防止",
-    "description": "無人で実行中の作業（エージェントターン、バックグラウンドジョブ、手動コンパクション）がある間だけシステムをスリープさせず、終わると自動で解放します。ネットワーク復帰後はオフラインで失敗したターンを自動再試行し、回答や承認が必要になると専用の通知音を鳴らします。さらにホストの使用量と毎日自動更新される公開価格から、ターン／セッションの費用を表示します（入力・キャッシュ・出力・ピーク/オフピーク内訳）。費用設定は Stay Awake パネルに集約。 18 display currencies are supported (the first run follows the interface language); CNY/USD use the exact request-time values, while other currencies are converted with the latest public FX rates and marked ≈.",
+    "description": "無人で実行中の作業（エージェントターン、バックグラウンドジョブ、手動コンパクション）がある間だけシステムをスリープさせず、終わると自動で解放します。ネットワーク復帰後はオフラインで失敗したターンを自動再試行し、回答や承認が必要になると専用の通知音を鳴らします。さらにホストの使用量と毎日自動更新される公開価格から、ターン／セッションの費用を表示します（入力・キャッシュ・出力・ピーク/オフピーク内訳）。費用設定は Stay Awake パネルに集約。 18 display currencies are supported (the first run follows the interface language); CNY/USD use the exact request-time values, while other currencies are converted with the latest public FX rates and marked ≈. 交流用 QQ グループ：391528810（フィードバック・質問歓迎）。",
     "detail": "docs/DETAIL.ja.md"
   }
 }

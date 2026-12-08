@@ -9,7 +9,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.12.12-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.12.13-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -105,7 +105,7 @@ Die oben gezeigten Schemata werden pro Sprache erzeugt. Eine echte Aufnahme des 
 
 **Voraussetzungen**: DSH 0.2.x (Desktop oder `dsh web`). Das Plugin hat keine Laufzeit-Abhängigkeiten von Drittanbietern und braucht keine Node-Toolchain.
 
-Auf npm veröffentlicht: [`@laraveladmin/dsh-stay-awake@0.12.12`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+Auf npm veröffentlicht: [`@laraveladmin/dsh-stay-awake@0.12.13`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### Option 1 — Installation von npm (empfohlen)
 
@@ -132,7 +132,7 @@ DSH bringt keine Indexquelle mit. Füge die Indexdatei hinzu, die dieses npm-Pak
 
 > Der Index ist ein Plugin-Market-Dokument im Format 1, wird mit jeder Veröffentlichung aktualisiert und mit dem Validator von DSH geprüft.
 > Alternative: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json` (der Cache muss geleert werden, bevor eine neue Version sichtbar ist);
-> oder eine versionsfeste Mirror-URL: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.12/files/market/index.json`
+> oder eine versionsfeste Mirror-URL: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.13/files/market/index.json`
 
 ### Option 3 — Installation über die DSH-Oberfläche (lokales Quellverzeichnis)
 
@@ -369,6 +369,12 @@ npm publish                                        # package.json setzt publishC
 ```
 
 `npm pack --dry-run` zeigt den Inhalt des Tarballs (etwa 20 Dateien, Tests ausgenommen).
+
+## Mitdiskutieren
+
+Fragen, Feedback oder einfach Lust, über DSH-Plugins zu sprechen? Tritt der LaravelAdmin-QQ-Gruppe bei: **391528810**.
+
+<img src="https://cdn.jsdelivr.net/gh/laraveladmin-cn/dsh-stay-awake@main/docs/images/qq-group.png" width="320" alt="QR-Code der LaravelAdmin-QQ-Gruppe">
 
 ## Das Projekt unterstützen
 

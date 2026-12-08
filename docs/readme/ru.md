@@ -9,7 +9,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.12.12-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.12.13-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -106,7 +106,7 @@
 
 **Требования**: DSH 0.2.x (Desktop или `dsh web`). У плагина нет сторонних зависимостей времени выполнения, и ему не нужен Node-инструментарий.
 
-Опубликован в npm: [`@laraveladmin/dsh-stay-awake@0.12.12`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+Опубликован в npm: [`@laraveladmin/dsh-stay-awake@0.12.13`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### Вариант 1 — установка из npm (рекомендуется)
 
@@ -133,7 +133,7 @@ DSH не поставляет источник индекса. Добавьте 
 
 > Индекс — это документ формата 1 рынка плагинов, обновляемый с каждым выпуском и проверенный штатным валидатором DSH.
 > Альтернатива: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json` (кэш нужно очистить, прежде чем он покажет новый выпуск);
-> или зеркало с закреплённой версией: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.12/files/market/index.json`
+> или зеркало с закреплённой версией: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.13/files/market/index.json`
 
 ### Вариант 3 — установка через интерфейс DSH (локальный каталог исходников)
 
@@ -370,6 +370,12 @@ npm publish                                        # package.json задаёт p
 ```
 
 `npm pack --dry-run` показывает содержимое tarball (около 20 файлов, тесты исключены).
+
+## Присоединяйтесь к обсуждению
+
+Вопросы, отзывы или просто хотите поговорить о плагинах DSH? Присоединяйтесь к группе QQ LaravelAdmin: **391528810**.
+
+<img src="https://cdn.jsdelivr.net/gh/laraveladmin-cn/dsh-stay-awake@main/docs/images/qq-group.png" width="320" alt="QR-код группы QQ LaravelAdmin">
 
 ## Поддержать проект
 

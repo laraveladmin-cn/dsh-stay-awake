@@ -4,7 +4,7 @@
   "fallback": "en",
   "meta": {
     "title": "Giữ thức",
-    "description": "Chỉ giữ máy thức khi còn công việc không người trông — lượt agent, tác vụ nền và nén thủ công — rồi tự nhả khi xong. Khi mất mạng, lượt bị lỗi được thử lại, và một âm thanh riêng báo khi cần bạn trả lời hoặc phê duyệt. Nó cũng hiển thị chi phí từng lượt và phiên từ mức dùng của host và giá công khai cập nhật hằng ngày (chi tiết đầu vào/cache/đầu ra và cao điểm/ngoài cao điểm); cài đặt chi phí nằm trong bảng Stay awake. 18 display currencies are supported (the first run follows the interface language); CNY/USD use the exact request-time values, while other currencies are converted with the latest public FX rates and marked ≈.",
+    "description": "Chỉ giữ máy thức khi còn công việc không người trông — lượt agent, tác vụ nền và nén thủ công — rồi tự nhả khi xong. Khi mất mạng, lượt bị lỗi được thử lại, và một âm thanh riêng báo khi cần bạn trả lời hoặc phê duyệt. Nó cũng hiển thị chi phí từng lượt và phiên từ mức dùng của host và giá công khai cập nhật hằng ngày (chi tiết đầu vào/cache/đầu ra và cao điểm/ngoài cao điểm); cài đặt chi phí nằm trong bảng Stay awake. 18 display currencies are supported (the first run follows the interface language); CNY/USD use the exact request-time values, while other currencies are converted with the latest public FX rates and marked ≈. Nhóm QQ thảo luận: 391528810 (hoan nghênh góp ý và câu hỏi).",
     "detail": "docs/DETAIL.vi.md"
   },
   "strings": {

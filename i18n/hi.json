@@ -4,7 +4,7 @@
   "fallback": "en",
   "meta": {
     "title": "जागते रहें",
-    "description": "मशीन को केवल तभी जगाए रखता है जब बिना निगरानी वाला काम चल रहा हो — एजेंट राउंड, पृष्ठभूमि कार्य और मैनुअल कम्पैक्शन — फिर अपने आप छोड़ देता है। नेटवर्क टूटने पर विफल राउंड को फिर चलाता है, और उत्तर या अनुमति की आवश्यकता होने पर अलग ध्वनि बजाता है। यह होस्ट उपयोग और प्रतिदिन अपडेट होने वाले सार्वजनिक मूल्यों से प्रत्येक टर्न और सत्र की लागत भी दिखाता है (इनपुट/कैश/आउटपुट और पीक/ऑफ़-पीक विवरण); लागत सेटिंग्स Stay awake पैनल में हैं। 18 display currencies are supported (the first run follows the interface language); CNY/USD use the exact request-time values, while other currencies are converted with the latest public FX rates and marked ≈.",
+    "description": "मशीन को केवल तभी जगाए रखता है जब बिना निगरानी वाला काम चल रहा हो — एजेंट राउंड, पृष्ठभूमि कार्य और मैनुअल कम्पैक्शन — फिर अपने आप छोड़ देता है। नेटवर्क टूटने पर विफल राउंड को फिर चलाता है, और उत्तर या अनुमति की आवश्यकता होने पर अलग ध्वनि बजाता है। यह होस्ट उपयोग और प्रतिदिन अपडेट होने वाले सार्वजनिक मूल्यों से प्रत्येक टर्न और सत्र की लागत भी दिखाता है (इनपुट/कैश/आउटपुट और पीक/ऑफ़-पीक विवरण); लागत सेटिंग्स Stay awake पैनल में हैं। 18 display currencies are supported (the first run follows the interface language); CNY/USD use the exact request-time values, while other currencies are converted with the latest public FX rates and marked ≈. चर्चा के लिए QQ समूह: 391528810 (सुझाव और प्रश्न स्वागत हैं)।",
     "detail": "docs/DETAIL.hi.md"
   },
   "strings": {

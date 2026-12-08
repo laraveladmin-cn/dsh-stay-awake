@@ -9,7 +9,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.12.12-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.12.13-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -105,7 +105,7 @@
 
 **المتطلبات**: DSH 0.2.x (Desktop أو `dsh web`). لا تملك الإضافة أي اعتماديات تشغيل خارجية ولا تحتاج إلى سلسلة أدوات Node.
 
-منشورة على npm: [`@laraveladmin/dsh-stay-awake@0.12.12`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+منشورة على npm: [`@laraveladmin/dsh-stay-awake@0.12.13`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### الخيار 1 — التثبيت من npm (موصى به)
 
@@ -132,7 +132,7 @@ plugin_manager action: install_bundle target: @laraveladmin/dsh-stay-awake
 
 > الفهرس مستند بصيغة plugin-market format 1، يُحدَّث مع كل إصدار ويُتحقَّق منه بأداة التحقق الخاصة بـ DSH.
 > بديل: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json` (يجب إفراغ ذاكرته المؤقتة قبل أن يكشف عن إصدار جديد);
-> أو عنوان مرآة مثبّت الإصدار: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.12/files/market/index.json`
+> أو عنوان مرآة مثبّت الإصدار: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.13/files/market/index.json`
 
 ### الخيار 3 — التثبيت من واجهة DSH (دليل مصدر محلي)
 
@@ -369,6 +369,12 @@ npm publish                                        # package.json يضبط publi
 ```
 
 يعرض `npm pack --dry-run` محتويات الحزمة المضغوطة (نحو 20 ملفًا، والاختبارات مستثناة).
+
+## الانضمام إلى النقاش
+
+هل لديك أسئلة أو ملاحظات، أو ترغب فقط في الحديث عن إضافات DSH؟ انضم إلى مجموعة QQ الخاصة بـ LaravelAdmin: **391528810**.
+
+<img src="https://cdn.jsdelivr.net/gh/laraveladmin-cn/dsh-stay-awake@main/docs/images/qq-group.png" width="320" alt="رمز QR لمجموعة QQ الخاصة بـ LaravelAdmin">
 
 ## دعم المشروع
 

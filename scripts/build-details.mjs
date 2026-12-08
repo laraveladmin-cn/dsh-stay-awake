@@ -38,6 +38,29 @@ const preview = (code) => ['zh', 'zh-Hant', 'en'].includes(code)
   ? `detail.${code}.svg`
   : 'detail.en.svg'
 
+const community = {
+  zh: { heading: '加入讨论', body: 'QQ 群：**391528810**，扫码加入讨论。', alt: 'LaravelAdmin QQ 群二维码' },
+  'zh-Hant': { heading: '加入討論', body: 'QQ 群：**391528810**，掃碼加入討論。', alt: 'LaravelAdmin QQ 群 QR 碼' },
+  en: { heading: 'Join the discussion', body: 'QQ group: **391528810** — scan to join.', alt: 'LaravelAdmin QQ group QR code' },
+  ar: { heading: 'انضم إلى النقاش', body: 'مجموعة QQ: **391528810** — امسح الرمز للانضمام.', alt: 'رمز QR لمجموعة QQ الخاصة بـ LaravelAdmin' },
+  de: { heading: 'Mitdiskutieren', body: 'QQ-Gruppe: **391528810** – zum Beitreten scannen.', alt: 'QR-Code der LaravelAdmin-QQ-Gruppe' },
+  es: { heading: 'Únete a la conversación', body: 'Grupo QQ: **391528810** — escanea para unirte.', alt: 'Código QR del grupo QQ de LaravelAdmin' },
+  fr: { heading: 'Rejoindre la discussion', body: 'Groupe QQ : **391528810** — scannez pour rejoindre.', alt: 'QR code du groupe QQ LaravelAdmin' },
+  hi: { heading: 'चर्चा में शामिल हों', body: 'QQ समूह: **391528810** — जुड़ने के लिए स्कैन करें।', alt: 'LaravelAdmin QQ समूह का QR कोड' },
+  id: { heading: 'Bergabung dalam diskusi', body: 'Grup QQ: **391528810** — pindai untuk bergabung.', alt: 'Kode QR grup QQ LaravelAdmin' },
+  it: { heading: 'Unisciti alla discussione', body: 'Gruppo QQ: **391528810** — scansiona per unirti.', alt: 'Codice QR del gruppo QQ LaravelAdmin' },
+  ja: { heading: 'ディスカッションに参加', body: 'QQ グループ：**391528810** — スキャンして参加。', alt: 'LaravelAdmin QQ グループの QR コード' },
+  ko: { heading: '토론에 참여하기', body: 'QQ 그룹: **391528810** — 스캔하여 참여하세요.', alt: 'LaravelAdmin QQ 그룹 QR 코드' },
+  nl: { heading: 'Doe mee aan de discussie', body: 'QQ-groep: **391528810** — scan om deel te nemen.', alt: 'QR-code van de LaravelAdmin QQ-groep' },
+  pl: { heading: 'Dołącz do dyskusji', body: 'Grupa QQ: **391528810** — zeskanuj, aby dołączyć.', alt: 'Kod QR grupy QQ LaravelAdmin' },
+  pt: { heading: 'Participe da discussão', body: 'Grupo QQ: **391528810** — escaneie para entrar.', alt: 'QR code do grupo QQ LaravelAdmin' },
+  ru: { heading: 'Присоединяйтесь к обсуждению', body: 'QQ-группа: **391528810** — отсканируйте, чтобы присоединиться.', alt: 'QR-код группы QQ LaravelAdmin' },
+  th: { heading: 'ร่วมพูดคุย', body: 'กลุ่ม QQ: **391528810** — สแกนเพื่อเข้าร่วม', alt: 'คิวอาร์โค้ดกลุ่ม QQ LaravelAdmin' },
+  tr: { heading: 'Tartışmaya katılın', body: 'QQ grubu: **391528810** — katılmak için tarayın.', alt: 'LaravelAdmin QQ grup QR kodu' },
+  vi: { heading: 'Tham gia thảo luận', body: 'Nhóm QQ: **391528810** — quét để tham gia.', alt: 'Mã QR nhóm QQ LaravelAdmin' },
+}
+const QQ_IMAGE = 'https://cdn.jsdelivr.net/gh/laraveladmin-cn/dsh-stay-awake@main/docs/images/qq-group.png'
+
 let stale = 0
 for (const code of locales) {
   const nav = locales.map((target) => {
@@ -49,7 +72,9 @@ for (const code of locales) {
     `![${string(code, 'panel.open')}](images/panel.${code}.svg)`,
     `![${string(code, 'cost.panelTitle')}](images/${preview(code)})`,
   ]
-  const document = `${nav}\n\n${images.join('\n\n')}\n`
+  const qq = community[code]
+  const section = `## ${qq.heading}\n\n${qq.body}\n\n![${qq.alt}](${QQ_IMAGE})`
+  const document = `${nav}\n\n${images.join('\n\n')}\n\n${section}\n`
   const target = join(root, 'docs', `DETAIL.${code}.md`)
 
   if (check) {

@@ -303,8 +303,9 @@ wanted = config.enabled && hasWork
 | FR-16.2 | 每份 `docs/readme/<locale>.md` 结构与英文源完全一致（二级标题数量相同），保留代码块、命令、URL、版本号与配置示例不改 |
 | FR-16.3 | 每份语言版使用**该语言的示意图**：`docs/images/panel.<locale>.svg` 与 `docs/images/indicator.<locale>.svg`，由 `i18n/<locale>.json` 的界面文案生成；阿拉伯语版本镜像布局 |
 | FR-16.4 | 真实截图（`docs/preview.png`，中文界面）只在中文 `README.md` 的「效果预览」中出现；其它语言说明截图位置并链接中文版，不重复放中文截图 |
-| FR-16.5 | 插件详情页细节文档按语言给出：`i18n/<locale>.json` 的 `meta.detail` 指向 `docs/DETAIL.<locale>.md`；每份文档顶部是 19 种语言切换（当前语言加粗，其余跳转到 GitHub 对应语言的完整 README），下面依次展示状态栏、设置弹层、费用统计三张本地化示意 SVG；费用图仅 zh/zh-Hant/en 有本地化版，其余语言回退 `detail.en.svg` |
-| FR-16.6 | 翻译为机器初译，每份语言版顶部有一行「机器翻译，以中文版为准」的本地化声明；新增语言只需加 `i18n/<locale>.json`、`docs/readme/<locale>.md`、`docs/DETAIL.<locale>.md` 与两张示意图 |
+| FR-16.5 | 插件详情页细节文档按语言给出：`i18n/<locale>.json` 的 `meta.detail` 指向 `docs/DETAIL.<locale>.md`；每份文档顶部是 19 种语言切换（当前语言加粗，其余跳转到 GitHub 对应语言的完整 README），下面依次展示状态栏、设置弹层、费用统计三张本地化示意 SVG；费用图仅 zh/zh-Hant/en 有本地化版，其余语言回退 `detail.en.svg`；文档末尾是本地化 QQ 群卡片（群号 + jsDelivr 外链二维码） |
+| FR-16.6 | 翻译为机器初译，每份语言版顶部有一行「机器翻译，以中文版为准」的本地化声明；新增语言只需加 `i18n/<locale>.json`、`docs/readme/<locale>.md`、`docs/DETAIL.<locale>.md` 与三张示意图 |
+| FR-16.7 | README 与插件详情页的 QQ 群卡片使用同一二维码源图；图片放在 `docs/images/qq-group.png`，但必须通过 `package.json.files` 排除出 npm 包，README/详情页引用 jsDelivr 外链 |
 
 ### FR-15 支持项目（捐赠）
 
@@ -689,7 +690,7 @@ pgrep -fl "caffeinate -i -w"
 | FR-19 下载走势图 | ✅ 实现 | 每周自动生成 SVG 并双端同步 | 
 | FR-18 快捷停止 | ✅ 实现 | 状态栏 ⏹、即时停止按钮、恢复上次 | 
 | FR-17 自定义提示音 | ✅ 实现 | 三类音可自选本地文件、停止播放、状态回传，协议 6 | 
-| FR-16 多语言 README | ✅ 实现 | 19 种语言文档 + 每语言示意图 + 本地化详情页（语言切换 + 三张界面预览），根目录仅保留中文 README | 
+| FR-16 多语言 README | ✅ 实现 | 19 种语言文档 + 每语言示意图 + 本地化详情页（语言切换 + 三张界面预览 + QQ 群卡片），根目录仅保留中文 README | 
 | FR-15 支持项目 | ✅ 实现 | 弹层二级捐赠视图 + 配置驱动通道 + README 二维码章节 | 
 | FR-14 界面语言选择器 | ✅ 实现 | 弹层内 19 种语言选择，默认跟随 DSH、可插件级覆盖并持久化，方向随生效语言 | 
 | FR-13 多语言 | ✅ 实现 | 19 种语言（含泰语），i18n JSON 为源、构建脚本生成、8 项测试校验；语言由弹层自管 | 

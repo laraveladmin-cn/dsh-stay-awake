@@ -5,3 +5,9 @@
 ![守夜の設定を開く](images/panel.ja.svg)
 
 ![Cost statistics](images/detail.en.svg)
+
+## ディスカッションに参加
+
+QQ グループ：**391528810** — スキャンして参加。
+
+![LaravelAdmin QQ グループの QR コード](https://cdn.jsdelivr.net/gh/laraveladmin-cn/dsh-stay-awake@main/docs/images/qq-group.png)

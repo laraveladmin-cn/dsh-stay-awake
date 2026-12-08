@@ -5,3 +5,9 @@
 ![打开守夜设置](images/panel.zh.svg)
 
 ![费用统计](images/detail.zh.svg)
+
+## 加入讨论
+
+QQ 群：**391528810**，扫码加入讨论。
+
+![LaravelAdmin QQ 群二维码](https://cdn.jsdelivr.net/gh/laraveladmin-cn/dsh-stay-awake@main/docs/images/qq-group.png)

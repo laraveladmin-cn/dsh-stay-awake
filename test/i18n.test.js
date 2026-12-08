@@ -119,16 +119,18 @@ test('every language name is translated into every interface language', () => {
   assert.ok(client.includes('languageOptionLabel'), 'options must render native（translated）')
 })
 
-test('every locale declares a detail document with a language switcher and three previews', () => {
+test('every locale declares a detail document with previews and a QQ community card', () => {
   const repo = 'https://github.com/laraveladmin-cn/dsh-stay-awake/blob/main'
   const readmeUrl = (code) => code === 'zh' ? `${repo}/README.md` : `${repo}/docs/readme/${code}.md`
   const labels = new Map(EXPECTED.map((code) => [code, load(code).label]))
+  const qqImage = 'https://cdn.jsdelivr.net/gh/laraveladmin-cn/dsh-stay-awake@main/docs/images/qq-group.png'
 
   for (const code of EXPECTED) {
     const detail = load(code).meta.detail
     assert.equal(detail, `docs/DETAIL.${code}.md`, `${code} meta.detail`)
-    const lines = readFileSync(join(ROOT, detail), 'utf8').trim().split('\n').filter(Boolean)
-    assert.equal(lines.length, 4, `${detail} must be a language line plus exactly three image lines`)
+    const doc = readFileSync(join(ROOT, detail), 'utf8').trim()
+    const lines = doc.split('\n').filter(Boolean)
+    assert.equal(lines.length, 7, `${detail} must be a language line, three previews and a QQ card`)
 
     const nav = lines[0]
     for (const target of DISPLAY_ORDER) {
@@ -147,13 +149,16 @@ test('every locale declares a detail document with a language switcher and three
       `images/indicator.${code}.svg`,
       `images/panel.${code}.svg`,
       ['zh', 'zh-Hant', 'en'].includes(code) ? `images/detail.${code}.svg` : 'images/detail.en.svg',
+      qqImage,
     ]
-    const imageLines = lines.slice(1).map((line) => /^!\[[^\]]+\]\((images\/[^)]+)\)$/u.exec(line))
-    assert.deepEqual(imageLines.map((match) => match && match[1]), expectedImages, `${detail} preview order`)
-    for (const image of expectedImages) {
+    const imageLines = lines.map((line) => /^!\[[^\]]+\]\(([^)]+)\)$/u.exec(line)).filter(Boolean)
+    assert.deepEqual(imageLines.map((match) => match[1]), expectedImages, `${detail} preview order`)
+    assert.ok(doc.includes('391528810'), `${detail} must include the QQ group number`)
+    for (const image of expectedImages.slice(0, 3)) {
       const svg = readFileSync(join(ROOT, 'docs', image), 'utf8')
       assert.ok(svg.includes('<svg'), `${image} must exist and be an SVG`)
     }
+    assert.ok(!doc.includes('](images/qq-group.png)'), `${detail} must use the external QQ image URL`)
   }
 
   // The Chinese README keeps the real capture; it must stay a real PNG.

@@ -5,3 +5,9 @@
 ![Ouvrir les réglages de Stay awake](images/panel.fr.svg)
 
 ![Cost statistics](images/detail.en.svg)
+
+## Rejoindre la discussion
+
+Groupe QQ : **391528810** — scannez pour rejoindre.
+
+![QR code du groupe QQ LaravelAdmin](https://cdn.jsdelivr.net/gh/laraveladmin-cn/dsh-stay-awake@main/docs/images/qq-group.png)

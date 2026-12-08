@@ -1,5 +1,15 @@
 # 变更记录 · Changelog
 
+## 0.12.13 — 2026-12-08
+
+### README 与插件介绍加入 QQ 群
+
+- 根 README 与 19 种语言的 `docs/readme/<locale>.md` 新增「加入讨论」一节，包含 LaravelAdmin QQ 群号 **391528810** 和二维码；
+- 插件详情页的 19 份 `docs/DETAIL.<locale>.md` 末尾同步加入本地化 QQ 群卡片，群号与二维码都显示；二维码使用 jsDelivr 外链，不依赖详情文档旁的本地图片；
+- 二维码源图放在 `docs/images/qq-group.png`，但通过 `package.json.files` 的 `!docs/images/qq-group.png` **排除在 npm 包外**，安装包不会因二维码增大；npm 包仍包含详情文档与其中引用外链；
+- 19 种语言的 `meta.description`、市场索引与 awesome-dsh-plugin 条目同步群号；
+- 测试仍 **222** 项（详情页改为校验 7 行/4 张图，并新增“二维码不进包”的断言）。
+
 ## 0.12.12 — 2026-12-08
 
 ### 插件详情页补全界面预览与 19 语言跳转

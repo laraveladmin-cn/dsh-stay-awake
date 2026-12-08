@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Не спать",
-    "description": "Удерживает компьютер в рабочем состоянии только пока выполняется работа без присмотра — ходы агента, фоновые задачи и ручное сжатие, — затем автоматически освобождает. После обрыва сети повторяет неудачный ход, а отдельный звук сообщает, когда нужен ваш ответ или подтверждение. Также показывает стоимость каждого хода и сессии по данным использования хоста и ежедневно обновляемым публичным тарифам (разбивка вход/кеш/выход и пик/непик); настройки расходов — в панели Stay awake. 18 display currencies are supported (the first run follows the interface language); CNY/USD use the exact request-time values, while other currencies are converted with the latest public FX rates and marked ≈.",
+    "description": "Удерживает компьютер в рабочем состоянии только пока выполняется работа без присмотра — ходы агента, фоновые задачи и ручное сжатие, — затем автоматически освобождает. После обрыва сети повторяет неудачный ход, а отдельный звук сообщает, когда нужен ваш ответ или подтверждение. Также показывает стоимость каждого хода и сессии по данным использования хоста и ежедневно обновляемым публичным тарифам (разбивка вход/кеш/выход и пик/непик); настройки расходов — в панели Stay awake. 18 display currencies are supported (the first run follows the interface language); CNY/USD use the exact request-time values, while other currencies are converted with the latest public FX rates and marked ≈. QQ-группа для обсуждения: 391528810 (отзывы и вопросы приветствуются).",
     "detail": "docs/DETAIL.ru.md"
   }
 }

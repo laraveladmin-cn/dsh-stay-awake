@@ -5,3 +5,9 @@
 ![Stay-awake-instellingen openen](images/panel.nl.svg)
 
 ![Cost statistics](images/detail.en.svg)
+
+## Doe mee aan de discussie
+
+QQ-groep: **391528810** — scan om deel te nemen.
+
+![QR-code van de LaravelAdmin QQ-groep](https://cdn.jsdelivr.net/gh/laraveladmin-cn/dsh-stay-awake@main/docs/images/qq-group.png)
