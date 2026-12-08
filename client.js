@@ -5069,36 +5069,49 @@ window.__ModuleLoader__.load({
         // performance-usage modes may omit it, so fall back to the slot's own
         // position in the icon cluster instead of dropping the amount.
         const row = placeholder.parentElement
-        // The host marks the enclosing turn wrapper with data-turn-tail; resolve
-        // the turn from it when the wire has no messageId yet (older host code).
+        // The host marks the enclosing turn wrapper with data-turn-tail. This
+        // boundary is load-bearing: a turn whose footer omits the usage trigger
+        // used to keep walking ancestors and find the *next* turn's usage, so
+        // several historical amounts piled into the newest action row.
+        const turnRoot = typeof placeholder.closest === 'function' ? placeholder.closest('[data-turn-tail]') : null
+        // Resolve the turn from the wrapper when the wire has no messageId yet
+        // (older host code).
         let resolvedTurn = null
         try {
-          const root = typeof placeholder.closest === 'function' ? placeholder.closest('[data-turn-tail]') : null
-          const parsed = root === null ? NaN : Number(root.getAttribute('data-turn-tail'))
+          const parsed = turnRoot === null ? NaN : Number(turnRoot.getAttribute('data-turn-tail'))
           if (Number.isSafeInteger(parsed)) resolvedTurn = parsed
         } catch {
           resolvedTurn = null
         }
         setDomTurn(resolvedTurn)
-        // Walk up to the action row and find the trailing group holding the
-        // usage trigger (a dialog button) plus the timestamp. Some host builds
-        // may wrap slot children, so resolve by structure rather than by one
-        // fixed parent. When the host omits the usage trigger (custom
-        // performance-usage modes) keep the amount in the icon cluster.
+        // Walk up to this turn's action row and find the trailing group holding
+        // the usage trigger (a dialog button) plus the timestamp. Some host
+        // builds may wrap slot children, so resolve by structure rather than by
+        // one fixed parent. Never leave the turn wrapper: when the host omits
+        // the usage trigger (custom performance-usage modes) keep the amount in
+        // the icon cluster instead of borrowing another turn's footer.
+        const boundary = turnRoot === null ? row : turnRoot
         let endInfo = null
         let usage = null
-        for (let node = row; node !== null && endInfo === null; node = node.parentElement) {
+        for (let node = row; node !== null; node = node.parentElement) {
           const last = node.lastElementChild
           const candidate = last === null ? null : last.querySelector('button[aria-haspopup="dialog"]')
           if (candidate !== null) {
             endInfo = last
             usage = candidate
+            break
           }
+          if (node === boundary) break
         }
         if (endInfo === null || usage === null) {
           setInlineFallback(true)
           return undefined
         }
+        // A hot-reloaded bundle can leave an unreferenced slot behind in the
+        // same footer; remove it before mounting this instance's trigger so one
+        // action row always shows exactly one amount.
+        const stale = endInfo.querySelectorAll('.dsc-inline-slot')
+        for (const old of Array.from(stale)) old.remove()
         const slot = document.createElement('span')
         slot.className = 'dsc-inline-slot'
         usage.after(slot)

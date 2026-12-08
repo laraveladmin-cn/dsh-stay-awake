@@ -88,6 +88,13 @@ test('the per-turn amount lives in the host action row next to the usage display
   assert.ok(source.includes('summary.cost ?? summary'))
   // Older host wire has no messageId: fall back to the host's turn wrapper.
   assert.ok(source.includes("closest('[data-turn-tail]')"))
+  // The usage search must stop at the owning turn wrapper. Without the
+  // boundary, a turn whose footer omits the usage trigger walked up to a later
+  // turn's footer and piled several amounts into the newest action row.
+  assert.ok(source.includes('const turnRoot = typeof placeholder.closest'))
+  assert.ok(source.includes('const boundary = turnRoot === null ? row : turnRoot'))
+  assert.ok(source.includes('if (node === boundary) break'))
+  assert.ok(source.includes("endInfo.querySelectorAll('.dsc-inline-slot')"))
   // The action row claims its turn so the fallback line hides in the same paint.
   assert.ok(source.includes('inlineCostTurns'))
   assert.ok(source.includes('React.useLayoutEffect(() => {\n        if (!Number.isSafeInteger(turnNumber)'))
