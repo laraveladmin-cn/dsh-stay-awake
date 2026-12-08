@@ -17,7 +17,7 @@
 node scripts/build-i18n.mjs --check     # 19 种语言键集合一致、生成物同步（改过 i18n 时）
 node scripts/build-details.mjs --check  # 19 份 DETAIL 文档与 i18n 源同步
 node scripts/build-index.mjs            # package.json → market/index.json（版本号必须同步）
-npm test                                # 全量测试（当前基线 222 项，必须全绿）
+npm test                                # 全量测试（当前基线 223 项，必须全绿）
 npm pack --dry-run                      # 确认包内容：约 140 文件
 ```
 

@@ -757,3 +757,10 @@ node --test test/integration/macos-assertion.test.js
 - **真实 DSH Web**：详情页显示 v0.12.13，三张本地预览图正常；末尾 QQ 卡片显示群号 391528810，二维码 `https://cdn.jsdelivr.net/gh/laraveladmin-cn/dsh-stay-awake@main/docs/images/qq-group.png` 加载成功（480×757）。截图 `/Users/zhangshiping/code/test/dsh-detail-qq.png`。
 - **README**：根 README 与 19 份本地化 README 的「加入讨论 / Join the discussion」节均显示群号与 320px 二维码；本机 npm README 预览与 GitHub 渲染依赖外链可用性。
 - **未验证**：其它 18 个语言的详情页 QQ 卡片只由生成/测试校验，未逐语言打开；QQ 群二维码长期有效性由群主维护。
+
+## 0.12.14 费用浮层可移入并保持（2026-12-08）
+
+- **现象**：金额 hover 出的费用明细在鼠标离开金额的瞬间关闭；浮层 `pointer-events:none`，且触发表与浮层之间有 4px 间隔，鼠标无法移入浮层。
+- **修复**：浮层改为可交互（`pointer-events:auto`、`user-select:text`），在视觉间隙上增加 4px 命中桥；离开金额后延迟 160ms 关闭，移入浮层取消计时；移出浮层再计时，回到金额或浮层取消。覆盖单轮金额、输入框底部会话合计胶囊，以及旧协议的回退金额行。
+- **验证**：`node --test test/*.test.js` 223 项通过（新增 `test/cost-ui.test.js` 回归断言）。真实 Chromium（DSH Web GUI）用 CDP 验证：单轮金额 hover 后浮层出现（`data-side="above"`、`pointer-events:auto`）；鼠标穿过 4px 间隔进入浮层保持；移出两者后 350ms 内关闭；底部会话胶囊同样通过；点击金额底部边缘仍能打开固定详情面板。
+- **未验证**：Safari/Firefox 的手感；键盘 Tab 聚焦（本次只做鼠标悬停）。

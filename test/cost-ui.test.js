@@ -128,3 +128,18 @@ test('dialog rects are read before setState so click cycles open → close → o
   assert.ok(source.includes('const rect = dialogRect(event)'))
   assert.ok(source.includes('const rect = costDockRect(costTriggerRect(event))'))
 })
+
+test('cost hover cards can be entered and stay open while the pointer is over them', () => {
+  assert.match(source, /\.dsc-tip\{[^}]*pointer-events:auto/u, 'the hover card must accept the pointer')
+  assert.match(source, /\.dsc-tip\{[^}]*user-select:text/u, 'the hover card text must be selectable')
+  assert.match(source, /\.dsc-tip::before\{[^}]*height:4px/u, 'the hit area must bridge the visual gap')
+  assert.ok(source.includes('data-side'))
+  assert.ok(source.includes("'data-side': rect.above ? 'above' : 'below'"))
+  assert.ok(source.includes('function useCostTipHover()'))
+  assert.ok(source.includes('COST_TIP_CLOSE_DELAY'))
+  // Turn action row, composer pill and the legacy turn-tail fallback all use
+  // the same grace timer; three cards receive the keep-open/close handlers.
+  assert.equal((source.match(/const tipHover = useCostTipHover\(\)/g) ?? []).length, 3)
+  assert.equal((source.match(/onMouseEnter: tipHover\.cancel/g) ?? []).length, 3)
+  assert.equal((source.match(/onMouseLeave: tipHover\.scheduleClose/g) ?? []).length, 6)
+})

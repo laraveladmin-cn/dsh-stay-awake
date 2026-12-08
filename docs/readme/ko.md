@@ -9,7 +9,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.12.13-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.12.14-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -105,7 +105,7 @@
 
 **요구 사항**: DSH 0.2.x(Desktop 또는 `dsh web`). 플러그인에는 타사 런타임 의존성이 없고 Node 툴체인도 필요하지 않습니다.
 
-npm에 게시됨: [`@laraveladmin/dsh-stay-awake@0.12.13`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+npm에 게시됨: [`@laraveladmin/dsh-stay-awake@0.12.14`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### 방법 1 — npm에서 설치(권장)
 
@@ -132,7 +132,7 @@ DSH에는 인덱스 소스가 포함되어 있지 않습니다. 이 npm 패키�
 
 > 인덱스는 플러그인 마켓 format 1 문서이며 릴리스마다 갱신되고 DSH 자체 검증기로 검증됩니다.
 > 대안: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json`(새 릴리스가 노출되려면 캐시를 비워야 함);
-> 또는 버전 고정 미러 URL: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.13/files/market/index.json`
+> 또는 버전 고정 미러 URL: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.14/files/market/index.json`
 
 ### 방법 3 — DSH UI에서 설치(로컬 소스 디렉터리)
 

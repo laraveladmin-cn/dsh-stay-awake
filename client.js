@@ -3385,7 +3385,10 @@ window.__ModuleLoader__.load({
 @media (hover:hover){.dsc-pill .dsc-trigger:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary)}}
 .dsc-inline-slot{display:inline-flex;align-items:center;margin-inline-start:8px}
 .dsc-tip,.dsc-panel{position:fixed;z-index:1100;box-sizing:border-box;border:1px solid var(--dsw-alias-border-l1);border-radius:var(--dsw-radius-lg);background:var(--dsw-specific-menu);backdrop-filter:var(--dsw-menu-backdrop-filter);-webkit-backdrop-filter:var(--dsw-menu-backdrop-filter);box-shadow:var(--dsw-elevation-prominent);color:var(--dsw-alias-label-primary);font-size:12px;line-height:18px}
-.dsc-tip{padding:8px 10px;min-width:150px;max-width:280px;pointer-events:none}
+.dsc-tip{padding:8px 10px;min-width:150px;max-width:280px;pointer-events:auto;cursor:default;user-select:text}
+.dsc-tip::before{content:'';position:absolute;left:0;right:0;height:4px;pointer-events:auto}
+.dsc-tip[data-side="above"]::before{bottom:-4px}
+.dsc-tip[data-side="below"]::before{top:-4px}
 .dsc-panel{padding:12px;width:min(360px,calc(100vw - 24px));max-height:min(560px,calc(100vh - 24px));overflow:auto}
 .dsc-anchored{position-anchor:--dsh-dsc-anchor;top:max(12px,calc(anchor(bottom) + 4px));left:max(12px,anchor(left));right:auto;bottom:auto;max-height:calc(100dvh - 24px);position-try-fallbacks:--dsh-dsc-above,--dsh-dsc-wide}
 @position-try --dsh-dsc-above{top:auto;bottom:max(12px,calc(100dvh - anchor(top) + 8px));left:max(12px,anchor(left))}
@@ -4899,7 +4902,38 @@ window.__ModuleLoader__.load({
       }
     }
 
-    function CostTip({ rows, rect, t }) {
+    const COST_TIP_CLOSE_DELAY = 160
+    /**
+     * Hover cards are interactive: the pointer may move from the amount into
+     * the card (and back) without the card disappearing. The short grace
+     * period covers the 4px visual gap; the card's ::before hit area bridges
+     * that gap while the pointer travels.
+     */
+    function useCostTipHover() {
+      const [tip, setTip] = React.useState(null)
+      const closeTimer = React.useRef(null)
+      const cancel = React.useCallback(() => {
+        if (closeTimer.current !== null) {
+          globalThis.clearTimeout(closeTimer.current)
+          closeTimer.current = null
+        }
+      }, [])
+      const show = React.useCallback((event) => {
+        cancel()
+        setTip(costTipRect(event))
+      }, [cancel])
+      const scheduleClose = React.useCallback(() => {
+        cancel()
+        closeTimer.current = globalThis.setTimeout(() => {
+          closeTimer.current = null
+          setTip(null)
+        }, COST_TIP_CLOSE_DELAY)
+      }, [cancel])
+      React.useEffect(() => cancel, [cancel])
+      return { tip, show, scheduleClose, cancel }
+    }
+
+    function CostTip({ rows, rect, t, onMouseEnter, onMouseLeave }) {
       if (rows.length === 0) return null
       const anchored = costAnchorSupported()
       return inPortal(h('div', {
@@ -4907,6 +4941,9 @@ window.__ModuleLoader__.load({
         dir: 'auto',
         style: anchored ? undefined : { left: rect.left, top: rect.top, transform: rect.above ? 'translateY(-100%)' : 'none' },
         role: 'tooltip',
+        'data-side': rect.above ? 'above' : 'below',
+        onMouseEnter,
+        onMouseLeave,
       }, rows.map((row, index) => h('div', { key: `${index}`, className: 'dsc-tip-row' },
         h('span', null, row[0]),
         h('strong', null, row[1])))))
@@ -4999,7 +5036,7 @@ window.__ModuleLoader__.load({
       const snapshot = useStore(store)
       const setting = costSetting(store)
       const view = useProjection(COST_KEY)
-      const [tip, setTip] = React.useState(null)
+      const tipHover = useCostTipHover()
       const [dialog, setDialog] = React.useState(null)
       const triggerRef = React.useRef(null)
       const turnNumber = typeof turn === 'number' ? turn : Number(turn?.turn ?? NaN)
@@ -5025,8 +5062,8 @@ window.__ModuleLoader__.load({
             'aria-haspopup': 'dialog',
             'aria-expanded': dialog !== null,
             'data-dsc-trigger': 'true',
-            onMouseEnter: (event) => { markCostAnchor(event.currentTarget); setTip(costTipRect(event)) },
-            onMouseLeave: () => setTip(null),
+            onMouseEnter: (event) => { markCostAnchor(event.currentTarget); tipHover.show(event) },
+            onMouseLeave: tipHover.scheduleClose,
             onClick: (event) => {
               markCostAnchor(event.currentTarget)
               triggerRef.current = event.currentTarget
@@ -5038,7 +5075,7 @@ window.__ModuleLoader__.load({
           },
           h('span', { className: 'dsc-amount' }, `${converted ? '\u2248' : ''}${amount}`),
           summary.subCost !== undefined && summary.subCost?.cny > 0 ? h('span', { className: 'dsc-badge' }, t('cost.withSub')) : null)),
-        tip !== null && dialog === null ? h(CostTip, { rows, rect: tip, t }) : null,
+        tipHover.tip !== null && dialog === null ? h(CostTip, { rows, rect: tipHover.tip, t, onMouseEnter: tipHover.cancel, onMouseLeave: tipHover.scheduleClose }) : null,
         dialog !== null ? h(CostDetails, { turn: turnNumber, sessionId, view, t, currency, decimals: setting.decimals, status: snapshot.status, rect: dialog, anchorElement: triggerRef.current, onClose: () => setDialog(null) }) : null)
     }
 
@@ -5052,7 +5089,7 @@ window.__ModuleLoader__.load({
       const snapshot = useStore(store)
       const setting = costSetting(store)
       const view = useProjection(COST_KEY)
-      const [tip, setTip] = React.useState(null)
+      const tipHover = useCostTipHover()
       const [dialog, setDialog] = React.useState(null)
       const placeholderRef = React.useRef(null)
       const triggerRef = React.useRef(null)
@@ -5170,8 +5207,8 @@ window.__ModuleLoader__.load({
         'aria-haspopup': 'dialog',
         'aria-expanded': dialog !== null,
         'data-dsc-trigger': 'true',
-        onMouseEnter: (event) => setTip(costTipRect(event)),
-        onMouseLeave: () => setTip(null),
+        onMouseEnter: (event) => tipHover.show(event),
+        onMouseLeave: tipHover.scheduleClose,
         onClick: (event) => {
           triggerRef.current = event.currentTarget
           const rect = dialogRect(event)
@@ -5182,7 +5219,7 @@ window.__ModuleLoader__.load({
       return h(React.Fragment, null,
         placeholder,
         hostSlot !== null ? portalTo(trigger, hostSlot) : inlineFallback ? trigger : null,
-        tip !== null && dialog === null ? h(CostTip, { rows, rect: tip, t }) : null,
+        tipHover.tip !== null && dialog === null ? h(CostTip, { rows, rect: tipHover.tip, t, onMouseEnter: tipHover.cancel, onMouseLeave: tipHover.scheduleClose }) : null,
         dialog !== null ? h(CostDetails, { turn: turnNumber, sessionId, view, t, currency, decimals: setting.decimals, status: snapshot.status, rect: dialog, anchorElement: triggerRef.current, onClose: () => setDialog(null) }) : null)
     }
 
@@ -5311,7 +5348,7 @@ window.__ModuleLoader__.load({
       const snapshot = useStore(store)
       const setting = costSetting(store)
       const view = useProjection(COST_KEY)
-      const [tip, setTip] = React.useState(null)
+      const tipHover = useCostTipHover()
       const [open, setOpen] = React.useState(null)
       const [notice, setNotice] = React.useState(false)
       const triggerRef = React.useRef(null)
@@ -5374,8 +5411,8 @@ window.__ModuleLoader__.load({
             'aria-expanded': open !== null,
             title: t('cost.openPanel'),
             'data-dsc-trigger': 'true',
-            onMouseEnter: (event) => { markCostAnchor(event.currentTarget); setTip(costTipRect(event)) },
-            onMouseLeave: () => setTip(null),
+            onMouseEnter: (event) => { markCostAnchor(event.currentTarget); tipHover.show(event) },
+            onMouseLeave: tipHover.scheduleClose,
             onClick: (event) => {
               markCostAnchor(event.currentTarget)
               triggerRef.current = event.currentTarget
@@ -5383,7 +5420,7 @@ window.__ModuleLoader__.load({
               setOpen((current) => (current === null ? rect : null))
             },
           }, h('span', { className: 'dsc-amount' }, amount))),
-        tip !== null && open === null ? h(CostTip, { rows, rect: tip, t }) : null,
+        tipHover.tip !== null && open === null ? h(CostTip, { rows, rect: tipHover.tip, t, onMouseEnter: tipHover.cancel, onMouseLeave: tipHover.scheduleClose }) : null,
         open !== null ? h(CostPanel, { view, setting, store, t, rect: open, anchorElement: triggerRef.current, onClose: () => setOpen(null) }) : null)
     }
 
