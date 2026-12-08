@@ -17,12 +17,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+          cache: npm
+
+      - name: Install build dependencies
+        run: npm ci
 
       - name: Syntax check
         run: |
           node --check index.js
           node --check client.js
-          for file in lib/*.js; do node --check "$file"; done
+          find lib client/src scripts -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
 
       - name: Unit and wiring tests
         run: node --test test/*.test.js

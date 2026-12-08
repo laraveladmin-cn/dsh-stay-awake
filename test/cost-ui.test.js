@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
+
+import { readClientSource } from './helpers/client-source.js'
 import vm from 'node:vm'
 
 import { CURRENCY_CODES, LANGUAGE_CURRENCY } from '../lib/cost/currencies.js'
@@ -9,7 +11,7 @@ import { CURRENCY_CODES, LANGUAGE_CURRENCY } from '../lib/cost/currencies.js'
 // assertions guard the two integration points that broke on a real host:
 // both settings entry points must expose the cost switch, and every fixed
 // popover must escape transformed slot ancestors through a body portal.
-const source = readFileSync(new URL('../client.js', import.meta.url), 'utf8')
+const source = readClientSource()
 
 test('all cost preferences live in the stay-awake settings panel only', () => {
   // Toggle, currency and subagent scope are edited in one place; the cost

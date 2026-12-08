@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
+
+import { readClientSource } from './helpers/client-source.js'
 import vm from 'node:vm'
 
-const source = readFileSync(new URL('../client.js', import.meta.url), 'utf8')
+const source = readClientSource()
 
 /** Extract one top-level function body from the shipped client bundle. */
 function extractFunction(name) {

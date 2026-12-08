@@ -1,11 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+
+import { readClientSource } from './helpers/client-source.js'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
-const client = readFileSync(join(ROOT, 'client.js'), 'utf8')
+const client = readClientSource()
 
 test('cost cards reuse the host statistics-dialog anchoring numbers', () => {
   // Host rules measured in the shipped bundle:

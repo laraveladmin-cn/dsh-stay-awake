@@ -5,6 +5,8 @@ import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
+import { readClientSource } from './helpers/client-source.js'
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const I18N_DIR = join(ROOT, 'i18n')
 
@@ -92,10 +94,10 @@ test('locale aliases collapse every spelling onto one dictionary', () => {
   }
   assert.equal(owner.get('zh-cn'), 'zh')
   assert.equal(owner.get('zh-tw'), 'zh-Hant')
-  const client = readFileSync(join(ROOT, 'client.js'), 'utf8')
-  assert.ok(client.includes('const LOCALE_ALIASES = {'), 'client.js must embed the alias table')
-  assert.ok(client.includes('"zh-cn": "zh"'), 'zh-CN must resolve to the Simplified dictionary')
-  assert.ok(client.includes('"zh-tw": "zh-Hant"'), 'zh-TW must resolve to the Traditional dictionary')
+  const client = readClientSource()
+  assert.ok(client.includes('const LOCALE_ALIASES ='), 'client.js must embed the alias table')
+  assert.ok(client.includes('"zh-cn":"zh"'), 'zh-CN must resolve to the Simplified dictionary')
+  assert.ok(client.includes('"zh-tw":"zh-Hant"'), 'zh-TW must resolve to the Traditional dictionary')
 })
 
 test('every language name is translated into every interface language', () => {
@@ -114,8 +116,8 @@ test('every language name is translated into every interface language', () => {
   assert.equal(names.en.zh, 'Simplified Chinese')
   assert.equal(names.en.en, 'English')
 
-  const client = readFileSync(join(ROOT, 'client.js'), 'utf8')
-  assert.ok(client.includes('const LANGUAGE_NAMES = {'), 'the name table must be embedded')
+  const client = readClientSource()
+  assert.ok(client.includes('const LANGUAGE_NAMES ='), 'the name table must be embedded')
   assert.ok(client.includes('languageOptionLabel'), 'options must render native（translated）')
 })
 
@@ -178,21 +180,21 @@ test('right-to-left locales are declared in the data and generated', () => {
     const flag = load(code).rtl
     assert.ok(flag === undefined || typeof flag === 'boolean', `${code}.rtl`)
   }
-  const client = readFileSync(join(ROOT, 'client.js'), 'utf8')
+  const client = readClientSource()
   assert.ok(client.includes('const RTL_LOCALES = ["ar"]'), 'client.js must embed the RTL list')
   assert.ok(client.includes("dir: rtl ? 'rtl' : 'ltr'"), 'the panel and pill must switch dir')
   assert.ok(client.includes('text-align:start'), 'panel copy aligns with the reading direction')
 })
 
 test('client.js embeds every locale and owns its language choice', () => {
-  const client = readFileSync(join(ROOT, 'client.js'), 'utf8')
+  const client = readClientSource()
   for (const code of EXPECTED) {
-    assert.ok(client.includes(`"${code}": {`), `client.js is missing embedded ${code}`)
+    assert.ok(client.includes(`"${code}":`), `client.js is missing embedded ${code}`)
   }
   const idsMatch = client.match(/const LANGUAGE_IDS = (\[[^\]]*\])/)
   assert.ok(idsMatch !== null, 'client.js must embed LANGUAGE_IDS')
   assert.deepEqual(JSON.parse(idsMatch[1]), DISPLAY_ORDER, 'LANGUAGE_IDS must list every locale in menu order')
-  assert.ok(client.includes('const LANGUAGE_LABELS = {'), 'native labels must be embedded')
+  assert.ok(client.includes('const LANGUAGE_LABELS ='), 'native labels must be embedded')
   // The popover picks its own language, so it must not add languages to the
   // shared DSH catalog or register dictionaries under DSH's locale.
   assert.ok(!client.includes('addLanguage'), 'the popover must not mutate the DSH language menu')

@@ -7,7 +7,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.12.15-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.12.16-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -126,7 +126,7 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 
 **前置条件**：DSH 0.2.x（Desktop 或 `dsh web`）。插件零第三方运行时依赖，不需要 Node 工具链。
 
-已发布到 npm：[`@laraveladmin/dsh-stay-awake@0.12.15`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+已发布到 npm：[`@laraveladmin/dsh-stay-awake@0.12.16`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### 方式一：从 npm 安装（推荐）
 
@@ -153,7 +153,7 @@ DSH 默认不带任何索引源。添加本项目随 npm 包发布的索引文�
 
 > 索引是插件市场的 format 1 文档，随每次发布更新，已用 DSH 自带校验器验证。
 > 备用地址：jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json`（发布后需缓存刷新才见到新版本）；
-> 或把版本号写死：`https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.15/files/market/index.json`
+> 或把版本号写死：`https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.12.16/files/market/index.json`
 
 ### 方式三：DSH 界面安装（从本地源码目录）
 
@@ -378,15 +378,20 @@ systemd-inhibit --list
 ## 开发
 
 ```bash
-node --test test/*.test.js              # 134 个单元 + 接线 + i18n 测试，无需 DSH 运行时
+npm install                            # 只为 esbuild 构建器安装开发依赖
+node --test test/*.test.js              # 228 个单元 + 接线 + i18n + 结构测试，无需 DSH 运行时
 node --test test/integration/*.test.js  # macOS 真机集成测试（真实 caffeinate + 内核账本）
+npm run build:client                    # 由 client/src/* 重新生成单文件 client.js
+npm run i18n                            # 由 i18n/*.json 生成字典、locale/*.json 与 client.js
 ```
 
-代码结构：
+代码结构（每个手写 `.js` 文件不超过 800 行，由 `test/structure.test.js` 守护）：
 
 ```
-index.js          宿主入口：事件接线、对账、路由、生命周期
-client.js         浏览器半边：指示器 + 弹层 + 支持视图（19 语言字典由构建内嵌）
+index.js          宿主入口：只负责注册并转发到 lib/runtime/start.js
+client.js         浏览器半边构建产物：由 client/src/*.js 生成，勿手改
+client/src/       浏览器功能模块（入口、i18n、样式、store、状态、指示器、面板、费用、apply）
+lib/runtime/      宿主运行时（start / subagents / sounds-admin / cost-detail / status）
 lib/config.js     配置校验与默认值
 lib/activity.js   活跃源记账（纯数据结构）
 lib/controller.js 断言状态机（可注入时钟与 power）
@@ -396,8 +401,12 @@ lib/resume.js     断网可续跑判定（复刻 conversationContinuation 语义
 lib/probe.js      TCP 可达性探测
 lib/auto-resume.js 断网恢复后的自动重试调度
 lib/server.js     同源状态路由
+lib/cost/projection.js       投影 fold（事件 → 尝试事实）
+lib/cost/projection/state.js 投影状态 helpers
+lib/cost/projection/detail.js 读侧计价（buildView / buildCostDetail）
 i18n/             翻译源（每语言一个 JSON + 名称对照表）
-scripts/build-i18n.mjs  生成内嵌字典与 locale/<locale>.json
+scripts/build-i18n.mjs   生成内嵌字典、locale/<locale>.json 与 client/src/01-i18n.js
+scripts/build-client.mjs 由 client/src/*.js 构建单文件 client.js（--check 校验）
 docs/DETAIL*.md   插件详情页文档（语言切换 + 状态栏/设置弹层/费用三张预览）
 docs/images/{indicator,panel,detail}.*.svg  详情页预览图（19 语言）
 docs/REQUIREMENTS.md  需求规格与验收标准

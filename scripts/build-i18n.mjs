@@ -3,10 +3,9 @@
  * Generate the client-half dictionaries and the plugin-manager locale files.
  *
  * The translation source of truth is `i18n/<locale>.json` (one file per
- * language). `client.js` must stay a single self-contained bundle — the module
- * loader gives it no relative imports — so the dictionaries are embedded
- * between the `i18n:begin` / `i18n:end` markers here. Edit the JSON (or add a
- * locale), then run `npm run i18n`; `npm test` fails on drift.
+ * language). The browser bundle is built from `client/src/`, so the
+ * dictionaries live in the generated `client/src/01-i18n.js` module. Edit the
+ * JSON (or add a locale), then run `npm run i18n`; `npm test` fails on drift.
  *
  * Usage:
  *   node scripts/build-i18n.mjs           # write client.js + locale/*.json
@@ -16,10 +15,11 @@
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { buildClient } from './build-client.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const I18N_DIR = join(ROOT, 'i18n')
-const CLIENT = join(ROOT, 'client.js')
+const CLIENT_SOURCE = join(ROOT, 'client', 'src', '01-i18n.js')
 const LOCALE_DIR = join(ROOT, 'locale')
 
 /** Display/registration order: baselines first, then the rest alphabetically. */
@@ -173,24 +173,14 @@ for (const locale of locales) {
   if (aliases[locale.code] === undefined) problems.push(`locale ${locale.code} does not claim its own id as an alias`)
 }
 const body = [
-  '    // i18n:begin — generated from i18n/*.json by `npm run i18n`; do not edit by hand.',
-  `    const DICTS = ${JSON.stringify(dicts, null, 2).replaceAll('\n', '\n    ')}`,
+  '    // Generated from i18n/*.json by `npm run i18n`; do not edit by hand.',
+  `    const DICTS = ${JSON.stringify(dicts)}`,
   `    const RTL_LOCALES = ${JSON.stringify(rtlLocales)}`,
-  `    const LOCALE_ALIASES = ${JSON.stringify(aliases, null, 2).replaceAll('\n', '\n    ')}`,
+  `    const LOCALE_ALIASES = ${JSON.stringify(aliases)}`,
   `    const LANGUAGE_IDS = ${JSON.stringify(locales.map((locale) => locale.code))}`,
-  `    const LANGUAGE_LABELS = ${JSON.stringify(Object.fromEntries(locales.map((locale) => [locale.code, locale.label])), null, 2).replaceAll('\n', '\n    ')}`,
-  `    const LANGUAGE_NAMES = ${JSON.stringify(languageNames ?? {}, null, 2).replaceAll('\n', '\n    ')}`,
-  '    // i18n:end',
-].join('\n')
-
-const client = readFileSync(CLIENT, 'utf8')
-const start = client.indexOf('    // i18n:begin')
-const end = client.indexOf('    // i18n:end')
-if (start < 0 || end < 0) {
-  console.error('build-i18n: client.js is missing the i18n markers')
-  process.exit(1)
-}
-const nextClient = `${client.slice(0, start)}${body}${client.slice(end + '    // i18n:end'.length)}`
+  `    const LANGUAGE_LABELS = ${JSON.stringify(Object.fromEntries(locales.map((locale) => [locale.code, locale.label])))}`,
+  `    const LANGUAGE_NAMES = ${JSON.stringify(languageNames ?? {})}`,
+].join('\n') + '\n'
 
 const localeFiles = new Map()
 for (const locale of locales) {
@@ -198,7 +188,13 @@ for (const locale of locales) {
 }
 
 let drifted = false
-if (nextClient !== client) drifted = true
+let currentSource = null
+try {
+  currentSource = readFileSync(CLIENT_SOURCE, 'utf8')
+} catch {
+  currentSource = null
+}
+if (currentSource !== body) drifted = true
 for (const [code, content] of localeFiles) {
   let current = null
   try {
@@ -210,7 +206,8 @@ for (const [code, content] of localeFiles) {
 }
 
 if (checkOnly) {
-  if (drifted) {
+  const built = await buildClient({ check: true })
+  if (drifted || built.changed) {
     console.error('build-i18n: generated output is out of date — run `npm run i18n`')
     process.exit(1)
   }
@@ -218,6 +215,7 @@ if (checkOnly) {
   process.exit(0)
 }
 
-if (nextClient !== client) writeFileSync(CLIENT, nextClient)
+if (currentSource !== body) writeFileSync(CLIENT_SOURCE, body)
 for (const [code, content] of localeFiles) writeFileSync(join(LOCALE_DIR, `${code}.json`), content)
-console.log(`build-i18n: wrote client.js dictionaries and ${localeFiles.size} locale files (${keys.length} keys each)`)
+const built = await buildClient()
+console.log(`build-i18n: wrote client/src/01-i18n.js and ${localeFiles.size} locale files (${keys.length} keys each); client.js ${built.changed ? 'rebuilt' : 'unchanged'}`)

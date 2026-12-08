@@ -773,3 +773,12 @@ node --test test/integration/macos-assertion.test.js
 - **修复**：`SERVER` 增加 DNS/代理/连接错误消息特判（`ENOTFOUND`、`EAI_AGAIN`、DNS/resolver、tunnel destination、socket hang up 等）；普通服务端 5xx 不自动重试。`autoResumeCodes` 显式包含 `SERVER` 时仍按用户配置生效。
 - **自动化**：`npm test` 225 项通过（新增 SERVER+ENOTFOUND 可恢复、SERVER+普通 500 不恢复两项）。
 - **未验证/说明**：该历史会话的失败发生在旧版本运行期间，队列不持久化，不会自动补跑；需手动点一次「重试」，后续同类失败由新逻辑自动恢复。
+
+## 0.12.16 代码结构重构（2026-12-08，未发布）
+
+- **范围**：`client.js`（5666 行）、`index.js`（1068 行）、`lib/cost/projection.js`（853 行）超过 800 行；按功能拆成客户端源码模块、宿主 runtime 模块和投影三层，保持原有行为/生成物契约。
+- **客户端构建**：新增 `scripts/build-client.mjs`（esbuild 压缩单文件，`--check` 校验）；`scripts/build-i18n.mjs` 改为生成 `client/src/01-i18n.js`；`client.js` 仍是被 DSH 加载的单个 bundle（182 行）。
+- **宿主**：`index.js` 29 行；`lib/runtime/start.js` 797 行，`subagents.js` 194、`sounds-admin.js` 44、`cost-detail.js` 36、`status.js` 23。
+- **投影**：`lib/cost/projection.js` 150、`projection/state.js` 95、`projection/detail.js` 634。
+- **自动化**：`npm test` **228** 项通过；新增 `test/structure.test.js`（全仓手写 js/mjs ≤800 行、`build-client --check`、`MODULES` 顺序一致、`client.js` 可被 mock module loader 加载）；`npm pack --dry-run` 为 0.12.16、148 files、452.9 kB、shasum `ec34227e4446c8806927aa8e095c8f4b6c90f780`。
+- **未验证**：真实 DSH Web 中设置弹层/声音视图与费用 UI 的完整交互（本次只做 bundle 加载冒烟与源码/构建一致性测试）；未发布到 npm。

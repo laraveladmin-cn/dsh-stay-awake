@@ -1,6 +1,6 @@
 {
   "name": "@laraveladmin/dsh-stay-awake",
-  "version": "0.12.15",
+  "version": "0.12.16",
   "description": "DeepSeek Harness plugin that keeps the machine awake only while unattended work runs, retries the turn that died with the network, and itemizes every turn's and the session's model cost (input/hit/cache write/output, peak/off-peak) from auto-updated public prices, in 18 display currencies.",
   "keywords": [
     "dsh-plugin",
@@ -52,6 +52,8 @@
   "scripts": {
     "test": "node --test test/*.test.js",
     "test:integration": "node --test test/integration/*.test.js",
+    "build:client": "node scripts/build-client.mjs",
+    "check:client": "node scripts/build-client.mjs --check",
     "index": "node scripts/build-index.mjs",
     "i18n": "node scripts/build-i18n.mjs"
   },
@@ -73,5 +75,8 @@
   },
   "engines": {
     "dsh": ">=0.2.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }
