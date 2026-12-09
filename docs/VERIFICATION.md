@@ -844,4 +844,4 @@ node --test test/integration/macos-assertion.test.js
 - **金额动效三档**：守夜设置「金额动效」默认**平滑追涨**，可选**齿轮滚动**或**无动效**；选择经 `set-cost-animation` 持久化为 `costAnimation`。平滑档使用实测速率 + `0.35/s` 缓修正，确认累计值为硬上限；无动效直接显示精确值。无头 Chromium：平滑 `steady` 0.62s→8.54s 连续变化，无 >120ms 静止；平滑 `endmid` 2201ms 结束、3168ms 对齐 300（967ms）；`none` 保持精确静态值；滚轮档回归通过。
 - **文件行数**：拆分后 `61-cost-roll-engine.js` 246、`61-cost-roll.js` 491、`61-cost-smooth.js` 150；`50-panel.js` 702、`lib/runtime/start.js` 797，均低于 800。当前无手写业务文件超过 800 行，`start.js` 为下一个拆分候选。
 - **未验证**：真实 DSH 页面需 ⌘Q 重启（宿主新增 `costAnimation` 设置与 `set-cost-animation` 动作）后确认；仅刷新只更新客户端，设置动作会因旧宿主缺少该 action 而失败。
-- **发布**：待发布（commit/tag/shasum 记录在发布后补）。
+- **发布**：commit `362611d`、tag `v0.14.0` 已推 Gitee/GitHub；npmjs `latest`=0.14.0，shasum `a82662af5577886efad2d59fc4a9147d11bf7248`（与本地 `npm pack` 一致）；jsDelivr purge 已执行。
