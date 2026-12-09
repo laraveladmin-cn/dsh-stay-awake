@@ -9,7 +9,7 @@
     const COST_ROLL_MIN_MS = 160
     const COST_ROLL_MAX_MS = 4000
     const COST_ROLL_DEFAULT_INTERVAL_MS = 600
-    const COST_ROLL_DURATION_RATIO = 0.98
+    const COST_ROLL_FINAL_MS = 1000
 
 
     // A decimal wheel advances one cell for every whole unit of the value in
@@ -58,9 +58,9 @@
       const nodesRef = React.useRef([])
       const statesRef = React.useRef([])
       const frameRef = React.useRef(0)
-      const lastTickAtRef = React.useRef(0)
       const lastValueRef = React.useRef(null)
-      const intervalRef = React.useRef(COST_ROLL_DEFAULT_INTERVAL_MS)
+      const displayedTargetRef = React.useRef(null)
+      const sampleHistoryRef = React.useRef([])
 
       React.useEffect(() => {
         if (shape.precision !== precise || shape.integerLength !== integerLength) {
@@ -75,12 +75,19 @@
         return places
       }
 
-      function currentDigits(precision, length) {
-        if (!numeric) return []
-        const fixed = value.toFixed(precision)
+      function currentDigits(precision, length, atValue = value) {
+        if (typeof atValue !== 'number' || !Number.isFinite(atValue)) return []
+        const fixed = atValue.toFixed(precision)
         const digits = fixed.split('.').join('')
         const places = digitPlaces(precision, length)
         return places.map((place) => Number(digits[place >= 0 ? length - 1 - place : length - place - 1]) || 0)
+      }
+
+      function sampleDuration(gap) {
+        return Math.max(
+          COST_ROLL_MIN_MS,
+          Math.min(COST_ROLL_MAX_MS, Number.isFinite(gap) && gap > 0 ? gap : COST_ROLL_DEFAULT_INTERVAL_MS),
+        )
       }
 
       function apply(node, coordinate) {
@@ -116,7 +123,7 @@
             if (state?.anim === null || state?.anim === undefined) continue
             const elapsed = now - state.anim.started
             const progress = elapsed <= 0 ? 0 : Math.min(1, elapsed / state.anim.duration)
-            const eased = 1 - (1 - progress) ** 3
+            const eased = state.anim.ease === 'out' ? 1 - (1 - progress) ** 3 : progress
             if (progress >= 1) {
               state.current = state.anim.target
               state.anim = null
@@ -135,43 +142,38 @@
         const elapsed = now - state.anim.started
         if (elapsed <= 0) return state.anim.from
         const progress = Math.min(1, elapsed / state.anim.duration)
-        const eased = 1 - (1 - progress) ** 3
+        const eased = state.anim.ease === 'out' ? 1 - (1 - progress) ** 3 : progress
         return state.anim.from + state.anim.delta * eased
       }
 
-      function syncDigits(animate) {
-        const digits = currentDigits(shape.precision, shape.integerLength)
+      function settleAt(targetValue) {
+        cancelFrame()
+        const digits = currentDigits(shape.precision, shape.integerLength, targetValue)
+        statesRef.current = digits.map((digit) => ({ current: digit, anim: null }))
+        displayedTargetRef.current = targetValue
+        sampleHistoryRef.current = []
+        for (let index = 0; index < nodesRef.current.length; index += 1) {
+          apply(nodesRef.current[index], digits[index] ?? 0)
+        }
+      }
+
+      function settleDigits() {
+        settleAt(value)
+      }
+
+      function animateTo(targetValue, duration, final) {
+        const digits = currentDigits(shape.precision, shape.integerLength, targetValue)
         if (digits.length === 0) return
+        const places = digitPlaces(shape.precision, shape.integerLength)
         const states = statesRef.current
         const nodes = nodesRef.current
-        const places = digitPlaces(shape.precision, shape.integerLength)
         const now = costRollNow()
-        const previousValue = lastValueRef.current
-        const valueDelta = previousValue === null ? 0 : value - previousValue
-        if (valueDelta !== 0) {
-          const previous = lastTickAtRef.current
-          if (previous > 0) {
-            const gap = now - previous
-            if (gap >= 80 && gap <= 5000) intervalRef.current = gap
-          }
-          lastTickAtRef.current = now
-          lastValueRef.current = value
-        }
-        if (!animate || !(valueDelta > 0)) {
-          cancelFrame()
-          for (let index = 0; index < digits.length; index += 1) {
-            const state = states[index]
-            if (state === undefined || state === null) continue
-            state.current = digits[index]
-            state.anim = null
-            apply(nodes[index], digits[index])
-          }
+        const base = displayedTargetRef.current
+        const targetDelta = typeof base === 'number' && Number.isFinite(base) ? targetValue - base : 0
+        if (!(targetDelta > 0)) {
+          settleAt(targetValue)
           return
         }
-        const duration = Math.max(
-          COST_ROLL_MIN_MS,
-          Math.min(COST_ROLL_MAX_MS, intervalRef.current * COST_ROLL_DURATION_RATIO),
-        )
         let changed = false
         for (let index = 0; index < digits.length; index += 1) {
           const target = digits[index]
@@ -182,62 +184,85 @@
             apply(nodes[index], target)
             continue
           }
-          const place = places[index]
           const rendered = digitPosition(state, now)
           const from = ((rendered % 10) + 10) % 10
           const fromDigit = Math.floor(from) % 10
-          let steps = costRollSteps(valueDelta, place)
+          let steps = costRollSteps(targetDelta, places[index])
           if (steps === 0 && target !== fromDigit) steps = 1
           if (steps === 0) {
-            // A sub-precision change does not move this wheel. Keep a roll
-            // that is already in flight, otherwise settle it exactly.
             if (state.anim !== null && state.anim !== undefined) continue
             state.current = target
             apply(nodes[index], target)
             continue
           }
-          // The wheel turns by the same number of whole steps as the value
-          // changed in this decimal place: +100 moves the units wheel ten
-          // full turns, the tens wheel one turn, and the hundreds wheel one
-          // step. The animation duration is shared, so a lower wheel also
-          // visibly spins faster than a higher one.
           state.current = from
-          state.anim = { from, delta: steps, target, started: now, duration }
+          state.anim = {
+            from,
+            delta: steps,
+            target,
+            started: now,
+            duration: final ? Math.min(COST_ROLL_FINAL_MS, duration) : duration,
+            ease: final ? 'out' : 'linear',
+          }
           changed = true
           apply(nodes[index], from)
         }
+        displayedTargetRef.current = targetValue
         if (changed) scheduleFrame()
       }
 
       React.useLayoutEffect(() => {
         cancelFrame()
-        const digits = currentDigits(shape.precision, shape.integerLength)
+        const hasHistory = sampleHistoryRef.current.length > 0
+        // A precision/integer-width change remounts the digit nodes. Keep the
+        // delayed playback cursor; only a fresh mount starts from the newest
+        // known value.
+        const base = hasHistory && Number.isFinite(displayedTargetRef.current)
+          ? displayedTargetRef.current
+          : value
+        const digits = currentDigits(shape.precision, shape.integerLength, base)
         statesRef.current = digits.map((digit) => ({ current: digit, anim: null }))
-        lastTickAtRef.current = costRollNow()
-        lastValueRef.current = value
+        displayedTargetRef.current = base
+        if (!hasHistory) {
+          lastValueRef.current = value
+          sampleHistoryRef.current = []
+        }
         for (let index = 0; index < nodesRef.current.length; index += 1) {
           apply(nodesRef.current[index], digits[index] ?? 0)
         }
       }, [shape.precision, shape.integerLength])
 
-      function settleDigits() {
-        cancelFrame()
-        const digits = currentDigits(shape.precision, shape.integerLength)
-        statesRef.current = digits.map((digit) => ({ current: digit, anim: null }))
-        lastTickAtRef.current = costRollNow()
-        lastValueRef.current = value
-        for (let index = 0; index < nodesRef.current.length; index += 1) {
-          apply(nodesRef.current[index], digits[index] ?? 0)
-        }
-      }
-
       React.useEffect(() => {
-        if (!numeric || active !== true || reduced) {
+        if (!numeric || reduced) {
           settleDigits()
-          return undefined
+          return
         }
-        syncDigits(true)
-        return undefined
+        const now = costRollNow()
+        if (active !== true) {
+          const target = Number.isFinite(displayedTargetRef.current) ? displayedTargetRef.current : value
+          if (value > target + 1e-12) {
+            animateTo(value, COST_ROLL_FINAL_MS, true)
+            sampleHistoryRef.current = []
+          } else {
+            settleDigits()
+          }
+          return
+        }
+        const history = sampleHistoryRef.current
+        if (history.length === 0) {
+          history.push({ value, at: now })
+          lastValueRef.current = value
+          displayedTargetRef.current = value
+          return
+        }
+        if (lastValueRef.current === value) return
+        history.push({ value, at: now })
+        if (history.length > 8) history.splice(0, history.length - 8)
+        lastValueRef.current = value
+        if (history.length < 3) return
+        const targetSample = history[history.length - 2]
+        const previousSample = history[history.length - 3]
+        animateTo(targetSample.value, sampleDuration(targetSample.at - previousSample.at), false)
       }, [value, active, numeric, reduced, shape.precision, shape.integerLength])
 
       React.useEffect(() => () => {

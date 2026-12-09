@@ -158,11 +158,10 @@ test('the dock keeps every decimal and spins each wheel at its place rate', () =
   // Each digit advances by the number of whole steps implied by the value
   // delta in its own decimal place: +100 turns the units wheel ten times, the
   // tens wheel once, and the hundreds wheel one step.
-  assert.ok(roll.includes('const valueDelta = previousValue === null ? 0 : value - previousValue'))
   assert.ok(roll.includes('function costRollSteps(deltaValue, place)'))
-  assert.ok(roll.includes('let steps = costRollSteps(valueDelta, place)'))
+  assert.ok(roll.includes('let steps = costRollSteps(targetDelta, places[index])'))
   assert.ok(roll.includes('if (steps === 0 && target !== fromDigit) steps = 1'))
-  assert.ok(roll.includes('state.anim = { from, delta: steps, target, started: now, duration }'))
+  assert.ok(roll.includes("ease: final ? 'out' : 'linear'"))
   const stepsSource = /    function costRollSteps\([\s\S]*?\n    \}/u.exec(roll)[0]
   const costRollSteps = vm.runInNewContext(`${stepsSource}; costRollSteps`)
   assert.equal(costRollSteps(100, 0), 100, 'units wheel: 10 revolutions for +100')
@@ -171,18 +170,20 @@ test('the dock keeps every decimal and spins each wheel at its place rate', () =
   assert.equal(costRollSteps(0.01, -4), 100, 'ten-thousandths wheel: 10 revolutions for +0.01')
   assert.equal(costRollSteps(0.001, -4), 10, 'ten-thousandths wheel: 1 revolution for +0.001')
   assert.equal(costRollSteps(0.001, -3), 1, 'thousandths wheel: 1 step for +0.001')
+  // Playback is one confirmed sample behind. The first sample is held until
+  // the next one establishes its duration; the final amount skips the queue.
+  assert.ok(roll.includes('if (history.length < 3) return'))
+  assert.ok(roll.includes('const targetSample = history[history.length - 2]'))
+  assert.ok(roll.includes('const previousSample = history[history.length - 3]'))
+  assert.ok(roll.includes('animateTo(targetSample.value, sampleDuration(targetSample.at - previousSample.at), false)'))
+  assert.ok(roll.includes('const COST_ROLL_FINAL_MS = 1000'))
+  assert.ok(roll.includes('animateTo(value, COST_ROLL_FINAL_MS, true)'))
+  assert.ok(roll.includes('if (!numeric || reduced)'))
+  assert.ok(roll.includes('settleDigits()'))
+  assert.ok(roll.includes('sampleHistoryRef.current = []'))
+  assert.ok(roll.includes('const hasHistory = sampleHistoryRef.current.length > 0'))
   // A multi-revolution wheel has to wrap inside its eleven-cell strip.
   assert.ok(roll.includes('const wrapped = ((coordinate % 10) + 10) % 10'))
-  // The roll follows almost the whole previous sample gap. A new sample
-  // arrives just as the previous roll completes, so rolls join without a
-  // visible dead stop while the host is still publishing cost samples.
-  assert.ok(roll.includes('intervalRef.current = gap'))
-  assert.ok(roll.includes('intervalRef.current * COST_ROLL_DURATION_RATIO'))
-  assert.ok(roll.includes('const COST_ROLL_DURATION_RATIO = 0.98'))
-  // When the hold ends, snap every reel to a whole digit instead of leaving
-  // the wheel frozen between two glyphs.
-  assert.ok(roll.includes('if (!numeric || active !== true || reduced)'))
-  assert.ok(roll.includes('settleDigits()'))
   // App passes the user's configured precision, not a display shortcut.
   assert.match(source, /decimals: setting\.decimals/u)
   // Every cell is a full line tall; clipping a reel would show a half glyph.
