@@ -18,7 +18,7 @@
     function costRollSteps(deltaValue, place) {
       if (!(deltaValue > 0)) return 0
       const raw = deltaValue / 10 ** place
-      return raw >= 1 ? Math.round(raw) : 0
+      return raw >= 1 ? Math.floor(raw) : 0
     }
 
     // Limit a large value jump to the wheels that its magnitude actually
@@ -30,13 +30,29 @@
       return highest >= 0 ? place >= 0 && place <= highest : place <= highest
     }
 
-    // All wheels start together at one angular speed. A wheel that must
-    // travel fewer cells finishes earlier: for +26 the tens wheel stops after
-    // two cells while the units wheel keeps turning through 26 cells to 6.
-    function costRollWheelDurations(stepCounts, duration) {
-      const maxSteps = stepCounts.reduce((max, steps) => Math.max(max, steps), 0)
-      if (!(maxSteps > 0) || !(duration > 0)) return stepCounts.map(() => 0)
-      return stepCounts.map((steps) => (steps > 0 ? duration * (steps / maxSteps) : 0))
+    // A carry wheel moves one cell only when the lower wheel completes a
+    // full ten-cell revolution. Frames are piecewise-linear keyframes; the
+    // wheel holds between carries and rolls one cell after each trigger.
+    function costRollCarryFrames(start, steps, interval, moveDuration, offset) {
+      const frames = [{ t: 0, pos: start }]
+      for (let index = 1; index <= steps; index += 1) {
+        const trigger = offset + index * interval
+        frames.push({ t: trigger, pos: start + index - 1 })
+        frames.push({ t: trigger + moveDuration, pos: start + index })
+      }
+      return frames
+    }
+
+    function costRollSample(frames, elapsed) {
+      if (elapsed <= 0) return frames[0].pos
+      for (let index = 1; index < frames.length; index += 1) {
+        const current = frames[index]
+        if (elapsed > current.t) continue
+        const previous = frames[index - 1]
+        if (current.t <= previous.t) return current.pos
+        return previous.pos + (current.pos - previous.pos) * ((elapsed - previous.t) / (current.t - previous.t))
+      }
+      return frames[frames.length - 1].pos
     }
 
     function costRollNow() {
@@ -140,16 +156,17 @@
             const state = states[index]
             if (state?.anim === null || state?.anim === undefined) continue
             const elapsed = now - state.anim.started
-            const progress = elapsed <= 0 ? 0 : Math.min(1, elapsed / state.anim.duration)
-            const eased = state.anim.ease === 'out' ? 1 - (1 - progress) ** 3 : progress
-            if (progress >= 1) {
+            const frames = state.anim.frames
+            const end = frames[frames.length - 1].t
+            if (elapsed >= end) {
               state.current = state.anim.target
               state.anim = null
               apply(nodes[index], state.current)
               continue
             }
             pending = true
-            apply(nodes[index], state.anim.from + state.anim.delta * eased)
+            state.current = costRollSample(frames, elapsed)
+            apply(nodes[index], state.current)
           }
           if (pending) scheduleFrame()
         })
@@ -157,11 +174,7 @@
 
       function digitPosition(state, now) {
         if (state.anim === null || state.anim === undefined) return state.current
-        const elapsed = now - state.anim.started
-        if (elapsed <= 0) return state.anim.from
-        const progress = Math.min(1, elapsed / state.anim.duration)
-        const eased = state.anim.ease === 'out' ? 1 - (1 - progress) ** 3 : progress
-        return state.anim.from + state.anim.delta * eased
+        return costRollSample(state.anim.frames, now - state.anim.started)
       }
 
       function settleAt(targetValue) {
@@ -216,28 +229,48 @@
             apply(nodes[index], target)
             continue
           }
-          if (!costRollInRange(targetDelta, places[index]) && target === fromDigit) {
+          if (!costRollInRange(targetDelta, places[index])) {
             // A large jump leaves lower decimal wheels visually unscaled.
             state.current = target
             state.anim = null
             apply(nodes[index], target)
             continue
           }
-          ordered.push({ index, target, from, steps })
+          ordered.push({ index, place: places[index], target, from, steps })
         }
-        const durations = costRollWheelDurations(ordered.map((plan) => plan.steps), duration)
-        for (let index = 0; index < ordered.length; index += 1) {
-          const plan = ordered[index]
+        ordered.sort((left, right) => left.place - right.place)
+        const basePlan = ordered[0]
+        const baseCell = duration / basePlan.steps
+        const schedules = new Map()
+        schedules.set(basePlan.index, [
+          { t: 0, pos: basePlan.from },
+          { t: duration, pos: basePlan.from + basePlan.steps },
+        ])
+        let interval = 10 * baseCell
+        let offset = 0
+        for (let level = 1; level < ordered.length; level += 1) {
+          const plan = ordered[level]
+          const moveDuration = Math.max(1, Math.min(80, interval * 0.25))
+          schedules.set(plan.index, costRollCarryFrames(plan.from, plan.steps, interval, moveDuration, offset))
+          offset += moveDuration
+          interval *= 10
+        }
+        let total = 0
+        for (const frames of schedules.values()) {
+          total = Math.max(total, frames[frames.length - 1].t)
+        }
+        // Keep the final catch-up within the promised one second even when the
+        // last carry needs a short tail.
+        if (final && total > COST_ROLL_FINAL_MS) {
+          const scale = COST_ROLL_FINAL_MS / total
+          for (const frames of schedules.values()) {
+            for (const frame of frames) frame.t *= scale
+          }
+        }
+        for (const plan of ordered) {
           const state = states[plan.index]
           state.current = plan.from
-          state.anim = {
-            from: plan.from,
-            delta: plan.steps,
-            target: plan.target,
-            started: now,
-            duration: durations[index],
-            ease: final ? 'out' : 'linear',
-          }
+          state.anim = { frames: schedules.get(plan.index), started: now, target: plan.target }
           apply(nodes[plan.index], plan.from)
         }
         displayedTargetRef.current = targetValue

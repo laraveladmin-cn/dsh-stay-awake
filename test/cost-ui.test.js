@@ -161,12 +161,12 @@ test('the dock keeps every decimal and spins each wheel at its place rate', () =
   assert.ok(roll.includes('function costRollSteps(deltaValue, place)'))
   assert.ok(roll.includes('let steps = costRollSteps(targetDelta, places[index])'))
   assert.ok(roll.includes('if (steps === 0 && target !== fromDigit) steps = 1'))
-  assert.ok(roll.includes("ease: final ? 'out' : 'linear'"))
   const stepsSource = /    function costRollSteps\([\s\S]*?\n    \}/u.exec(roll)[0]
   const costRollSteps = vm.runInNewContext(`${stepsSource}; costRollSteps`)
   assert.equal(costRollSteps(100, 0), 100, 'units wheel: 10 revolutions for +100')
   assert.equal(costRollSteps(100, 1), 10, 'tens wheel: 1 revolution for +100')
   assert.equal(costRollSteps(100, 2), 1, 'hundreds wheel: 1 step for +100')
+  assert.equal(costRollSteps(26, 1), 2, 'tens wheel uses floor carries for +26')
   assert.equal(costRollSteps(0.01, -4), 100, 'ten-thousandths wheel: 10 revolutions for +0.01')
   assert.equal(costRollSteps(0.001, -4), 10, 'ten-thousandths wheel: 1 revolution for +0.001')
   assert.equal(costRollSteps(0.001, -3), 1, 'thousandths wheel: 1 step for +0.001')
@@ -178,18 +178,26 @@ test('the dock keeps every decimal and spins each wheel at its place rate', () =
   assert.equal(costRollInRange(0.01, -2), true, '+0.01 includes the hundredths wheel')
   assert.equal(costRollInRange(0.01, -4), true, '+0.01 includes the ten-thousandths wheel')
   assert.equal(costRollInRange(0.01, -1), false, '+0.01 must not spin the tenths wheel')
-  // All wheels start together at the same angular speed; a wheel with fewer
-  // cells stops earlier. For +26 the units wheel runs for the whole segment
-  // and the tens wheel only for two steps, not both stopping together.
-  assert.ok(roll.includes('function costRollWheelDurations'))
-  const durationsSource = /    function costRollWheelDurations\([\s\S]*?\n    \}/u.exec(roll)[0]
-  const costRollWheelDurations = vm.runInNewContext(`${durationsSource}; costRollWheelDurations`)
-  const durations = costRollWheelDurations([100, 10, 1], 1000)
-  assert.equal(JSON.stringify(durations), JSON.stringify([1000, 100, 10]))
-  const plus26 = costRollWheelDurations([26, 2], 1000)
-  assert.equal(plus26[0], 1000, 'units wheel runs for the whole segment')
-  assert.ok(Math.abs(plus26[1] - 1000 * 2 / 26) < 0.001, 'tens wheel stops after two steps')
-  assert.ok(roll.includes('started: now'))
+  // A full lower-wheel revolution triggers exactly one carry cell above.
+  // +26 therefore moves the tens wheel twice: at units steps 10 and 20.
+  assert.ok(roll.includes('function costRollCarryFrames'))
+  const carrySource = /    function costRollCarryFrames\([\s\S]*?\n    \}/u.exec(roll)[0]
+  const costRollCarryFrames = vm.runInNewContext(`${carrySource}; costRollCarryFrames`)
+  assert.equal(JSON.stringify(costRollCarryFrames(0, 2, 100, 10, 0)), JSON.stringify([
+    { t: 0, pos: 0 },
+    { t: 100, pos: 0 },
+    { t: 110, pos: 1 },
+    { t: 200, pos: 1 },
+    { t: 210, pos: 2 },
+  ]))
+  assert.ok(roll.includes('function costRollSample'))
+  assert.ok(roll.includes('const baseCell = duration / basePlan.steps'))
+  assert.ok(roll.includes('let interval = 10 * baseCell'))
+  assert.ok(roll.includes('costRollCarryFrames(plan.from, plan.steps, interval, moveDuration, offset)'))
+  assert.ok(roll.includes('interval *= 10'))
+  // +26: units runs the full segment; tens carries at steps 10 and 20 and stops.
+  assert.ok(costRollSteps(26, 0) === 26)
+  assert.ok(costRollSteps(26, 1) === 2)
   // Playback is one confirmed sample behind. The first sample is held until
   // the next one establishes its duration; the final amount skips the queue.
   assert.ok(roll.includes('if (history.length < 3) return'))
