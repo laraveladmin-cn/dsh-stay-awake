@@ -9,7 +9,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.13.6-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.14.0-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -106,7 +106,7 @@ De schema's hierboven worden per taal gegenereerd. Een echte opname van het draa
 
 **Vereisten**: DSH 0.2.x (Desktop of `dsh web`). De plug-in heeft geen externe runtimeafhankelijkheden en heeft geen Node-toolchain nodig.
 
-Gepubliceerd op npm: [`@laraveladmin/dsh-stay-awake@0.13.6`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+Gepubliceerd op npm: [`@laraveladmin/dsh-stay-awake@0.14.0`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### Optie 1 — installeren via npm (aanbevolen)
 
@@ -133,7 +133,7 @@ DSH levert geen indexbron mee. Voeg het indexbestand toe dat dit npm-pakket publ
 
 > De index is een document in plug-inmarktformaat 1, bijgewerkt bij elke release en gevalideerd met de validator van DSH zelf.
 > Alternatief: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json` (de cache moet worden geleegd voordat een nieuwe release zichtbaar wordt);
-> of een mirror-URL met vastgezette versie: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.13.6/files/market/index.json`
+> of een mirror-URL met vastgezette versie: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.14.0/files/market/index.json`
 
 ### Optie 3 — installeren via de DSH-interface (lokale bronmap)
 

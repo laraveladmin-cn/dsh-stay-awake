@@ -835,7 +835,7 @@ node --test test/integration/macos-assertion.test.js
 - **自动化**：`npm test` **230** 项通过；新增“Never animate (or snap) a wheel backwards”和最终段不回退断言。
 - **发布**：commit `f543c47`、tag `v0.13.6` 已推 Gitee/GitHub；npmjs `latest`=0.13.6，shasum `5fa51b5153fea04cd8c4eac028e7d301020d5a24`（与 npm 校验一致）；jsDelivr purge 已执行。
 
-## 候选 0.13.7 金额动效与费用滚轮队列（未发布，2026-12-09）
+## 0.14.0 金额动效与费用滚轮队列（2026-12-09）
 
 - **问题**：0.13.6 仍是“每笔样本重开一段”的单段播放。样本间隔变化时上一段提前停住，下一笔到达才再动；进位步数用 `floor(delta / 10^place)`，起点相位在某一位上时会少 1 格并在段尾 snap；从 100 开始的段还把相对坐标当绝对坐标渲染成 000。
 - **修复**：累计样本入队并按确认顺序回放，保持一拍储备；新样本不打断当前进位；孤笔等满自身真实间隔后自动开播。纯函数计划按轮子绝对相位计算进位，低位轮线性转、高位轮只在低位整圈后滚一格；段起点加起始数字偏移，所有段以整数格结束。大额增量不为低于底轮的小数位生成百万步。宽度按取整后的目标整数位计算，前导列静止收起、低位到 9 时提前出现。
@@ -844,4 +844,4 @@ node --test test/integration/macos-assertion.test.js
 - **金额动效三档**：守夜设置「金额动效」默认**平滑追涨**，可选**齿轮滚动**或**无动效**；选择经 `set-cost-animation` 持久化为 `costAnimation`。平滑档使用实测速率 + `0.35/s` 缓修正，确认累计值为硬上限；无动效直接显示精确值。无头 Chromium：平滑 `steady` 0.62s→8.54s 连续变化，无 >120ms 静止；平滑 `endmid` 2201ms 结束、3168ms 对齐 300（967ms）；`none` 保持精确静态值；滚轮档回归通过。
 - **文件行数**：拆分后 `61-cost-roll-engine.js` 246、`61-cost-roll.js` 491、`61-cost-smooth.js` 150；`50-panel.js` 702、`lib/runtime/start.js` 797，均低于 800。当前无手写业务文件超过 800 行，`start.js` 为下一个拆分候选。
 - **未验证**：真实 DSH 页面需 ⌘Q 重启（宿主新增 `costAnimation` 设置与 `set-cost-animation` 动作）后确认；仅刷新只更新客户端，设置动作会因旧宿主缺少该 action 而失败。
-- **发布**：未发布；版本号保持 0.13.6（待用户刷新确认真实页面后，再 bump 0.13.7 并按流程发布）。
+- **发布**：待发布（commit/tag/shasum 记录在发布后补）。
