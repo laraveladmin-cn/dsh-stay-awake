@@ -21,6 +21,32 @@
       return raw >= 1 ? Math.round(raw) : 0
     }
 
+    // Limit a large value jump to the wheels that its magnitude actually
+    // reaches. A +100 jump must not first spin the four decimal wheels in
+    // millions of steps; it should act on units, tens and hundreds only.
+    function costRollInRange(deltaValue, place) {
+      if (!(deltaValue > 0)) return false
+      const highest = Math.floor(Math.log10(deltaValue))
+      return highest >= 0 ? place >= 0 && place <= highest : place <= highest
+    }
+
+    // Split one animation into strict low-to-high stages. Each stage lasts in
+    // proportion to the number of cells its wheel must travel, so all wheels
+    // share one angular speed; a higher wheel starts only after every lower
+    // wheel has finished its own turn.
+    function costRollStageDurations(stepCounts, duration) {
+      const total = stepCounts.reduce((sum, steps) => sum + (steps > 0 ? steps : 0), 0)
+      if (!(total > 0) || !(duration > 0)) return stepCounts.map(() => null)
+      const perStep = duration / total
+      let consumed = 0
+      return stepCounts.map((steps) => {
+        if (!(steps > 0)) return null
+        const stage = { start: consumed * perStep, duration: steps * perStep }
+        consumed += steps
+        return stage
+      })
+    }
+
     function costRollNow() {
       const performance = globalThis.performance
       return typeof performance?.now === 'function' ? performance.now() : Date.now()
@@ -174,7 +200,7 @@
           settleAt(targetValue)
           return
         }
-        let changed = false
+        const ordered = []
         for (let index = 0; index < digits.length; index += 1) {
           const target = digits[index]
           let state = states[index]
@@ -190,25 +216,45 @@
           let steps = costRollSteps(targetDelta, places[index])
           if (steps === 0 && target !== fromDigit) steps = 1
           if (steps === 0) {
-            if (state.anim !== null && state.anim !== undefined) continue
+            if (state.anim !== null && state.anim !== undefined) {
+              // Let an earlier stage finish; it already has the right target.
+              continue
+            }
             state.current = target
             apply(nodes[index], target)
             continue
           }
-          state.current = from
+          if (!costRollInRange(targetDelta, places[index]) && target === fromDigit) {
+            // A large jump leaves lower decimal wheels visually unscaled.
+            state.current = target
+            state.anim = null
+            apply(nodes[index], target)
+            continue
+          }
+          ordered.push({ index, target, from, steps })
+        }
+        // Least significant wheel first. This is the strict carry order: the
+        // next wheel starts only after the previous wheel completes.
+        ordered.sort((left, right) => (places[left.index] ?? 0) - (places[right.index] ?? 0))
+        const stages = costRollStageDurations(ordered.map((plan) => plan.steps), duration)
+        for (let index = 0; index < ordered.length; index += 1) {
+          const stage = stages[index]
+          if (stage === null) continue
+          const plan = ordered[index]
+          const state = states[plan.index]
+          state.current = plan.from
           state.anim = {
-            from,
-            delta: steps,
-            target,
-            started: now,
-            duration: final ? Math.min(COST_ROLL_FINAL_MS, duration) : duration,
+            from: plan.from,
+            delta: plan.steps,
+            target: plan.target,
+            started: now + stage.start,
+            duration: stage.duration,
             ease: final ? 'out' : 'linear',
           }
-          changed = true
-          apply(nodes[index], from)
+          apply(nodes[plan.index], plan.from)
         }
         displayedTargetRef.current = targetValue
-        if (changed) scheduleFrame()
+        if (ordered.length > 0) scheduleFrame()
       }
 
       React.useLayoutEffect(() => {

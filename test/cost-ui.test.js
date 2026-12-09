@@ -170,6 +170,25 @@ test('the dock keeps every decimal and spins each wheel at its place rate', () =
   assert.equal(costRollSteps(0.01, -4), 100, 'ten-thousandths wheel: 10 revolutions for +0.01')
   assert.equal(costRollSteps(0.001, -4), 10, 'ten-thousandths wheel: 1 revolution for +0.001')
   assert.equal(costRollSteps(0.001, -3), 1, 'thousandths wheel: 1 step for +0.001')
+  const rangeSource = /    function costRollInRange\([\s\S]*?\n    \}/u.exec(roll)[0]
+  const costRollInRange = vm.runInNewContext(`${rangeSource}; costRollInRange`)
+  assert.equal(costRollInRange(100, 2), true, '+100 includes the hundreds wheel')
+  assert.equal(costRollInRange(100, 0), true, '+100 includes the units wheel')
+  assert.equal(costRollInRange(100, -1), false, '+100 must not spin lower decimal wheels')
+  assert.equal(costRollInRange(0.01, -2), true, '+0.01 includes the hundredths wheel')
+  assert.equal(costRollInRange(0.01, -4), true, '+0.01 includes the ten-thousandths wheel')
+  assert.equal(costRollInRange(0.01, -1), false, '+0.01 must not spin the tenths wheel')
+  // Strict carry order: units finishes first, then tens, then hundreds.
+  assert.ok(roll.includes('ordered.sort((left, right) => (places[left.index] ?? 0) - (places[right.index] ?? 0))'))
+  assert.ok(roll.includes('function costRollStageDurations'))
+  const stageSource = /    function costRollStageDurations\([\s\S]*?\n    \}/u.exec(roll)[0]
+  const costRollStageDurations = vm.runInNewContext(`${stageSource}; costRollStageDurations`)
+  const stages = costRollStageDurations([100, 10, 1], 1110)
+  assert.equal(JSON.stringify(stages), JSON.stringify([
+    { start: 0, duration: 1000 },
+    { start: 1000, duration: 100 },
+    { start: 1100, duration: 10 },
+  ]))
   // Playback is one confirmed sample behind. The first sample is held until
   // the next one establishes its duration; the final amount skips the queue.
   assert.ok(roll.includes('if (history.length < 3) return'))
