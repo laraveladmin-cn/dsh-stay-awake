@@ -853,3 +853,11 @@ node --test test/integration/macos-assertion.test.js
 - **自动化**：`npm test` **243** 项通过；`cost-projection` 增加 open/ended 的 `busy` 断言；`cost-ui`/`cost-animation` 增加 `view.busy`、`active: animating`、`settling/settled` 断言。
 - **未验证**：真实 DSH 页面需 ⌘Q 重启（宿主投影新增 `busy`）后确认结束手感；金额算法未改。
 - **发布**：commit `b936f35`、tag `v0.14.1` 已推 Gitee/GitHub；npmjs `latest`=0.14.1，shasum `6425c4ad8f85bbde500df277641754617f84f5f5`（与本地 `npm pack` 一致）；jsDelivr purge 已执行。
+
+## 0.14.2 音效管理返回按钮恢复（2026-12-09）
+
+- **问题**：音效管理二级视图的返回图标无响应。`SoundsView` 从 `Panel` 拆出后漏传 `setViewDir`，点击回调访问未定义变量并抛 `ReferenceError`。
+- **修复**：`Panel` 向 `SoundsView` 传入 `setViewDir`；返回按钮继续执行 `setViewDir('back')` 和 `store.set({ sounds: false })`。
+- **自动化**：`npm test` **244** 项通过（新增 `test/sounds-ui.test.js` 断言 SoundsView 解构、Panel 传入和返回动作）。
+- **未验证**：真实 DSH 页面需刷新客户端后点一次返回确认。
+- **发布**：待发布。

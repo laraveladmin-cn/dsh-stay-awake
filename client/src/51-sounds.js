@@ -1,7 +1,7 @@
 // Sound settings view extracted from Panel.
     function SoundsView(props) {
       const {
-        t, rtl, viewDir, panelRef, store, status, stylesheet, fileInputs, preview,
+        t, rtl, viewDir, setViewDir, panelRef, store, status, stylesheet, fileInputs, preview,
         audition, resetCue, restoreCue, uploadCue, stopCue,
       } = props
         const admin = status !== null && typeof status === 'object' && status.sounds !== null && typeof status.sounds === 'object'

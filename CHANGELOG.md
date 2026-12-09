@@ -1,5 +1,14 @@
 # 变更记录 · Changelog
 
+## 0.14.2 — 2026-12-09
+
+### 音效管理二级界面的返回图标恢复
+
+- 现象：守夜设置 → 音效 → 管理进入二级界面后，点左上角返回图标没有反应，只能关闭整个面板。
+- 根因：0.12.16 把 `SoundsView` 从 `Panel` 拆出时漏传了 `setViewDir`；返回按钮的回调访问未定义变量，点击时抛 `ReferenceError`，因此 `store.set({ sounds: false })` 也执行不到。
+- 修复：`Panel` 向 `SoundsView` 传入 `setViewDir`，`SoundsView` 解构后使用；仍保留返回动画方向 `setViewDir('back')` 和 `store.set({ sounds: false })`。
+- 验证：`npm test` **244** 项通过（新增 `test/sounds-ui.test.js` 锁定二级视图返回接线）。本次只改客户端，刷新页面即可，无需重启宿主。
+
 ## 0.14.1 — 2026-12-09
 
 ### 金额动效在回合结束后 1 秒内收住

@@ -9,7 +9,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.14.1-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.14.2-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -106,7 +106,7 @@
 
 **Требования**: DSH 0.2.x (Desktop или `dsh web`). У плагина нет сторонних зависимостей времени выполнения, и ему не нужен Node-инструментарий.
 
-Опубликован в npm: [`@laraveladmin/dsh-stay-awake@0.14.1`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+Опубликован в npm: [`@laraveladmin/dsh-stay-awake@0.14.2`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### Вариант 1 — установка из npm (рекомендуется)
 
@@ -133,7 +133,7 @@ DSH не поставляет источник индекса. Добавьте 
 
 > Индекс — это документ формата 1 рынка плагинов, обновляемый с каждым выпуском и проверенный штатным валидатором DSH.
 > Альтернатива: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json` (кэш нужно очистить, прежде чем он покажет новый выпуск);
-> или зеркало с закреплённой версией: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.14.1/files/market/index.json`
+> или зеркало с закреплённой версией: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.14.2/files/market/index.json`
 
 ### Вариант 3 — установка через интерфейс DSH (локальный каталог исходников)
 

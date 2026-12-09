@@ -239,7 +239,7 @@
 
       if (snapshot.sounds === true) {
         return h(SoundsView, {
-          t, rtl, viewDir, panelRef, store, status, stylesheet, fileInputs, preview,
+          t, rtl, viewDir, setViewDir, panelRef, store, status, stylesheet, fileInputs, preview,
           audition, resetCue, restoreCue, uploadCue, stopCue,
         })
       }
