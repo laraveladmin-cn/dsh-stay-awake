@@ -146,82 +146,51 @@ test('cost hover cards can be entered and stay open while the pointer is over th
   assert.equal((source.match(/onMouseLeave: tipHover\.scheduleClose/g) ?? []).length, 6)
 })
 
-test('the dock keeps every decimal and spins each wheel at its place rate', () => {
-  // The wheel is geared to the value, not to the final digit: +100 turns the
-  // units wheel ten full revolutions, the tens wheel one, and the hundreds
-  // wheel one step. Small deltas therefore spin lower wheels visibly faster.
+test('the dock keeps every decimal and queues confirmed samples one beat behind', () => {
+  // The wheel itself is geared to confirmed cumulative samples. The pure
+  // plan builder is exercised in test/cost-roll.test.js; here we guard the
+  // component wiring that the zero-dependency suite can still inspect.
   const roll = readFileSync(new URL('../client/src/61-cost-roll.js', import.meta.url), 'utf8')
   assert.ok(roll.includes("const precise = Math.max(0, Math.min(8, Number.isFinite(decimals) ? Math.round(decimals) : 4))"))
-  assert.ok(roll.includes("const text = numeric ? value.toFixed(precise) : ''"))
+  assert.ok(roll.includes('const roundedValue = numeric ? costRollQuantize(value, precise) : null'))
   assert.ok(roll.includes('const exactText = costText(numeric ? value : null, currency, precise)'))
   assert.ok(!/toFixed\(2\)/u.test(roll), 'the dock must not hard-code two decimals')
-  // Each digit advances by the number of whole steps implied by the value
-  // delta in its own decimal place: +100 turns the units wheel ten times, the
-  // tens wheel once, and the hundreds wheel one step.
-  assert.ok(roll.includes('function costRollSteps(deltaValue, place)'))
-  assert.ok(roll.includes('let steps = costRollSteps(targetDelta, places[index])'))
-  assert.ok(roll.includes('if (steps === 0 && target !== fromDigit) steps = 1'))
-  const stepsSource = /    function costRollSteps\([\s\S]*?\n    \}/u.exec(roll)[0]
-  const costRollSteps = vm.runInNewContext(`${stepsSource}; costRollSteps`)
-  assert.equal(costRollSteps(100, 0), 100, 'units wheel: 10 revolutions for +100')
-  assert.equal(costRollSteps(100, 1), 10, 'tens wheel: 1 revolution for +100')
-  assert.equal(costRollSteps(100, 2), 1, 'hundreds wheel: 1 step for +100')
-  assert.equal(costRollSteps(26, 1), 2, 'tens wheel uses floor carries for +26')
-  assert.equal(costRollSteps(0.01, -4), 100, 'ten-thousandths wheel: 10 revolutions for +0.01')
-  assert.equal(costRollSteps(0.001, -4), 10, 'ten-thousandths wheel: 1 revolution for +0.001')
-  assert.equal(costRollSteps(0.001, -3), 1, 'thousandths wheel: 1 step for +0.001')
-  const rangeSource = /    function costRollInRange\([\s\S]*?\n    \}/u.exec(roll)[0]
-  const costRollInRange = vm.runInNewContext(`${rangeSource}; costRollInRange`)
-  assert.equal(costRollInRange(100, 2), true, '+100 includes the hundreds wheel')
-  assert.equal(costRollInRange(100, 0), true, '+100 includes the units wheel')
-  assert.equal(costRollInRange(100, -1), false, '+100 must not spin lower decimal wheels')
-  assert.equal(costRollInRange(0.01, -2), true, '+0.01 includes the hundredths wheel')
-  assert.equal(costRollInRange(0.01, -4), true, '+0.01 includes the ten-thousandths wheel')
-  assert.equal(costRollInRange(0.01, -1), false, '+0.01 must not spin the tenths wheel')
-  // A full lower-wheel revolution triggers exactly one carry cell above.
-  // +26 therefore moves the tens wheel twice: at units steps 10 and 20.
-  assert.ok(roll.includes('function costRollCarryFrames'))
-  const carrySource = /    function costRollCarryFrames\([\s\S]*?\n    \}/u.exec(roll)[0]
-  const costRollCarryFrames = vm.runInNewContext(`${carrySource}; costRollCarryFrames`)
-  assert.equal(JSON.stringify(costRollCarryFrames(0, 2, 100, 10, 0)), JSON.stringify([
-    { t: 0, pos: 0 },
-    { t: 100, pos: 0 },
-    { t: 110, pos: 1 },
-    { t: 200, pos: 1 },
-    { t: 210, pos: 2 },
-  ]))
-  assert.ok(roll.includes('function costRollSample'))
-  assert.ok(roll.includes('const baseCell = duration / basePlan.steps'))
-  assert.ok(roll.includes('let interval = 10 * baseCell'))
-  assert.ok(roll.includes('costRollCarryFrames(plan.from, plan.steps, interval, moveDuration, offset)'))
-  assert.ok(roll.includes('interval *= 10'))
-  // +26: units runs the full segment; tens carries at steps 10 and 20 and stops.
-  assert.ok(costRollSteps(26, 0) === 26)
-  assert.ok(costRollSteps(26, 1) === 2)
-  // Playback is one confirmed sample behind. The first sample is held until
-  // the next one establishes its duration; the final amount skips the queue.
-  assert.ok(roll.includes('if (history.length < 3) return'))
-  assert.ok(roll.includes('const targetSample = history[history.length - 2]'))
-  assert.ok(roll.includes('const previousSample = history[history.length - 3]'))
-  assert.ok(roll.includes('animateTo(targetSample.value, sampleDuration(targetSample.at - previousSample.at), false)'))
+  assert.ok(roll.includes('// ---- cost roll engine (pure) ----'))
+  assert.ok(roll.includes('function costRollBasePlace(delta, precision)'))
+  assert.ok(roll.includes('function costRollBuildPlan(from, to, precision, integerLength, duration)'))
+  assert.ok(roll.includes('function costRollSample(frames, elapsed)'))
+  assert.ok(roll.includes('function costRollSteps(from, to, place)'))
+  // A new sample is queued, not played immediately. A single queued segment
+  // waits for a reserve; after one full interval the lone segment starts by
+  // itself so a single-fee turn cannot freeze until the end.
+  assert.ok(roll.includes('state.queue.push({ from: state.lastQueuedValue, to: amount, duration, enqueuedAt: now })'))
+  assert.ok(roll.includes('if (!force && state.queue.length < 2) return false'))
+  assert.ok(roll.includes('enqueuedAt + item.duration'))
+  assert.ok(roll.includes('startNext(current, true)'))
+  assert.ok(roll.includes('function scheduleLoneTimer(state)'))
+  // End-of-turn catch-up skips the queue and is bounded to one second.
   assert.ok(roll.includes('const COST_ROLL_FINAL_MS = 1000'))
-  // A later lower sample must never reverse a wheel that is already turning
-  // upwards; cost is monotonic while the hold is active.
-  assert.ok(roll.includes('Never animate (or snap) a'))
-  assert.ok(roll.includes('wheel backwards just because a later sample'))
-  assert.ok(roll.includes('Math.abs(value - target) <= 1e-12'))
-  assert.ok(roll.includes('animateTo(value, COST_ROLL_FINAL_MS, true)'))
-  assert.ok(roll.includes('if (!numeric || reduced)'))
-  assert.ok(roll.includes('settleDigits()'))
-  assert.ok(roll.includes('sampleHistoryRef.current = []'))
-  assert.ok(roll.includes('const hasHistory = sampleHistoryRef.current.length > 0'))
-  // A multi-revolution wheel has to wrap inside its eleven-cell strip.
-  assert.ok(roll.includes('const wrapped = ((coordinate % 10) + 10) % 10'))
+  assert.ok(roll.includes('state.finalDeadline = now + COST_ROLL_FINAL_MS'))
+  assert.ok(roll.includes('function beginFinal(state, target, now)'))
+  assert.ok(roll.includes('state.queue = []'))
+  // A queued/older amount can never pull a wheel backwards.
+  assert.ok(roll.includes('Math.max(state.displayed, item.from)'))
+  assert.ok(roll.includes('Math.max(target, state.finalTarget ?? 0, state.displayed)'))
+  // The plan works in relative cells; the component must add the wheel's
+  // starting digit or a segment starting at 100 would render as 000.
+  assert.ok(roll.includes('const start = costRollDigit(plan.from, place)'))
+  // Leading zero columns are collapsed at rest but kept visible through a
+  // carry, so 99 -> 100 cannot look like 99 -> 0.
+  assert.ok(roll.includes('updateLeading(false)'))
+  assert.ok(roll.includes('updateLeading(true)'))
+  // Reduced motion and tiny amounts settle on exact full digits.
+  assert.ok(roll.includes('if (amount === null || tiny)'))
+  assert.ok(roll.includes('settleAt(state, Math.max(amount, state.displayed, state.lastQueuedValue ?? 0))'))
   // App passes the user's configured precision, not a display shortcut.
   assert.match(source, /decimals: setting\.decimals/u)
   // Every cell is a full line tall; clipping a reel would show a half glyph.
   assert.match(source, /\.dsc-roll-digit\{[^}]*height:1\.25em/u)
-  // The cell clips its absolute reel; the reel is positioned with `top`
+  // The cell clips its absolute reel; the strip is positioned with `top`
   // rather than transform so the clip is honoured during compositing.
   assert.match(source, /\.dsc-roll-digit\{[^}]*overflow:hidden/u)
   assert.match(source, /\.dsc-roll-cell\{[^}]*height:1\.25em/u)
