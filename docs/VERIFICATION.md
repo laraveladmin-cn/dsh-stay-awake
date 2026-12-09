@@ -852,4 +852,4 @@ node --test test/integration/macos-assertion.test.js
 - **修复**：成本投影 `wire.view` 增加非门控 `busy: state.open !== null`（view version 4）；`CostDock` 用 `busy` 决定 `animating`，旧宿主回退 `view.running`，再回退 `holding`。平滑追涨的结束窗口固定在回合结束点（`COST_ROLL_FINAL_MS - GUARD`，约 950ms），窗口内不受迟到更新重置；窗口结束后新值直接精确显示。滚轮模式同样使用 `busy`。
 - **自动化**：`npm test` **243** 项通过；`cost-projection` 增加 open/ended 的 `busy` 断言；`cost-ui`/`cost-animation` 增加 `view.busy`、`active: animating`、`settling/settled` 断言。
 - **未验证**：真实 DSH 页面需 ⌘Q 重启（宿主投影新增 `busy`）后确认结束手感；金额算法未改。
-- **发布**：待发布。
+- **发布**：commit `b936f35`、tag `v0.14.1` 已推 Gitee/GitHub；npmjs `latest`=0.14.1，shasum `6425c4ad8f85bbde500df277641754617f84f5f5`（与本地 `npm pack` 一致）；jsDelivr purge 已执行。
