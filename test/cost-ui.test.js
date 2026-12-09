@@ -205,6 +205,11 @@ test('the dock keeps every decimal and spins each wheel at its place rate', () =
   assert.ok(roll.includes('const previousSample = history[history.length - 3]'))
   assert.ok(roll.includes('animateTo(targetSample.value, sampleDuration(targetSample.at - previousSample.at), false)'))
   assert.ok(roll.includes('const COST_ROLL_FINAL_MS = 1000'))
+  // A later lower sample must never reverse a wheel that is already turning
+  // upwards; cost is monotonic while the hold is active.
+  assert.ok(roll.includes('Never animate (or snap) a'))
+  assert.ok(roll.includes('wheel backwards just because a later sample'))
+  assert.ok(roll.includes('Math.abs(value - target) <= 1e-12'))
   assert.ok(roll.includes('animateTo(value, COST_ROLL_FINAL_MS, true)'))
   assert.ok(roll.includes('if (!numeric || reduced)'))
   assert.ok(roll.includes('settleDigits()'))

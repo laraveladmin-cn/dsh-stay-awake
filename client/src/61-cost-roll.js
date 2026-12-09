@@ -202,7 +202,10 @@
         const base = displayedTargetRef.current
         const targetDelta = typeof base === 'number' && Number.isFinite(base) ? targetValue - base : 0
         if (!(targetDelta > 0)) {
-          settleAt(targetValue)
+          // Cost is monotonic while work runs. Never animate (or snap) a
+          // wheel backwards just because a later sample is numerically lower
+          // than the already displayed target.
+          if (Math.abs(targetDelta) < 1e-12) settleAt(targetValue)
           return
         }
         const ordered = []
@@ -229,7 +232,7 @@
             apply(nodes[index], target)
             continue
           }
-          if (!costRollInRange(targetDelta, places[index])) {
+          if (!costRollInRange(targetDelta, places[index]) && target === fromDigit) {
             // A large jump leaves lower decimal wheels visually unscaled.
             state.current = target
             state.anim = null
@@ -309,7 +312,7 @@
           if (value > target + 1e-12) {
             animateTo(value, COST_ROLL_FINAL_MS, true)
             sampleHistoryRef.current = []
-          } else {
+          } else if (Math.abs(value - target) <= 1e-12) {
             settleDigits()
           }
           return
