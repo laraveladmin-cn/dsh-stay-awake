@@ -860,4 +860,4 @@ node --test test/integration/macos-assertion.test.js
 - **修复**：`Panel` 向 `SoundsView` 传入 `setViewDir`；返回按钮继续执行 `setViewDir('back')` 和 `store.set({ sounds: false })`。
 - **自动化**：`npm test` **244** 项通过（新增 `test/sounds-ui.test.js` 断言 SoundsView 解构、Panel 传入和返回动作）。
 - **未验证**：真实 DSH 页面需刷新客户端后点一次返回确认。
-- **发布**：待发布。
+- **发布**：commit `eff93ac`、tag `v0.14.2` 已推 Gitee/GitHub；npmjs `latest`=0.14.2，shasum `a38dfaf69efe07f505e8756d08f5905d5f47ec62`（与本地 `npm pack` 一致）；jsDelivr purge 已执行。
