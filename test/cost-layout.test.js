@@ -76,7 +76,9 @@ test('the hover tooltip flips above only when the trigger is near the bottom', (
 test('cost visibility follows the stay-awake master switch while the preference is kept', () => {
   const context = vm.createContext({})
   const codes = /const COST_CURRENCY_CODES = \[[^\]]+\]/u.exec(source)[0]
-  vm.runInContext(`let activeDisplayFx = null\n${codes}\n${extractFunction('costSetting')}\nthis.__costSetting = costSetting`, context)
+  const animations = /const COST_ANIMATIONS = \[[^\]]+\]/u.exec(source)[0]
+  const defaultAnimation = /const COST_ANIMATION_DEFAULT = '[^']+'/u.exec(source)[0]
+  vm.runInContext(`let activeDisplayFx = null\n${codes}\n${animations}\n${defaultAnimation}\n${extractFunction('costSetting')}\nthis.__costSetting = costSetting`, context)
   const setting = (status) => context.__costSetting({ get: () => ({ status }) })
   const base = {
     enabled: true,
@@ -84,6 +86,11 @@ test('cost visibility follows the stay-awake master switch while the preference 
   }
   assert.equal(setting(base).active, true)
   assert.equal(setting(base).currency, 'USD')
+  assert.equal(setting(base).animation, 'smooth')
+  const smooth = { ...base, cost: { ...base.cost, animation: 'smooth' } }
+  assert.equal(setting(smooth).animation, 'smooth')
+  const bad = { ...base, cost: { ...base.cost, animation: 'spiral' } }
+  assert.equal(setting(bad).animation, 'smooth')
   const masterOff = { ...base, enabled: false }
   assert.equal(setting(masterOff).active, false)
   assert.equal(setting(masterOff).enabled, true) // preference survives the master switch

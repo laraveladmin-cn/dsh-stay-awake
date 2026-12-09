@@ -14,11 +14,12 @@ import { CURRENCY_CODES, LANGUAGE_CURRENCY } from '../lib/cost/currencies.js'
 const source = readClientSource()
 
 test('all cost preferences live in the stay-awake settings panel only', () => {
-  // Toggle, currency and subagent scope are edited in one place; the cost
-  // panel is a read-only statistics view.
+  // Toggle, currency, animation and subagent scope are edited in one place;
+  // the cost panel is a read-only statistics view.
   assert.equal((source.match(/set-cost-enabled/g) ?? []).length, 1)
   // Panel select + automatic first-run language default (no settings UI).
   assert.equal((source.match(/set-currency/g) ?? []).length, 2)
+  assert.equal((source.match(/set-cost-animation/g) ?? []).length, 1)
   assert.equal((source.match(/set-cost-subagents/g) ?? []).length, 1)
   assert.equal((source.match(/t\('cost\.panelHint'\)/g) ?? []).length, 1)
   // The master switch hides cost UI and disables the cost switch in the panel.
@@ -29,14 +30,15 @@ test('all cost preferences live in the stay-awake settings panel only', () => {
   assert.ok(panelSource.includes("refresh-pricing"))
   assert.ok(!panelSource.includes('set-cost-enabled'))
   assert.ok(!panelSource.includes('set-currency'))
+  assert.ok(!panelSource.includes('set-cost-animation'))
   assert.ok(!panelSource.includes('set-cost-subagents'))
   assert.ok(panelSource.includes("t('cost.byModel')"))
   assert.ok(panelSource.includes("t('cost.cacheHit')"))
   assert.ok(panelSource.includes("t('cost.inputMiss')"))
-  // The currency/subagent rows must stay mounted (only disabled) so toggling
-  // the cost switch cannot change the fit-content panel height.
+  // The animation/currency/subagent rows must stay mounted (only disabled) so
+  // toggling the cost switch cannot change the fit-content panel height.
   assert.ok(!/costView\.enabled\s*\?\s*h\(React\.Fragment/u.test(source))
-  assert.equal((source.match(/!costView\.enabled/g) ?? []).length, 3)
+  assert.equal((source.match(/!costView\.enabled/g) ?? []).length, 4)
   // Hover subtotal, turn detail and session panel all show the per-bucket cost
   // composition (the peak/off-peak rows come from the same helper).
   assert.equal((source.match(/costCompositionRows\(/g) ?? []).length, 5) // definition + 4 call sites (turn rows, detail, session panel, dock hover)
@@ -151,15 +153,26 @@ test('the dock keeps every decimal and queues confirmed samples one beat behind'
   // plan builder is exercised in test/cost-roll.test.js; here we guard the
   // component wiring that the zero-dependency suite can still inspect.
   const roll = readFileSync(new URL('../client/src/61-cost-roll.js', import.meta.url), 'utf8')
+  const engine = readFileSync(new URL('../client/src/61-cost-roll-engine.js', import.meta.url), 'utf8')
+  const smooth = readFileSync(new URL('../client/src/61-cost-smooth.js', import.meta.url), 'utf8')
   assert.ok(roll.includes("const precise = Math.max(0, Math.min(8, Number.isFinite(decimals) ? Math.round(decimals) : 4))"))
   assert.ok(roll.includes('const roundedValue = numeric ? costRollQuantize(value, precise) : null'))
   assert.ok(roll.includes('const exactText = costText(numeric ? value : null, currency, precise)'))
   assert.ok(!/toFixed\(2\)/u.test(roll), 'the dock must not hard-code two decimals')
-  assert.ok(roll.includes('// ---- cost roll engine (pure) ----'))
-  assert.ok(roll.includes('function costRollBasePlace(delta, precision)'))
-  assert.ok(roll.includes('function costRollBuildPlan(from, to, precision, integerLength, duration)'))
-  assert.ok(roll.includes('function costRollSample(frames, elapsed)'))
-  assert.ok(roll.includes('function costRollSteps(from, to, place)'))
+  assert.ok(engine.includes('// ---- cost roll engine (pure) ----'))
+  assert.ok(engine.includes('function costRollBasePlace(delta, precision)'))
+  assert.ok(engine.includes('function costRollBuildPlan(from, to, precision, integerLength, duration)'))
+  assert.ok(engine.includes('function costRollSample(frames, elapsed)'))
+  assert.ok(engine.includes('function costRollSteps(from, to, place)'))
+  // The composer picks the configured mode and still passes the configured
+  // precision to both animated variants.
+  assert.ok(source.includes("setting.animation === 'none'"))
+  assert.ok(source.includes("setting.animation === 'smooth'"))
+  assert.ok(source.includes('h(CostSmoothAmount, {'))
+  assert.ok(source.includes('h(CostRollAmount, {'))
+  assert.ok(source.includes("t('cost.animationSmooth')"))
+  assert.ok(source.includes("t('cost.animationRoll')"))
+  assert.ok(source.includes("t('cost.animationNone')"))
   // A new sample is queued, not played immediately. A single queued segment
   // waits for a reserve; after one full interval the lone segment starts by
   // itself so a single-fee turn cannot freeze until the end.
@@ -169,7 +182,7 @@ test('the dock keeps every decimal and queues confirmed samples one beat behind'
   assert.ok(roll.includes('startNext(current, true)'))
   assert.ok(roll.includes('function scheduleLoneTimer(state)'))
   // End-of-turn catch-up skips the queue and is bounded to one second.
-  assert.ok(roll.includes('const COST_ROLL_FINAL_MS = 1000'))
+  assert.ok(engine.includes('const COST_ROLL_FINAL_MS = 1000'))
   assert.ok(roll.includes('state.finalDeadline = now + COST_ROLL_FINAL_MS'))
   assert.ok(roll.includes('function beginFinal(state, target, now)'))
   assert.ok(roll.includes('state.queue = []'))
@@ -195,4 +208,13 @@ test('the dock keeps every decimal and queues confirmed samples one beat behind'
   assert.match(source, /\.dsc-roll-digit\{[^}]*overflow:hidden/u)
   assert.match(source, /\.dsc-roll-cell\{[^}]*height:1\.25em/u)
   assert.match(source, /\.dsc-roll-visual\{[^}]*height:1\.25em/u)
+  // Smooth mode is plain text (no reels), chases the confirmed target at the
+  // measured rate, never overshoots, and has a one-second settle deadline.
+  assert.ok(smooth.includes('function CostSmoothAmount({ value, currency, decimals = 4, active = false })'))
+  assert.ok(smooth.includes('state.rate * dt'))
+  assert.ok(smooth.includes('gap * Math.min(1, dt * 0.35)'))
+  assert.ok(smooth.includes('state.display > state.target'))
+  assert.ok(smooth.includes('state.settleDeadline = now + COST_ROLL_FINAL_MS - COST_ROLL_FINAL_GUARD_MS'))
+  assert.ok(smooth.includes("className: 'dsc-smooth-figure'"))
+  assert.ok(smooth.includes("className: 'dsc-sr-only'"))
 })

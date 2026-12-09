@@ -528,10 +528,31 @@
             ),
             switchOf(costView.enabled, () => act({ action: 'set-cost-enabled', enabled: !costView.enabled }), t('cost.enabled'), !enabled),
           ),
-          // Both preference rows stay mounted while "Cost statistics" is off:
+          // All preference rows stay mounted while "Cost statistics" is off:
           // unmounting them changed the fit-content panel height on every
           // toggle, which made the card visibly jump. They are merely disabled.
           h(React.Fragment, { key: 'cost-preferences' },
+            h(
+              'div',
+              { className: 'dsa-row' },
+              h('span', { className: 'dsa-grow' }, t('cost.animation')),
+              h(
+                'select',
+                {
+                  className: 'dsa-select',
+                  value: costView.animation,
+                  disabled: unreachable || staleHost || !costView.enabled,
+                  'aria-label': t('cost.animation'),
+                  title: t('cost.animation'),
+                  onChange: (event) => act({ action: 'set-cost-animation', animation: event.target.value }),
+                },
+                [
+                  ['smooth', t('cost.animationSmooth')],
+                  ['roll', t('cost.animationRoll')],
+                  ['none', t('cost.animationNone')],
+                ].map(([mode, label]) => h('option', { key: mode, value: mode }, label)),
+              ),
+            ),
             h(
               'div',
               { className: 'dsa-row' },

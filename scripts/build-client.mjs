@@ -38,7 +38,9 @@ export const MODULES = [
   '51-sounds.js',
   '60-cost.js',
   '61-cost-turn.js',
+  '61-cost-roll-engine.js',
   '61-cost-roll.js',
+  '61-cost-smooth.js',
   '62-cost-panel.js',
   '90-apply.js',
 ]

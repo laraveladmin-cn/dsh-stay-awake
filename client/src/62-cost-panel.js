@@ -166,6 +166,7 @@
       if (!setting.active) return null
       const currency = setting.currency
       const totals = view?.totals ?? null
+      const amountValue = costValue(totals?.cost, currency)
       const amountText = costAmountText(totals?.cost, currency, setting.decimals)
       const working = snapshot.status !== null && typeof snapshot.status === 'object' && snapshot.status.holding === true
       const rows = [
@@ -196,12 +197,21 @@
               const rect = costDockRect(costTriggerRect(event))
               setOpen((current) => (current === null ? rect : null))
             },
-          }, h(CostRollAmount, {
-            value: costValue(totals?.cost, currency),
-            currency,
-            decimals: setting.decimals,
-            active: working,
-          }))),
+          }, setting.animation === 'none'
+            ? h('span', { className: 'dsc-amount' }, amountText)
+            : setting.animation === 'smooth'
+              ? h(CostSmoothAmount, {
+                value: amountValue,
+                currency,
+                decimals: setting.decimals,
+                active: working,
+              })
+              : h(CostRollAmount, {
+                value: amountValue,
+                currency,
+                decimals: setting.decimals,
+                active: working,
+              }))),
         tipHover.tip !== null && open === null ? h(CostTip, { rows, rect: tipHover.tip, t, onMouseEnter: tipHover.cancel, onMouseLeave: tipHover.scheduleClose }) : null,
         open !== null ? h(CostPanel, { view, setting, store, t, rect: open, anchorElement: triggerRef.current, onClose: () => setOpen(null) }) : null)
     }

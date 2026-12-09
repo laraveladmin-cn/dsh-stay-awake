@@ -3,14 +3,11 @@ import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import vm from 'node:vm'
 
-// The animation is a pure plan builder plus a React/DOM playback shell. These
-// tests execute the real source block, so a hand edit to the wheel math cannot
-// drift away from the behavioural contract checked here.
-const source = readFileSync(new URL('../client/src/61-cost-roll.js', import.meta.url), 'utf8')
-const engineStart = source.indexOf('// ---- cost roll engine (pure) ----')
-const engineEnd = source.indexOf('// ---- cost roll component ----')
-assert.ok(engineStart >= 0 && engineEnd > engineStart, 'the pure engine markers moved')
-const engine = vm.runInNewContext(`${source.slice(engineStart, engineEnd)}
+// The rolling amount is a pure plan builder plus a React/DOM playback shell.
+// These tests execute the real engine file, so a hand edit to the wheel math
+// cannot drift away from the behavioural contract checked here.
+const source = readFileSync(new URL('../client/src/61-cost-roll-engine.js', import.meta.url), 'utf8')
+const engine = vm.runInNewContext(`${source}
   ({
     costRollBasePlace, costRollBuildPlan, costRollDigit, costRollPlaces,
     costRollQuantize, costRollSample, costRollSteps,

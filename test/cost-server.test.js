@@ -9,7 +9,7 @@ function createHandler(overrides = {}) {
     controller: { refresh() {}, status: () => ({ enabled: true, state: 'idle', holding: false, scope: 'system', sources: {} }) },
     activity: { counts: () => ({ agents: 0, maintenance: 0, jobs: 0 }) },
     sound: { play: () => true },
-    config: { scope: 'system', releaseDelayMs: 30_000, maxHoldHours: 8, sound: true, soundMinSeconds: 20, autoResume: true, language: null, supportChannels: [], cost: { enabled: true, currency: 'CNY', decimals: 4, subagents: 'aggregate' } },
+    config: { scope: 'system', releaseDelayMs: 30_000, maxHoldHours: 8, sound: true, soundMinSeconds: 20, autoResume: true, language: null, supportChannels: [], cost: { enabled: true, currency: 'CNY', animation: 'roll', decimals: 4, subagents: 'aggregate' } },
     platform: 'darwin',
     version: '0.1.0',
     backend: 'caffeinate',
@@ -37,6 +37,7 @@ test('status includes the cost block and protocol 8', async () => {
   assert.equal(body.protocol, 8)
   assert.equal(body.cost.enabled, true)
   assert.equal(body.cost.currency, 'CNY')
+  assert.equal(body.cost.animation, 'roll')
   assert.equal(body.cost.currencyExplicit, false)
   assert.equal(body.cost.status.revision, 'rev')
 })
@@ -51,9 +52,11 @@ test('cost actions update config and notify persistence', async () => {
   assert.equal(body.cost.currency, 'JPY')
   body = await (await post(handler, { action: 'set-cost-subagents', mode: 'self-only' })).json()
   assert.equal(body.cost.subagents, 'self-only')
+  body = await (await post(handler, { action: 'set-cost-animation', animation: 'smooth' })).json()
+  assert.equal(body.cost.animation, 'smooth')
   body = await (await post(handler, { action: 'refresh-pricing' })).json()
   assert.equal(body.pricingRefresh.ok, true)
-  assert.equal(changes.length, 4)
+  assert.equal(changes.length, 5)
 })
 
 test('invalid cost actions are rejected', async () => {
@@ -61,6 +64,7 @@ test('invalid cost actions are rejected', async () => {
   assert.equal((await post(handler, { action: 'set-currency', currency: 'XYZ' })).status, 400)
   assert.equal((await post(handler, { action: 'set-cost-enabled', enabled: 'yes' })).status, 400)
   assert.equal((await post(handler, { action: 'set-cost-subagents', mode: 'nope' })).status, 400)
+  assert.equal((await post(handler, { action: 'set-cost-animation', animation: 'spiral' })).status, 400)
 })
 
 test('detail route validates, returns 404 and payloads', async () => {

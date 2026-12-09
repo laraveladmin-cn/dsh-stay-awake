@@ -1,5 +1,7 @@
 // Cost formatting, layout and detail widgets.
     const COST_KEY = 'stayAwakeCost'
+    const COST_ANIMATIONS = ['smooth', 'roll', 'none']
+    const COST_ANIMATION_DEFAULT = 'smooth'
     const COST_CURRENCY_CODES = ['CNY', 'TWD', 'HKD', 'USD', 'EUR', 'GBP', 'JPY', 'KRW', 'INR', 'IDR', 'THB', 'VND', 'RUB', 'TRY', 'PLN', 'SAR', 'AED', 'BRL']
     const COST_SYMBOLS = {
       CNY: '\u00a5', TWD: 'NT$', HKD: 'HK$', USD: '$', EUR: '\u20ac', GBP: '\u00a3',
@@ -127,6 +129,7 @@
       // on restores the previous choice.
       const masterEnabled = status === null || typeof status !== 'object' ? true : status.enabled !== false
       const currency = COST_CURRENCY_CODES.includes(cost?.currency) ? cost.currency : 'CNY'
+      const animation = COST_ANIMATIONS.includes(cost?.animation) ? cost.animation : COST_ANIMATION_DEFAULT
       const info = cost !== null && cost.status !== null && typeof cost.status === 'object' ? cost.status : null
       const fx = info !== null && info.fx !== null && typeof info.fx === 'object' ? info.fx : null
       activeDisplayFx = {
@@ -142,6 +145,7 @@
         currencyExplicit: cost?.currencyExplicit === true,
         fx,
         decimals: cost !== null && Number.isFinite(cost.decimals) ? cost.decimals : 4,
+        animation,
         subagents: cost !== null && cost.subagents === 'self-only' ? 'self-only' : 'aggregate',
         noticeShown: cost !== null && cost.noticeShown === true,
         info,

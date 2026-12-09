@@ -51,6 +51,8 @@ test('unknown fields and invalid types are dropped', () => {
   )
   assert.deepEqual(sanitizeState({ language: 'zh-Hant' }), { language: 'zh-Hant' })
   assert.deepEqual(sanitizeState({ language: 'not a tag!' }), {})
+  assert.deepEqual(sanitizeState({ costAnimation: 'smooth' }), { costAnimation: 'smooth' })
+  assert.deepEqual(sanitizeState({ costAnimation: 'spiral' }), {})
 })
 
 test('save then load round-trips and creates the directory', () => {
@@ -62,6 +64,8 @@ test('save then load round-trips and creates the directory', () => {
     assert.deepEqual(loadState(path), { state: { enabled: false, scope: 'display' }, warning: null })
     assert.deepEqual(saveState(path, { enabled: false, language: 'th' }), { ok: true })
     assert.deepEqual(loadState(path), { state: { enabled: false, language: 'th' }, warning: null })
+    assert.deepEqual(saveState(path, { costAnimation: 'smooth' }), { ok: true })
+    assert.deepEqual(loadState(path), { state: { costAnimation: 'smooth' }, warning: null })
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }

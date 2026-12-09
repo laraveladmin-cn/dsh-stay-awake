@@ -134,6 +134,8 @@
 .dsc-trigger:hover,.dsc-trigger:focus-visible{color:var(--dsw-alias-label-primary);background:var(--dsw-alias-interactive-bg-hover);text-decoration-color:currentColor;outline:none}
 .dsc-amount{font-variant-numeric:tabular-nums}
 .dsc-roll-amount{display:inline-flex;align-items:center;position:relative;font-variant-numeric:tabular-nums}
+.dsc-smooth-amount{display:inline-flex;align-items:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dsc-smooth-figure{display:inline-block;white-space:nowrap}
 .dsc-roll-visual{display:inline-flex;align-items:center;height:1.25em;line-height:1;overflow:hidden}
 .dsc-roll-fixed{display:inline-flex;align-items:center;white-space:pre;line-height:1.25em}
 .dsc-roll-digit{display:inline-block;position:relative;width:1ch;height:1.25em;overflow:hidden;clip-path:inset(0);vertical-align:middle}

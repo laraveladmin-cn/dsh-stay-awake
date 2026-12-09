@@ -38,10 +38,12 @@ test('local pricing file is loaded and takes precedence over built-in', () => {
 })
 
 test('applyState accepts cost preferences and clamps invalid config', () => {
+  assert.equal(normalizeConfig(undefined).config.cost.animation, 'smooth')
   const normalized = normalizeConfig({
-    cost: { currency: 'XYZ', decimals: 99, subagents: 'x', workdayRule: 'x', pricingUpdate: { mode: 'remote', intervalHours: 1 } },
+    cost: { currency: 'XYZ', animation: 'spiral', decimals: 99, subagents: 'x', workdayRule: 'x', pricingUpdate: { mode: 'remote', intervalHours: 1 } },
   })
   assert.equal(normalized.config.cost.currency, 'CNY')
+  assert.equal(normalized.config.cost.animation, 'smooth')
   assert.equal(normalized.config.cost.decimals, 6)
   assert.equal(normalizeConfig({ cost: { currency: 'EUR' } }).config.cost.currency, 'EUR')
   assert.equal(normalizeConfig({ cost: { currency: 'JPY' } }).config.cost.currency, 'JPY')
@@ -50,11 +52,13 @@ test('applyState accepts cost preferences and clamps invalid config', () => {
   assert.equal(normalized.config.cost.pricingUpdate.mode, 'auto')
   assert.equal(normalized.config.cost.pricingUpdate.intervalHours, 6)
   assert.ok(normalized.warnings.some((warning) => warning.includes('cost')))
-  const merged = applyState(normalized.config, { costCurrency: 'USD', costEnabled: false, costSubagents: 'self-only' })
+  const merged = applyState(normalized.config, { costCurrency: 'USD', costEnabled: false, costSubagents: 'self-only', costAnimation: 'smooth' })
   assert.equal(merged.cost.currency, 'USD')
   assert.equal(merged.cost.enabled, false)
   assert.equal(merged.cost.subagents, 'self-only')
+  assert.equal(merged.cost.animation, 'smooth')
   assert.equal(normalized.config.cost.currency, 'CNY')
+  assert.equal(normalized.config.cost.animation, 'smooth')
 })
 
 test('status exposes deterministic revisions and fx/calendar views', () => {
