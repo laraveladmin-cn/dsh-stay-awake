@@ -178,17 +178,18 @@ test('the dock keeps every decimal and spins each wheel at its place rate', () =
   assert.equal(costRollInRange(0.01, -2), true, '+0.01 includes the hundredths wheel')
   assert.equal(costRollInRange(0.01, -4), true, '+0.01 includes the ten-thousandths wheel')
   assert.equal(costRollInRange(0.01, -1), false, '+0.01 must not spin the tenths wheel')
-  // Strict carry order: units finishes first, then tens, then hundreds.
-  assert.ok(roll.includes('ordered.sort((left, right) => (places[left.index] ?? 0) - (places[right.index] ?? 0))'))
-  assert.ok(roll.includes('function costRollStageDurations'))
-  const stageSource = /    function costRollStageDurations\([\s\S]*?\n    \}/u.exec(roll)[0]
-  const costRollStageDurations = vm.runInNewContext(`${stageSource}; costRollStageDurations`)
-  const stages = costRollStageDurations([100, 10, 1], 1110)
-  assert.equal(JSON.stringify(stages), JSON.stringify([
-    { start: 0, duration: 1000 },
-    { start: 1000, duration: 100 },
-    { start: 1100, duration: 10 },
-  ]))
+  // All wheels start together at the same angular speed; a wheel with fewer
+  // cells stops earlier. For +26 the units wheel runs for the whole segment
+  // and the tens wheel only for two steps, not both stopping together.
+  assert.ok(roll.includes('function costRollWheelDurations'))
+  const durationsSource = /    function costRollWheelDurations\([\s\S]*?\n    \}/u.exec(roll)[0]
+  const costRollWheelDurations = vm.runInNewContext(`${durationsSource}; costRollWheelDurations`)
+  const durations = costRollWheelDurations([100, 10, 1], 1000)
+  assert.equal(JSON.stringify(durations), JSON.stringify([1000, 100, 10]))
+  const plus26 = costRollWheelDurations([26, 2], 1000)
+  assert.equal(plus26[0], 1000, 'units wheel runs for the whole segment')
+  assert.ok(Math.abs(plus26[1] - 1000 * 2 / 26) < 0.001, 'tens wheel stops after two steps')
+  assert.ok(roll.includes('started: now'))
   // Playback is one confirmed sample behind. The first sample is held until
   // the next one establishes its duration; the final amount skips the queue.
   assert.ok(roll.includes('if (history.length < 3) return'))

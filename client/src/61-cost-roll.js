@@ -30,21 +30,13 @@
       return highest >= 0 ? place >= 0 && place <= highest : place <= highest
     }
 
-    // Split one animation into strict low-to-high stages. Each stage lasts in
-    // proportion to the number of cells its wheel must travel, so all wheels
-    // share one angular speed; a higher wheel starts only after every lower
-    // wheel has finished its own turn.
-    function costRollStageDurations(stepCounts, duration) {
-      const total = stepCounts.reduce((sum, steps) => sum + (steps > 0 ? steps : 0), 0)
-      if (!(total > 0) || !(duration > 0)) return stepCounts.map(() => null)
-      const perStep = duration / total
-      let consumed = 0
-      return stepCounts.map((steps) => {
-        if (!(steps > 0)) return null
-        const stage = { start: consumed * perStep, duration: steps * perStep }
-        consumed += steps
-        return stage
-      })
+    // All wheels start together at one angular speed. A wheel that must
+    // travel fewer cells finishes earlier: for +26 the tens wheel stops after
+    // two cells while the units wheel keeps turning through 26 cells to 6.
+    function costRollWheelDurations(stepCounts, duration) {
+      const maxSteps = stepCounts.reduce((max, steps) => Math.max(max, steps), 0)
+      if (!(maxSteps > 0) || !(duration > 0)) return stepCounts.map(() => 0)
+      return stepCounts.map((steps) => (steps > 0 ? duration * (steps / maxSteps) : 0))
     }
 
     function costRollNow() {
@@ -233,13 +225,8 @@
           }
           ordered.push({ index, target, from, steps })
         }
-        // Least significant wheel first. This is the strict carry order: the
-        // next wheel starts only after the previous wheel completes.
-        ordered.sort((left, right) => (places[left.index] ?? 0) - (places[right.index] ?? 0))
-        const stages = costRollStageDurations(ordered.map((plan) => plan.steps), duration)
+        const durations = costRollWheelDurations(ordered.map((plan) => plan.steps), duration)
         for (let index = 0; index < ordered.length; index += 1) {
-          const stage = stages[index]
-          if (stage === null) continue
           const plan = ordered[index]
           const state = states[plan.index]
           state.current = plan.from
@@ -247,8 +234,8 @@
             from: plan.from,
             delta: plan.steps,
             target: plan.target,
-            started: now + stage.start,
-            duration: stage.duration,
+            started: now,
+            duration: durations[index],
             ease: final ? 'out' : 'linear',
           }
           apply(nodes[plan.index], plan.from)

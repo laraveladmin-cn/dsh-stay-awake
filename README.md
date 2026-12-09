@@ -7,7 +7,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.13.3-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.13.4-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -83,7 +83,7 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 
 - **每轮金额**：每条回复底部的操作栏（「用量」右侧、时间之前）显示本轮金额（如「¥0.0123」），不单独占一行；子代理费用默认并入创建它的那一轮，明细里分「主代理 / 子代理 / 合计」。
 - **会话累计 + 使用明细**：输入框下方（`activity` / `usage` 之后）新增费用胶囊，显示本会话累计，含当前会话的子代理树；点击展开为**只读统计**：合计 / 主代理 / 子代理 / 压缩维护、**费用构成**（输入未命中 / 命中、缓存写、输出、高峰 / 空闲）、Token 四桶与缓存命中率、轮次 / 请求、按模型、子代理明细与数据源日期（配置项不在这里改）。
-- **会话累计滚轮**：守夜保持中，输入框下方的会话合计以齿轮式数字滚轮向上进位；`+100` 时个位转 10 圈、十位转 1 圈、百位走 1 格，`+0.01` 时最低小数位转 10 圈、千分位走 1 格，低位转速自然快于高位。费用按**延迟一拍**播放：下一笔费用到达时播放上一笔累计金额，使用两笔样本间的真实间隔；每段严格从低位到高位串行转动，个位转完才轮到十位、百位；结束时跳过队列，最多 1 秒追到最终准确金额。单轮只有一笔费用时也在结束 1 秒内滚完；全程不预测、不回退，停止时对齐完整小数位。
+- **会话累计滚轮**：守夜保持中，输入框下方的会话合计以齿轮式数字滚轮向上进位；`+100` 时个位转 10 圈、十位转 1 圈、百位走 1 格，`+0.01` 时最低小数位转 10 圈、千分位走 1 格，低位转速自然快于高位。费用按**延迟一拍**播放：下一笔费用到达时播放上一笔累计金额，使用两笔样本间的真实间隔；所有轮子同时启动、保持同一角速度，步数少的高位提前停止、低位继续滚到目标（如 +26 时十位提前停在 2，个位继续滚到 6）；结束时跳过队列，最多 1 秒追到最终准确金额。单轮只有一笔费用时也在结束 1 秒内滚完；全程不预测、不回退，停止时对齐完整小数位。
 - **金额即入口**：**悬停** 200ms 出现分项小计（输入未命中 / 命中 / 缓存写 / 输出、峰谷、请求数）；**点击**展开逐请求明细与计算规则——模型、时间、token 四桶、单价、倍率与最终金额。没有「点击展开」按钮文案。
 - **计费规则**：按每次请求发生时的单价 / 汇率快照计价，改价不影响历史；支持分档、按次费、倍率、CNY/USD 与缓存读写；内部以 1e-6 元整数累加，显示 4 位小数（不足 `0.0001` 显示 `<0.0001`）。DeepSeek 按**中国法定工作日（含调休）**区分峰谷：高峰 09:00–12:00、14:00–18:00（北京时间），空闲时段五折；`workdayRule` 可切 `official`（周一至五减节假日）或 `weekday`（非中国 provider 全天平价可用 `peak` 省略）。
 - **价目 / 汇率 / 日历自动更新**：每日从公开源组装——DeepSeek 官方定价页（Markdown）、ECB 官方汇率 XML、gov.cn 节假日通知；官方源不可用时回退社区源（LiteLLM、holiday-cn）并在面板标注来源；失败保留上次成功缓存，内置 2025–2027 兜底，**不需要手工维护价格表**。刷新结果写入 `pricing-cache.json`，重启后立即可用。
@@ -127,7 +127,7 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 
 **前置条件**：DSH 0.2.x（Desktop 或 `dsh web`）。插件零第三方运行时依赖，不需要 Node 工具链。
 
-已发布到 npm：[`@laraveladmin/dsh-stay-awake@0.13.3`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+已发布到 npm：[`@laraveladmin/dsh-stay-awake@0.13.4`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### 方式一：从 npm 安装（推荐）
 
@@ -154,7 +154,7 @@ DSH 默认不带任何索引源。添加本项目随 npm 包发布的索引文�
 
 > 索引是插件市场的 format 1 文档，随每次发布更新，已用 DSH 自带校验器验证。
 > 备用地址：jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json`（发布后需缓存刷新才见到新版本）；
-> 或把版本号写死：`https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.13.3/files/market/index.json`
+> 或把版本号写死：`https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.13.4/files/market/index.json`
 
 ### 方式三：DSH 界面安装（从本地源码目录）
 
