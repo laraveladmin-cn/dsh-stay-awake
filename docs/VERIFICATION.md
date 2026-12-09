@@ -806,4 +806,4 @@ node --test test/integration/macos-assertion.test.js
 - **方案**：累计金额样本延迟一拍播放。以 `t=1 +100`、`t=3 +200`、`t=4 +300` 为例（金额为增量）：`t=3` 播放 `0→100`，`t=4` 播放 `100→300`，结束跳过队列最多 1s 追到最终 `600`。单轮只有一笔时结束后 1s 内滚完。
 - **自动化**：`npm test` **230** 项通过（延迟队列、单轮最终段、整数位宽变化保留播放历史等断言）。
 - **无头浏览器**：按上述时间轴验证首笔后数字不动；第二笔后播放 `0→100`；第三笔后播放 `100→300`；结束时 1.2s 内对齐 `600` 且没有回退。使用 `/tmp/cost-roll-harness/delayed.html`，未保存预览图。
-- **发布**：待补 npm/commit 校验信息。
+- **发布**：commit `f29e3bb`、tag `v0.13.2` 已推 Gitee/GitHub；npmjs `latest`=0.13.2，shasum `89a70f146d4692105fd1854fb9ce7e7ab7996aed`（与本地 `npm pack` 一致）；jsDelivr purge 待执行/已执行。
