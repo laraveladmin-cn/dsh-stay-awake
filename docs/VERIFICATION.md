@@ -833,4 +833,4 @@ node --test test/integration/macos-assertion.test.js
 
 - **修正**：增加单调保护，后续费用样本低于已显示目标时不启动反向动画、不 snap 回退；工作结束时只向前追到最终金额。级联进位和延迟一拍播放保持不变。
 - **自动化**：`npm test` **230** 项通过；新增“Never animate (or snap) a wheel backwards”和最终段不回退断言。
-- **发布**：待补 npm/commit 校验信息。
+- **发布**：commit `f543c47`、tag `v0.13.6` 已推 Gitee/GitHub；npmjs `latest`=0.13.6，shasum `5fa51b5153fea04cd8c4eac028e7d301020d5a24`（与 npm 校验一致）；jsDelivr purge 已执行。
