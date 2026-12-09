@@ -169,6 +169,14 @@
       const amountValue = costValue(totals?.cost, currency)
       const amountText = costAmountText(totals?.cost, currency, setting.decimals)
       const working = snapshot.status !== null && typeof snapshot.status === 'object' && snapshot.status.holding === true
+      // `busy` is the precise turn state. Stay-awake keeps `holding` true for
+      // its release delay (30s by default), which used to keep the smooth
+      // chase moving long after the reply and its turn amount were visible.
+      let animating = working
+      if (view !== null && typeof view === 'object') {
+        if (typeof view.busy === 'boolean') animating = view.busy
+        else if (view.running !== undefined) animating = view.running !== null
+      }
       const rows = [
         [t('cost.sessionTotal'), amountText],
         ...costCompositionRows(t, totals, currency, setting.decimals),
@@ -204,13 +212,13 @@
                 value: amountValue,
                 currency,
                 decimals: setting.decimals,
-                active: working,
+                active: animating,
               })
               : h(CostRollAmount, {
                 value: amountValue,
                 currency,
                 decimals: setting.decimals,
-                active: working,
+                active: animating,
               }))),
         tipHover.tip !== null && open === null ? h(CostTip, { rows, rect: tipHover.tip, t, onMouseEnter: tipHover.cancel, onMouseLeave: tipHover.scheduleClose }) : null,
         open !== null ? h(CostPanel, { view, setting, store, t, rect: open, anchorElement: triggerRef.current, onClose: () => setOpen(null) }) : null)

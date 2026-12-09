@@ -845,3 +845,11 @@ node --test test/integration/macos-assertion.test.js
 - **文件行数**：拆分后 `61-cost-roll-engine.js` 246、`61-cost-roll.js` 491、`61-cost-smooth.js` 150；`50-panel.js` 702、`lib/runtime/start.js` 797，均低于 800。当前无手写业务文件超过 800 行，`start.js` 为下一个拆分候选。
 - **未验证**：真实 DSH 页面需 ⌘Q 重启（宿主新增 `costAnimation` 设置与 `set-cost-animation` 动作）后确认；仅刷新只更新客户端，设置动作会因旧宿主缺少该 action 而失败。
 - **发布**：commit `362611d`、tag `v0.14.0` 已推 Gitee/GitHub；npmjs `latest`=0.14.0，shasum `a82662af5577886efad2d59fc4a9147d11bf7248`（与本地 `npm pack` 一致）；jsDelivr purge 已执行。
+
+## 0.14.1 金额动效结束收住（2026-12-09）
+
+- **问题**：金额动效的 active 来自守夜 `holding`；`holding` 在回合结束后仍会保持 `releaseDelayMs`（默认 30s），平滑追涨于是继续慢速追差距，迟到的费用更新还会再开一段。
+- **修复**：成本投影 `wire.view` 增加非门控 `busy: state.open !== null`（view version 4）；`CostDock` 用 `busy` 决定 `animating`，旧宿主回退 `view.running`，再回退 `holding`。平滑追涨的结束窗口固定在回合结束点（`COST_ROLL_FINAL_MS - GUARD`，约 950ms），窗口内不受迟到更新重置；窗口结束后新值直接精确显示。滚轮模式同样使用 `busy`。
+- **自动化**：`npm test` **243** 项通过；`cost-projection` 增加 open/ended 的 `busy` 断言；`cost-ui`/`cost-animation` 增加 `view.busy`、`active: animating`、`settling/settled` 断言。
+- **未验证**：真实 DSH 页面需 ⌘Q 重启（宿主投影新增 `busy`）后确认结束手感；金额算法未改。
+- **发布**：待发布。

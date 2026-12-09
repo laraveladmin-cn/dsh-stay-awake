@@ -26,6 +26,8 @@
           lastEvent: now,
           lastFrame: now,
           settleDeadline: 0,
+          settling: false,
+          settled: false,
         }
       }
 
@@ -107,6 +109,8 @@
           state.display = state.target
           if (!latest.active) {
             state.rate = 0
+            state.settling = false
+            state.settled = true
             write(state.target)
           }
         }
@@ -135,12 +139,40 @@
           cancelFrame()
           state.display = state.target
           state.rate = 0
+          state.settling = false
+          state.settled = true
           write(state.display)
           return
         }
         if (!latest.active) {
-          state.settleDeadline = now + COST_ROLL_FINAL_MS - COST_ROLL_FINAL_GUARD_MS
+          if (state.settled) {
+            // A late sample after the end window is shown immediately: no
+            // second chase, no long trailing motion.
+            cancelFrame()
+            state.display = state.target
+            state.rate = 0
+            state.lastFrame = now
+            write(state.display)
+            return
+          }
+          if (!state.settling) {
+            state.settling = true
+            // The one-second window is anchored to the moment the turn ends,
+            // not to every later price/cost update.
+            state.settleDeadline = now + COST_ROLL_FINAL_MS - COST_ROLL_FINAL_GUARD_MS
+          }
           state.rate *= 0.5
+        } else {
+          state.settling = false
+          state.settled = false
+          state.settleDeadline = 0
+        }
+        if (!latest.active && state.display === state.target) {
+          state.settling = false
+          state.settled = true
+          cancelFrame()
+          write(state.display)
+          return
         }
         write(state.display)
         ensureFrame()

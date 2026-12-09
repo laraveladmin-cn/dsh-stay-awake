@@ -44,6 +44,11 @@ test('all cost preferences live in the stay-awake settings panel only', () => {
   assert.equal((source.match(/costCompositionRows\(/g) ?? []).length, 5) // definition + 4 call sites (turn rows, detail, session panel, dock hover)
   assert.ok(source.includes("t('cost.breakdown')"))
   assert.ok(source.includes('summary?.bucketCost'))
+  // The amount animation follows the cost projection's turn state, not the
+  // stay-awake hold: holding stays true for the 30s release delay.
+  assert.ok(source.includes('view.busy'))
+  assert.ok(source.includes("else if (view.running !== undefined) animating = view.running !== null"))
+  assert.ok(source.includes('active: animating'))
   // The composer cost pill mirrors the host StatsPills geometry instead of
   // sitting flush against its text (same font, line-height, 1px 8px padding,
   // 6px gap, tertiary label color and hover surface).
@@ -215,6 +220,9 @@ test('the dock keeps every decimal and queues confirmed samples one beat behind'
   assert.ok(smooth.includes('gap * Math.min(1, dt * 0.35)'))
   assert.ok(smooth.includes('state.display > state.target'))
   assert.ok(smooth.includes('state.settleDeadline = now + COST_ROLL_FINAL_MS - COST_ROLL_FINAL_GUARD_MS'))
+  assert.ok(smooth.includes('state.settling = true'))
+  assert.ok(smooth.includes('state.settled = true'))
+  assert.ok(smooth.includes('if (state.settled)'))
   assert.ok(smooth.includes("className: 'dsc-smooth-figure'"))
   assert.ok(smooth.includes("className: 'dsc-sr-only'"))
 })

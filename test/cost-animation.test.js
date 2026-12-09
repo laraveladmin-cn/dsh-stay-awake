@@ -23,6 +23,7 @@ test('amount animation offers smooth/roll/none and defaults to smooth', () => {
   }
   assert.ok(source.includes("setting.animation === 'none'"))
   assert.ok(source.includes("setting.animation === 'smooth'"))
+  assert.ok(source.includes('view.busy'))
   assert.ok(source.includes('h(CostSmoothAmount, {'))
   assert.ok(source.includes('h(CostRollAmount, {'))
 
@@ -34,6 +35,10 @@ test('amount animation offers smooth/roll/none and defaults to smooth', () => {
   assert.ok(smooth.includes('gap * Math.min(1, dt * 0.35)'))
   assert.ok(smooth.includes('state.display > state.target'))
   assert.ok(smooth.includes('state.settleDeadline = now + COST_ROLL_FINAL_MS - COST_ROLL_FINAL_GUARD_MS'))
+  assert.ok(smooth.includes('state.settled = true'))
+  const settledCheck = smooth.indexOf('if (state.settled)')
+  const settlingStart = smooth.indexOf('if (!state.settling)')
+  assert.ok(settledCheck > 0 && settledCheck < settlingStart, 'the post-end sample must snap before a new settle window starts')
   assert.ok(engine.includes('function costRollBuildPlan('))
   assert.ok(roll.includes('function CostRollAmount('))
 })
