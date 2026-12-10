@@ -93,6 +93,44 @@
 .dsa-sound-name{font-size:11px;line-height:15px;height:30px;color:var(--dsw-alias-label-tertiary);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-all}
 .dsa-playing{color:var(--dsw-alias-brand-primary)}
 .dsa-sound-actions{display:flex;gap:4px;flex:none;flex-wrap:wrap;justify-content:flex-end}
+.dsa-schedule{display:block;padding:10px 0 0;margin-top:2px;border-top:.5px solid var(--dsw-alias-border-l2)}
+.dsa-schedule-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:22px}
+/* The form is always mounted so toggling the switch never changes the card
+   height; it is a disabled fieldset while the feature is off. Labels stay on
+   the left and every control is right-aligned. */
+.dsa-schedule-form{display:flex;flex-direction:column;gap:6px;width:100%;min-width:0;margin:0;padding:8px 0 0;border:0}
+.dsa-schedule-form[disabled]{opacity:.5}
+.dsa-field{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.dsa-field-label{flex:0 0 auto;min-width:0;color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:16px;text-align:start}
+.dsa-field-value{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex:1 1 auto;min-width:0}
+.dsa-time{flex:0 0 auto;border:0;border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font:inherit;font-size:11px;line-height:16px;padding:2px 6px;color-scheme:light dark}
+.dsa-time:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
+.dsa-time-sep{color:var(--dsw-alias-label-tertiary)}
+.dsa-field-group{display:flex;flex-direction:column;gap:0;min-width:0}
+.dsa-days-collapse{display:grid;grid-template-rows:0fr;opacity:0;margin-top:0;transition:grid-template-rows .18s ease,opacity .14s ease,margin-top .18s ease}
+.dsa-days-collapse.is-open{grid-template-rows:1fr;opacity:1;margin-top:6px}
+.dsa-days{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;min-height:0;overflow:hidden}
+@media (prefers-reduced-motion:reduce){.dsa-days-collapse,.dsa-days-collapse.is-open{transition:none}}
+.dsa-day{border:0;border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font:inherit;font-size:11px;line-height:16px;padding:2px 7px;cursor:pointer}
+.dsa-day[aria-pressed="true"],.dsa-choice[aria-pressed="true"]{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}
+.dsa-day:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
+.dsa-zone{display:flex;flex-direction:column;gap:6px;min-width:0}
+.dsa-zone-trigger{display:inline-flex;align-items:center;gap:6px;justify-content:flex-end;max-width:230px;text-align:end}
+.dsa-zone-current{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.dsa-zone-offset{flex:none;color:var(--dsw-alias-label-tertiary);font-variant-numeric:tabular-nums}
+.dsa-zone-caret{flex:none;color:var(--dsw-alias-label-tertiary);font-size:10px}
+.dsa-zone-pop{position:fixed;z-index:1300;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;padding:8px;border:.5px solid var(--dsw-alias-border-l1);border-radius:var(--dsw-radius-lg);background:var(--dsw-specific-menu);box-shadow:var(--dsw-elevation-prominent);color:var(--dsw-alias-label-secondary);font-size:11px;line-height:16px;overflow:hidden;overscroll-behavior:contain;text-align:start}
+.dsa-zone-search{flex:none;width:100%;box-sizing:border-box;border:0;border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font:inherit;font-size:11px;line-height:16px;padding:4px 6px}
+.dsa-zone-search:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
+.dsa-zone-search::placeholder{color:var(--dsw-alias-label-tertiary)}
+.dsa-zone-hint{flex:none;color:var(--dsw-alias-label-tertiary);font-size:10px;line-height:14px}
+.dsa-zone-list{display:flex;flex:1 1 auto;flex-direction:column;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.dsa-zone-option{display:flex;align-items:center;justify-content:space-between;gap:8px;border:0;background:0 0;border-radius:calc(var(--dsw-radius-sm) - 1px);padding:3px 6px;color:var(--dsw-alias-label-secondary);font:inherit;font-size:11px;line-height:16px;cursor:pointer;text-align:start}
+.dsa-zone-option:hover,.dsa-zone-option.is-active{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}
+.dsa-zone-option[aria-selected="true"]{color:var(--dsw-alias-brand-primary)}
+.dsa-zone-option:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:-1px}
+.dsa-zone-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsa-zone-empty{color:var(--dsw-alias-label-tertiary);padding:4px 6px}
 .dsa-sound-stop-row{min-height:36px;display:flex;align-items:center;justify-content:center;margin-top:8px}
 .dsa-sound-stop-btn{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border:0;border-radius:999px;background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;line-height:16px;cursor:pointer;transition:background-color .12s ease,color .12s ease}
 .dsa-sound-stop-btn:hover{background:var(--dsw-alias-label-secondary);color:var(--dsw-alias-bg-layer-1)}

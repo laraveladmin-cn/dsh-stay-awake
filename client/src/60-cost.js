@@ -120,6 +120,29 @@
       }
     }
 
+    /**
+     * Whether the host reported any billable usage for a turn or session.
+     *
+     * A manually stopped turn ends with `turn/end reason.kind = 'aborted'`
+     * after an `assistant/attempt` whose stream is empty, so no token counts
+     * ever reach the projection and the host shows no usage of its own. The
+     * amount would then be a confident `¥0.0000` about a request that never
+     * billed, so no cost surface renders without usage. `requests` counts every
+     * recorded attempt and `incomplete` the ones without tokens: a difference
+     * proves at least one request reported usage. Older hosts and compact
+     * `costByTurn` entries may omit the counters; an unknown count must never
+     * hide a real amount, so it counts as usage.
+     */
+    function costHasUsage(summary) {
+      if (summary === null || summary === undefined) return false
+      const requests = summary.requests
+      if (typeof requests !== 'number' || !Number.isFinite(requests)) return true
+      const incomplete = typeof summary.incomplete === 'number' && Number.isFinite(summary.incomplete)
+        ? summary.incomplete
+        : 0
+      return requests > incomplete
+    }
+
     function costSetting(store) {
       const status = store.get().status
       const cost = status !== null && typeof status === 'object' ? status.cost : null

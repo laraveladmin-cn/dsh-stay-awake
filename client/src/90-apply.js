@@ -231,7 +231,7 @@
           ctx.slots.register(
             { name: 'shell.overlay', id: 'stay-awake-panel', order: 40 },
             function StayAwakePanel() {
-              return h(Panel, { store, t, act, rtlOf, followOption, languageLabel: languageOptionLabel, currencyLabel })
+              return h(Panel, { store, t, act, rtlOf, followOption, languageLabel: languageOptionLabel, currencyLabel, localeTag: effectiveLocale })
             },
           ),
         )

@@ -861,3 +861,20 @@ node --test test/integration/macos-assertion.test.js
 - **自动化**：`npm test` **244** 项通过（新增 `test/sounds-ui.test.js` 断言 SoundsView 解构、Panel 传入和返回动作）。
 - **未验证**：真实 DSH 页面需刷新客户端后点一次返回确认。
 - **发布**：commit `eff93ac`、tag `v0.14.2` 已推 Gitee/GitHub；npmjs `latest`=0.14.2，shasum `a38dfaf69efe07f505e8756d08f5905d5f47ec62`（与本地 `npm pack` 一致）；jsDelivr purge 已执行。
+
+## 0.14.3 准备（并入 0.15.0）没有用量时不显示金额（2026-12-10）
+
+- **问题**：手动停止的回合在宿主侧没有 usage（真实日志：`assistant/attempt` 的 `stream` 为空数组，随后 `turn/end reason.kind = "aborted"`），成本投影 `requests = 0`，但回合页脚与会话胶囊仍按“启用即渲染”显示 `¥0.0000`。
+- **修复**：`costHasUsage(summary)` 以 `requests > incomplete` 判定“有已上报用量”；回合页脚、回复操作栏、会话胶囊都先过这道门，空会话不渲染。`costByTurn` 补 `requests`/`incomplete`，旧轮走紧凑回退时也能判断；缺字段时按“有用量”处理。
+- **证据来源**：`~/.dsh/sessions/--Users-zhangshiping-code-test--/session-0e2fd404-4c29-4d37-b7a7-92117c9b5e20/session.v4.jsonl.zstd` 第 6 轮（2026-12-10 09:05:40，`turn/end` aborted）确认没有 usage 事件。
+- **自动化**：`npm test` **250** 项通过。`test/cost-usage.test.js` 6 项：纯函数、门控位置、真实事件序列投影、紧凑回退计数，以及 vm + 假 React 执行真实 `client.js` 注册插槽（停止回合 tail/dock 返回 `null`、action 只有隐藏占位；有用量回合仍渲染 `¥1.2500`）。
+- **未验证**：真实 DSH 页面的视觉验证未做（无浏览器控制权）；刷新后应观察停止回合与会话胶囊都不再出现 `¥0.0000`。`costByTurn` 新字段要 ⌘Q 重启宿主才对 200 轮以前的旧轮生效。
+- **发布**：未单独发布；该项并入 0.15.0。
+
+## 0.15.0 工作时间音效（2026-12-10）
+
+- **需求**：工作时段用内置系统音、其它时间用自定义音；工作日默认中国法定工作日（含调休），可选周一至周五 / 自选星期 / 每天；支持跨天夜班；时区默认宿主本机并可覆盖。详见 `docs/需求/02-工作时间音效.md`。
+- **实现**：`lib/sound-schedule.js` 纯函数负责时段、工作日、夜班与时区；`createSoundAdmin` 每次播放按宿主时钟判定并选择内置/自定义音；`sounds.schedule` 暴露 `phase`、生效时区与两种音源名；新动作 `set-sound-schedule` 严格校验并写 `state.json`；协议 9；二级界面新增开关、时间输入、工作日选择、星期开关、IANA 时区选择、三档试听与双音源显示。
+- **自动化**：`npm test` **288** 项通过。新增 `test/sound-schedule.test.js`（10 项：时钟、默认/非法值、部分状态、严格动作、左闭右开边界、四种工作日、中国节假日/调休、夜班归属、DST/时区覆盖）与 `test/sound-work-hours.test.js`（9 项：内置/自定义选音、夜班、中国日历、时区覆盖、状态双音源、禁用/缺省、宿主动作与预览参数、旧宿主不支持）；config / state / sounds-ui 补 19 项（含用假 React 执行真实 `client.js` 的插槽，断言二级界面渲染出时段/工作日/时区弹层/试听；另单测时区过滤（名称与 `+8` / `UTC+03:00` / `GMT-5` / `0330` 偏移匹配）、UTC 偏移显示、弹层翻转与横向钳制、固定展开高度、列表内滚动不关闭、点击弹层内选项不关闭设置面板、设置区位置、名称靠左控件靠右、表单常驻、自定义星期行折叠/展开动效、开关不改变卡片高度）。
+- **未验证**：真实 DSH 页面的视觉与交互未做（无浏览器控制权）；需刷新页面 + ⌘Q 重启后人工确认开关、时间输入、星期选择、时区选择、三档试听与跨时段播放。无 `Intl.supportedValuesOf` 的引擎只有「跟随本机」选项，可用配置覆盖时区。
+- **发布**：未发布（本地 0.15.0）。

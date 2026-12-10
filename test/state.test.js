@@ -86,3 +86,31 @@ test('the sound preference round-trips', () => {
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('the work-hours schedule survives a partial state file', () => {
+  const { dir, path } = tempStatePath()
+  try {
+    saveState(path, {
+      soundSchedule: { enabled: true, start: '20:00', end: '02:00', rule: 'custom', days: [5], timezone: 'Asia/Tokyo' },
+    })
+    assert.deepEqual(loadState(path).state.soundSchedule, {
+      enabled: true,
+      start: '20:00',
+      end: '02:00',
+      rule: 'custom',
+      days: [5],
+      timezone: 'Asia/Tokyo',
+    })
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('invalid schedule fields are dropped individually', () => {
+  assert.deepEqual(
+    sanitizeState({ soundSchedule: { enabled: true, start: '25:00', rule: 'spiral', days: [] } }),
+    { soundSchedule: { enabled: true } },
+  )
+  assert.deepEqual(sanitizeState({ soundSchedule: { timezone: null } }), { soundSchedule: { timezone: null } })
+  assert.deepEqual(sanitizeState({ soundSchedule: { timezone: 'Mars/Base' } }), {})
+})

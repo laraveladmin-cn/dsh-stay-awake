@@ -29,12 +29,12 @@ function post(handler, body) {
   return handler(new Request('http://127.0.0.1/api/stay-awake', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }))
 }
 
-test('status includes the cost block and protocol 8', async () => {
+test('status includes the cost block and protocol 9', async () => {
   const { handler } = createHandler()
   const response = await handler(new Request('http://127.0.0.1/api/stay-awake'))
   assert.equal(response.status, 200)
   const body = await response.json()
-  assert.equal(body.protocol, 8)
+  assert.equal(body.protocol, 9)
   assert.equal(body.cost.enabled, true)
   assert.equal(body.cost.currency, 'CNY')
   assert.equal(body.cost.animation, 'roll')

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { DEFAULTS, normalizeConfig } from '../lib/config.js'
+import { DEFAULTS, applyState, normalizeConfig } from '../lib/config.js'
 
 test('empty config yields defaults', () => {
   const { config, warnings } = normalizeConfig(undefined)
@@ -157,4 +157,50 @@ test('an empty failure-code list falls back to the network defaults', () => {
   const { config, warnings } = normalizeConfig({ autoResumeCodes: [] })
   assert.deepEqual(config.autoResumeCodes, ['TRANSPORT', 'TIMEOUT'])
   assert.equal(warnings.length, 1)
+})
+
+test('the work-hours schedule defaults to off, 09:00-18:00, China legal workdays', () => {
+  const { config, warnings } = normalizeConfig(undefined)
+  assert.equal(config.soundSchedule.enabled, false)
+  assert.equal(config.soundSchedule.start, '09:00')
+  assert.equal(config.soundSchedule.end, '18:00')
+  assert.equal(config.soundSchedule.rule, 'china')
+  assert.deepEqual(config.soundSchedule.days, [1, 2, 3, 4, 5])
+  assert.equal(config.soundSchedule.timezone, null)
+  assert.deepEqual(warnings, [])
+})
+
+test('the work-hours schedule accepts a night shift and a custom week', () => {
+  const { config, warnings } = normalizeConfig({
+    soundSchedule: { enabled: true, start: '20:00', end: '02:00', rule: 'custom', days: [5, 6], timezone: 'Asia/Tokyo' },
+  })
+  assert.equal(config.soundSchedule.enabled, true)
+  assert.equal(config.soundSchedule.start, '20:00')
+  assert.equal(config.soundSchedule.end, '02:00')
+  assert.equal(config.soundSchedule.rule, 'custom')
+  assert.deepEqual(config.soundSchedule.days, [5, 6])
+  assert.equal(config.soundSchedule.timezone, 'Asia/Tokyo')
+  assert.deepEqual(warnings, [])
+})
+
+test('invalid work-hours values are replaced with a warning', () => {
+  const { config, warnings } = normalizeConfig({
+    soundSchedule: { start: '9:00', rule: 'holiday', timezone: 'Mars/Base' },
+  })
+  assert.equal(config.soundSchedule.start, '09:00')
+  assert.equal(config.soundSchedule.rule, 'china')
+  assert.equal(config.soundSchedule.timezone, null)
+  assert.equal(warnings.length, 1)
+  assert.match(warnings[0], /soundSchedule/)
+})
+
+test('saved schedule patches merge over the patch-layer defaults', () => {
+  const base = normalizeConfig({ soundSchedule: { start: '10:00', end: '19:00' } }).config
+  const next = applyState(base, { soundSchedule: { enabled: true, rule: 'custom', days: [6] } })
+  assert.equal(next.soundSchedule.enabled, true)
+  assert.equal(next.soundSchedule.start, '10:00')
+  assert.equal(next.soundSchedule.end, '19:00')
+  assert.equal(next.soundSchedule.rule, 'custom')
+  assert.deepEqual(next.soundSchedule.days, [6])
+  assert.equal(next.soundSchedule.timezone, null)
 })

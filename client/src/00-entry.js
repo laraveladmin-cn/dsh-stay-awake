@@ -44,10 +44,11 @@ window.__ModuleLoader__.load({
     const NPM_URL = `https://www.npmjs.com/package/${PACKAGE_NAME}/v/`
     const POLL_MIN_MS = 3000
     const POLL_MAX_MS = 60000
-    // Host protocol this client understands: 7 adds restore-previous-cue (6
-    // added custom cue management, 5 the donation channels, 4 the interface
-    // language override).
-    const PROTOCOL = 8
+    // Host protocol this client understands: 9 adds the work-hours cue
+    // schedule and the preview `source` selector (8 added cost statistics, 7
+    // restore-previous-cue, 6 custom cue management, 5 donation channels, 4 the
+    // interface language override).
+    const PROTOCOL = 9
     // A protection indicator must never claim "holding" while it cannot prove it.
     const UNKNOWN_AFTER_FAILURES = 2
 

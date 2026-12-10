@@ -1,5 +1,5 @@
 // Stay-awake settings, support and sound entry view.
-    function Panel({ store, t, act, rtlOf, followOption, languageLabel, currencyLabel }) {
+    function Panel({ store, t, act, rtlOf, followOption, languageLabel, currencyLabel, localeTag }) {
       const snapshot = useStore(store)
       const rtl = rtlOf()
       const open = snapshot.open === true
@@ -21,12 +21,24 @@
       // real browser playback; OS-level SIGSTOP made afplay stutter.
       const previewRef = React.useRef(new Map())
       const [preview, setPreview] = React.useState(null) // { kind, paused }
+      // Which cue the panel's test buttons audition: 'auto' follows the host's
+      // current work-hours phase, the other values force one period.
+      const [previewPeriod, setPreviewPeriod] = React.useState('auto')
       React.useEffect(() => () => {
         for (const audio of previewRef.current.values()) {
           try { audio.pause() } catch { /* ignore */ }
         }
         previewRef.current.clear()
       }, [])
+      React.useEffect(() => {
+        // Cached <audio> elements are keyed by cue source; switching the
+        // preview period must drop them or the old source would keep playing.
+        for (const audio of previewRef.current.values()) {
+          try { audio.pause() } catch { /* ignore */ }
+        }
+        previewRef.current.clear()
+        setPreview(null)
+      }, [previewPeriod])
       const applyStatus = (value) => {
         if (value !== null && typeof value === 'object') store.set({ status: value, failures: 0 })
       }
@@ -44,23 +56,37 @@
         globalThis.setTimeout(refreshNow, 1800)
       }
       const audition = (kind, name = '') => {
+        // The period selector only exists while the schedule is on; after it is
+        // switched off the test button must follow the host's auto choice again
+        // instead of remembering a stale 'work' selection.
+        const scheduleOn = snapshot.status !== null && typeof snapshot.status === 'object'
+          && snapshot.status.sounds !== null && typeof snapshot.status.sounds === 'object'
+          && snapshot.status.sounds.schedule !== null && typeof snapshot.status.sounds.schedule === 'object'
+          && snapshot.status.sounds.schedule.enabled === true
+        const source = !scheduleOn
+          ? null
+          : previewPeriod === 'work' ? 'builtin' : previewPeriod === 'other' ? 'custom' : null
+        const cacheKey = `${kind}:${source ?? 'auto'}`
         const hostFallback = () => {
-          act({ action: 'test-sound', kind }).then(refreshSoon)
+          const body = { action: 'test-sound', kind }
+          if (source !== null) body.source = source
+          act(body).then(refreshSoon)
         }
         try {
-          let audio = previewRef.current.get(kind)
+          let audio = previewRef.current.get(cacheKey)
           if (audio === undefined) {
-            audio = new globalThis.Audio(`${ROUTE}?view=cue&kind=${encodeURIComponent(kind)}&v=${encodeURIComponent(name)}`)
+            const query = `view=cue&kind=${encodeURIComponent(kind)}&v=${encodeURIComponent(name)}${source === null ? '' : `&source=${source}`}`
+            audio = new globalThis.Audio(`${ROUTE}?${query}`)
             audio.preload = 'auto'
             audio.addEventListener('ended', () => setPreview((current) => (current?.kind === kind ? null : current)))
             audio.addEventListener('pause', () => setPreview((current) => (current?.kind === kind ? { kind, paused: true } : current)))
             audio.addEventListener('play', () => setPreview({ kind, paused: false }))
             audio.addEventListener('error', () => {
-              previewRef.current.delete(kind)
+              previewRef.current.delete(cacheKey)
               setPreview((current) => (current?.kind === kind ? null : current))
               hostFallback()
             })
-            previewRef.current.set(kind, audio)
+            previewRef.current.set(cacheKey, audio)
           }
           if (preview !== null && preview.kind !== kind) {
             const other = previewRef.current.get(preview.kind)
@@ -70,7 +96,7 @@
             if (audio.ended === true) audio.currentTime = 0
             const started = audio.play()
             if (started !== undefined && typeof started.catch === 'function') {
-              started.catch(() => { previewRef.current.delete(kind); hostFallback() })
+              started.catch(() => { previewRef.current.delete(cacheKey); hostFallback() })
             }
             setPreview({ kind, paused: false })
           } else {
@@ -123,6 +149,8 @@
       const stopCue = () => {
         postSound({ action: 'stop-sound' }).then(() => notifyLocal('soundStopped')).catch(() => notifyLocal('soundUploadFailed'))
       }
+      // SoundsView validates the range before calling; the host validates again.
+      const saveSchedule = (schedule) => postSound({ action: 'set-sound-schedule', ...schedule })
 
       // Reposition on open, on viewport changes, on composer scroll and when
       // the panel's own size changes (status rows, locale switch, notice).
@@ -175,16 +203,22 @@
 
       React.useEffect(() => {
         if (!open) return undefined
+        // Portaled plugin layers (the timezone picker) live outside .dsa-panel;
+        // they are still part of this popover and must not close it.
+        const inPluginLayer = (target) => target !== null && typeof target.closest === 'function'
+          && (target.closest('.dsa-panel') || target.closest('.dsa-root') || target.closest('.dsa-zoom') || target.closest('.dsa-zone-pop'))
+        // The picker owns Escape while its portaled layer is open, even if the
+        // focus has moved to the page body.
+        const zonePopoverOpen = () => typeof document !== 'undefined' && document.querySelector('.dsa-zone-pop') !== null
         const onKey = (event) => {
           if (event.key !== 'Escape') return
+          if (zonePopoverOpen()) return
           // Escape closes the enlarged preview first, the panel second.
           if (zoom) setZoom(false)
           else store.close()
         }
         const onPointerDown = (event) => {
-          const target = event.target
-          if (target && typeof target.closest === 'function'
-            && (target.closest('.dsa-panel') || target.closest('.dsa-root') || target.closest('.dsa-zoom'))) return
+          if (inPluginLayer(event.target)) return
           store.close()
         }
         globalThis.document?.addEventListener('keydown', onKey)
@@ -241,6 +275,7 @@
         return h(SoundsView, {
           t, rtl, viewDir, setViewDir, panelRef, store, status, stylesheet, fileInputs, preview,
           audition, resetCue, restoreCue, uploadCue, stopCue,
+          switchOf, saveSchedule, previewPeriod, setPreviewPeriod, localeTag,
         })
       }
 

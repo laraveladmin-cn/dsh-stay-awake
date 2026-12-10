@@ -75,9 +75,9 @@ test('fixed popovers render through a react-dom portal with a fallback', () => {
   assert.ok(source.includes("require('react-dom')"))
   assert.ok(source.includes('typeof reactDom.createPortal'))
   assert.ok(source.includes('createPortal(node, target)'))
-  // Tooltip, turn detail, settings panel and first-run notice all use the
-  // viewport (body) portal.
-  assert.equal((source.match(/inPortal\(/g) ?? []).length, 4)
+  // Tooltip, turn detail, settings panel, first-run notice and the time-zone
+  // picker all use the viewport (body) portal.
+  assert.equal((source.match(/inPortal\(/g) ?? []).length, 5)
 })
 
 test('the per-turn amount lives in the host action row next to the usage display', () => {

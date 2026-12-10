@@ -9,7 +9,7 @@
       const turnNumber = typeof turn === 'number' ? turn : Number(turn?.turn ?? NaN)
       if (!setting.active || !Number.isSafeInteger(turnNumber) || view === null || view === undefined) return null
       const summary = turnSummaryFor(view, turnNumber)
-      if (summary === null) return null
+      if (summary === null || !costHasUsage(summary)) return null
       // Turns with an inline amount in the host action row render there instead
       // (CostMessageAction). The inline component registers its turn so this
       // fallback line disappears even when the host wire predates messageId.
@@ -150,7 +150,10 @@
       }, [turnNumber, setting.enabled])
       const summary = Number.isSafeInteger(turnNumber) ? turnSummaryFor(view, turnNumber) : null
       const placeholder = h('span', { key: 'placeholder', ref: placeholderRef, style: { display: 'none' } })
-      if (!setting.active || !Number.isSafeInteger(turnNumber) || summary === null) return placeholder
+      // A turn the host stopped before it billed anything has no amount to
+      // anchor next to the usage display; the hidden placeholder keeps the
+      // slot mount stable without claiming a row.
+      if (!setting.active || !Number.isSafeInteger(turnNumber) || summary === null || !costHasUsage(summary)) return placeholder
       const currency = setting.currency
       const amount = costAmountText(summary.cost ?? summary, currency, setting.decimals)
       const converted = summary.converted?.[currency.toLowerCase()] === true

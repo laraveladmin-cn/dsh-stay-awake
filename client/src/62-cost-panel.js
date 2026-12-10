@@ -166,6 +166,11 @@
       if (!setting.active) return null
       const currency = setting.currency
       const totals = view?.totals ?? null
+      // Nothing billed yet → no amount. This covers a fresh session and a turn
+      // the host stopped before any usage arrived (the host shows no usage line
+      // there either). The stay-awake pill remains the way into the settings,
+      // so hiding the amount never locks the preference away.
+      if (!costHasUsage(totals)) return null
       const amountValue = costValue(totals?.cost, currency)
       const amountText = costAmountText(totals?.cost, currency, setting.decimals)
       const working = snapshot.status !== null && typeof snapshot.status === 'object' && snapshot.status.holding === true

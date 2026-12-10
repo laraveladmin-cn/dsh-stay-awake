@@ -7,7 +7,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.14.2-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.15.0-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -39,6 +39,7 @@ Three moments each get one cue, played on the machine that runs the DSH host —
 
 - **Done**: one chime per work segment (from work starting to everything finishing), including background jobs and multiple sessions. Built-in rising two-note chime at the maximum system volume.
 - **Custom cues**: panel → "Sound settings → Manage" lets you pick a local file for Done / Failed / Your turn (WAV / MP3 / M4A / OGG / AIFF / FLAC, ≤ 5 MB). The file is copied into the plugin-data directory, so moving or deleting the original does not break playback; the choice applies immediately, persists, and can be reset to the built-in cue. On macOS OGG/FLAC are converted to WAV first.
+- **Work-hours cues**: the same "Sound settings → Manage" view has a work-hours switch. Inside the window (default 09:00–18:00) the built-in system cue plays; outside it your chosen cue plays. Workdays default to China's legal workdays (make-up days included) and can be Mon–Fri, custom days or every day; an end before the start means a night shift; the time zone follows the host by default and can be searched by IANA name or UTC offset (e.g. +8, UTC+03:00) and overridden in a fixed-height popover (UTC offset shown, no panel height change); the section sits below the cue list and its form stays mounted but disabled when off (toggling never changes the card height); preview can audition "Now / Work hours / Other hours". Off by default, so existing cues are unchanged.
 - **Quick stop in the dock**: while a cue plays, a small ⏹ button sits at the right edge of the "Stay awake" pill; one click stops it without opening the panel and without changing the pill's width. It hides at most 1.5 s after playback so short chimes do not flicker.
 - **Restore last**: "Reset" keeps the previous custom cue; a "Restore last" button appears in its place and brings it back without picking the file again.
 - **Stopping**: only one cue plays at a time (a new one stops the previous); long cues **play to their natural end** by default and can always be stopped from the panel. Set `soundMaxSeconds` (>0) only if you want a hard cap (0 = unlimited).
@@ -110,7 +111,7 @@ The schematics above are generated per language. An actual capture of the runnin
 
 **Requirements**: DSH 0.2.x (Desktop or `dsh web`). The plugin has no third-party runtime dependencies and needs no Node toolchain.
 
-Published on npm: [`@laraveladmin/dsh-stay-awake@0.14.2`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+Published on npm: [`@laraveladmin/dsh-stay-awake@0.15.0`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### Option 1 — install from npm (recommended)
 
@@ -137,7 +138,7 @@ DSH ships no index source. Add the index file this npm package publishes and the
 
 > The index is a plugin-market format 1 document, updated with every release and validated with DSH's own validator.
 > Alternate: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json` (its cache must be purged before it exposes a new release);
-> or a version-pinned mirror URL: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.14.2/files/market/index.json`
+> or a version-pinned mirror URL: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.15.0/files/market/index.json`
 
 ### Option 3 — install from the DSH UI (local source directory)
 
@@ -219,6 +220,13 @@ Override the row by id in the profile's `cordis.patch.yml`:
     questionPollMs: 1500         # how often pending human input is checked
     soundVolume: 1               # 0-3, 1 = maximum (macOS normalises the system cue); lower is quieter
     soundMaxSeconds: 0           # hard cap for long cues in seconds, 0 = play to the end
+    soundSchedule:              # work-hours cues (the panel writes state.json)
+      enabled: false            # off by default; built-in cue in the window, custom outside
+      start: '09:00'              # left-closed, right-open; start > end means a night shift
+      end: '18:00'
+      rule: china               # china (legal workdays incl. make-up) | weekdays | custom | everyday
+      days: [1, 2, 3, 4, 5]     # used by rule=custom; 0=Sunday … 6=Saturday
+      timezone: null            # null = host IANA zone; or e.g. Asia/Shanghai
     successSound: ''             # custom completion file (absolute path)
     errorSound: ''               # custom failure file
     autoResume: true             # retry after reconnect (panel toggle)
