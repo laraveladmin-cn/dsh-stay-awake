@@ -877,4 +877,4 @@ node --test test/integration/macos-assertion.test.js
 - **实现**：`lib/sound-schedule.js` 纯函数负责时段、工作日、夜班与时区；`createSoundAdmin` 每次播放按宿主时钟判定并选择内置/自定义音；`sounds.schedule` 暴露 `phase`、生效时区与两种音源名；新动作 `set-sound-schedule` 严格校验并写 `state.json`；协议 9；二级界面新增开关、时间输入、工作日选择、星期开关、IANA 时区选择、三档试听与双音源显示。
 - **自动化**：`npm test` **288** 项通过。新增 `test/sound-schedule.test.js`（10 项：时钟、默认/非法值、部分状态、严格动作、左闭右开边界、四种工作日、中国节假日/调休、夜班归属、DST/时区覆盖）与 `test/sound-work-hours.test.js`（9 项：内置/自定义选音、夜班、中国日历、时区覆盖、状态双音源、禁用/缺省、宿主动作与预览参数、旧宿主不支持）；config / state / sounds-ui 补 19 项（含用假 React 执行真实 `client.js` 的插槽，断言二级界面渲染出时段/工作日/时区弹层/试听；另单测时区过滤（名称与 `+8` / `UTC+03:00` / `GMT-5` / `0330` 偏移匹配）、UTC 偏移显示、弹层翻转与横向钳制、固定展开高度、列表内滚动不关闭、点击弹层内选项不关闭设置面板、设置区位置、名称靠左控件靠右、表单常驻、自定义星期行折叠/展开动效、开关不改变卡片高度）。
 - **未验证**：真实 DSH 页面的视觉与交互未做（无浏览器控制权）；需刷新页面 + ⌘Q 重启后人工确认开关、时间输入、星期选择、时区选择、三档试听与跨时段播放。无 `Intl.supportedValuesOf` 的引擎只有「跟随本机」选项，可用配置覆盖时区。
-- **发布**：未发布（本地 0.15.0）。
+- **发布**：commit `61dfa6f`、tag `v0.15.0` 已推 Gitee/GitHub；npm 发布为异步 202，约 3 分钟后可读；npmjs `latest`=0.15.0，shasum `c60ff024201421f5d79d3a946ca659fecd1559d5`（与本地 `npm pack` 一致）；jsDelivr purge 已执行（200）。
