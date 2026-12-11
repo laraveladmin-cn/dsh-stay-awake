@@ -1,5 +1,17 @@
 # 变更记录 · Changelog
 
+## 0.16.1 — 2026-12-11
+
+### 插件市场截图：声明 screenshots.json，换当前版本的实机界面图
+
+- 背景：dshmarket 的截图只有两个来源——目录按仓库 `screenshots.json` 策展的列表（卡片缩略图与安装弹窗都直接显示），以及没有策展时从 README 兜底抽取；两处都只接受 GitHub 图床的位图，且一律不渲染 SVG。此前仓库没有声明，README 的 5 张图（4 张 SVG + 1 张 jsDelivr PNG）全部被过滤，所以市场条目一直没有截图。
+- 新增 `screenshots.json`（仓库根）：6 张，英文在前（面板 / 费用统计 / 提示音设置），中文在后；awesome-dsh-plugin 每日构建时读取，卡片与安装弹窗直接显示，无需再提 PR。
+- 截图换成当前 v0.16.0 实机整窗图：替换 `docs/preview.png`（2749×1525），新增 `docs/images/market/` 下 5 张（英文 2741×1530、2737×1532、2736×1531；中文 2748×1526、2742×1528）。
+- README：「效果预览」说明改为当前版本；预览图改为仓库直出（`cdn.jsdelivr.net/gh/…@main`），不再等下一次 npm 发版；「界面」段「真实截图暂未收录」同步修正。
+- 打包：`!docs/images/market` 把市场截图排除出 npm 包（市场读 GitHub 仓库），`docs/preview.png` 保留。
+- 测试：新增 `test/screenshots.test.js` 3 项（声明 1–8 张、GitHub 托管 https、相对路径不出仓库、只收位图且 <5 MiB、PNG/JPEG/WebP 魔数校验、README 预览走仓库直出），`npm test` **313** 项全绿。
+- 无宿主端改动，升级后不需要重启 DSH；市场截图在 awesome-dsh-plugin 下一次目录构建后出现。
+
 ## 0.16.0 — 2026-12-11
 
 ### 内置第三方 provider 全量可计价：DSH 模型目录兜底
