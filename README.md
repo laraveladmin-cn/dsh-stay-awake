@@ -104,11 +104,11 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 
 ## 效果预览
 
-真实运行截图（macOS + 简体中文，DSH 亮色主题）：
+真实运行截图（macOS + 简体中文，DSH 亮色主题，v0.16.0）：
 
-![设置弹层效果预览截图：状态栏指示器、开关、提示音、断网重试与界面语言](https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/docs/preview.png)
+![守夜设置弹层效果预览：状态栏指示器、总开关、提示音、断网自动重试、计费统计、金额动效、币种、子代理口径与界面语言，弹层底部显示 v0.16.0](https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/docs/preview.png)
 
-> 截图为开发期版本（弹层底部显示宿主版本号 v0.6.0），控件与线上 0.7.x 一致；关闭弹层后底部状态栏仍有「守夜 · 保持中」指示器。
+> 截图为当前版本（弹层底部显示 v0.16.0）；关闭弹层后输入框下方仍有「守夜 · 保持中 / 未保持」指示器。
 
 ## 界面
 
@@ -121,7 +121,7 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 ![设置弹层示意](https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/docs/images/panel.zh.svg)
 
 > 以上为按实际布局绘制的**示意图**，实际配色随 DSH 亮/暗主题变化；文字与控件与实现一致。
-> 真实截图需要在本机 GUI 中截取，仓库暂未收录。
+> 真实截图见上文「效果预览」。
 >
 > DSH 插件页的详情页依次显示状态栏、设置弹层和费用统计三张本地化示意图，顶部可用 19 种语言跳转到对应语言的完整 README（`meta.detail` 指向 `docs/DETAIL*.md`）。
 
