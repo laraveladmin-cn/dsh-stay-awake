@@ -72,6 +72,66 @@ test('a genuine SERVER failure is still ignored', () => {
   assert.deepEqual(tracker.pending(), [])
 })
 
+/**
+ * The xdpool gateway reported a dropped socket as `502 ... "code": "server"`
+ * with `http 0` because no provider ever answered. Before 0.16.3 this matched
+ * no SERVER heuristic, so the failed turn never entered the retry queue and the
+ * session stayed stopped after the network came back.
+ */
+const XDPOOL_TRANSPORT = '502: {"message":"workbuddy upstream server (http 0) after 1 account(s) [张#f9c1dd4e]: transport error: TypeError: fetch failed","type":"server","code":"server"}'
+
+test('a gateway 502 caused by a dropped fetch is recoverable', () => {
+  const tracker = createResumeTracker()
+  feed(tracker, 's1', failedTurn('SERVER', XDPOOL_TRANSPORT))
+  const pending = tracker.pending()
+  assert.equal(pending.length, 1)
+  assert.equal(pending[0].sessionId, 's1')
+})
+
+test('a numeric upstream 5xx is still not recoverable', () => {
+  for (const message of [
+    '502: {"message":"upstream returned (http 502)","code":"server"}',
+    '502 Bad Gateway: upstream provider error',
+    '500: internal server error',
+  ]) {
+    const tracker = createResumeTracker()
+    feed(tracker, 's1', failedTurn('SERVER', message))
+    assert.deepEqual(tracker.pending(), [], message)
+  }
+})
+
+test('an llm/retry transport failure makes a later generic SERVER recoverable', () => {
+  const tracker = createResumeTracker()
+  feed(tracker, 's1', [
+    { type: 'turn/start', seq: 1, data: { turn: 1 } },
+    { type: 'user/message', seq: 2, surfaceOp: 'append', data: { source: { kind: 'user' }, content: [{ type: 'text', text: 'go' }] } },
+    { type: 'step/start', seq: 3, data: { turn: 1, step: 1 } },
+    { type: 'assistant/attempt', seq: 4, data: { turn: 1, step: 1, stream: [] } },
+    { type: 'llm/retry', seq: 5, data: { retry: 1, failure: { message: 'pi-ai stream idle timeout after 300000ms', code: 'TIMEOUT' } } },
+    { type: 'assistant/attempt', seq: 6, data: { turn: 1, step: 1, stream: [] } },
+    { type: 'llm/retry', seq: 7, data: { retry: 2, failure: { message: 'gateway exploded', code: 'SERVER' } } },
+    { type: 'turn/end', seq: 8, data: { turn: 1, reason: { kind: 'error', error: { code: 'SERVER', message: 'gateway exploded' } } } },
+  ])
+  const pending = tracker.pending()
+  assert.equal(pending.length, 1)
+  assert.equal(pending[0].sessionId, 's1')
+})
+
+test('transport evidence does not survive a successful step', () => {
+  const tracker = createResumeTracker()
+  feed(tracker, 's1', [
+    { type: 'turn/start', seq: 1, data: { turn: 1 } },
+    { type: 'user/message', seq: 2, surfaceOp: 'append', data: { source: { kind: 'user' }, content: [{ type: 'text', text: 'go' }] } },
+    { type: 'assistant/attempt', seq: 3, data: { turn: 1, step: 1, stream: [] } },
+    { type: 'llm/retry', seq: 4, data: { retry: 1, failure: { message: 'stream idle timeout', code: 'TIMEOUT' } } },
+    // The retried attempt then succeeded, so the step closes normally.
+    { type: 'assistant/message', seq: 5, data: { turn: 1, step: 1, message: {}, stream: [] } },
+    { type: 'assistant/attempt', seq: 6, data: { turn: 1, step: 2, stream: [] } },
+    { type: 'turn/end', seq: 7, data: { turn: 1, reason: { kind: 'error', error: { code: 'SERVER', message: 'genuine provider fault' } } } },
+  ])
+  assert.deepEqual(tracker.pending(), [])
+})
+
 test('non-network endings and non-network codes are ignored', () => {
   for (const reason of [
     { kind: 'aborted', reason: { kind: 'user' } },

@@ -1,5 +1,21 @@
 # 变更记录 · Changelog
 
+## 0.16.3 — 2026-12-11
+
+### 修：网关 `502 http 0` 断链不再被漏判，回家连网后能自动续跑
+
+- **现象**：`session-69608398…` 第 2 轮第 24 步在 18:42:53 以 `turn/end reason.code = SERVER` 结束，网络恢复后没有任何自动重试，会话一直停住。
+- **根因（两层）**：
+  1. **码集**：该轮最终错误码是 `SERVER`，它不在默认 `autoResumeCodes`（`TRANSPORT`/`TIMEOUT`）里，只能靠 `SERVER_NETWORK_MESSAGE` 特判救回；
+  2. **特判没命中**：真实消息是 `502 {…"message":"workbuddy upstream server (http 0) after 1 account(s): transport error: TypeError: fetch failed","code":"server"}`。0.12.15 的特征表只覆盖 DNS/代理措辞（`ENOTFOUND`、`resolver`、`tunnel destination` 等），**`fetch failed`、`transport error`、`http 0` 一个都不在里面**，于是被判成「真正的服务端 5xx」。
+- **为什么必须自动重试而非认命**：`http 0` 意味着模型池网关从未拿到上游 HTTP 状态（`fetch failed` = socket 层断了），这在宿主自身是可续跑错误码之一（`conversationContinuation` 的六码集包含 `SERVER`），界面「重试」按钮本来就是可点的，只是插件没替用户按。
+- **修复**：
+  - `SERVER_NETWORK_MESSAGE` 增加传输层折损特征：`fetch failed`、`transport error`、`network error`、`ECONNABORTED`、`http 0`；
+  - 新增**重试记录证据链**：跟踪 `llm/retry` 事件的 `data.failure.code`，本轮内出现过 `TRANSPORT`/`TIMEOUT`/`STREAM_CLOSED`（宿主自己的重试策略已判定为传输层失败）时，即使 `turn/end` 把同样的故障包装成措辞陌生的 `SERVER` 也按网络失败处理；该证据在重试成功、该步闭合（`assistant/message` / `step/start`）或新一轮开始时清除，不会污染后续真正的 5xx；
+  - 保真：带**数字状态**的普通 5xx（`upstream returned (http 502)`、`500 internal server error`）仍然不重试 —— `http 0` 才是断链标志。
+- **验证**：解压该会话的 472 个 zstd 帧并逐条回放真实事件流到 `createResumeTracker`，修复前 `pending()` 为空、修复后正确入队（`ending: 1122, networkEvidence: true`）；新增 5 项回归（网关 502 断链可恢复、三种数字 5xx 仍不恢复、`llm/retry` 证据链、证据不跨步残留）；`npm test` 313 → **317** 全绿。
+- **未覆盖**：该次失败已过 `autoResumeWindowMinutes`（默认 60 分钟）窗口，内存队列也不会在插件重启后恢复，所以**这一次**需要手动点一次「重试」——补丁对后续同类故障生效。
+
 ## 0.16.2 — 2026-12-11
 
 ### 发布流程：推 tag 全自动发 npm（Trusted Publishing / OIDC）

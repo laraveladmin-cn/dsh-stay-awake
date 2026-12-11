@@ -355,8 +355,8 @@ wanted = config.enabled && hasWork
 
 | 序号 | 规则 |
 |---|---|
-| FR-12.1 | 判定复用 DSH 自身的可续跑语义：本轮以 `turn/end reason.kind = error` 结束，错误码属于网络类集合（默认 `TRANSPORT`、`TIMEOUT`，可由 `autoResumeCodes` 扩展）；`SERVER` 仅当错误消息包含 `ENOTFOUND`、`EAI_AGAIN`、DNS/resolver、tunnel destination 等 DNS/代理连接特征时才视为网络失败。且存在一次失败的模型请求（`assistant/attempt` 之后没有成功的 `assistant/message`）；普通轮次还要求本轮存在被接纳的人类输入（`user/message`，`source.kind = user` 且内容非空），**目标模式（goal active）的自主轮次不需要人类输入** |
-| FR-12.2 | 不触发的情形：用户主动中断（`aborted`）、等待审批（`blocked`）、`interrupted`、`max-tokens`、限流/普通服务端错误（默认码集及 DNS/代理特判之外的错误码） |
+| FR-12.1 | 判定复用 DSH 自身的可续跑语义：本轮以 `turn/end reason.kind = error` 结束，错误码属于网络类集合（默认 `TRANSPORT`、`TIMEOUT`，可由 `autoResumeCodes` 扩展），且存在一次失败的模型请求（`assistant/attempt` 之后没有成功的 `assistant/message`）；普通轮次还要求本轮存在被接纳的人类输入（`user/message`，`source.kind = user` 且内容非空），**目标模式（goal active）的自主轮次不需要人类输入**。`SERVER` 属于「需证据」的模糊码，满足任一条件才视为网络失败：① 错误消息含 DNS/代理/连接特征（`ENOTFOUND`、`EAI_AGAIN`、resolver、tunnel destination、socket hang up、`connection refused/reset/timed out`）；② 错误消息含「传输层折损」特征（`fetch failed`、`transport error`、`network error`、`http 0`），用于模型池网关用 `502 {code:"server"}` 包装从未拿到 HTTP 状态的断链；③ 本轮内出现过 `llm/retry` 且其 `failure.code` 为 `TRANSPORT` / `TIMEOUT` / `STREAM_CLOSED`（宿主自己的重试策略已判定为传输层失败），该证据在该步成功闭合时清除 |
+| FR-12.2 | 不触发的情形：用户主动中断（`aborted`）、等待审批（`blocked`）、`interrupted`、`max-tokens`、限流；以及 `SERVER` 中**带真实数字状态**的普通服务端错误（如 `upstream returned (http 502)`、`500 internal server error`）——`http 0` 才是断链标志，数字 5xx 一律不重试 |
 | FR-12.3 | 只处理普通会话：`header.parentSession` 存在或 `header.origin = subagent` 的子代理会话不参与，由父会话负责 |
 | FR-12.4 | 触发前必须由 **TCP 探测**确认网络可达：间隔 `autoResumeProbeIntervalMs`（默认 15s），目标 `autoResumeProbeHost:Port`（默认 `api.deepseek.com:443`），只做三次握手，不发送任何数据、不读取会话内容 |
 | FR-12.5 | 普通轮次的重试方式等价于界面「重试」按钮：调用宿主 `sessionController.prompt`，`content: []`（生成 `retry` 来源空消息），`mode: queue`；目标模式轮次在 goal phase=active 时调用 `goals.resume(agent)` 重新 arm goal driver，由 driver 自动开始下一轮；`already active and armed` 时回退到空 retry 消息；宿主返回 `session/agent-busy` 时视为不可续跑并清除等待 |
