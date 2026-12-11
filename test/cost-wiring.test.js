@@ -65,6 +65,7 @@ test('cost projection registers with the host projection registry', async () => 
     platform: 'darwin',
     now: () => Date.parse('2026-01-05T00:00:00Z'),
     autoRefresh: false,
+    catalogLoader: async () => ({ ok: false }),
     power: { start: () => ({ launch: {}, exited: new Promise(() => {}) }), stop: async () => {} },
     sound: { play: () => true, status: () => null },
   })
@@ -105,6 +106,7 @@ test('auto refresh checks the interval instead of hitting the network on every s
         platform: 'darwin',
         now: () => now,
         autoRefresh: true,
+        catalogLoader: async () => ({ ok: false }),
         fetch: fakeFetch,
         power: { start: () => ({ launch: {}, exited: new Promise(() => {}) }), stop: async () => {} },
         sound: { play: () => true, status: () => null },
@@ -136,4 +138,55 @@ test('auto refresh checks the interval instead of hitting the network on every s
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
+})
+
+test('start loads the DSH catalog once and prices routes the public tables miss', async () => {
+  const { ctx, registrations } = fakeContext()
+  let calls = 0
+  let options = null
+  start(ctx, { releaseDelayMs: 0, reconcileSeconds: 0, includeBackgroundJobs: false, sound: false }, {
+    statePath: false,
+    platform: 'darwin',
+    now: () => Date.parse('2026-01-05T00:00:00Z'),
+    autoRefresh: false,
+    power: { start: () => ({ launch: {}, exited: new Promise(() => {}) }), stop: async () => {} },
+    sound: { play: () => true, status: () => null },
+    catalogLoader: async (input) => {
+      calls += 1
+      options = input
+      return {
+        ok: true,
+        version: 'fixture-1',
+        providers: 1,
+        models: 1,
+        rules: [{
+          match: { provider: 'huggingface', model: ['provider/model'] },
+          currency: 'USD',
+          unitSize: 1_000_000,
+          prices: { inputMiss: 1, inputHit: 0, cacheWrite: 0, output: 2 },
+          tiers: [],
+          multiplier: 1,
+          perRequest: 0,
+          source: 'dsh-catalog',
+        }],
+        source: 'fixture',
+      }
+    },
+  })
+  await flush()
+  assert.equal(calls, 1)
+  assert.equal(options.path, 'auto')
+  const definition = registrations.get('stayAwakeCost')
+  assert.ok(definition)
+  let state = definition.init({ id: 's1' }, 0)
+  state = definition.apply(state, { type: 'turn/start', seq: 0, time: Date.parse('2026-01-05T09:30:00+08:00'), data: { turn: 1 } })
+  state = definition.apply(state, { type: 'step/start', seq: 1, time: Date.parse('2026-01-05T09:30:00+08:00'), data: { turn: 1, step: 1 } })
+  state = definition.apply(state, { type: 'request/header', seq: 2, time: Date.parse('2026-01-05T09:30:00+08:00'), data: { header: { config: { provider: 'huggingface', model: 'provider/model' } } } })
+  state = definition.apply(state, { type: 'assistant/message', seq: 3, time: Date.parse('2026-01-05T09:31:00+08:00'), data: { turn: 1, step: 1, usage: { inputTokens: 1_000_000, outputTokens: 0 }, message: { id: 'm1', source: { provider: 'huggingface', model: 'provider/model' } } } })
+  state = definition.apply(state, { type: 'turn/end', seq: 4, time: Date.parse('2026-01-05T09:32:00+08:00'), data: { turn: 1, reason: { kind: 'completed' } } })
+  const view = definition.wire.view(state)
+  assert.equal(view.totals.requests, 1)
+  assert.equal(view.totals.unpriced.requests, 0)
+  assert.equal(view.totals.cost.usd, 1)
+  assert.deepEqual(Object.keys(view.totals.byModel), ['huggingface/provider/model'])
 })

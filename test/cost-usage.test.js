@@ -254,3 +254,52 @@ test('a billed turn still renders both amounts after the gate', () => {
   assert.ok(dockText.includes('dsc-pill'))
   assert.ok(dockText.includes('\u00a51.2500'), 'the session amount must survive the gate')
 })
+
+test('a failed request that reports an all-zero usage chunk records no usage', () => {
+  const { definition } = make()
+  // Mirrors a real provider rejection (Xiaomi returns 400 "Unsupported model"):
+  // the host still emits an `assistant/attempt` whose usage chunk has every
+  // bucket at zero. That is not a billed zero-cost request, so no amount may be
+  // asserted for the turn.
+  const state = applyAll(definition, [
+    ev('turn/start', 0, '2026-12-11T11:35:00+08:00', { turn: 2 }),
+    ev('step/start', 1, '2026-12-11T11:35:00+08:00', { turn: 2, step: 1 }),
+    ev('request/header', 2, '2026-12-11T11:35:00+08:00', { header: { config: { provider: 'xiaomi', model: 'mimo-v2.5' } } }),
+    ev('assistant/attempt', 3, '2026-12-11T11:35:00+08:00', {
+      turn: 2, step: 1,
+      stream: [
+        { type: 'chunk', chunk: { type: 'usage', usage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 } } },
+        { type: 'chunk', chunk: { type: 'finish', reason: { kind: 'error' } } },
+      ],
+    }),
+    ev('turn/end', 4, '2026-12-11T11:35:00+08:00', { turn: 2, reason: { kind: 'error' } }),
+  ])
+  const view = definition.wire.view(state)
+  assert.equal(view.turns.length, 1)
+  assert.equal(view.turns[0].requests, 0)
+  assert.equal(view.turns[0].incomplete, 0)
+  assert.deepEqual(view.turns[0].cost, { cny: 0, usd: 0 })
+  assert.equal(view.totals.requests, 0)
+  assert.equal(view.costByTurn[2].requests, 0)
+})
+
+test('a usage chunk that reports only cached input is still billable usage', () => {
+  const { definition } = make()
+  const state = applyAll(definition, [
+    ev('turn/start', 0, '2026-12-11T11:36:00+08:00', { turn: 3 }),
+    ev('step/start', 1, '2026-12-11T11:36:00+08:00', { turn: 3, step: 1 }),
+    ev('request/header', 2, '2026-12-11T11:36:00+08:00', { header: { config: { provider: 'deepseek', model: 'deepseek-flash' } } }),
+    ev('assistant/attempt', 3, '2026-12-11T11:36:00+08:00', {
+      turn: 3, step: 1,
+      stream: [
+        { type: 'chunk', chunk: { type: 'usage', usage: { inputTokens: 0, cacheReadTokens: 500, outputTokens: 10 } } },
+        { type: 'chunk', chunk: { type: 'finish', reason: { kind: 'stop' } } },
+      ],
+    }),
+    ev('turn/end', 4, '2026-12-11T11:36:00+08:00', { turn: 3, reason: { kind: 'completed' } }),
+  ])
+  const view = definition.wire.view(state)
+  assert.equal(view.turns[0].requests, 1)
+  assert.equal(view.turns[0].incomplete, 0)
+  assert.equal(view.totals.requests, 1)
+})

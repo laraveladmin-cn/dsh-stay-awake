@@ -7,7 +7,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.15.0-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.16.0-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -70,12 +70,13 @@ See what each model request cost, right in the conversation. It is computed loca
 
 > ① The message action row shows the turn amount right of the usage display: hover for the itemized cost (input miss / hit, cache write, output, peak / off-peak), click for per-request detail. ② The composer cost pill opens the read-only session breakdown, including the cost composition. ③ Toggle, currency and subagent scope live in the Stay Awake settings panel.
 
-- **Per turn**: the reply's action row shows the turn's amount next to the usage display (e.g. `¥0.0123`), not on a separate line. Subagent cost is merged into the turn that created it by default and split as `main agent / subagent / total` in the detail.
+- **Per turn**: the reply's action row shows the turn's amount next to the usage display (e.g. `¥0.0123`), not on a separate line. Subagent cost is merged into the turn that created it by default and split as `main agent / subagent / total` in the detail. A turn with no reported usage (a stopped turn, an empty stream, or an all-zero usage chunk from a rejected request) shows no amount.
 - **Session total and usage detail**: a cost pill next to `activity` / `usage` under the composer shows the session total, including the session's subagent tree. Clicking it opens a read-only breakdown: total / main / subagent / maintenance, the four token buckets with cache hit rate, turns / requests, peak / off-peak, per-model amounts, subagent rows and source dates (preferences are not edited here).
 - **The amount is the entry point**: hover for 200 ms for the subtotal breakdown (input miss / hit / cache write / output, peak / off-peak, requests); click for per-request detail and the calculation rules — model, time, the four token buckets, unit prices, multiplier and the final amount. There is no "click to expand" button.
 - **Billing rules**: every request is priced with the snapshot of prices and FX at that moment, so later price changes never rewrite history. Tiers, per-request fees, multipliers, CNY/USD and cache read/write are supported; amounts accumulate as 1e-6 CNY integers and display 4 decimals (`<0.0001` below that). DeepSeek peak/off-peak follows **Chinese statutory workdays (including make-up weekends)**: peak 09:00–12:00 and 14:00–18:00 Beijing time, off-peak is half price; `workdayRule` can switch to `official` (Mon–Fri minus holidays) or `weekday`.
 - **Auto-updated prices / FX / calendar**: every day the plugin assembles public sources — the official DeepSeek pricing page (Markdown), the ECB reference-rate XML and gov.cn holiday notices. When an official source is unavailable it falls back to community sources (LiteLLM, holiday-cn) and labels the source in the panel; failures keep the last good cache and built-in 2025–2027 data is the last resort, so **you never maintain a price JSON by hand**. Refreshed data is cached in `pricing-cache.json`, so a restart works immediately.
-- **Third-party models**: rules match the provider/model of each request (`assistant/message.source`). Common models come from the community source as list price; gateway markups or private prices can be overridden with `cost.pricing.models` / `cost.pricing.file`; switching models mid-session keeps old turns on their old rules.
+- **DSH model catalog fallback**: at startup the plugin reads the model catalog shipped inside the local DSH installation (the 42 providers / ~1,700 models its settings expose, each with a unit price) and covers the providers and models the public tables lack (HuggingFace, Google, Together, GitHub Copilot, Bedrock, OpenRouter, …). The catalog ranks after the official/community prices and before the bundled snapshot; DeepSeek keeps the official peak/off-peak rules; zero-priced plan models stay "unpriced". Disable with `cost.pricing.catalog: off`, or point it at an `app.asar` / unpacked directory.
+- **Third-party models**: rules match the provider/model of each request (`assistant/message.source`). Common models come from the community source as list price; gateway markups or private prices can be overridden with `cost.pricing.models` / `cost.pricing.file`; switching models mid-session keeps old turns on their old rules. When a DSH provider id differs from the public price table it is priced through an alias: `deepseek-account` → `deepseek`, `xiaomi` → `xiaomi_mimo`, `moonshotai` / `moonshotai-cn` → `moonshot`, `google-vertex` → `vertex_ai-language-models`, `zai-coding-cn` → `zai` and `minimax-cn` → `minimax` (only channels whose model ids and per-token prices match exactly; the bundled snapshot also covers the Xiaomi v2.5 / ultraspeed ids the community table lacks; details still show the raw provider); prices configured explicitly for the raw provider win.
 - **Toggle and currency**: the cost panel is a read-only statistics view. All preferences — the "Cost statistics" toggle, the global display currency (CNY / TWD / HKD / USD / EUR / GBP / JPY / KRW / INR / IDR / THB / VND / RUB / TRY / PLN / SAR / AED / BRL) and the subagent split — are edited in the Stay Awake settings panel and saved in `state.json`. The first run follows the interface language (zh→CNY, zh-Hant→TWD, en→USD, de/es/fr/it/nl/pt→EUR, ja→JPY, ko→KRW, hi→INR, id→IDR, pl→PLN, ru→RUB, ar→SAR, th→THB, tr→TRY, vi→VND), and a manual choice persists; CNY / USD use the exact request-time price and FX, while other currencies are converted with the latest public rates and marked ≈. Disabling hides both UIs and stops price updates. While the main switch is off, cost statistics are hidden too (the preference is kept).
 - **Unpriced models**: tokens are still counted and the amount shows `—` with a configuration hint — the plugin never silently substitutes another model's price.
 - **Privacy**: only model names and token usage from host events are read; prompts and replies are never touched, and no conversation data is sent to any third party.
@@ -111,7 +112,7 @@ The schematics above are generated per language. An actual capture of the runnin
 
 **Requirements**: DSH 0.2.x (Desktop or `dsh web`). The plugin has no third-party runtime dependencies and needs no Node toolchain.
 
-Published on npm: [`@laraveladmin/dsh-stay-awake@0.15.0`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+Published on npm: [`@laraveladmin/dsh-stay-awake@0.16.0`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### Option 1 — install from npm (recommended)
 
@@ -138,7 +139,7 @@ DSH ships no index source. Add the index file this npm package publishes and the
 
 > The index is a plugin-market format 1 document, updated with every release and validated with DSH's own validator.
 > Alternate: jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json` (its cache must be purged before it exposes a new release);
-> or a version-pinned mirror URL: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.15.0/files/market/index.json`
+> or a version-pinned mirror URL: `https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.16.0/files/market/index.json`
 
 ### Option 3 — install from the DSH UI (local source directory)
 
@@ -248,6 +249,7 @@ Override the row by id in the profile's `cordis.patch.yml`:
         mode: auto              # auto = refresh daily; off = cached/built-in prices only
         intervalHours: 24       # minimum refresh interval
       pricing:
+        catalog: auto           # auto=use the local DSH catalog as a fallback; off=disable; or a path
         unknownModel: unpriced  # unpriced models show —; tokens are still counted
         file: ''                # optional local price JSON overriding the auto sources
         models: []              # optional inline price rules (match + unit prices/tiers/multipliers)

@@ -76,6 +76,7 @@ test('a team child cost does not vanish when its agent is disposed', async () =>
     sound: { play: () => true },
     statePath: false,
     now: () => 0,
+    catalogLoader: async () => ({ ok: false }),
     setTimer: () => 0,
     clearTimer: () => {},
     autoRefresh: false,

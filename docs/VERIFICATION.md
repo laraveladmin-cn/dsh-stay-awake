@@ -878,3 +878,68 @@ node --test test/integration/macos-assertion.test.js
 - **自动化**：`npm test` **288** 项通过。新增 `test/sound-schedule.test.js`（10 项：时钟、默认/非法值、部分状态、严格动作、左闭右开边界、四种工作日、中国节假日/调休、夜班归属、DST/时区覆盖）与 `test/sound-work-hours.test.js`（9 项：内置/自定义选音、夜班、中国日历、时区覆盖、状态双音源、禁用/缺省、宿主动作与预览参数、旧宿主不支持）；config / state / sounds-ui 补 19 项（含用假 React 执行真实 `client.js` 的插槽，断言二级界面渲染出时段/工作日/时区弹层/试听；另单测时区过滤（名称与 `+8` / `UTC+03:00` / `GMT-5` / `0330` 偏移匹配）、UTC 偏移显示、弹层翻转与横向钳制、固定展开高度、列表内滚动不关闭、点击弹层内选项不关闭设置面板、设置区位置、名称靠左控件靠右、表单常驻、自定义星期行折叠/展开动效、开关不改变卡片高度）。
 - **未验证**：真实 DSH 页面的视觉与交互未做（无浏览器控制权）；需刷新页面 + ⌘Q 重启后人工确认开关、时间输入、星期选择、时区选择、三档试听与跨时段播放。无 `Intl.supportedValuesOf` 的引擎只有「跟随本机」选项，可用配置覆盖时区。
 - **发布**：commit `61dfa6f`、tag `v0.15.0` 已推 Gitee/GitHub；npm 发布为异步 202，约 3 分钟后可读；npmjs `latest`=0.15.0，shasum `c60ff024201421f5d79d3a946ca659fecd1559d5`（与本地 `npm pack` 一致）；jsDelivr purge 已执行（200）。
+
+## 0.15.1 DeepSeek 账号通道计价（2026-12-11）
+
+- **问题**：用户切到 DSH 的 DeepSeek 账号模型后，费用金额不再变化（`¥0.0000` 或停在旧值），token 照常增长。
+- **证据来源**：`~/.dsh/sessions/--Users-zhangshiping-code-test--/session-4a4817f9-93c0-497c-abfa-11d1d25f708a/session.v4.jsonl.zstd`。`request/header` 的 `header.config` 与 `assistant/message.source` 都是 `{ provider: "deepseek-account", model: "deepseek-flash" }`，`source.replayState.response.kind = "deepseek-messages"`；同模型同协议，只是凭据通道不同。该 workspace 内 `deepseek-account` 首次出现在 2026-12-10 17:14，此后会话全部走账号通道。
+- **根因**：`lib/cost/service.js` 的 `resolveRule` 要求 provider 精确匹配；官方 DeepSeek 价目源（`lib/cost/sources.js`）、社区源（LiteLLM）与内置快照（`lib/cost/builtin.js`）都只写 `deepseek`，`deepseek-account` 无规则 → 全部请求按未定价（设计上不猜价）处理，金额为 0。
+- **修复**：新增 `lib/cost/providers.js`（`PROVIDER_ALIASES = { 'deepseek-account': 'deepseek' }` 与 `providerCandidates`）；`resolveRule` 在每个来源组内先按原始 provider 匹配、未命中再按别名匹配，因此显式的账号价目（config / 本地文件）优先，未知 provider 仍不别名。展示层（`byModel`、逐请求明细）保留原始 provider。
+- **自动化**：`npm test` **293** 项通过。新增 `test/cost-providers.test.js` 5 项：别名表与候选顺序、账号通道解析到 DeepSeek 规则（未知模型仍为 null）、账号专属配置优先、`deepseek` 配置同样作用于账号通道、账号回合已计价且 byModel/明细保留原始 provider、未知 provider 仍未定价。
+- **真实数据回放**（只读离线回放本机会话，插件自己的 projection + pricing）：
+
+| 会话 | provider | 请求 / tokens | 修复前 | 修复后 |
+|---|---|---|---|---|
+| 12-10 17:14 `session-1506faf3` | deepseek-account | 48 / 3,475,914 | ¥0.0000（unpriced 48） | ¥0.6059 |
+| 12-11 11:05 `session-bec40b78` | deepseek-account | 80 / 11,493,388 | ¥0.0000（unpriced 80） | ¥1.1904 |
+| 12-11 11:10 `session-4a4817f9` | deepseek-account | 25 / 1,321,868 | ¥0.0000（unpriced 25） | ¥0.2247 |
+| 12-10 09:04 `session-726061d4` | deepseek | 363 / 156,069,713 | ¥10.9699 | ¥10.9699（不变） |
+
+- **未验证**：真实 DSH 页面未重启验证；本次为宿主端计价改动，需 ⌘Q 重启 DSH 后历史账号会话金额才会补出。客户端无改动。
+
+## 0.15.2 小米第一方通道计价与全 0 usage（2026-12-11）
+
+- **问题**：切到小米模型后金额全部为 0；同一会话里被 400 拒绝的一轮显示 `¥0.0000`。
+- **证据来源**：`~/.dsh/sessions/--Users-zhangshiping-code-test--/session-73ac1bee-4a0c-4bb2-9b3a-b65f903b7f4b/session.v4.jsonl.zstd`。`request/header` 与 `assistant/message.source` 都是 `{ provider: "xiaomi", model: "mimo-v2.6-pro" }`；第 2 轮 `mimo-v2.5` 的 `assistant/attempt` 里 usage chunk 为 `{inputTokens:0, outputTokens:0, totalTokens:0}`，紧接着 `finish.reason.failure.message = "400: {\"code\":\"400\",\"message\":\"Unsupported model mimo-v2.5\"}"`。
+- **根因**：DSH 第一方小米 provider id 是 `xiaomi`（`api.xiaomimimo.com`），社区价目表把它命名为 `xiaomi_mimo` 且只有 v2.6 两个型号 → `resolveRule('xiaomi', …)` 全部为 null；另外全 0 usage chunk 被投影当成「有用量」，失败轮显示 `¥0.0000`。
+- **修复**：`lib/cost/providers.js` 增加 `xiaomi → xiaomi_mimo` 别名；`lib/cost/builtin.js` 补齐小米第一方 6 个型号（USD 单价，取自 DSH 自带模型目录，v2.6 与社区表逐项一致）；`lib/cost/projection/state.js` 的 `usageFrom` 把五个桶全 0 的 usage 视为未上报。
+- **自动化**：`npm test` **297** 项通过。新增 `test/cost-providers.test.js` 2 项（社区表优先级 + 内置兜底 + 原始 provider 展示；小米回合 USD 计价）与 `test/cost-usage.test.js` 2 项（全 0 usage 不计请求；仅缓存命中仍计价）。
+- **真实数据回放**（只读离线回放，插件自己的 projection + pricing）：
+
+| 回合 | provider / model | 修复前 | 修复后 |
+|---|---|---|---|
+| 1 | deepseek-account / deepseek-flash | ¥0.004305 | ¥0.004305（0.15.1 已修复） |
+| 2 | xiaomi / mimo-v2.5（400 拒绝，全 0 usage） | ¥0.0000（unpriced） | 不显示金额（requests = 0） |
+| 3 | xiaomi / mimo-v2.6-pro | ¥0.0000（unpriced） | ¥0.063213 |
+| 4 | xiaomi / mimo-v2.6-pro | ¥0.0000（unpriced） | ¥0.001141 |
+
+  合计由 `¥0.004305`（`unpriced` 3）变为 `¥0.068659`（`unpriced` 0）；按模型看 `xiaomi/mimo-v2.6-pro` 两次请求、45,593 tokens。
+- **未验证**：真实 DSH 页面需 ⌘Q 重启宿主后确认；客户端无改动。
+
+### 0.15.2 补充：内置 provider 选项的计价覆盖审计
+
+- **方法**：从 DSH 的 `app.asar` 提取 `@earendil-works/pi-ai/dist/providers/data/*.json`（设置面板「第三方模型提供商」的选项就来自这份已安装 catalog），得到 42 个 provider、约 1,700 个型号及其目录单价；用插件自己的 `resolveRule`（社区快照 + 内置快照 + 别名）逐项匹配，并对每个候选别名逐型号比对输入 / 缓存命中 / 输出单价是否与目录一致。
+- **本轮新增并核对的别名**（目标表覆盖到的型号单价全部一致）：`moonshotai` / `moonshotai-cn` → `moonshot`（3/4）、`google-vertex` → `vertex_ai-language-models`（12/14）、`zai-coding-cn` → `zai`（2/4）、`minimax-cn` → `minimax`（1/3）。
+- **按原始 provider 直接计价**（覆盖型号数）：Anthropic 17/17、OpenAI 34/45、Azure 29/45、Mistral 26/40、Baseten 21/22、Meta 6/6、xAI 4/4、Cerebras 2/2、Groq 4/7、Z.ai 4/7、DeepSeek 2/2、Xiaomi 6/6、MiniMax 1/3、OpenRouter 2/479。
+- **刻意不加别名**（宁可 `—` 也不按可能错误的价目计费）：
+  - Google：公开表 `gemini` 与 DSH 目录有 2 倍级差异（`gemini-flash-latest` 0.75/3.75 vs 1.5/9；`gemini-4-argon` 4/20 vs 2/10）；
+  - Together：模型 id 全部对得上，但 DSH 目录缓存命中价为 0，公开表缺省按未命中价，套用会明显高估；
+  - Cloudflare Workers AI：同类缓存价问题（13/21 覆盖、仅 3 个价一致）；
+  - Fireworks / GitHub Copilot / OpenCode Go / Amazon Bedrock / Vercel AI Gateway：覆盖到的型号里仍有 1 到数十个价格不一致（如 OpenCode Go 的 `deepseek-v4-pro` 目录价是公开表一半、Bedrock 多数型号相差约 10%），整体套用会引入偏差。
+- **公开表无法覆盖（继续显示「未定价」）**：HuggingFace、OpenCode、Cloudflare AI Gateway、Radius、Ant Ling、Kimi Coding、NVIDIA（目录价 0）、Typesafe（目录价 0）、Qwen Token Plan 与 Xiaomi Token Plan（套餐，目录价 0）。这些通道没有可对齐的公开单价，可用 `cost.pricing.models` / `cost.pricing.file` 自行补价。
+- **另发现**：`pricingUpdate.sources.openrouter` 配置项与 `OPENROUTER_URL` 常量存在，但刷新流程里**没有实现** OpenRouter 源（`refresh` 只跑 official / community FX / calendar / LiteLLM），因此 OpenRouter 目前只能靠 LiteLLM 的 `openrouter` 6 条规则，覆盖 2/479；该配置项属于死配置。
+
+## 0.16.0 DSH 模型目录价目源（2026-12-11）
+
+- **背景**：0.15.2 审计「第三方模型提供商」42 个 provider / 1709 个型号，公开价目表只覆盖 178 个（10.4%）；网关、第一方命名不一致与缺型号导致大面积「未定价」。
+- **实现**：`lib/cost/catalog.js` 只读解析本机 DSH 安装包的 `@earendil-works/pi-ai/dist/providers/data/*.json`（asar 与解包目录两种形态），校验 SHA256 后生成 `dsh-catalog` 规则；`lib/cost/service.js` 新增目录组（config > file > 官方/社区快照 > 目录 > 内置）与 `setCatalogRules`；`lib/runtime/cost-catalog.js` 启动异步加载、`ctx.effect` 卸载取消；配置 `cost.pricing.catalog: auto | off | <path>`。DeepSeek 排除（保留官方峰谷），0 价套餐型号跳过（保持「未定价」）。
+- **自动化**：`npm test` **310** 项通过。新增 `test/cost-catalog.test.js` 11 项：合成 asar 解析（provider id / 规则映射 / 0 价跳过 / 去重）、篡改 SHA 拒绝、坏 header 拒绝、解包目录、显式路径 + 缓存回退、off/缺失降级、候选路径去重、DeepSeek 排除、服务优先级（社区优先 / 目录补缺 / 清空恢复）、配置项；`test/cost-wiring.test.js` 新增 1 项：`start` 只调用一次 loader 并把规则接入投影（HuggingFace 回合按目录价计费）。
+- **真实 DSH 冒烟**（本机，`/Applications/DeepSeek Harness.app/.../app.asar`，DSH 200.3MB）：
+  - `loadCatalog({ path: "auto" })` 经宿主环境变量 `DSH_INSTALL_DIR` 命中 `/Applications/DeepSeek Harness.app/Contents/Resources/app.asar`；目录加载 41.2ms；版本 `pi-ai 1.3.0`；42 provider；1707 个型号（不含 DeepSeek）；1532 条规则；175 个 0 价型号；
+  - 1532 条目录规则全部能被服务解析（0 个未定价）；
+  - 示例目录价（USD/百万 token，input / cacheRead / output）：HuggingFace `deepseek-ai/DeepSeek-R1` 0.7 / 0 / 2.5；Google `deep-research-max-preview-04-2026` 2 / 0.2 / 12；Together `deepseek-ai/DeepSeek-V4-Flash-0731` 0.14 / 0.03 / 0.28；GitHub Copilot `claude-fable-5` 10 / 1 / 50；Bedrock `amazon.nova-2-lite-v1:0` 0.33 / 0.0825 / 2.75；OpenRouter `anthropic/claude-fable-5` 10 / 1 / 50；
+  - 端到端投影：HuggingFace 1,000,000 输入 token 的回合 = **¥4.67205 / $0.7**，`unpriced = 0`，`byModel = huggingface/deepseek-ai/DeepSeek-R1`；
+  - Moonshot 仍命中社区价（0.95 / 0.16 / 4），证明目录只在公开表缺口处生效。
+  - 启动接线冒烟：用真实目录走 `start()`（`cost.pricing.catalog: <asar>`），HuggingFace 回合 ¥4.669468 / $0.7，`unpriced = 0`。
+- **未验证**：插件宿主进程内的目录路径发现（本机普通 Node 读取已通过；需 ⌘Q 重启后确认日志/面板）；Web / CLI（无 asar）安装形态；面板数据源行尚未展示目录版本。
+- **发布**：待发布。

@@ -1,5 +1,47 @@
 # 变更记录 · Changelog
 
+## 0.16.0 — 2026-12-11
+
+### 内置第三方 provider 全量可计价：DSH 模型目录兜底
+
+- 背景：0.15.2 的覆盖审计显示，「模型 → 第三方模型提供商」里 42 个 provider / 1709 个型号中，公开价目表只能计价 178 个（10.4%）；HuggingFace、Google、Together、GitHub Copilot、Bedrock、OpenRouter 等配置后仍整段「未定价」，看起来像计费坏了。
+- 方案：新增「DSH 模型目录」价目源——启动时以纯 Node 只读解析本机 DSH 安装包里的 pi-ai 模型目录（每个型号自带 USD/百万 token 单价），生成 `dsh-catalog` 规则。优先级插在公开快照之后、内置快照之前：`config > pricing.file > 官方/社区快照 > DSH 目录 > 内置`。DeepSeek 不参与（保留官方峰谷规则）；目录价为 0 的套餐/免费型号保持「未定价」，避免 `¥0.0000`。
+- 实现：`lib/cost/catalog.js`（asar 解析 + 解包目录、SHA256 自检、0 价跳过、去重、缓存 `dsh-catalog-cache.json`、失败降级）；`lib/cost/service.js` 增加目录组、`setCatalogRules()` 与 revision 联动（历史会话金额自动补出）；`lib/runtime/cost-catalog.js` 启动异步加载并挂 `ctx.effect`；新增配置 `cost.pricing.catalog: auto | off | <asar/解包目录路径>`，默认 `auto`。
+- 覆盖：目录提供 1532 条规则（42 provider、1707 个型号，另加 DeepSeek 的 2 个官方型号），覆盖 1534/1709 个去重型号（89.8%）；剩余 175 个是套餐/免费（目录价 0）。所有 42 个 provider 都有计价路径。
+- 验证：`npm test` **310** 项通过（新增 `test/cost-catalog.test.js` 11 项与 wiring 1 项：asar/解包解析、SHA 自检、缓存回退、0 价跳过、DeepSeek 排除、目录优先级、配置项、启动接线）。本机真实 DSH 冒烟：`loadCatalog({ path: "auto" })` 经 `DSH_INSTALL_DIR` 直接命中安装包；目录加载 41ms；1532 条规则 100% 命中；HuggingFace 回合 ¥4.67205（`unpriced = 0`）；Google / Together / GitHub Copilot / Bedrock / OpenRouter 均按目录价计价；Moonshot 仍优先用社区价。
+- 宿主：启动时读取一次目录，失败只 warning、不阻塞；`catalog: off` 回到 0.15.x 行为。需 ⌘Q 重启 DSH 生效，客户端无需改动。
+
+## 0.15.2 — 2026-12-11
+
+### 小米模型按第一方价目计价，被拒请求不再显示 ¥0.0000
+
+- 现象：切到 DSH 的小米模型后金额全部为 0，费用面板显示「未定价」`xiaomi/mimo-v2.6-pro`；同一会话里还有一轮（`mimo-v2.5` 被服务端 400 拒绝）显示 `¥0.0000`。
+- 根因一：DSH 第一方小米 provider id 是 `xiaomi`（`https://api.xiaomimimo.com/v1`），而社区价目表（LiteLLM）把同一家第一方 API 命名为 `xiaomi_mimo`，且只收录 `mimo-v2.6-pro` / `mimo-v2.6-flash`；插件按 provider 精确匹配，`xiaomi` 一条规则都命中不了，整段会话按未定价处理。
+- 根因二：`mimo-v2.5` 那一轮被服务端以 `400 Unsupported model mimo-v2.5` 拒绝，宿主仍上报了一个四个桶全为 0 的 usage chunk；投影把它当成「有用量」，于是失败请求也渲染 `¥0.0000`。
+- 修复一：别名表新增 `xiaomi → xiaomi_mimo`（与 0.15.1 的 `deepseek-account → deepseek` 同一机制：先按原始 provider 匹配、未命中再按别名；显式为原始 provider 配置的价目仍优先）。
+- 修复二：内置快照补齐小米第一方 6 个型号（USD / 百万 token）：`mimo-v2.5`、`mimo-v2.6-flash`（0.14 / 0.28 / 缓存 0.0028）、`mimo-v2.5-pro`、`mimo-v2.6-pro`（0.435 / 0.87 / 0.0036）、`mimo-v2.5-pro-ultraspeed`（1.305 / 2.61 / 0.0108）、`mimo-v2.6-pro-ultraspeed`（4.35 / 8.7 / 0.036）。数据取自 DSH 自带的模型目录，与社区表重叠的 v2.6 价格逐项一致；内置只作兜底，社区/官方更新仍优先，因此社区表尚未收录的 v2.5 与 ultraspeed 型号不再缺价。
+- 修复三：usage 的五个桶全为 0 时视为「未上报用量」——不计请求数、不渲染金额；只要任一桶 > 0 仍照常计价（仅缓存命中、无未命中输入的真实请求不受影响）。
+- 验证：`npm test` **297** 项通过（新增 4 项：别名表与社区/内置回退、小米回合按 USD 计价且保留原始 provider、全 0 usage 不计请求、仅缓存命中的 usage 仍计价）。真实会话 `session-73ac1bee` 离线回放：修复前 4 轮里 3 轮 `¥0.0000`、`unpriced` 3；修复后账号轮 ¥0.004305、小米两轮 ¥0.063213 / ¥0.001141，合计 ¥0.068659、`unpriced` 0；400 拒绝的那轮 `requests = 0`、不显示金额。
+- 宿主：本次为宿主端计价改动，需 **⌘Q 重启 DSH** 后生效；历史会话金额读取时按新规则重算，不需要迁移。
+
+### 内置 provider 选项的计价覆盖审计
+
+- 范围：把 DSH 自带模型目录里的 **42 个 provider / 约 1,700 个型号**逐项对照社区价目表（LiteLLM）、内置快照与 DSH 目录自带的 cost 字段，确认「哪些选项能计价、哪些会显示未定价」。
+- 新增别名（模型 id 与目标表覆盖到的型号单价逐条一致才加）：`moonshotai` / `moonshotai-cn` → `moonshot`、`google-vertex` → `vertex_ai-language-models`、`zai-coding-cn` → `zai`、`minimax-cn` → `minimax`。
+- 结论：可直接计价的有 DeepSeek（含账号通道）、Xiaomi、Anthropic、OpenAI、Azure、Mistral、Meta、xAI、Baseten、Cerebras、Groq、Z.ai；加了别名后部分覆盖 Moonshot、Vertex Gemini、Z.ai 中国 coding、MiniMax CN；HuggingFace、OpenRouter、OpenCode、Vercel AI Gateway、Cloudflare AI Gateway、Amazon Bedrock、Together、Fireworks、GitHub Copilot、Radius、Ant Ling、Kimi Coding 以及 Qwen / Xiaomi token plan 等网关或套餐通道没有可靠可对齐的公开价目，继续显示「未定价」（可用 `cost.pricing.models` / `cost.pricing.file` 补价）。
+- 刻意不加的别名：Google（公开表与 DSH 目录存在 2 倍级价差，如 `gemini-flash-latest`、`gemini-4-argon`）、Together / Cloudflare（缓存命中价 0 vs 公开表按未命中价，套用会明显高估）、OpenCode Go（两个型号目录价是公开表的一半）——宁可显示 `—` 也不按可能错误的价目计费（Q6）。逐项数据见 `docs/VERIFICATION.md` 的 0.15.2 覆盖审计。
+
+## 0.15.1 — 2026-12-11
+
+### DeepSeek 账号模型不再停在 ¥0.0000
+
+- 现象：切换到 DSH 的 DeepSeek 账号模型后，回合页脚、输入框下方合计与会话面板的金额不再增长（显示 `¥0.0000`，或停在上一笔 API Key 会话的旧值），而 token 明细照常增加；费用面板里能看到「未定价 N」与 `deepseek-account/deepseek-flash`。
+- 根因：账号通道把请求的 provider 从 `deepseek` 改报为 `deepseek-account`（模型仍是 `deepseek-flash`，协议仍是 DeepSeek Messages，见 `assistant/message.source.replayState.response.kind = "deepseek-messages"`），而官方价目源、社区源与内置快照都只写 `deepseek`；`resolveRule('deepseek-account', …)` 返回 `null`，整段会话按「未定价」处理。未定价不猜价是既定设计（Q6 / FR-20.7），于是金额停在 0。
+- 修复：新增 `lib/cost/providers.js`，别名表只有 `deepseek-account → deepseek`；`resolveRule` 在每个来源组内先按原始 provider 匹配，未命中再试别名，配置 / 本地文件里的账号专属价目仍然优先；其它未知 provider 不别名、继续未定价；按模型与逐请求明细保留原始 provider，展示仍能看到 `deepseek-account`。
+- 数据：投影只存 token 事实、价格在读取时计算，所以修复后历史账号会话的金额会在刷新时直接补出来，不需要重算或迁移。
+- 验证：`npm test` **293** 项通过（新增 `test/cost-providers.test.js` 5 项：别名表、账号通道命中 DeepSeek 规则、账号专属配置优先、DeepSeek 配置同样作用于账号通道、账号回合已计价且未知 provider 仍未定价）。用本机真实会话离线回放：3 个账号会话共 153 次请求 / 约 16.3M tokens，金额由 `¥0.0000` 变为 ¥0.2247 / ¥0.6059 / ¥1.1904，`unpriced` 归零；同一份回放里的 API Key 会话仍为 ¥10.9699。
+- 宿主：本次是宿主端计价改动，需 **⌘Q 重启 DSH** 后生效；只刷新页面会继续用旧计价。
+
 ## 0.15.0 — 2026-12-10
 
 ### 工作时间音效：上班用内置音，回家用自定义音

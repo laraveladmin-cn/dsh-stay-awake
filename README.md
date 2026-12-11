@@ -7,7 +7,7 @@
 `@laraveladmin/dsh-stay-awake` · macOS / Windows / Linux
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-0.15.0-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-0.16.0-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-4c6ef5">
   <img alt="ci" src="https://github.com/laraveladmin-cn/dsh-stay-awake/actions/workflows/ci.yml/badge.svg">
   <img alt="license" src="https://img.shields.io/badge/license-MIT-green">
@@ -82,13 +82,14 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 > ① 回合操作栏（「用量」右侧）显示本轮金额：悬停看分项费用（输入未命中 / 命中、缓存写、输出、高峰 / 空闲），点击看逐请求明细；② 输入框下方的费用胶囊点开是本会话只读统计（含分项费用构成）；③ 计费统计开关、默认币种与子代理口径都在守夜设置弹层里统一配置。
 
 
-- **每轮金额**：每条回复底部的操作栏（「用量」右侧、时间之前）显示本轮金额（如「¥0.0123」），不单独占一行；子代理费用默认并入创建它的那一轮，明细里分「主代理 / 子代理 / 合计」。没有上报用量的回合（例如手动停止、请求只返回空 stream）不显示金额。
+- **每轮金额**：每条回复底部的操作栏（「用量」右侧、时间之前）显示本轮金额（如「¥0.0123」），不单独占一行；子代理费用默认并入创建它的那一轮，明细里分「主代理 / 子代理 / 合计」。没有上报用量的回合（例如手动停止、请求只返回空 stream，或服务端拒绝请求时上报的全 0 usage）不显示金额。
 - **会话累计 + 使用明细**：输入框下方（`activity` / `usage` 之后）新增费用胶囊，显示本会话累计，含当前会话的子代理树（本会话还没有任何已上报用量时不显示）；点击展开为**只读统计**：合计 / 主代理 / 子代理 / 压缩维护、**费用构成**（输入未命中 / 命中、缓存写、输出、高峰 / 空闲）、Token 四桶与缓存命中率、轮次 / 请求、按模型、子代理明细与数据源日期（配置项不在这里改）。
 - **会话累计滚轮**：守夜保持中，输入框下方的会话合计以齿轮式数字滚轮向上进位；`+100` 时个位转 10 圈、十位转 1 圈、百位走 1 格，`+0.01` 时最低小数位转 10 圈、千分位走 1 格，低位转速自然快于高位。费用按**延迟一拍**播放：下一笔费用到达时播放上一笔累计金额，使用两笔样本间的真实间隔；进位按级联触发，低位每转完 1 圈（10 格），高一位才进 1 格，低位继续下一圈再触发下一格；所有轮子只向上转，后续样本更小时也不反向回退；结束时跳过队列，最多 1 秒追到最终准确金额。单轮只有一笔费用时也在结束 1 秒内滚完；全程不预测、不回退，停止时对齐完整小数位。
 - **金额即入口**：**悬停** 200ms 出现分项小计（输入未命中 / 命中 / 缓存写 / 输出、峰谷、请求数）；**点击**展开逐请求明细与计算规则——模型、时间、token 四桶、单价、倍率与最终金额。没有「点击展开」按钮文案。
 - **计费规则**：按每次请求发生时的单价 / 汇率快照计价，改价不影响历史；支持分档、按次费、倍率、CNY/USD 与缓存读写；内部以 1e-6 元整数累加，显示 4 位小数（不足 `0.0001` 显示 `<0.0001`）。DeepSeek 按**中国法定工作日（含调休）**区分峰谷：高峰 09:00–12:00、14:00–18:00（北京时间），空闲时段五折；`workdayRule` 可切 `official`（周一至五减节假日）或 `weekday`（非中国 provider 全天平价可用 `peak` 省略）。
 - **价目 / 汇率 / 日历自动更新**：每日从公开源组装——DeepSeek 官方定价页（Markdown）、ECB 官方汇率 XML、gov.cn 节假日通知；官方源不可用时回退社区源（LiteLLM、holiday-cn）并在面板标注来源；失败保留上次成功缓存，内置 2025–2027 兜底，**不需要手工维护价格表**。刷新结果写入 `pricing-cache.json`，重启后立即可用。
-- **三方模型**：按每次请求的 `assistant/message.source` 匹配 provider/model；常见模型由社区源提供 list price，网关加价或私有价用 `cost.pricing.models` / `cost.pricing.file` 覆盖；会话中途切模型，旧轮保留旧规则。
+- **DSH 模型目录兜底**：启动时只读解析本机 DSH 安装包里的模型目录（设置里能选的 42 个 provider、约 1,700 个型号，每个型号自带单价），自动补齐公开价目表没有的 provider / 型号（HuggingFace、Google、Together、GitHub Copilot、Bedrock、OpenRouter 等）；目录排在官方 / 社区价目之后、内置快照之前，DeepSeek 仍走官方峰谷规则；目录价为 0 的套餐型号保持「未定价」。`cost.pricing.catalog: off` 可关闭，或填 asar / 解包目录路径。
+- **三方模型**：按每次请求的 `assistant/message.source` 匹配 provider/model；常见模型由社区源提供 list price，网关加价或私有价用 `cost.pricing.models` / `cost.pricing.file` 覆盖；会话中途切模型，旧轮保留旧规则。DSH 的 provider id 与公开价目表不同时按别名计价：`deepseek-account` → `deepseek`、`xiaomi` → `xiaomi_mimo`、`moonshotai` / `moonshotai-cn` → `moonshot`、`google-vertex` → `vertex_ai-language-models`、`zai-coding-cn` → `zai`、`minimax-cn` → `minimax`（只对齐模型 id 与单价逐条一致的通道；内置快照补齐小米社区表缺的 v2.5 / ultraspeed 型号；明细仍显示原始 provider）；为原始 provider 单独配置的价格优先。
 - **开关与币种**：费用面板只做只读统计；「计费统计」开关、全局币种与子代理口径统一在守夜设置弹层里修改，偏好写入 `state.json`。币种支持 18 种（CNY / TWD / HKD / USD / EUR / GBP / JPY / KRW / INR / IDR / THB / VND / RUB / TRY / PLN / SAR / AED / BRL），首次使用默认跟随界面语言（zh→CNY、zh-Hant→TWD、en→USD、de/es/fr/it/nl/pt→EUR、ja→JPY、ko→KRW、hi→INR、id→IDR、pl→PLN、ru→RUB、ar→SAR、th→THB、tr→TRY、vi→VND），之后手动选择会持久化。CNY / USD 使用请求时的精确单价与汇率，其他货币按最新公开汇率换算并标 ≈。关闭后两处 UI 隐藏且不再更新价目；总开关关闭时计费统计一并隐藏（偏好保留）。
 - **未定价**：token 照常累计，金额显示 `—` 并提示配置；不会静默用其它模型的价格顶替。
 - **隐私**：只读宿主事件里的模型名与 token 用量，不读取提示词/回复内容，不向第三方发送会话数据。
@@ -128,7 +129,7 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 
 **前置条件**：DSH 0.2.x（Desktop 或 `dsh web`）。插件零第三方运行时依赖，不需要 Node 工具链。
 
-已发布到 npm：[`@laraveladmin/dsh-stay-awake@0.15.0`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
+已发布到 npm：[`@laraveladmin/dsh-stay-awake@0.16.0`](https://www.npmjs.com/package/@laraveladmin/dsh-stay-awake)
 
 ### 方式一：从 npm 安装（推荐）
 
@@ -155,7 +156,7 @@ DSH 默认不带任何索引源。添加本项目随 npm 包发布的索引文�
 
 > 索引是插件市场的 format 1 文档，随每次发布更新，已用 DSH 自带校验器验证。
 > 备用地址：jsDelivr `https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/market/index.json`（发布后需缓存刷新才见到新版本）；
-> 或把版本号写死：`https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.15.0/files/market/index.json`
+> 或把版本号写死：`https://registry.npmmirror.com/@laraveladmin/dsh-stay-awake/0.16.0/files/market/index.json`
 
 ### 方式三：DSH 界面安装（从本地源码目录）
 
@@ -265,6 +266,7 @@ DSH 默认不带任何索引源。添加本项目随 npm 包发布的索引文�
         mode: auto              # auto = 每日自动更新；off = 只用缓存/内置价目
         intervalHours: 24       # 至少间隔多久刷新一次
       pricing:
+        catalog: auto           # auto=读本机 DSH 模型目录兜底；off=关闭；或填 app.asar/解包目录路径
         unknownModel: unpriced  # 未定价模型显示 —；token 照算
         file: ''                # 可选：本地价目 JSON，覆盖自动源
         models: []              # 可选：内联价目（match + 四种单价/分档/倍数）
