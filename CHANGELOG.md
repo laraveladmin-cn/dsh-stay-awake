@@ -1,5 +1,17 @@
 # 变更记录 · Changelog
 
+## 0.16.2 — 2026-12-11
+
+### 发布流程：推 tag 全自动发 npm（Trusted Publishing / OIDC）
+
+- **背景**：此前的发版需要在本地跑 PTY 脚本、打开网页授权并输入 2FA 验证码，无法在 CI/自动化环境完成。
+- **新增** [`.github/workflows/release.yml`](.github/workflows/release.yml)：推 `v*` tag 时
+  1. `release` job 按 CHANGELOG 对应小节创建/刷新 GitHub Release（幂等，重推 tag 安全）；
+  2. `publish` job 用 **npm Trusted Publishing（OIDC）** 自动 `npm publish --access public`，无需 token、网页授权或 OTP。
+- **一次性配置**：npmjs.com → 本包 Settings → Trusted Publisher → GitHub Actions（org `laraveladmin-cn`、repo `dsh-stay-awake`、workflow `release.yml`、Environment 留空、勾选 `Allow npm publish`）。仓库 secret `NPM_TOKEN` 存在时改用 token 发布作为兜底。
+- **文档**：`docs/RELEASING.md` 增加「3.1 全自动」章节，`AGENTS.md` 发布流程标注优先 CI 自动发布。
+- **无运行时改动**：宿主端与客户端代码未变，升级后无需重启 DSH；本版本仅用于验证自动发布链路。
+
 ## 0.16.1 — 2026-12-11
 
 ### 插件市场截图：声明 screenshots.json，换当前版本的实机界面图
