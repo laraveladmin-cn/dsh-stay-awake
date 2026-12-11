@@ -73,5 +73,11 @@ test('the shipped panel screenshot is the declared cover and the README preview'
   const list = declared().map((entry) => entry.trim())
   assert.ok(list.includes('docs/preview.png'), 'docs/preview.png must stay the declared market cover')
   const readme = readFileSync(join(ROOT, 'README.md'), 'utf8')
-  assert.ok(readme.includes('docs/preview.png'), 'README 效果预览 must show the declared panel screenshot')
+  // Served from the repository, not from the last published tarball: the npm
+  // jsDelivr URL keeps showing the previous release's picture until the next
+  // publish, which is exactly how the v0.6.0 panel outlived the UI.
+  assert.ok(
+    readme.includes('https://cdn.jsdelivr.net/gh/laraveladmin-cn/dsh-stay-awake@main/docs/preview.png'),
+    'README 效果预览 must show the repository copy of docs/preview.png',
+  )
 })

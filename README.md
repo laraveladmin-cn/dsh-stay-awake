@@ -106,7 +106,7 @@ DSH 跑长任务时你离开电脑，系统按空闲策略休眠：进程被挂�
 
 真实运行截图（macOS + 简体中文，DSH 亮色主题，v0.16.0）：
 
-![守夜设置弹层效果预览：状态栏指示器、总开关、提示音、断网自动重试、计费统计、金额动效、币种、子代理口径与界面语言，弹层底部显示 v0.16.0](https://cdn.jsdelivr.net/npm/@laraveladmin/dsh-stay-awake/docs/preview.png)
+![守夜设置弹层效果预览：状态栏指示器、总开关、提示音、断网自动重试、计费统计、金额动效、币种、子代理口径与界面语言，弹层底部显示 v0.16.0](https://cdn.jsdelivr.net/gh/laraveladmin-cn/dsh-stay-awake@main/docs/preview.png)
 
 > 截图为当前版本（弹层底部显示 v0.16.0）；关闭弹层后输入框下方仍有「守夜 · 保持中 / 未保持」指示器。
 
