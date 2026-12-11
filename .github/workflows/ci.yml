@@ -26,7 +26,20 @@ jobs:
         run: |
           node --check index.js
           node --check client.js
-          find lib client/src scripts -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
+          # lib/ and scripts/ are ordinary ES modules: check each file on its own.
+          find lib scripts -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
+          # client/src/*.js are esbuild fragments of ONE bundle, not standalone
+          # modules: `00-entry.js` opens the loader's `factory(require) {` and
+          # `90-apply.js` begins mid-object, so checking them individually always
+          # fails. Check the concatenation the build actually produces instead.
+          node -e "import('./scripts/build-client.mjs').then(async (m) => {
+            const { readFileSync, writeFileSync } = await import('node:fs')
+            const { join } = await import('node:path')
+            const src = join(process.cwd(), 'client', 'src')
+            const text = m.MODULES.map((f) => readFileSync(join(src, f), 'utf8')).join('\n')
+            writeFileSync(join(process.env.RUNNER_TEMP ?? '/tmp', 'client-concat.js'), text)
+          })"
+          node --check "${RUNNER_TEMP:-/tmp}/client-concat.js"
 
       - name: Unit and wiring tests
         run: node --test test/*.test.js
