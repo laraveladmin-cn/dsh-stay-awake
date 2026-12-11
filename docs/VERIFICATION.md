@@ -942,4 +942,4 @@ node --test test/integration/macos-assertion.test.js
   - Moonshot 仍命中社区价（0.95 / 0.16 / 4），证明目录只在公开表缺口处生效。
   - 启动接线冒烟：用真实目录走 `start()`（`cost.pricing.catalog: <asar>`），HuggingFace 回合 ¥4.669468 / $0.7，`unpriced = 0`。
 - **未验证**：插件宿主进程内的目录路径发现（本机普通 Node 读取已通过；需 ⌘Q 重启后确认日志/面板）；Web / CLI（无 asar）安装形态；面板数据源行尚未展示目录版本。
-- **发布**：待发布。
+- **发布**：commit `3409f35`、tag `v0.16.0` 已推 Gitee/GitHub；npmjs `latest`=0.16.0，`dist.shasum`=`428c73f053abe7163711a7903d4b6bd144aa519e`（与本地 `npm pack` 一致）；jsDelivr purge 已执行（200）。
