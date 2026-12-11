@@ -1,0 +1,73 @@
+name: release
+
+# Tag pushes create/refresh the GitHub Release from the matching CHANGELOG
+# section and publish the package to npm. npm publishing prefers Trusted
+# Publishing (OIDC, no token/OTP); a repository secret NPM_TOKEN, when present,
+# is used instead (bypass-2FA automation token).
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Extract release notes
+        run: |
+          python3 - "${{ github.ref_name }}" <<'PY'
+          import pathlib, re, sys
+          tag = sys.argv[1]
+          version = tag.lstrip('v')
+          text = pathlib.Path('CHANGELOG.md').read_text(encoding='utf-8')
+          match = re.search(rf'^## {re.escape(version)} — .*?$(.*?)(?=^## |\Z)', text, re.M | re.S)
+          body = match.group(1).strip() if match else ''
+          if not body:
+              raise SystemExit(f'no CHANGELOG section for {version}')
+          pathlib.Path('RELEASE_NOTES.md').write_text(body + '\n', encoding='utf-8')
+          PY
+      - name: Create or refresh GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release edit "${GITHUB_REF_NAME}" --notes-file RELEASE_NOTES.md
+          else
+            gh release create "${GITHUB_REF_NAME}" --title "${GITHUB_REF_NAME}" --notes-file RELEASE_NOTES.md --verify-tag
+          fi
+
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify package version matches the tag
+        run: |
+          node -e "const v=require('./package.json').version, t=process.env.GITHUB_REF_NAME.replace(/^v/,''); if(v!==t){console.error('package.json',v,'!= tag',t);process.exit(1)}"
+      - name: Publish to npm (Trusted Publishing or NPM_TOKEN)
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_CONFIG_CACHE: /home/runner/.npm
+        run: |
+          echo "npm $(npm --version), node $(node --version)"
+          if [ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]; then
+            echo "OIDC endpoint: available"
+          else
+            echo "OIDC endpoint: missing (id-token permission not granted?)"
+          fi
+          if [ -n "${NODE_AUTH_TOKEN:-}" ]; then
+            echo "Publishing with NPM_TOKEN"
+            printf '//registry.npmjs.org/:_authToken=%s\n' "$NODE_AUTH_TOKEN" > "$RUNNER_TEMP/npmrc"
+            npm publish --userconfig "$RUNNER_TEMP/npmrc" --registry https://registry.npmjs.org --access public
+          else
+            echo "Publishing with Trusted Publishing (OIDC)"
+            npm publish --registry https://registry.npmjs.org --access public
+          fi

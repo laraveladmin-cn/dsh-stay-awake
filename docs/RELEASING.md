@@ -41,7 +41,31 @@ git push origin vX.Y.Z && git push github vX.Y.Z
 > 如果 `git push github main` 被拒（non-fast-forward），先：
 > `git fetch github main && git merge github/main`，再推两个远端（Gitee 也要同步）。
 
-## 3. 发布到 npm（2FA 必须用 PTY）
+## 3. 发布到 npm
+
+### 3.1 全自动（推荐，一次性配置）
+
+推 `v*` tag 会触发 [`.github/workflows/release.yml`](../.github/workflows/release.yml)：
+
+1. `release` job：按 CHANGELOG 对应小节创建/刷新 GitHub Release；
+2. `publish` job：用 **npm Trusted Publishing（OIDC）** 自动 `npm publish`，无需 token、无需网页授权、无需 OTP。
+
+一次性配置：npmjs.com → 包 `@laraveladmin/dsh-stay-awake` → **Settings → Trusted Publisher → GitHub Actions**，填写：
+
+| 字段 | 值 |
+| --- | --- |
+| Organization or user | `laraveladmin-cn` |
+| Repository | `dsh-stay-awake` |
+| Workflow filename | `release.yml` |
+| Environment name | 留空 |
+
+Allowed actions 勾选 `Allow npm publish`，`Set up connection` 并完成 2FA 确认。配置好后每次发版只需推 tag。
+
+仓库 secret `NPM_TOKEN`（Automation / 带 2FA bypass 的 granular token）存在时会改用 token 发布，作为兜底。
+
+### 3.2 手动（兜底，2FA 必须用 PTY）
+
+
 
 先检查登录状态：
 

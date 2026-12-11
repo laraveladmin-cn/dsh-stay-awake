@@ -44,7 +44,8 @@ git push origin main && git push github main
 git tag -a vX.Y.Z -m "vX.Y.Z"
 git push origin vX.Y.Z && git push github vX.Y.Z
 
-# 3) npm 发布（2FA 需要 PTY，token 过期会 401/404）
+# 3) npm 发布：优先 CI 全自动（推 tag 即触发 release.yml 的 Trusted Publishing），
+#    无需 token/OTP；本地手动发布才走下面的 PTY 脚本（2FA 需要 PTY，token 过期会 401/404）
 python3 scripts/npm-login.py         # 仅当 npm whoami 失败：打印授权链接给用户点击
 python3 scripts/publish-npm.py       # 打印 AUTH_URL（如需要），等用户批准后完成
 
