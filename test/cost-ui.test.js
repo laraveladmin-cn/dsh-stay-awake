@@ -69,15 +69,26 @@ test('all cost preferences live in the stay-awake settings panel only', () => {
   // the feature look broken ("I can see the moon but not the words"), and a
   // previous test asserted `display:none`, which is how the wrong behaviour kept
   // coming back after being fixed.
-  assert.doesNotMatch(source, /\.dsa-label\{[^}]*display:none/u, 'the label must never be hidden')
-  assert.doesNotMatch(source, /@media \(max-width:\d+px\)\{[^}]*\.dsa-label\{display:none/u, 'no breakpoint may hide it')
+  // Only the BASE rule is checked here: the extreme media rule legitimately
+  // hides it, so a bare `[^}]*` scan would match that one instead.
+  const baseLabel = source.match(/\.dsa-label\{[^}]*\}/u)?.[0] ?? ''
+  assert.notEqual(baseLabel, '', 'the base label rule must exist')
+  assert.doesNotMatch(baseLabel, /display:none/u, 'the base label rule must not hide it')
+  // It may only disappear at the EXTREME breakpoint, where the pill keeps the
+  // icon alone. "Half a logo" and "half a word" are both worse than nothing.
+  assert.doesNotMatch(source, /@media \(max-width:(?:1180|900)px\)\{[^@]*?\.dsa-label\{display:none/u,
+    'mid-width breakpoints ellipsize, they do not hide')
+  assert.match(source, /@media \(max-width:760px\)\{[^@]*?\.dsa-label\{display:none/u,
+    'the extreme breakpoint drops the label and keeps the icon whole')
   // Ellipsis needs all three: a bounded box, clipping, and nowrap.
   assert.match(source, /\.dsa-label\{[^}]*text-overflow:ellipsis/u)
   assert.match(source, /\.dsa-label\{[^}]*overflow:hidden/u)
   assert.match(source, /\.dsa-label\{[^}]*white-space:nowrap/u)
   // A zero-width box cannot draw the ellipsis, so the label keeps a floor (just
   // enough for "…") and a ceiling instead of collapsing under flex pressure.
-  assert.match(source, /\.dsa-label\{[^}]*min-width:1\.5em/u)
+  // The label yields all the way to zero; the pill floor protects the icon.
+  assert.match(source, /\.dsa-label\{[^}]*min-width:0/u)
+  assert.match(source, /\.dsa-pill-main\{[^}]*min-width:14px/u, 'the icon must never be clipped in half')
   assert.match(source, /\.dsa-label\{[^}]*max-width:12em/u)
   assert.match(source, /\.dsa-label\{[^}]*flex:1 1 auto/u)
   // The label must not paint over the state dot or the sound-stop button beside
@@ -97,10 +108,19 @@ test('all cost preferences live in the stay-awake settings panel only', () => {
   assert.match(source, /\.dsa-pill\{[^}]*min-width:0/u)
   assert.match(source, /\.dsa-pill\{[^}]*flex:0 1 auto/u)
   assert.match(source, /@media \(max-width:900px\)\{[\s\S]*?\.dsc-pill \.dsc-trigger\{[^}]*padding-inline:4px/u)
-  // The cost pill is non-shrinking and nowrap: a squeezed dock used to make it
-  // overflow its box (extra left whitespace plus overlap with stay-awake).
-  assert.match(source, /\.dsc-pill\{[^}]*flex:0 0 auto/u)
-  assert.match(source, /\.dsc-pill\{[^}]*min-width:max-content/u)
+  // The cost pill SHRINKS, mirroring the host's own StatsPills (`.anchor` +
+  // `.pill` + `.label`): a non-shrinking pill could only overflow a narrow
+  // dock, and `min-width:max-content` is exactly what made resizing do nothing.
+  assert.match(source, /\.dsc-pill\{[^}]*flex:0 1 auto/u)
+  assert.match(source, /\.dsc-pill\{[^}]*min-width:0/u)
+  assert.doesNotMatch(source, /\.dsc-pill\{[^}]*min-width:max-content/u, 'must be shrinkable')
+  assert.doesNotMatch(source, /\.dsc-pill\{[^}]*flex:0 0 auto/u, 'must not be pinned')
+  // The trigger clips, and the figures ellipsize — the host's `.label` recipe.
+  assert.match(source, /\.dsc-trigger\{[^}]*min-width:0/u)
+  assert.match(source, /\.dsc-trigger\{[^}]*overflow:hidden/u)
+  assert.match(source, /\.dsc-figures\{[^}]*text-overflow:ellipsis/u)
+  assert.match(source, /\.dsc-figures\{[^}]*overflow:hidden/u)
+  assert.match(source, /\.dsc-figures\{[^}]*white-space:nowrap/u)
   assert.match(source, /@media \(max-width:1180px\)\{[\s\S]*?\.dsc-pill\{margin-inline:2px 4px\}/u)
   // The interface-language row carries a globe icon before its label.
   assert.match(source, /\.dsa-row-label\{display:inline-flex;align-items:center;gap:6px/u)

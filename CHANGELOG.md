@@ -1,5 +1,83 @@
 # 变更记录 · Changelog
 
+## 0.20.6 — 2026-12-13
+
+### 加：金额显示按窗口宽度渐进降级
+
+**问题**：费用胶囊是 `flex:0 0 auto; min-width:max-content` —— 它**永不收缩**，
+窗口变窄时只能把整行撑出去，不像其它显示项那样让位。
+
+**做法（借鉴宿主自己的 `StatsPills`）**：宿主的输入框胶囊是
+
+```css
+.anchor{display:inline-flex;min-width:0}
+.pill{display:inline-flex;max-width:100%;white-space:nowrap}   /* 没有 flex:0 0 auto */
+.label{min-width:0;overflow:hidden;text-overflow:ellipsis}
+```
+
+而我们的胶囊写死了 `flex:0 0 auto; min-width:max-content` —— **无论如何都不收缩**，
+所以窗口变窄只能把整行撑出去。现在对齐宿主：
+
+- `.dsc-pill` → `flex:0 1 auto; min-width:0`（去掉 `min-width:max-content`）
+- `.dsc-trigger` → `min-width:0; max-width:100%; overflow:hidden`
+- `.dsc-figures` → `overflow:hidden; text-overflow:ellipsis; white-space:nowrap`
+
+在此基础上再做**渐进降级**，让数字优先保持完整：
+
+| 宽度 | 显示 | 约宽 |
+|---|---|---:|
+| `>1180px` | `¥7.0645 + 免 ≈¥4.7161 (269 积分)` | 211px |
+| `≤1180px` | `¥7.0645 + 免 ≈¥4.7161`（去掉积分数量） | 145px |
+| `≤900px` | `¥11.7806`（合并为单一金额） | 56px |
+
+- 合并额 = 直连 + 积分折算（同量纲，可以相加）；**不标免**（混了真花钱和赠送）
+- 一份用 `display:none` 隐藏，同时移出无障碍树
+- 纯积分或纯直连会话没有第二种计费，不生成副本
+
+### 修：媒体查询被后面的基础规则覆盖（切换本应完全不生效）
+
+样式表把媒体查询放在**前面**（第 50 行），基础规则在后面（第 218 行）。
+同特异性下**后写的赢**，与是否在 `@media` 里无关：
+
+```css
+@media (max-width:900px){ .dsc-figures-split{display:none} }  /* 先写，被覆盖 */
+.dsc-figures{display:inline-flex}                             /* 后写，赢 */
+```
+
+改为复合选择器提高特异性：
+
+```css
+@media (max-width:900px){
+  .dsc-figures.dsc-figures-split{display:none}
+  .dsc-figures.dsc-figures-total{display:inline-flex}
+}
+```
+
+测试专门断言这两个覆盖**必须是复合选择器**，防止以后被"整理"成单类选择器而静默失效。
+
+### 修：极窄时月牙图标被切成半个
+
+**现象**：输入框底部胶囊被挤窄后，守夜的月牙图标只剩一半 —— 看着像渲染坏了。
+
+**根因**：胶囊现在可以收缩，而 `.dsa-pill-main` 带 `overflow:hidden`。当它被挤到
+**比图标还窄**（< 14px）时，就直接把图标裁掉了；同时 `.dsa-label` 的
+`min-width:1.5em` 又在抢空间，`.dsa-pill-slot` 即使不显示停止按钮也一直占着 20px。
+
+**修复：要么完整显示，要么不显示。**
+
+| 规则 | 改动 |
+|---|---|
+| `.dsa-pill-main` | `min-width:0` → **`min-width:14px`**（图标硬底，永不窄于一个 SVG） |
+| `.dsa-label` | `min-width:1.5em` → **`0`**（文案先让位，而不是把图标挤出去） |
+| `≤760px` | 新增 `.dsa-label{display:none}` + `.dsa-pill-slot{display:none}`（只留图标+状态点） |
+
+各宽度：`>1180px` 完整 → `≤1180px` 省略 → `≤900px` 更早省略 → `≤760px` 只留图标，
+全部完整，不再出现半截图标。
+
+**验证**：`npm test` **508 全绿**。
+
+**纯客户端**，需刷新页面或 **⌘Q 重启**。
+
 ## 0.20.5 — 2026-12-13
 
 ### 改：积分折成金额显示，积分数量放进括号 + 全部数值走动效

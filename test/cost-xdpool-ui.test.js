@@ -74,6 +74,12 @@ function setting(display = 'both') {
   return { display, currency: 'CNY', decimals: 4 }
 }
 
+/** The nodes inside the wide-window split wrapper (narrow renders a total). */
+function splitNodes(nodes) {
+  const wrap = (nodes ?? []).find((node) => node?.props?.className?.includes('dsc-figures-split'))
+  return wrap === undefined ? (nodes ?? []) : (wrap.children ?? [])
+}
+
 /** A summary carrying credits and/or money. */
 function summary(overrides = {}) {
   return {
@@ -164,7 +170,7 @@ test('both mode shows the direct spend and the credit amount as two money readin
     points: { total: 100, requests: 5, unpriced: 0, cny: 1.75, usd: 0.26 },
     cost: { cny: 2.75, usd: 0.41 },
   })
-  const nodes = helpers.costAmountNodes(both, setting('both'), t, h, both.cost)
+  const nodes = splitNodes(helpers.costAmountNodes(both, setting('both'), t, h, both.cost))
   assert.equal(nodes.length, 3, 'money + separator + credit amount')
   assert.equal(nodes[0].props.className, 'dsc-money')
   assert.equal(nodes[0].props['data-unit'], 'money', 'the direct spend comes first')
@@ -295,7 +301,7 @@ test('money mode SPLITS the two billing kinds instead of summing them', () => {
     points: { total: 1000, requests: 40, unpriced: 0, cny: 17.5, usd: 2.62 },
     cost: { cny: 22.5, usd: 3.37 },
   })
-  const nodes = helpers.costAmountNodes(mixed, setting('money'), t, h, mixed.cost)
+  const nodes = splitNodes(helpers.costAmountNodes(mixed, setting('money'), t, h, mixed.cost))
   assert.equal(nodes.length, 3, 'two money readings joined by a separator')
   assert.equal(nodes[0].props.className, 'dsc-money')
   assert.equal(nodes[1].props.className, 'dsc-unit-sep')
@@ -343,7 +349,7 @@ test('免 is suppressed on the direct-spend reading', () => {
     points: { total: 1000, requests: 40, unpriced: 0, cny: 17.5, usd: 2.62 },
     cost: { cny: 22.5, usd: 3.37 },
   })
-  const nodes = helpers.costAmountNodes(mixed, setting('both'), t, h, mixed.cost)
+  const nodes = splitNodes(helpers.costAmountNodes(mixed, setting('both'), t, h, mixed.cost))
   const moneyNode = nodes.find((node) => node?.props?.className === 'dsc-money')
   assert.ok(moneyNode !== undefined)
   const badge = moneyNode.children.find((child) => child?.props?.className === 'dsc-gift-badge')
@@ -566,7 +572,7 @@ test('both mode shows the DIRECT spend, not the merged total', () => {
     points: { total: 269.49, requests: 5, unpriced: 0, cny: 4.716085, usd: 0.707 },
     cost: { cny: 8.157539, usd: 1.223 },
   })
-  const nodes = helpers.costAmountNodes(mixed, setting('both'), t, h, mixed.cost)
+  const nodes = splitNodes(helpers.costAmountNodes(mixed, setting('both'), t, h, mixed.cost))
   const moneyNode = nodes.find((node) => node?.props?.className === 'dsc-money')
   assert.ok(moneyNode !== undefined)
   const amount = moneyNode.children.find((child) => child?.props?.className?.includes('dsc-amount'))
@@ -575,7 +581,7 @@ test('both mode shows the DIRECT spend, not the merged total', () => {
   assert.ok(!amount.children[0].includes('8.157'), 'never the merged total')
 
   // `money` mode splits the halves rather than summing them into one number.
-  const split = helpers.costAmountNodes(mixed, setting('money'), t, h, mixed.cost)
+  const split = splitNodes(helpers.costAmountNodes(mixed, setting('money'), t, h, mixed.cost))
   const amounts = split
     .filter((node) => node?.props?.className === 'dsc-money')
     .map((node) => node.children.find((child) => child?.props?.className?.includes('dsc-amount'))?.children[0])
@@ -599,4 +605,65 @@ test('a pure-credit session still shows its value as the money reading', () => {
   assert.ok(moneyNode !== undefined, 'the gift money reading must still render')
   const amount = moneyNode.children.find((child) => child?.props?.className?.includes('dsc-amount'))
   assert.equal(amount.children[0], 'CNY 4.7161')
+})
+
+test('the amount reading degrades in steps as the dock narrows', () => {
+  // Two amounts + a credit count do not fit a narrow dock, and clipping a number
+  // is unreadable — so the reading drops parts instead of characters:
+  //   wide      ¥7.0645 + 免 ≈¥4.7161 (269 积分)
+  //   <=1180px  ¥7.0645 + 免 ≈¥4.7161        (count dropped)
+  //   <=900px   ¥11.7806                      (merged total)
+  const real = summary({
+    display: 'mixed',
+    gift: true,
+    money: { requests: 422, cny: 7.0645, usd: 1.06 },
+    points: { total: 269, requests: 217, unpriced: 0, cny: 4.7161, usd: 0.71, estimated: true },
+    cost: { cny: 11.7806, usd: 1.77 },
+  })
+  const nodes = helpers.costAmountNodes(real, setting('both'), t, h, real.cost)
+  // Two sibling variants are rendered; the stylesheet shows exactly one.
+  assert.equal(nodes.length, 2, 'both variants are rendered')
+  assert.ok(nodes[0].props.className.includes('dsc-figures-split'), 'the split comes first')
+  assert.ok(nodes[1].props.className.includes('dsc-figures-total'), 'the merged total second')
+
+  // The count sits inside the credit money node, not directly under the wrapper.
+  const findByClass = (node, className, acc = []) => {
+    if (node === null || typeof node !== 'object') return acc
+    if (node.props?.className === className) acc.push(node)
+    for (const child of node.children ?? []) findByClass(child, className, acc)
+    return acc
+  }
+  assert.equal(findByClass(nodes[0], 'dsc-count').length, 1, 'the split carries the credit count')
+
+  // The merged total is direct + converted credits — same dimension, so adding
+  // is legitimate here. It never carries 免 (it mixes paid and gift money).
+  const totalNode = nodes[1].children.find((n) => n?.props?.className === 'dsc-money')
+  const totalAmount = totalNode.children.find((n) => n?.props?.className?.includes('dsc-amount'))
+  assert.equal(totalAmount.children[0], 'CNY 11.7806')
+  assert.equal(totalNode.children.some((n) => n?.props?.className === 'dsc-gift-badge'), false)
+
+  // A single-amount session has nothing to merge, so no twin is added.
+  const onlyDirect = summary({ display: 'money', money: { requests: 3, cny: 1, usd: 0.15 }, points: { total: 0, requests: 0, unpriced: 0, free: 0, cny: 0 }, cost: { cny: 1 } })
+  const plainNodes = helpers.costAmountNodes(onlyDirect, setting('both'), t, h, onlyDirect.cost)
+  assert.equal(plainNodes.length, 1, 'no split/total pair without both kinds')
+  assert.equal(plainNodes[0].props.className, 'dsc-money')
+})
+
+test('the stylesheet swaps the variants at the breakpoints', () => {
+  const source = readClientSource()
+  // Default: split visible, total hidden.
+  assert.match(source, /\.dsc-figures-total\{display:none\}/u)
+  // <=1180: drop the credit count.
+  assert.match(source, /@media \(max-width:1180px\)\{[^@]*?\.dsc-count\{display:none\}/u)
+  // <=900: swap to the single merged amount.
+  //
+  // The overrides MUST be compound selectors. The stylesheet keeps its media
+  // queries ABOVE the component rules, and the base `.dsc-figures` rule sets
+  // `display:inline-flex` with the SAME specificity as a plain
+  // `.dsc-figures-split` — a later single-class rule wins regardless of the
+  // media query, so the swap silently did nothing at every width.
+  assert.match(source, /@media \(max-width:900px\)\{[^@]*?\.dsc-figures\.dsc-figures-split\{display:none\}/u)
+  assert.match(source, /@media \(max-width:900px\)\{[^@]*?\.dsc-figures\.dsc-figures-total\{display:inline-block\}/u)
+  // Hiding is what keeps the hidden twin out of the accessibility tree.
+  assert.match(source, /\.dsc-figures-total\{display:none\}/u)
 })

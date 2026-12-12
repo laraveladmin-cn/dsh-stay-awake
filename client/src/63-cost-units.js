@@ -304,6 +304,28 @@
       if (own === null) return []
       return [costMoneyPartNode(own, summary, setting, t, h, active, direct === null)]
     }
+    /**
+     * The MERGED money reading, for narrow docks where two amounts plus a count
+     * do not fit. Same dimension, so summing is legitimate; it is only a
+     * fallback for space, never the wide-window default.
+     *
+     * Returns null when there is nothing to merge (a single amount already is
+     * the total).
+     */
+    function costTotalMoneyNode(summary, setting, t, h, moneyRow, active) {
+      const direct = costDirectMoneyRow(summary)
+      const credit = costCreditMoneyRow(summary)
+      if (direct === null || credit === null) return null
+      const usd = typeof direct.usd === 'number' && typeof credit.usd === 'number'
+        ? direct.usd + credit.usd
+        : null
+      const total = { cny: direct.cny + credit.cny, usd }
+      // The merged figure mixes paid and gift-funded money, so it never carries
+      // 免; the split view is where that distinction is stated.
+      return h('span', { className: 'dsc-money', 'data-unit': 'money' },
+        costMoneyFigure(total, setting, h, active))
+    }
+
     /** Join nodes with the ` + ` separator (19 languages, no translation). */
     function joinWithSeparator(nodes, h) {
       const out = []
@@ -364,7 +386,18 @@
       // `both` annotates the credit figure with the credit count; `money` keeps
       // the row pure money.
       const moneyNodes = costMoneyNodes(summary, setting, t, h, moneyRow, active, mode === 'both')
-      if (moneyNodes.length > 0) return moneyNodes
+      if (moneyNodes.length > 0) {
+        // Narrow docks: two amounts plus a count do not fit. Rather than clip a
+        // number (unreadable), a single-total variant is rendered alongside and
+        // the stylesheet swaps them at the breakpoint. `display:none` also takes
+        // the hidden twin out of the accessibility tree.
+        const total = costTotalMoneyNode(summary, setting, t, h, moneyRow, active)
+        if (total === null) return moneyNodes
+        return [
+          h('span', { className: 'dsc-figures dsc-figures-split' }, ...moneyNodes),
+          h('span', { className: 'dsc-figures dsc-figures-total' }, total),
+        ]
+      }
       // An all-free session has no money figure by design (a `¥0.0000` would
       // read as broken). Fall back to the credit reading, which states 免费.
       const fallback = costPointsNode(summary, setting, t, h, true, active)
