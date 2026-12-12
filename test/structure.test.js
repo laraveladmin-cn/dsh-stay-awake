@@ -307,18 +307,24 @@ test('the shipped bundle renders credits and 免 from a real projection view', (
     if (typeof value === 'function') return undefined
     return value
   })
-  // Credits render as own-node <number> + own-node <unit>; the icon is gone and
-  // the figure is a whole number (the wire keeps the decimals).
-  assert.ok(created.some((entry) => entry.props?.className === 'dsc-points'), 'a credit node must be rendered')
-  const unitNodes = created.filter((entry) => entry.props?.className === 'dsc-unit')
-  assert.ok(unitNodes.length > 0, 'the unit must be its own node')
-  // The bundle's own `t()` runs here (locale is zh), so the unit is the real word.
-  assert.equal(unitNodes[0].props.children[0], '积分', 'and it is the translated unit word')
+  // Credits are drawn as a MONEY reading (converted at the plan rate) with the
+  // credit count in parentheses — two amounts side by side would otherwise mix
+  // dimensions in a row that reads as a sum.
+  const moneyNodes = created.filter((entry) => entry.props?.className === 'dsc-money')
+  // This view is a pure-credit session, so only the converted credit amount is
+  // drawn; the ordering test lives where a direct spend also exists.
+  assert.ok(moneyNodes.length >= 1, 'the credit amount must be drawn as money')
+  assert.equal(moneyNodes[0].props['data-unit'], 'credit', 'and it is the converted credit reading')
+  const counts = created.filter((entry) => entry.props?.className === 'dsc-count')
+  assert.ok(counts.length > 0, 'the credit count rides along as its own node')
+  // The count is `(` + an animated integer + ` 积分)` — a value, so it animates
+  // too, which means the unit lives in a later child than the opening paren.
+  const countText = (counts[0].props.children ?? []).filter((child) => typeof child === 'string').join('')
+  assert.ok(countText.includes('积分'), 'and names the unit')
   assert.ok(!flat.includes('\u2726'), 'the ✦ icon must be gone')
   assert.ok(!flat.includes('dsc-points-icon'), 'and so must its class')
-  // 266.2049 → 266: credits are whole numbers on screen.
-  assert.ok(flat.includes('266'), 'the credit figure renders as a whole number')
-  assert.ok(!flat.includes('266.2049'), 'never with the wire decimals')
+  // 266.2049 → 266: the count is a whole number.
+  assert.ok(!countText.includes('266.2049'), 'never with the wire decimals')
   // The badge must be a real ELEMENT, not the CSS rule that styles it: the
   // stylesheet text is part of the same tree and made a bare `includes` pass
   // even when no badge node existed.
@@ -390,11 +396,31 @@ test('the shipped bundle suppresses 免 when the money includes real spend', () 
       : c.id === 'cost' ? { sessionId: 's1', useProjection, store } : { store }
     assert.doesNotThrow(() => C(props), `${c.name}:${c.id}`)
   }
-  const badges = created.filter((entry) => entry.props?.className === 'dsc-gift-badge')
-  assert.equal(badges.length, 0, 'a mixed session with paid money must not render the 免 badge inline')
-  // But the credits still render.
+  // The DIRECT spend is never labelled free; the credit-derived amount is — it
+  // is unambiguous now that the two sit in separate nodes.
+  const moneyNodes = created.filter((entry) => entry.props?.className === 'dsc-money')
+  const direct = moneyNodes.find((entry) => entry.props['data-unit'] === 'money')
+  const credit = moneyNodes.find((entry) => entry.props['data-unit'] === 'credit')
+  assert.ok(direct !== undefined && credit !== undefined, 'both readings render')
+  const hasBadge = (entry) => (entry.props.children ?? []).some((child) => child?.props?.className === 'dsc-gift-badge')
+  assert.equal(hasBadge(direct), false, 'the direct spend is never labelled 免')
+  assert.equal(hasBadge(credit), true, 'the gift-funded credits are')
+  // The credits still render — as the converted amount plus their count.
+  const counts = created.filter((entry) => entry.props?.className === 'dsc-count')
+  assert.equal(counts.length, 1, 'the credit count is annotated beside the converted amount')
   const flat = JSON.stringify(created.map((e) => e.props), (k, v) => typeof v === 'function' ? undefined : v)
-  assert.ok(flat.includes('"dsc-points"'), 'the credit row still shows')
-  assert.ok(flat.includes('"dsc-unit"'), 'with its unit')
-  assert.ok(!flat.includes('✦'), 'and no icon')
+  assert.ok(!flat.includes('✦'), 'and no star icon anywhere')
+})
+
+test('the stylesheet template literal holds no stray backticks', () => {
+  // `client/src/10-styles.js` keeps the whole stylesheet inside ONE template
+  // literal. A backtick in a CSS comment therefore ends the literal early and
+  // the bundle dies far away from the cause — this has happened three times,
+  // always from a comment that quoted a property name in backticks.
+  const source = readFileSync(join(ROOT, 'client', 'src', '10-styles.js'), 'utf8')
+  const ticks = (source.match(/`/gu) ?? []).length
+  assert.equal(ticks, 2, `10-styles.js must contain exactly the 2 template delimiters (found ${ticks})`)
+  // And the literal must be closed on its own line.
+  assert.match(source, /const CSS = `\n/u, 'the stylesheet must open as its own template literal')
+  assert.match(source, /\n`\n?$/u, 'and close at the end of the file')
 })

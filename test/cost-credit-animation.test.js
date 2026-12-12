@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url'
  * that exercises the REAL roll/smooth components against credit arguments.
  */
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
-const FILES = ['60-cost.js', '61-cost-roll-engine.js', '61-cost-roll.js', '61-cost-smooth.js']
+const FILES = ['60-cost.js', '61-cost-roll-engine.js', '61-cost-roll.js', '61-cost-smooth.js', '63-cost-units.js']
 
 function loadAnimationComponents() {
   const body = 'const h = React.createElement\n'
@@ -44,11 +44,16 @@ function loadAnimationComponents() {
   vm.runInContext(`${body}
 result.roll = CostRollAmount;
 result.smooth = CostSmoothAmount;
-result.text = costText;`, sandbox)
+result.text = costText;
+result.amountNodes = costAmountNodes;
+result.pointsValue = costPointsValue;`, sandbox)
   return sandbox.result
 }
 
-const { roll, smooth, text } = loadAnimationComponents()
+const { roll, smooth, text, amountNodes, pointsValue } = loadAnimationComponents()
+
+/** A createElement stand-in that keeps tag/props/children for inspection. */
+const h = (tag, props, ...children) => ({ tag, props: props ?? {}, children })
 
 /** Every text run in a rendered tree, concatenated. */
 function flatText(node) {
@@ -107,4 +112,87 @@ test('credits animate from a fractional wire value without showing it', () => {
     const node = component({ value: 1234.99, currency: null, decimals: 0, active: true })
     assert.equal(flatText(node), '1235', 'rounded at display time, not truncated')
   }
+})
+
+test('every plotted value is an animated node, never static text', () => {
+  // The user-visible rule: whatever number the cost UI prints — direct spend,
+  // converted credits, the credit count, a hover row — moves with the
+  // configured animation. A static figure next to an animated one reads as a
+  // frozen value. `none` is the one mode that prints text, by design.
+  const real = {
+    points: { total: 269, requests: 217, unpriced: 0, free: 0, estimated: true, cny: 4.7161 },
+    money: { requests: 422, cny: 7.0645 },
+    cost: { cny: 11.7806 },
+    display: 'mixed',
+    gift: true,
+  }
+  const t = (key) => ({ 'cost.gift': '免', 'cost.pointsUnit': '积分' }[key] ?? key)
+  const animatedClasses = ['dsc-smooth-amount', 'dsc-roll-amount']
+
+  // `costMoneyFigure`/`costPointsFigure` emit `h(Animated, {...})`, so the test's
+  // own `h` leaves the component FUNCTION as the tag — that is the signal that
+  // the figure is animated. A real React render would expand it into
+  // `.dsc-smooth-amount` / `.dsc-roll-amount`, which are checked too.
+  const countAnimated = (root) => {
+    let n = 0
+    const walk = (node) => {
+      if (node === null || typeof node !== 'object') return
+      if (typeof node.tag === 'function') { n += 1; return }
+      const className = typeof node.props?.className === 'string' ? node.props.className : ''
+      if (animatedClasses.some((c) => className.includes(c))) n += 1
+      for (const child of node.children ?? []) walk(child)
+    }
+    walk(root)
+    return n
+  }
+  const staticNumericText = (root) => {
+    const out = []
+    const walk = (node) => {
+      if (node === null || typeof node !== 'object') return
+      const className = typeof node.props?.className === 'string' ? node.props.className : ''
+      if (className === 'dsc-amount') {
+        for (const child of node.children ?? []) {
+          if (typeof child === 'string' && /\d/u.test(child)) out.push(child)
+        }
+      }
+      for (const child of node.children ?? []) walk(child)
+    }
+    walk(root)
+    return out
+  }
+  const tree = (nodes) => ({ props: {}, children: nodes })
+
+  for (const mode of ['both', 'money', 'points']) {
+    const setting = { display: mode, currency: 'CNY', decimals: 4, animation: 'smooth' }
+    const rendered = tree(amountNodes(real, setting, t, h, real.cost, true))
+    assert.ok(countAnimated(rendered) > 0, `${mode}: at least one animated figure`)
+    assert.deepEqual(staticNumericText(rendered), [], `${mode}: no static numeric text under smooth`)
+
+    // The credit count annotation is a value too.
+    const counts = []
+    const walkCount = (node) => {
+      if (node === null || typeof node !== 'object') return
+      if (node.props?.className === 'dsc-count') counts.push(node)
+      for (const child of node.children ?? []) walkCount(child)
+    }
+    walkCount(rendered)
+    if (counts.length > 0) assert.ok(countAnimated(counts[0]) > 0, `${mode}: the credit count animates`)
+
+    // `roll` picks the wheel for the same figures.
+    const rolling = { ...setting, animation: 'roll' }
+    const rolled = tree(amountNodes(real, rolling, t, h, real.cost, true))
+    assert.ok(countAnimated(rolled) > 0, `${mode}: roll renders animated figures`)
+    assert.deepEqual(staticNumericText(rolled), [], `${mode}: roll leaves no static numeric text`)
+
+    // `none` is the only mode that prints text, and it prints all of them.
+    const off = { ...setting, animation: 'none' }
+    const plain = tree(amountNodes(real, off, t, h, real.cost, true))
+    assert.equal(countAnimated(plain), 0, `${mode}: none renders no animation`)
+    assert.ok(staticNumericText(plain).length > 0, `${mode}: none still prints the values`)
+  }
+
+  // Hover rows go through the same figures.
+  const rowSetting = { display: 'both', currency: 'CNY', decimals: 3, animation: 'smooth' }
+  const hoverFigures = pointsValue(real, rowSetting, t)
+  assert.ok(countAnimated(tree(hoverFigures)) > 0, 'a hover credit row animates its figure')
 })

@@ -154,14 +154,32 @@ test('the 免 badge is attached to MONEY, never to credits', () => {
   }
 })
 
-test('both mode shows money and credits as two nodes, never one sum', () => {
-  const both = summary({ display: 'mixed', money: { requests: 2 } })
+test('both mode shows the direct spend and the credit amount as two money readings', () => {
+  // Two AMOUNTS, not an amount beside a credit count: mixing a currency figure
+  // with a bare credit figure in a `+` row reads as a sum of the same quantity.
+  const both = summary({
+    display: 'mixed',
+    gift: true,
+    money: { requests: 2, cny: 1, usd: 0.15 },
+    points: { total: 100, requests: 5, unpriced: 0, cny: 1.75, usd: 0.26 },
+    cost: { cny: 2.75, usd: 0.41 },
+  })
   const nodes = helpers.costAmountNodes(both, setting('both'), t, h, both.cost)
-  const classes = nodes.map((node) => node?.props?.className).filter(Boolean)
-  assert.ok(classes.includes('dsc-money'))
-  assert.ok(classes.includes('dsc-points'))
-  assert.ok(classes.includes('dsc-unit-sep'), 'the two figures are joined by a separator')
-  assert.equal(nodes.length, 3, 'money + separator + credits')
+  assert.equal(nodes.length, 3, 'money + separator + credit amount')
+  assert.equal(nodes[0].props.className, 'dsc-money')
+  assert.equal(nodes[0].props['data-unit'], 'money', 'the direct spend comes first')
+  assert.equal(nodes[1].props.className, 'dsc-unit-sep')
+  assert.equal(nodes[2].props['data-unit'], 'credit', 'then the converted credits')
+
+  const amountOf = (node) => node.children.find((child) => child?.props?.className?.includes('dsc-amount'))?.children[0]
+  assert.equal(amountOf(nodes[0]), 'CNY 1.0000', 'direct spend')
+  assert.equal(amountOf(nodes[2]), 'CNY 1.7500', 'credits converted at the plan rate')
+
+  // `both` annotates the credit count; `money` is pure money.
+  const countIn = (list) => list.some((node) => (node?.children ?? []).some((c) => c?.props?.className === 'dsc-count'))
+  assert.equal(countIn(nodes), true, 'both mode carries the credit count')
+  const moneyMode = helpers.costAmountNodes(both, setting('money'), t, h, both.cost)
+  assert.equal(countIn(moneyMode), false, 'money mode leaves it out')
 })
 
 test('money mode drops the credit node entirely', () => {

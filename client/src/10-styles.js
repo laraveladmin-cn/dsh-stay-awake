@@ -207,6 +207,10 @@
 .dsc-unit{color:var(--dsw-alias-label-secondary);font-size:11px;white-space:nowrap}
 .dsc-approx{color:var(--dsw-alias-label-secondary);font-size:11px}
 .dsc-unit-sep{color:var(--dsw-alias-label-secondary);white-space:nowrap}
+/* The credit count annotation beside the converted amount, e.g. (100 credits).
+   It is a sibling of the animated figure, so it never re-renders mid-chase.
+   NOTE: no backticks in this file's comments — the CSS lives in a template literal. */
+.dsc-count{color:var(--dsw-alias-label-tertiary);font-size:11px;white-space:nowrap;margin-inline-start:2px}
 .dsc-select{border:1px solid var(--dsw-alias-border-subtle);border-radius:var(--dsw-radius-sm);background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:11px;padding:1px 4px;cursor:pointer}
 .dsc-roll-amount{display:inline-flex;align-items:center;position:relative;font-variant-numeric:tabular-nums}
 .dsc-smooth-amount{display:inline-flex;align-items:center;white-space:nowrap;font-variant-numeric:tabular-nums}

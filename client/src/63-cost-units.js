@@ -231,57 +231,79 @@
     /**
      * One money reading: an optional 免 badge plus the amount.
      *
-     * `withBadge` is decided by the CALLER, not by the summary: in `money` mode
-     * the credit-derived part is a separate node the user can see, so it may
-     * carry 免 on its own even when the session also paid real money (§3.9.2's
-     * split). The direct-spend part never carries it.
+     * `extra` appends the credit-count annotation, e.g. `（100 积分）`. It is a
+     * sibling node so the animated figure never has to re-render it.
      */
-    function costMoneyPartNode(row, summary, setting, t, h, active, withBadge) {
+    function costMoneyPartNode(row, summary, setting, t, h, active, withBadge, extra = null) {
       const badge = withBadge
         ? costGiftBadge(summary, t, h, { moneyRequests: 0 })
         : null
       return h('span', { className: 'dsc-money', 'data-unit': 'money' },
-        badge, badge === null ? null : ' ', costMoneyFigure(row, setting, h, active))
+        badge, badge === null ? null : ' ', costMoneyFigure(row, setting, h, active), extra)
     }
 
-    /** Whether the money half is drawn at all under this mode. */
-    function costShowsMoney(summary, setting) {
-      if (costAllFree(summary)) return false
-      return costUnitMode(setting) !== 'points' || !costHasPoints(summary)
+    /**
+     * The credit reading as MONEY — the form the dock uses.
+     *
+     * The credits are shown as what they would cost (`¥4.7161`), not as a raw
+     * count beside a currency amount: one number of credits next to one number
+     * of money is two different quantities in a row that reads as a sum. The
+     * count still has to be visible, so it rides along in parentheses.
+     *
+     *   `免 ¥4.7161（269 积分）`
+     *
+     * `withCount` is off in `money` mode, where the row is pure money.
+     */
+    function costCreditMoneyNodes(summary, setting, t, h, active, withCount) {
+      const credit = costCreditMoneyRow(summary)
+      if (credit === null) return null
+      const estimated = summary?.points?.estimated === true
+      const count = Math.round(costPointsTotal(summary) ?? 0)
+      // The count is a value too: it moves with the session like every other
+      // figure, so it goes through the same integer animation rather than being
+      // glued into a static string.
+      const extra = withCount
+        ? h('span', { className: 'dsc-count' },
+          '(',
+          costPointsFigure(count, setting, h, active),
+          ` ${t('cost.pointsUnit')})`)
+        : null
+      const badge = costGiftBadge(summary, t, h, { moneyRequests: 0 })
+      return h('span', { className: 'dsc-money', 'data-unit': 'credit' },
+        badge, badge === null ? null : ' ',
+        // ≈ belongs to the converted figure (it is an estimate), and stays out
+        // of the animated node so the glyph never churns.
+        estimated ? h('span', { className: 'dsc-approx' }, '\u2248') : null,
+        costMoneyFigure(credit, setting, h, active),
+        extra)
     }
 
     /**
      * The money reading(s) for a mode.
      *
-     * `money` mode splits the two billing kinds instead of summing them into one
-     * number: `¥5.0000 + 免 ¥17.5000` says exactly which part is direct spend and
-     * which part is converted credits. A single `¥22.5000` hides that — the user
-     * could not tell how much of it was real money.
-     *
-     * `both`/`points` draw ONE money node (the direct spend, falling back to the
-     * credit equivalent for a pure-credit session) because the credits already
-     * have their own node there.
+     * Both modes show TWO money figures — the direct spend and the credits
+     * converted at the plan rate — because they are the same dimension and can
+     * be read together, and a single merged number would hide which part was
+     * real money. `both` additionally annotates the credit figure with the
+     * credit count; `money` leaves the row pure money.
      */
-    function costMoneyNodes(summary, setting, t, h, moneyRow, active) {
-      if (!costShowsMoney(summary, setting)) return []
+    function costMoneyNodes(summary, setting, t, h, moneyRow, active, withCount) {
+      if (costAllFree(summary)) return []
       const direct = costDirectMoneyRow(summary)
-      const credit = costCreditMoneyRow(summary)
-      if (costUnitMode(setting) === 'money') {
-        const parts = []
-        if (direct !== null) parts.push(costMoneyPartNode(direct, summary, setting, t, h, active, false))
-        if (credit !== null) parts.push(costMoneyPartNode(credit, summary, setting, t, h, active, true))
-        if (parts.length > 0) return joinWithSeparator(parts, h)
+      const parts = []
+      if (direct !== null) {
+        parts.push(costMoneyPartNode(direct, summary, setting, t, h, active, false))
       }
-      // One node: direct spend when there is any, else the credit equivalent.
-      const own = direct ?? credit ?? moneyRow
-      // Nothing was priced at all: no money to state (the credit node says 未知).
-      if (costPointsUnpriced(summary) && costMoneyIsZero(own) === true) return []
-      // A pure-credit session's money row is the gift/reset-cost reading, so it
-      // carries the badge; a row with real spend does not.
-      const withBadge = direct === null
-      return [costMoneyPartNode(own, summary, setting, t, h, active, withBadge)]
+      const creditNode = costCreditMoneyNodes(summary, setting, t, h, active, withCount === true)
+      if (creditNode !== null) parts.push(creditNode)
+      if (parts.length > 0) return joinWithSeparator(parts, h)
+      // Nothing split available (older host wire, or only unpriced credits):
+      // fall back to the caller's single money row.
+      if (costPointsUnpriced(summary) && costMoneyIsZero(moneyRow) === true) return []
+      const own = moneyRow ?? summary?.cost ?? null
+      if (own === null) return []
+      return [costMoneyPartNode(own, summary, setting, t, h, active, direct === null)]
     }
-
     /** Join nodes with the ` + ` separator (19 languages, no translation). */
     function joinWithSeparator(nodes, h) {
       const out = []
@@ -332,27 +354,21 @@
      */
     function costAmountNodes(summary, setting, t, h, moneyRow, active = false) {
       const mode = costUnitMode(setting)
-      const pointsNode = costPointsNode(summary, setting, t, h, false, active)
-      const moneyNodes = costMoneyNodes(summary, setting, t, h, moneyRow, active)
-      if (mode === 'money') {
-        if (moneyNodes.length > 0) return moneyNodes
-        // An all-free session has no money figure by design (a `¥0.0000` would
-        // read as broken). `money` mode must still say something: fall back to
-        // the credit reading, which states 免费.
-        const fallback = costPointsNode(summary, setting, t, h, true, active)
-        return fallback === null ? [] : [fallback]
-      }
       if (mode === 'points') {
+        // Credits only: a money-only session has no credit figure, so it falls
+        // back to its amount rather than showing a fake zero.
+        const pointsNode = costPointsNode(summary, setting, t, h, false, active)
         if (pointsNode !== null) return [pointsNode]
-        return moneyNodes
+        return costMoneyNodes(summary, setting, t, h, moneyRow, active, false)
       }
-      // both
-      const nodes = [...moneyNodes]
-      if (pointsNode !== null) {
-        if (nodes.length > 0) nodes.push(h('span', { className: 'dsc-unit-sep', 'aria-hidden': 'true' }, ' + '))
-        nodes.push(pointsNode)
-      }
-      return nodes
+      // `both` annotates the credit figure with the credit count; `money` keeps
+      // the row pure money.
+      const moneyNodes = costMoneyNodes(summary, setting, t, h, moneyRow, active, mode === 'both')
+      if (moneyNodes.length > 0) return moneyNodes
+      // An all-free session has no money figure by design (a `¥0.0000` would
+      // read as broken). Fall back to the credit reading, which states 免费.
+      const fallback = costPointsNode(summary, setting, t, h, true, active)
+      return fallback === null ? [] : [fallback]
     }
 
     /** Whether a money row carries no actual amount. */
