@@ -32,13 +32,19 @@ test('all cost preferences live in the stay-awake settings panel only', () => {
   assert.ok(!panelSource.includes('set-currency'))
   assert.ok(!panelSource.includes('set-cost-animation'))
   assert.ok(!panelSource.includes('set-cost-subagents'))
+  assert.ok(!panelSource.includes('set-display'))
   assert.ok(panelSource.includes("t('cost.byModel')"))
   assert.ok(panelSource.includes("t('cost.cacheHit')"))
   assert.ok(panelSource.includes("t('cost.inputMiss')"))
   // The animation/currency/subagent rows must stay mounted (only disabled) so
   // toggling the cost switch cannot change the fit-content panel height.
   assert.ok(!/costView\.enabled\s*\?\s*h\(React\.Fragment/u.test(source))
-  assert.equal((source.match(/!costView\.enabled/g) ?? []).length, 4)
+  // Every cost preference row is disabled (not unmounted) when the cost switch
+  // is off: animation, display mode, currency and subagent scope.
+  assert.equal((source.match(/!costView\.enabled/g) ?? []).length, 4 + 1)
+  // The credit display mode is a preference, so it belongs to the settings
+  // panel too — never to the read-only cost card.
+  assert.equal((source.match(/set-display/g) ?? []).length, 1)
   // Hover subtotal, turn detail and session panel all show the per-bucket cost
   // composition (the peak/off-peak rows come from the same helper).
   assert.equal((source.match(/costCompositionRows\(/g) ?? []).length, 5) // definition + 4 call sites (turn rows, detail, session panel, dock hover)
@@ -48,7 +54,9 @@ test('all cost preferences live in the stay-awake settings panel only', () => {
   // stay-awake hold: holding stays true for the 30s release delay.
   assert.ok(source.includes('view.busy'))
   assert.ok(source.includes("else if (view.running !== undefined) animating = view.running !== null"))
-  assert.ok(source.includes('active: animating'))
+  // One renderer for both units; the live "still arriving" flag is forwarded
+  // to it instead of being baked into a money-only branch.
+  assert.ok(/costAmountNodes\(sessionSummary[^)]*animating/u.test(source))
   // The composer cost pill mirrors the host StatsPills geometry instead of
   // sitting flush against its text (same font, line-height, 1px 8px padding,
   // 6px gap, tertiary label color and hover surface).
@@ -56,9 +64,38 @@ test('all cost preferences live in the stay-awake settings panel only', () => {
   assert.match(source, /\.dsc-pill \.dsc-trigger\{[^}]*padding:1px 8px/u)
   assert.match(source, /\.dsc-pill \.dsc-trigger\{[^}]*gap:6px/u)
   assert.match(source, /\.dsc-pill \.dsc-trigger\{[^}]*color:var\(--dsw-alias-label-tertiary\)/u)
-  // Narrow docks keep the cost value intact: collapse the stay-awake label and
-  // tighten both plugin pills before the host activity/usage text truncates.
-  assert.match(source, /@media \(max-width:1180px\)\{[\s\S]*?\.dsa-label\{display:none\}/u)
+  // Narrow docks keep the cost value intact by tightening both plugin pills.
+  // The stay-awake label ELLIPSIZES there — it is never hidden: hiding it made
+  // the feature look broken ("I can see the moon but not the words"), and a
+  // previous test asserted `display:none`, which is how the wrong behaviour kept
+  // coming back after being fixed.
+  assert.doesNotMatch(source, /\.dsa-label\{[^}]*display:none/u, 'the label must never be hidden')
+  assert.doesNotMatch(source, /@media \(max-width:\d+px\)\{[^}]*\.dsa-label\{display:none/u, 'no breakpoint may hide it')
+  // Ellipsis needs all three: a bounded box, clipping, and nowrap.
+  assert.match(source, /\.dsa-label\{[^}]*text-overflow:ellipsis/u)
+  assert.match(source, /\.dsa-label\{[^}]*overflow:hidden/u)
+  assert.match(source, /\.dsa-label\{[^}]*white-space:nowrap/u)
+  // A zero-width box cannot draw the ellipsis, so the label keeps a floor (just
+  // enough for "…") and a ceiling instead of collapsing under flex pressure.
+  assert.match(source, /\.dsa-label\{[^}]*min-width:1\.5em/u)
+  assert.match(source, /\.dsa-label\{[^}]*max-width:12em/u)
+  assert.match(source, /\.dsa-label\{[^}]*flex:1 1 auto/u)
+  // The label must not paint over the state dot or the sound-stop button beside
+  // it: the row clips its own overflow, and the stop slot keeps its full width
+  // (a negative start margin used to push the button into the text).
+  assert.match(source, /\.dsa-pill-main\{[^}]*overflow:hidden/u)
+  assert.doesNotMatch(source, /\.dsa-pill-slot\{[^}]*margin-inline-start:-/u, 'no negative slot margin')
+  assert.match(source, /\.dsa-pill-slot\{[^}]*flex:none/u)
+  assert.match(source, /\.dsa-dot\{[^}]*flex:none/u)
+  // The ceiling must actually BITE at narrow widths. `7em` (~84px) sat right at
+  // the width of "守夜 · 未保持" (~78px), so the text never truncated; the label
+  // only ever vanished (display:none) or stayed whole. These caps are below the
+  // text width, so the ellipsis is guaranteed.
+  assert.match(source, /@media \(max-width:1180px\)\{[^@]*?\.dsa-label\{max-width:5em\}/u)
+  assert.match(source, /@media \(max-width:900px\)\{[^@]*?\.dsa-label\{max-width:3\.5em\}/u)
+  // The pill itself may shrink, or the row can only overflow instead of yielding.
+  assert.match(source, /\.dsa-pill\{[^}]*min-width:0/u)
+  assert.match(source, /\.dsa-pill\{[^}]*flex:0 1 auto/u)
   assert.match(source, /@media \(max-width:900px\)\{[\s\S]*?\.dsc-pill \.dsc-trigger\{[^}]*padding-inline:4px/u)
   // The cost pill is non-shrinking and nowrap: a squeezed dock used to make it
   // overflow its box (extra left whitespace plus overlap with stay-awake).
@@ -169,12 +206,12 @@ test('the dock keeps every decimal and queues confirmed samples one beat behind'
   assert.ok(engine.includes('function costRollBuildPlan(from, to, precision, integerLength, duration)'))
   assert.ok(engine.includes('function costRollSample(frames, elapsed)'))
   assert.ok(engine.includes('function costRollSteps(from, to, place)'))
-  // The composer picks the configured mode and still passes the configured
-  // precision to both animated variants.
-  assert.ok(source.includes("setting.animation === 'none'"))
-  assert.ok(source.includes("setting.animation === 'smooth'"))
-  assert.ok(source.includes('h(CostSmoothAmount, {'))
-  assert.ok(source.includes('h(CostRollAmount, {'))
+  // The figures pick the configured mode; both units share the same dispatch so
+  // credits animate exactly like money.
+  assert.ok(source.includes("const animation = setting?.animation"))
+  assert.ok(source.includes("animation === 'roll' ? CostRollAmount : CostSmoothAmount"))
+  assert.ok(source.includes('h(Animated, {'))
+  assert.ok(source.includes('active: active === true'))
   assert.ok(source.includes("t('cost.animationSmooth')"))
   assert.ok(source.includes("t('cost.animationRoll')"))
   assert.ok(source.includes("t('cost.animationNone')"))

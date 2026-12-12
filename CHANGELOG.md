@@ -1,5 +1,854 @@
 # 变更记录 · Changelog
 
+## 0.20.4 — 2026-12-13
+
+### 修：停止按钮与守夜文案重叠
+
+**现象**：声音播放时出现的停止按钮压在了「守夜 · 未保持」的文字上，
+窗口变窄时更明显，整行看着就是"排版崩了"。
+
+**根因（布局链缺了裁剪）**：
+
+```
+.dsa-pill (inline-flex, gap 6px)
+├── .dsa-pill-main (inline-flex, min-width:0)   ← 没有 overflow:hidden
+│   ├── svg (flex:none)
+│   └── .dsa-label (text-overflow:ellipsis)
+├── .dsa-dot  (flex:none)
+└── .dsa-pill-slot (flex:none, 20px, margin-inline-start:-2px)   ← 负边距往文字里推
+    └── .dsa-pill-stop (18×18)
+```
+
+两个问题叠加：
+
+1. `.dsa-pill-main` **没有 `overflow:hidden`**——标签再宽也不会被裁，直接画到旁边的
+   状态点和停止按钮上；
+2. `.dsa-pill-slot` 带 **`margin-inline-start:-2px`**，等于主动把停止按钮往文字方向推。
+
+**修复**：
+
+| 规则 | 改动 | 作用 |
+|---|---|---|
+| `.dsa-pill-main` | 加 `overflow:hidden`、`max-width:100%`、`flex:0 1 auto` | 内容**绝不外溢**到状态点/停止按钮 |
+| `.dsa-pill-slot` | `margin-inline-start:-2px` → **`0`** | 停止按钮不再被推进文字里 |
+| `.dsa-label` | `flex:1 1 auto`、`min-width:1.5em`、`max-width:12em` | 先让位、够画省略号、不撑破 |
+| `≤1180px` / `≤900px` | 上限收到 **5em / 3.5em** | 文字宽约 75px，两个上限都**小于**它 → 真的省略 |
+| `.dsa-dot` | `flex:none` | 状态点不会被挤掉 |
+
+关键点：**省略号要能画出来，前提是盒子有宽度且不溢出**。之前只设了 `max-width`
+却没做裁剪，文字就从盒子里溢出去压住了按钮。
+
+**测试**：新增断言 `.dsa-pill-main` 必须 `overflow:hidden`、`.dsa-pill-slot`
+**不得**有负的 `margin-inline-start`、`.dsa-dot` 必须 `flex:none`，
+以及两个断点的上限必须小于文字宽度。
+
+**纯客户端**，但 `client.js` 由宿主启动时注入 —— 需 **⌘Q 重启**。
+
+## 0.20.3 — 2026-12-13
+
+### 修：窄窗口下守夜文案仍然不省略（上一版阈值卡在文字宽度上）
+
+**现象**：0.20.2 删掉了 `display:none`，但窗口变窄时文案**仍然完整显示**、整行被挤。
+
+**根因（算一下就清楚）**：
+
+- 字号约 `12px`，「守夜 · 未保持」实测 **≈75px**；
+- 0.20.2 在 `≤1180px` 把上限设成 `7em` = **84px**；
+- `84 > 75` → **永远够宽，永远不触发省略**。
+
+也就是说阈值刚好卡在文字宽度之上，等于没设上限。而 `.dsa-pill` 自身没有 `min-width:0`，
+整行只能溢出，不会让位。
+
+**修复**：
+
+| 位置 | 值 | 效果 |
+|---|---|---|
+| 基础 `max-width` | `12em`（144px） | 宽屏完整显示 |
+| `≤1180px` | **`5em`（60px）** | 75px > 60px → **触发省略** |
+| `≤900px` | **`3.5em`（42px）** | 更早省略 |
+| `min-width` | `2.5em` → **`1.5em`** | 留给省略号的底线更小，先让位 |
+| `.dsa-pill` | 新增 `min-width:0; flex:0 1 auto` | 胶囊可以收缩，不再撑爆整行 |
+
+**测试**：除省略三件套外，现在断言**两个断点的上限确实小于文字宽度**
+（`5em` / `3.5em`），并断言 `.dsa-pill` 具备收缩能力——上一版正是漏了这一步，
+断言只检查"有 max-width"，没检查"这个上限会不会真的生效"。
+
+**纯客户端**，但 `client.js` 由宿主启动时注入 —— 需 **⌘Q 重启**。
+
+## 0.20.2 — 2026-12-13
+
+### 修：守夜文案在窄窗口不是「省略」，而是被整块隐藏
+
+**现象**：窗口窄一点，「守夜 · 状态」文字直接消失，而不是显示成「守夜…」。
+
+**根因**：`@media (max-width:1180px)` 里有一条
+
+```css
+.dsa-label{display:none}
+```
+
+≤1180px 时文案被**整块隐藏**，根本不走省略。另外 `.dsa-label` 没有宽度上下界，
+在 flex 挤压下会先缩到 **0 宽**——0 宽的盒子连省略号都没地方画。
+
+**为什么这个问题反复**：测试里写着
+
+```js
+assert.match(source, /@media \(max-width:1180px\)\{[\s\S]*?\.dsa-label\{display:none\}/u)
+```
+
+**这条断言把错误行为锁死了**——把它改对，测试就红；于是每次「修好」都被回退回去。
+
+**修复**：
+
+```css
+.dsa-label{display:inline-block;flex:0 1 auto;min-width:2.5em;max-width:12em;
+           overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start}
+@media (max-width:1180px){ ... .dsa-label{max-width:7em} ... }   /* 只收紧，不隐藏 */
+```
+
+- `min-width:2.5em` 保证至少够画「守夜…」，**永不塌成 0**；
+- `max-width` 给省略一个明确的盒子；窗口窄时只把上限收到 `7em`；
+- 删除所有 `display:none`。
+
+**测试改为守护正确行为**：
+
+- 断言 **不存在** `.dsa-label{display:none}`（任何断点都不许隐藏）；
+- 断言 `text-overflow:ellipsis` / `overflow:hidden` / `white-space:nowrap` 三件套齐全；
+- 断言 `min-width:2.5em` 与 `max-width:12em`（没有上下界就画不出省略号）。
+
+**验证**：`npm test` 504 全绿；产物中的规则确认为
+`.dsa-label{display:inline-block;flex:0 1 auto;min-width:2.5em;max-width:12em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start}`
+且**不含**任何 `.dsa-label{display:none}`。
+
+**纯客户端**，刷新页面即可（若宿主未重启过，仍需 ⌘Q 以加载 `client.js`）。
+
+## 0.20.1 — 2026-12-13
+
+### 修：一次 goal 结束后，这个会话的所有完成音都被吞掉
+
+**现象**：完成提示音又没声了。没有报错、没有日志、UI 一切正常，就是安静的。
+
+**根因（两个叠加）**：
+
+1. `goalActiveSessions` 是**只加不清的 latch**。`isGoalActive()` 先查这个集合，
+   命中就直接返回 `true`，**从不向 goal 服务复核**；而 disarm 分支只清了
+   `goalSessions`、**没清 `goalActiveSessions`**。
+   → 会话只要跑过一次 goal，之后就被永久判为「目标进行中」，
+   `maybeRing` 每次都提前 return，**完成音全部被吞**。
+2. `goalJustFinished` 是「只许响一次」的许可，但只有 `maybeRing` 会清它；
+   1.5 秒的兜底定时器响完**不清**，于是后续回合又各响一次。
+
+**修复**：
+
+- `isGoalActive()` 改为**以 goal 服务为准**：读到 `phase` 就按它增/删缓存
+  （已结束的 goal 会被清掉），读不到时才退回事件缓存；
+- disarm 时**保留**缓存（网络失败会 disarm 但 goal 仍是 active，此时缓存是唯一信号）；
+- **新回合开始**时清掉 `goalJustFinished`，把「响一次」的许可消费掉。
+
+**测试**（`test/goal-sound-loop.test.js` 2 → 4 项）：
+
+- 已结束的 goal 之后，同一会话的普通回合**必须再次响铃**；
+- goal 仍 active 时，disarm 最多响一次，之后的回合恢复静音。
+
+**验证**：`npm test` **502 → 504 全绿**，`start.js` 799 行（压回红线内）。
+
+**宿主端改动**，需 **⌘Q 重启 DSH**。
+
+## 0.20.0 — 2026-12-12
+
+### 改：积分显示去掉 `✦` 图标，改为「整数 + 单位」，并与金额共用同一套动效
+
+**背景**：积分原先渲染为 `✦ 0.3224` —— 图标当单位、四位小数、且整行是一段静态文本，
+既不好读也没法动效。金额那边有 `smooth` / `roll` / `none` 三档动效，积分却完全不动。
+
+**改动**：
+
+| 项 | 改法 |
+|---|---|
+| 图标 | **移除** `✦` 与 `.dsc-points-icon`（源码与产物均无残留） |
+| 单位 | `<数字> 积分`，单位取 i18n 的 `cost.pointsUnit`（19 语言） |
+| 小数 | **显示层取整**；真实但不足 1 的消耗显示 `<1`，不显示 `0` |
+| 动效 | 金额与积分**共用同一分派**：`smooth` → 平滑追随、`roll` → 齿轮滚动、`none` → 静态 |
+
+**为什么不把「269 积分」拼成一个字符串**：金额动效改写的是**单个文本节点**
+（`dsc-smooth-figure` / 滚动数字条）。单位粘进同一字符串，要么跟着数字一起变形，
+要么整行被迫重渲染。现在结构是三个独立节点：
+
+```
+dsc-points
+├── dsc-approx   ≈        （仅估算时；不参与数字动画）
+├── dsc-amount   <数字>    （动效组件挂在这里）
+└── dsc-unit     积分      （静态）
+```
+
+**积分怎么复用金额的动画**：直接把 `currency: null, decimals: 0` 传给同一个组件 ——
+无货币符号即输出纯整数，不需要第二套动画实现。
+
+**dock 同步简化**：删掉原有的「仅金额」动画分支，统一走 `costAmountNodes`，
+并把「本轮仍在产生用量」的 `animating` 透传给两个单位。
+
+**实测三档映射**（真实构建产物）：
+
+```
+animation=none    money=static("MONEY")   credits=static("269")
+animation=smooth  money=CostSmoothAmount  credits=CostSmoothAmount
+animation=roll    money=CostRollAmount    credits=CostRollAmount
+积分动效参数: {"value":269.49,"currency":null,"decimals":0,"active":true}
+```
+
+**整数显示**：`269.49→269`、`1234.99→1235`、`0.32→<1`、`0.5→1`、`0→0`。
+`<1` 沿用 `formatCost` 的零小数阈值，避免把真实消耗显示成「0」。
+
+**顺带修掉一处双算**：回合页脚与行内金额此前各调 `costAmountNodes` **两次**
+（一次判空、一次取结果），会挂载两个独立的动画实例、把平滑追随的状态机跑两遍。
+现改为各算一次。测试同时钉住「本模块内只有一处调用」。
+
+**无障碍一致性**：`≈` 之前被 `aria-hidden`，而金额的 `≈` 在朗读文本里 —— 读屏用户会把
+积分当成精确值。现改为可朗读，并带 `title` 说明（`cost.pointsEstimate`）。
+
+**验证**：`npm test` **485 → 493 全绿**。新增 `test/cost-credit-animation.test.js`（5 项），
+用真实的 `CostRollAmount` / `CostSmoothAmount` 跑积分参数：两种动效都渲染出 `269`
+（无货币符号、无小数点），金额仍为 `¥6.1159`；`1234.99 → 1235` 是显示取整而非截断。
+真实构建产物 + 真机会话渲染确认：
+
+```
+dsc-points 子节点: dsc-approx | dsc-amount dsc-smooth-amount | dsc-unit
+数字节点 (sr): 269        ← 整数
+金额节点 (sr): ¥7.6558    ← 仍保留 4 位
+含 ✦ : false
+```
+
+### 修：混合会话把积分算了两次
+
+**问题**（用户提出）：会话里既有积分消耗、又有直连 API 实付时，金额怎么算？
+
+查证后确认**不合理**：宿主只暴露了合并总额 `Σ直连 + Σ积分折算`，客户端在 `both` 模式
+把它当「金额」显示，同时又单独显示积分 —— 积分被算了两次：
+
+```
+修复前  ✦ 269 积分 + ¥8.1575     ← ¥ 里已含积分折算 ¥4.7161
+修复后  ¥3.4415 + ≈269积分       ← ¥ 只剩直连实付
+```
+
+**修复**：宿主按**计费种类**分账（`unitMix.money.cny/usd` = 直连，
+`unitMix.points.cny/usd` = 积分折算，`totals.cost` 仍为两者之和）。
+客户端按模式取行：`both`/`points` 用直连金额（纯积分会话回退到积分折算），
+`money` 用合并额。
+
+为守住 800 行，金额工具函数抽到 `lib/cost/projection/amounts.js`。
+
+**真机验证**（`session-8fc0072c`，积分回合 8 个 / 金额回合 15 个）：
+
+```
+合并 ¥8.157539 = 直连 ¥3.441454 (237 请求) + 积分折算 ¥4.716085 (269.49 积分)  ✓
+both   ¥3.4415 + ≈269积分
+money  ¥8.1575
+```
+
+新增测试：分账之和等于合并额（cny 与 usd 各自）、逐回合 `money+points == cost`、
+纯积分/纯金额两侧归零、`both` 不显示合并额。
+
+### 改：所有金额/积分数字统一走动效
+
+原来只有 dock 胶囊里的金额有动效，其余（悬停卡片、回合明细、统计面板）都是静态字符串。
+现在**每一处数字都渲染成动画节点**，跟随 `cost.animation` 三档设置：
+
+| 位置 | 之前 | 现在 |
+|---|---|---|
+| dock 胶囊 | 动效 | 动效（金额 + 积分） |
+| dock 悬停卡片 | 静态文本 | 动效 |
+| 回合页脚 / 行内金额 | 动效 | 动效 |
+| 回合明细对话框 | 静态文本 | 动效 |
+| 统计面板（合计/自身/子代理/维护/峰谷/byModel/积分/重置成本） | 静态文本 | 动效 |
+| 逐请求明细行 | 静态文本 | 动效 |
+
+实现：把「金额/积分 → 节点」抽成 `costMoneyValue` / `costPointsValue`，
+`costCompositionRows` / `turnCostRows` 改为接收 `setting` 并输出节点。
+`CostDetails` 新增 `setting` 入参以便对话框沿用同一档位。
+
+顺带清掉两个随之失效的辅助函数（`costPointsLabel`、`costNumberText`）。
+
+实测（真实构建产物，一次渲染）：**15 个动效节点，0 个静态金额文本**。
+
+### 加：面板显示「赠送账号积分 / 付费账号积分」，赠送行标免
+
+**能区分到什么粒度**：
+
+| 粒度 | 能否 | 依据 |
+|---|---|---|
+| 单回合 / 会话合计 | ❌ | 会话事件**不含账号**；套餐对象也**没有价格/付费字段** |
+| 单个账号 | ✅（名称启发式） | `/status` 的 `packageName` |
+| 当日权威扣费 | ✅ | `/spend/report` 按账号给 `spent`，可与账号判定 join |
+
+所以**做不到「这一分积分是送的还是买的」**，但能做到：
+新增 `authorities.byClass = { gift, paid, unknown }`（当日各账号扣费按判定归类），
+面板在「权威对照」下显示：
+
+```
+权威对照      2026-12-12 · 1651 积分（含其他设备）
+赠送账号积分   免 1651 积分
+付费账号积分   417 积分
+```
+
+内联「免」仍是池级全有或全无（任一付费账号就不标，A16）；面板的赠送行如实标免。
+
+**顺带修复**：上游 `/spend/report` 结构变更（`days[].models` 变空、明细移到
+`totals.models`）导致权威扣费读成 0、校准分子丢失。`readSpendReport` 现支持两种结构，
+窗口级明细仅在「该账号只有一个扣费日」时归日，多日时跳过（不猜）。
+
+实测恢复 `byModel = {glm-5.4: 1199.16, kimi-k3.1-pro: 451.89}`，本机 `byClass` 全为赠送。
+
+**纯客户端**，但 `client.js` 由宿主启动时注入 —— 需 **⌘Q 重启**（或插件页禁用→启用）。
+
+## 0.19.0 — 2026-12-12
+
+### 修：积分（✦）与「免」在界面上从不出现；明细里看不到积分与实际费用的组合
+
+**背景**：需求 04 标记为「已实现」，测试也全绿，但用户实际看不到任何积分。审计发现**代码骨架齐全、接线断了四处**：所有测试都在纯函数层（`foldUnits` / `quoteCredits`），没有任何一条断言穿过 `buildView` 到客户端真正读取的字段，所以断链没被抓住。
+
+**根因（四处）**：
+
+1. **回合摘要没有 `points`**：`turnSummary()` / `costByTurnEntry()` 不返回 `points`，而客户端 `costAmountNodes()` 读的正是 `summary.points`。积分只存在于会话级 `unitMix`，回合页脚因此永远显示金额。
+2. **`gift` 从未进入 view**：判定结果只放在 meter 状态里（`service.js` 的 `status.xdpool`），`detail.js` / `units.js` 里 `gift` 出现 **0 次**。客户端 `costGiftBadge()` 读 `summary.gift` 永远是 `undefined` → **「免」徽标永不渲染**。
+3. **回合明细只走金额分支**：`buildGroup()` 只调 `quoteAttempt()`，积分回合在明细里被当金额处理（或 unpriced），没有逐行单位。
+4. **`cost.xdpool.display` 没回传给客户端**：`payload()` 的 `cost` 块不含 `xdpool`，客户端永远回落到 `both`，三档设置形同虚设。
+
+**修复**：
+
+- `turnSummary()` / `costByTurnEntry()` / `running` 补 `points` / `unit` / `gift`；
+- `buildView().meta.xdpool` 暴露档位、单价、校准日、`k`、覆盖率、赠送判定；
+- `buildGroup()` 按 provider 分派 `quoteCredits()`，明细行带 `unit: 'points'`、`credits`、`k`、`estimated`、`gift`；
+- `byModel` 每行自带单位（积分行显示 `✦`，金额行显示金额），**不汇总成单一数字**；
+- `server.js` 的 `payload()` 回传 `cost.xdpool.{display,plan,giftBadge}`；
+- 「显示方式」三档下拉加进**守夜设置面板**（与币种同级，符合 §3.9.1；费用弹层保持只读）；
+- 客户端：`CostDock` 会话累计改走 `costAmountNodes()`（混合会话 `¥x + ✦y` 双显示）；`turnCostRows` / `CostDetails` / `CostAttempt` 全部单位化；`money` 模式折算合并、`points` 模式降级显示金额。
+
+**「免」的显示条件**（用户直接提问，现已在 UI 生效）：
+
+- `giftBadge: on` 强制显示 / `off` 永不显示 / `plan: free` 强制显示；
+- 默认 `auto`：**池内所有账号的全部套餐名都命中赠送词**且无一命中付费词才标；
+- **只标金额、永不标积分**（积分确实被扣了）；**只在该金额全部来自赠送时**标——含实付的混合会话行内不标，面板拆开讲；
+- `points` 模式下无金额可标，行内不标，但**面板必须有边际成本 ¥0**。
+
+**另修**：`GIFT_PATTERN` 补 `bonus` / `check-in`。真机账号 `93ed4236` 的套餐是英文 `Bonus Pack`、`Buddy AI Check-in Bonus Credits`，旧正则匹配不到 → 判 `unknown` → 整池连理论上的「免」都拿不到。
+
+**i18n 优化（同批）**：
+
+- `build-i18n.mjs` 生成物改为**按语言分块、一键一行**：`client/src/01-i18n.js` 从「7 行 152 KB」变成 3602 行可读模块，**`client.js` 产物字节数不变**（esbuild 仍压缩）；
+- `i18n/language-names.json`（19×19 矩阵，401 行）拆成 **`i18n/names/<ui>.json` 每界面语言一个文件**，翻译改动不再挤在同一个 blob；
+- 结构测试豁免**生成物**（`01-i18n.js`、`client.js`）的 800 行红线——它们是翻译目录的产物，不是手写代码。
+
+**验证**：
+
+| 项 | 结果 |
+|---|---|
+| `npm test` | **456 全绿**（+17） |
+| 新增 `test/cost-xdpool-wire.test.js` | 12 项，**穿过 `buildView` / `buildCostDetail`** 断言积分、`gift`、单位、`k`、覆盖率真正到达 wire |
+| 真机数据端到端 | 用 `~/.dsh/.xdpool/spend-cache.json` 的真实账号/套餐/扣费：`gift: true`、`points.total 0.31696`、混合会话 `display: mixed`、回合 2 `unit: points`、明细行 `credits: 0.31696` |
+| 三档渲染矩阵 | `both` `¥0.0082 + ✦ ≈0.3170` / `money` `¥0.0137` / `points` `✦ ≈0.3170`；纯积分+赠送 `免 ¥0.0056 + ✦ 0.3224`；缺系数 `✦ 积分未知`（不再出现 `¥0.0000`） |
+
+**宿主端 + 客户端均有改动**：需 **⌘Q 重启 DSH**（`client.js` 由宿主启动时注入）。
+
+### 真机验收（重启后实测）
+
+| 路由 | 结果 |
+|---|---|
+| `/dsh-xdpool/status` | 2 账号、34 模型，套餐全赠送 → `gift: true` |
+| `/dsh-xdpool/usage` | 10 条真实调用，全部 `deepseek-v4.1-flash` |
+| `/dsh-xdpool/spend/report` | 有当日（12-12）5 条按模型扣费 |
+
+真实调用 → 渲染：`[免] ¥0.0042 + ✦ ≈0.2418`（积分 0.241786，标估算）。
+
+**`k` 恒为 1.0 的原因（非缺陷）**：三个接口的账号集合互不相同——
+`/status` 是 `张#f9c1dd4e`/`聆听#9a2af14e`，`/usage` 是第三个账号 `zsping1989@gmail.com#2eca11f0`，
+`/spend/report` 又含 `93ed4236`。matched 求和匹配不到任何账号，按 §3.4.3 应跳过，
+`k=1.0` 是设计内的正确降级，积分仍按公式给出并标 `≈`。
+
+**据此只修表达、不伪造系数**：
+
+- 面板在 `k=1.0` 时不再显示「校准日」那句话（读起来像"校准过了但没结果"），
+  改为新增的 `cost.pointsUncalibrated`（19 语言）：*尚未校准：暂无匹配的计费样本，积分按原始公式估算*；
+- `refreshCalibration` 增加**当日回退**：上一完整日无 matched 样本时改用当日已结算数据，
+  并用 `frozenDay` 锁定当天，避免运行中的总量反复改写历史金额。
+- `data-dsa-build` 改为**构建时从 `package.json` 注入**（此前手写常量停在 0.18.8，会让排查误判），
+  并加测试钉住。
+
+### 真实会话回放（决定性）
+
+把**当前正在进行的会话**（1458 个事件、181 条带 usage 的 assistant/message）解压后直接喂给投影：
+
+```
+会话累计 both    [免] ¥4.6586 + ✦ ≈266.2049
+会话累计 money   [免] ¥9.3172
+会话累计 points  ✦ ≈266.2049
+明细 turn 2      xdpool/kimi-k3.1-pro unit=points credits=52.918524 k=1
+```
+
+会话里同时有 `xdpool`、`xdpool-global`、`trae` 三种 provider，全部按各自单位计：
+`xdpool/kimi-k3.1-pro ✦244.66`、`xdpool-global/deepseek-v4.1-flash ✦21.54`。
+
+**`glm-5.4` 上游无系数（非本插件缺陷）**：本会话 14 次调用它，全部 `unpriced`。
+实测三方确认这是上游数据缺失 —— `dsh-xdpool@3.3.1` 的 `RATE_TABLE` 不含该模型；
+xdpool 自己的 `/credits/spend` 也返回 `unpricedModels: 1`；`/status` 的 `multiplier`
+与 `RATE_TABLE.input` 比值在 130–659 间浮动（非线性），不能反推积分。
+故保持 `unpriced`，新增 `cost.pointsUnpricedNote`（19 语言）在面板说明这是上游缺口。
+
+### 自查：接线后引入的两处回归（已修）
+
+| # | 缺陷 | 触发条件 | 后果 |
+|---|---|---|---|
+| R1 | 回合摘要缺 `money.requests` | 一回合内既有积分又有实付 | 「免」误标在含实付的金额上 |
+| R2 | dock 用 `costHasPoints \|\| gift` 判定 | 纯金额会话 + 池为赠送 | **丢失 smooth/roll 金额动画** |
+
+R2 尤其隐蔽：`unitMix.gift` 是**池级**判定（"这个池的积分是不是送的"），不是"这个会话花了积分吗"。
+用它控制渲染分支，等于让一个与会话无关的布尔量改变金额动画——属于 A6 零回归范围。
+
+### 构建产物级渲染验收
+
+新增两项**加载真实 `client.js`**（vm 执行 + 注册真实 slot + 喂真实 wire）的测试：
+纯积分会话断言渲染树含 `✦`/积分数字/真实 `dsc-gift-badge` 元素；混合会话断言行内**不含**徽标。
+第一版断言用 `includes('dsc-gift-badge')` 是**假阳性**（命中的是 CSS 规则文本），
+收紧为按 `className` 找真实节点后才暴露 R1。
+
+### 验收项复审：A5 / A8 / A17 此前名不副实
+
+按 A1–A32 逐条核对，三条**声称已实现、实际不成立**：
+
+| # | 要求 | 实际 | 修复 |
+|---|---|---|---|
+| A5 | 缺系数显示 `✦ —`、不显示 0 | 全部未定价时 wire 给 `total: 0`，渲染成 `✦ 0.0000` | 改按**请求计数**判定，`unpriced >= requests` → 「积分未知」 |
+| A8 | 面板显示**权威扣费**对照 | 实际显示的是「34 models / 11 估算」= 覆盖率，标签却写「权威对照」 | meter 保留 `authorities`，面板显示真实扣费额 |
+| A17 | 赠送时同显边际成本 ¥0 与重置成本 | 只有文案，**没有数字** | 新增 `边际成本 ¥0.00`、`重置成本 ¥<积分×单价>` 两行 |
+
+A8 连带发现：权威值原取「校准日」，重启后当天无昨日数据会显示「✦ 0.00」（像"网关没收钱"）。
+改为**回退到有数据行的最近一天**，实测取到 `2026-12-12 · ✦ 4217.14`。
+
+### 修：协议号停在 9，「宿主陈旧」警告永不触发
+
+需求 §8 要求协议升到 **10**（宿主端改动），实现里 `payload()` 与客户端 `PROTOCOL` **都还是 9**。
+
+客户端判断宿主陈旧就一句 `status.protocol !== PROTOCOL`——两边都是 9 → 恒等 →
+`panel.staleHost` **永远不显示**。于是"宿主没重启、积分不出来"表现为**完全静默**，
+这正是本轮反复出现的"我怎么没看到"。这条警告本就是给这个场景准备的。
+
+两侧同步升到 10。行为：宿主已重启不提示；宿主未重启则提示
+「宿主端未加载最新版本：请在插件页禁用再启用『守夜』，或重启 DSH」。
+
+> 面板 slot 组件闭包持有自己的 store，外部注入的 store 不生效，
+> 所以"警告真的渲染"无法单测覆盖；测试钉住「客户端期望 10」+「面板确实做该比较」。
+
+### 修：积分通道判定漏了 3 个 provider
+
+`XDPOOL_PROVIDERS` 按文档只写了 `xdpool` / `xdpool-global`，但 `dsh-xdpool@3.3.1`
+实际注册了 **五个**：另有 `xdpool-free`、`xdpool-aggregate`、`xdpool-magpie`。
+
+走这些通道的回合被归到**金额分支**，而 xdpool 没有对应价目 → 判成 `unpriced`，
+既不算积分也不算金额。界面显示"该模型未定价"，实际它按积分计费。
+
+改为**命名空间前缀**判定 `startsWith('xdpool')`：覆盖现有全部通道、未来新通道免改代码，
+且没有任何非 xdpool provider 以该前缀开头（实测 653 个会话的 provider 分布佐证）。
+
+原测试曾断言 `xdpool-aggregate === false`（按不完整信息写的），已修正为
+"五个通道全 true + 七个非通道全 false"，并补 2 项 wire 级测试。
+
+### 补测 A9 / A14，修正 ≈ 的判定粒度
+
+- **A9 缓存差异** ✅：同为 20k token，全 miss 与全 cache 的积分比约 **49×**（14.29 vs 0.29 每百万），未被拉平。
+- **A14 子代理积分** ✅：父 1000 miss/50 out + 子 10000 miss = **0.160045** 积分，与手算完全一致，并计入 `subCost`。
+- **A11/A13 `≈` 粒度** ⚠️ 已修：原实现是**全局**判断（"池里有没有任何模型校准过"），
+  只要有一个模型校准，所有模型都被标"精确"。改为 `foldUnits` 统计 `neutral`
+  （因**自己模型**无系数而退回 k=1 的次数），`pointsView` 用 `neutral > 0` 判定。
+  新增三态测试：部分校准 / 全未校准 / 全校准。
+
+### 修：「看不到积分」最直接的一条 —— 行内回合金额没做单位化
+
+回合金额有两个渲染组件，**二选一**：
+
+| 组件 | 位置 | 何时生效 |
+|---|---|---|
+| `CostTurnTail` | 回合页脚 | 仅当该回合**没有** `messageId` |
+| `CostMessageAction` | 宿主消息操作栏（紧挨 usage） | 该回合**有** `messageId` |
+
+`CostTurnTail` 第一行就是 `if (messageId 非空) return null`，而真实会话每条
+assistant 消息都有 `messageId` —— **用户看到的每轮金额全部来自 `CostMessageAction`**。
+上一轮只改了 `CostTurnTail`，于是"回合页脚显示积分"测试通过、屏幕上依然只有金额。
+
+修复后真机验证（真实构建产物 + 真机会话投影）：
+
+```
+turn 2  ✦ ≈244.6640                     ← 行内金额首次带积分
+dock    ✦ ≈269.4900 + ¥6.1159           ← 混合会话双显示、不相加
+```
+
+教训：两个组件做同一件事时，「改了一个」和「改对了」不是一回事，
+测试必须覆盖**实际生效的那个**。
+
+### 金额渲染点全量排查
+
+上一条的教训是「同一件事有多个渲染点」，于是把 `client/src/` 里所有
+`costAmountText` / `costText` / `formatCost` 调用点列出来逐个判定，又补两处：
+
+- **dock 悬停卡片**只有金额行 → 新增积分行（会话合计的第三处展示）；
+- **峰/谷行**在积分会话里显示 `¥0.0000 / 0`（积分通道无峰谷表）→
+  `requests === 0` 时不再渲染。
+
+真机三面验证（真实构建产物 + 真机会话）：
+
+```
+dock        ✦ ≈269.4907 + ¥6.3309
+行内(turn2) ✦ ≈244.6640
+面板         269.4907 积分 · 标准版 ¥1.75/100 · 权威 12-12 ✦4217.14 · 重置成本 ¥4.7161
+```
+
+### 补测 A7，修正 A30
+
+- **A7 降级** ✅：`cost.enabled: false` 时积分请求为 0、`meta.xdpool` 为 null、不抛异常；
+  无 meter 时 xdpool 回合退回金额分支（`unit: 'money'`、`unpriced: 1`），不编造价格。
+- **A30 未满足** ⚠️ 已修：需求要求 `免` 标签 **≤6 字符**，实际 `tr` 的 `Ücretsiz`（8）
+  与 `vi` 的 `Miễn phí`（8）超长，且**没有测试守护**。改为 `Bedava` / `Miễn`，
+  并新增 19 语言的长度/非空/无 emoji 断言。
+
+### 修：重置成本在 USD 显示下变成「—」
+
+面板那行传的是 `{ cny }` 单腿对象，而 `costAmountText` 在 USD 币种下直接读 `row.usd`。
+其它币种走 CNY→FX 换算，所以只有 USD 中招。新增 `resetCostRow()` 用实时汇率补出 USD 腿：
+`CNY ¥4.7161 / USD $0.7070`（无汇率时仍为 —，不编造）。
+
+## 0.18.9 — 2026-12-12
+
+### 修：目标任务运行期间，每一轮结束都重复响完成音
+
+- **现象**：目标（goal）还在自动跑的时候，每一轮结束都响一次完成音，听起来像在循环播放。
+- **根因**：判断“这一轮该不该响”时，只看了 `goal/activation-changed` 事件维护的集合 `goalSessions`。宿主如果通过目标服务和会话的 `goal/change` 事件来驱动目标，就不会发这个事件。结果插件明明能从目标服务查到“目标仍在进行”（断网重试那边用的就是这个判断），声音这边却认为“不是目标任务”，于是每轮都响。
+- **修复**：声音判断改用已有的 `isGoalActive()`，它同时看事件集合和宿主的目标服务。工作段结束时的判断和 1.5 秒兜铃各改一处。
+- **行为**：目标任务运行期间各轮保持静音；目标结束后完成音只响一次；中途的提问提醒音不受影响。
+- **验证**：新增 `test/goal-sound-loop.test.js`，覆盖“由目标服务驱动的目标”和“发了 `goal/activation-changed` 的目标”两种情况，修复前前者 4 轮响 4 次，修复后静音。`npm test` 437 → 439 全绿，原有的 3 项目标声音测试全部通过。
+- **宿主端改动**，需要 **⌘Q 重启 DSH** 才生效。
+
+## 0.18.8 — 2026-12-12
+
+### 撤回：把守夜胶囊的样式恢复为 0.16.3 原样（问题仍未解决）
+
+- **状态：宽窗口下看不到「守夜 · 状态」文字的问题，本轮没有解决。**
+- **做了什么**：把 0.18.2–0.18.7 这几轮对守夜胶囊样式的改动全部撤回，`.dsa-pill`、`.dsa-pill-main`、`.dsa-label` 三条规则以及窄屏媒体查询，现在与已提交的 0.16.3 **逐字一致**。同时删掉了那几轮加进测试里的断言。
+- **为什么撤回**：这些改动（`flex:0 0 auto`、内联样式、最小宽度、额外的 anchor 层、运行时测量）都是我推测出来的，没有一条被证实是原因。继续叠加只会让代码偏离已知能正常显示的版本，也会让后续排查更难。
+- **目前已知的事实**：
+  - 0.16.3 的渲染代码与现在相同，都是 `button.dsa-pill-main` 内放月亮图标和 `span.dsa-label`；
+  - 构建产物里包含文字节点，19 种语言的 `brand` 与 `state.*` 词条齐全（中文在产物里是 `\uXXXX` 转义形式，内容无误）；
+  - 插件的 `state.json` 最后写入时间是 23:46，早于之后所有改动，所以**无法从文件判断宿主是否加载过新版本**。
+- **仍未知**：页面里的 `span.dsa-label` 是否存在，以及它的实际宽度、颜色。这些只能在真实窗口里查看，我这边访问不到需要登录的界面。
+- **保留的改动**：胶囊上的 `data-dsa-build` 属性和带构建号的 `title`，用于确认实际加载的是哪一版。它们不影响显示。
+- **验证**：`npm test` 437 项全绿；守夜胶囊相关样式与测试同 0.16.3 逐字一致。
+
+## 0.18.7 — 2026-12-12
+
+### 修：状态文案照抄宿主自己的 pill 实现
+
+- **做法**：不再自创 flex 规则。直接读宿主 `StatsPills.module.css` 与 `StatsPills.tsx`，把它的结构搬过来 —— 宿主的「23 轮 723 步」「315M tok」这些读数在同一个 dock 里一直显示正常，照抄它是唯一有事实依据的方案。
+
+  宿主实现（`PlainPill`）：
+  ```jsx
+  <span className={css.anchor}>        // display:inline-flex; min-width:0
+    <span className={css.pill}>        // display:inline-flex; gap:6px
+      {icon}
+      <span className={css.label}>{label}</span>   // min-width:0; overflow:hidden; ellipsis
+    </span>
+  </span>
+  ```
+
+- **改动**：
+  - `.dsa-label` → `min-width:0; overflow:hidden; text-overflow:ellipsis`（**与宿主 `.label` 逐字一致**）；
+  - **移除**前几轮猜测性加上的 `flex:0 0 auto` / `min-width:3em` / `visibility` / `opacity` / 内联样式。
+- **为什么之前不对**：前几轮把「文字不显示」当成需要特殊处理的问题，反复叠加 `flex:none`、最小宽度、内联样式，反而偏离了宿主已经验证过的结构。宿主能在同一个 dock 里显示读数，说明标准结构本来就能工作。
+- **验证**：`npm test` 437 全绿；产物断言 `.dsa-label` 与宿主 `.label` 完全一致。
+
+## 0.18.6 — 2026-12-12
+
+### 加：状态文案的最小宽度与可见性兜底
+
+- **本轮排查结论**：把三条可能都验证了一遍，全部正常 ——
+  1. **渲染树**：真实执行组件，输出里确有 `<span class="dsa-label">守夜 · 连接中</span>`；
+  2. **CSS**：产物 151 条 `.dsa-*` 规则里**没有一条**作用于 `.dsa-label`；
+  3. **版本对比**：已提交的 0.16.3 与当前 0.18.5 在宽屏下**都应该显示文字**（0.16.3 只在 `max-width:1180px` 时隐藏）。
+- **因此剩下的唯一可能是元素存在但宽度塌陷**（祖先 flex 挤压、零宽 flex 项、容器查询等）。本轮加最后一道防线：
+  ```js
+  minWidth: '3em', visibility: 'visible', opacity: 1, position: 'static'
+  ```
+  内联样式 + 样式表双写。**任何祖先塌陷都不会再让文字消失。**
+- **验证**：`npm test` 437 全绿；产物断言 `minWidth:"3em"` 与 CSS `min-width:3em` 同时存在。
+
+## 0.18.5 — 2026-12-12
+
+### 诊断强化：悬停即可确认加载的客户端版本
+
+- **背景**：八轮「看不到守夜文案」的反馈。本轮做了彻底的代码侧排查，**三项证据表明渲染是正确的**：
+  1. **渲染树验证**：用测试桩真实执行 `conversation.composer.dock:stay-awake` 组件，输出树里存在
+     `<span class="dsa-label">守夜 · 连接中</span>`，且内联样式 `display:inline-block; flex:0 0 auto` 正确；
+  2. **CSS 扫描**：产物里 151 条 `.dsa-*` 规则中，**没有任何一条**作用于 `.dsa-label`（那些 `opacity:0` 都属于面板内部元素）；
+  3. **无隐藏链**：`.dsa-label` 无 `display:none`、无 `visibility:hidden`、无 `width:0`。
+- **所以问题只能在加载层**：`client.js` 由宿主在启动时组装进 client manifest，以 `<script src="…/client.js&rev=…">` 下发。`rev` 不变时浏览器会命中缓存；宿主不重启时 manifest 也不会重建。
+- **本轮新增**：胶囊的 `title` 与 `data-dsa-build` 都带构建号（`0.18.5`）。**鼠标悬停在月亮上就能看到版本**，不必开 DevTools。
+- **验证**：`npm test` 437 全绿；产物断言 `title` 含 `build `、`data-dsa-build` 存在。
+
+## 0.18.4 — 2026-12-12
+
+### 改：状态文案加内联样式兜底，不再依赖样式表生效
+
+- **背景**：连续多轮「看不到守夜文案」的反馈。已修的问题包括组件崩溃（0.18.1）、flex 收缩链把文字压成 0 宽（0.18.2）、以及默认隐藏方向（0.18.0）。但「样式表未生效」这一种失败模式始终无法从代码侧排除 —— 它和「功能坏了」在界面上完全一样。
+- **改法**：给 `.dsa-label` 加**内联样式**：
+  ```js
+  style: { display: 'inline-block', flex: '0 0 auto', whiteSpace: 'nowrap', overflow: 'visible' }
+  ```
+  这五条是让文字可见且不被压缩的最小集合。**即使插件样式表完全没注入、或宿主里还有别的规则压着，文字也会显示。**
+- **取舍**：内联样式略增 DOM 体积（每个胶囊一次），但它把「样式没加载」这一类无法诊断的故障彻底排除 —— 对一个被反馈了七轮的问题，这个代价值得。
+- **保留**：样式表里的 `.dsa-label{flex:0 0 auto;white-space:nowrap}` 仍在，负责排版细节；内联样式只兜可见性。
+- **诊断**：`data-dsa-build` 属性（0.18.3 加）继续输出构建号，右键检查即可确认加载的是哪一版。
+- **验证**：`npm test` 437 全绿；产物断言含 `display:"inline-block"` 与 `className:"dsa-label"`。
+
+## 0.18.3 — 2026-12-12
+
+### 加：客户端构建标记，用于确认宿主实际加载的是哪一版
+
+- **背景**：连续多轮「文字不显示」的反馈里，最难判断的一件事是——**宿主到底有没有加载新的 `client.js`**。`client.js` 由宿主在启动时组装进 client manifest 再推给浏览器，刷新页面拿不到新版本；一旦没重启，所有代码修复都「看起来没生效」。
+- **新增**：`data-dsa-build` 属性写在守夜胶囊上，值是构建时的版本号。
+  - 右键月亮胶囊 →「检查」，看 `data-dsa-build`：
+    - 显示 **0.18.3** → 新代码已加载，问题在别处；
+    - 显示旧版本或没有这个属性 → **宿主没重启**，需要 ⌘Q 完全退出再打开。
+- **无行为变更**：只多一个只读属性，不影响布局与功能。
+- **验证**：`npm test` 437 全绿；产物断言包含 `data-dsa-build` 且值为 0.18.3。
+
+## 0.18.2 — 2026-12-12
+
+### 修：只看得见月亮图标、看不见「守夜 · 状态」文字（flex 收缩链把文字压成 0 宽）
+
+- **现象**：dock 里月亮图标清晰可见，状态点也在，但旁边那串文字**从来没有出现过**；窗口两边空白很多。
+- **根因（CSS 收缩链）**：整条链上每一环都允许被压到 0 宽：
+  ```
+  .dsa-pill       flex: 0 1 auto        → 可收缩
+  .dsa-pill-main  min-width: 0          → 可收缩到 0
+  .dsa-label      min-width: 0 + overflow: hidden → 可收缩到 0 宽，文字被裁掉
+  ```
+  dock 里还有宿主的「23 轮 723 步」「315M tok」「¥5.5565」「64%」等 pill，空间一紧张，这条链就把 label 压成 **0 宽**，`overflow:hidden` 直接把文字裁没了。
+  - **为什么月亮还在**：`svg` 带 `flex:none`，宽度固定 14px，所以从不被压缩 —— 这正好对上「看得到月亮、看不到文字」。
+- **修复**：
+  - `.dsa-label` → `flex:0 0 auto; white-space:nowrap`（**不参与收缩**）；
+  - `.dsa-pill` → `flex:0 0 auto`（整个胶囊不收缩）；
+  - `.dsa-pill-main` **删除** `min-width:0`（它正是允许塌陷到 0 的那一环）。
+  - 效果：空间不够时**整行换行或让别的 pill 先缩**，标签不再被静默裁掉。
+- **验证**：产物断言「label 不收缩」「pill 不收缩」「pill-main 无 min-width:0」；`npm test` 437 全绿。
+- **纯客户端**，但**必须 ⌘Q 重启 DSH**（`client.js` 由宿主在启动时注入，刷新页面拿不到新版本）。
+
+## 0.18.1 — 2026-12-12
+
+### 修：组件因残留的 `pillRef` 抛异常，整块守夜胶囊渲染失败
+
+- **真凶（前几轮一直没找到）**：0.18.0 删除测量逻辑时，`const pillRef = React.useRef(null)` 被一并删掉，但渲染里的 `ref: pillRef` **没有删**。React 渲染该组件时直接抛 `ReferenceError: pillRef is not defined`，**整个 `conversation.composer.dock:stay-awake` 组件崩溃** —— 所以文字不显示，而月亮图标（同一组件内）也只在部分时机可见。
+  - 这个异常被插槽的崩溃兜底吞掉了，界面上看不到报错，只有「文字不出现」。
+  - 由 `test/structure.test.js` 的「slot components can execute」用例抓到：`Actual message: "pillRef is not defined"`。
+- **修复**：删除悬空的 `ref: pillRef`。
+- **同时（彻底移除隐藏机制）**：`data-roomy` 与全部隐藏规则删除，状态标签**无条件渲染**：
+  - 基础规则不再 `display:none`；
+  - 没有 `[data-roomy]` 属性选择器；
+  - 没有视口媒体查询隐藏；
+  - 指示器里与测量相关的 `findDock` / `fallbackRoomy` / `estimateLabelWidth` / `ResizeObserver` 全部移除（`40-indicator.js` 199 → 97 行）。
+- **为什么放弃条件隐藏**：连续四轮「宽窗口下文字不显示」的反馈说明，任何「测量 → 条件隐藏」的链路都可能静默失败，而失败表现对用户就是「功能坏了」。标签只有约 80px，dock 居中且会换行，常显的代价远小于隐藏的风险。
+- **验证**：`npm test` 437 全绿；产物断言「无 `display:none` 隐藏规则」「无 `data-roomy`」「无 `pillRef` 残留」「label 渲染点存在」。
+- **纯客户端**，刷新页面即可。
+
+## 0.18.0 — 2026-12-12
+
+### 改：守夜状态文案改为「默认显示」，只有测到没空间才隐藏
+
+- **背景**：连续几轮「宽窗口下文字不显示」的反馈。根因是一连串默认隐藏的规则叠加：基础规则 `display:none`、`!important` 的视口媒体查询、测量失败时 `setRoomy(false)` —— 任何一环出错，文字就永远不可见，而用户看到的只是「功能坏了」。
+- **改法（方向反转）**：**默认可见**，隐藏变成一种「已确认没空间」的优化：
+  - 基础规则 `.dsa-label` **不再隐藏**；
+  - 只有 `.dsa-pill[data-roomy="false"]` 时才 `display:none`；
+  - `roomy` 的初始 state 改为 `true`；
+  - 测量失败或找不到 dock 时**保持可见**（`fallbackRoomy()` 恒为 `true`），不再回退到隐藏。
+- **为什么**：错误地「显示」只多占一点横向空间，用户不会注意；错误地「隐藏」会被当成功能故障 —— 这也是这次连续反馈的由来。把默认值放在安全的一侧。
+- **保留**：dock 余量的真实测量仍在（`findDock` 解析 `[data-composer-dock]`、跳过 `display:contents` 包装、取两侧较小余量、阈值用标签实测宽度），所以窄窗口下文字仍会自动收起。
+- **诊断**：胶囊节点继续输出 `data-room-slack` / `data-room-needed`，右键检查即可看到判定依据。
+- **验证**：`npm test` 448 全绿；断言改为「基础规则不得隐藏」「只有 `data-roomy="false"` 才隐藏」「兜底必须是可见」。
+- **纯客户端**，刷新页面即可。
+
+## 0.17.9 — 2026-12-12
+
+### 修：宽窗口下「守夜 · 状态」文字仍不显示（去掉互相冲突的隐藏规则 + 失败兜底）
+
+- **现象**：0.17.8 修好 dock 解析后，宽窗口下文字依然不出现。
+- **根因（两条规则打架）**：CSS 里同时存在
+  1. `.dsa-pill[data-roomy="true"] .dsa-label{display:inline}`（运行时测量说了算）
+  2. `@media (max-width:1180px){.dsa-label{display:none!important}}`（视口宽度说了算）
+
+  第 2 条带 `!important`，**永远压过第 1 条**。而 dock 是 `justify-content:center`，视口宽度并不能代表这一行有没有余量 —— 屏幕够宽也可能因为 CSS 像素比、缩放或窗口内边距落到 1180 以下，于是测量结果被静默覆盖。
+- **修复**：
+  - **删除**那条视口媒体查询里的隐藏规则（保留其它压缩规则），让 `data-roomy` 成为**唯一**依据；
+  - 测量失败或找不到 dock 时，改为**按视口兜底**（`innerWidth > 1180` 即显示）而不是永远隐藏 —— 错误的「显示」只多占一点横向空间，错误的「隐藏」会让功能看起来彻底坏了；
+  - 在胶囊节点上输出 `data-room-slack` / `data-room-needed` 两个属性，右键检查即可看到判定依据，不必再靠猜。
+- **验证**：`npm test` 448 全绿；新增断言「**不得**再有任何视口宽度规则隐藏该标签」，防止回退。
+- **纯客户端**，刷新页面即可。
+
+### 排查方法（若仍不显示）
+
+在浏览器里右键那个月亮胶囊 →「检查」，看它的两个属性：
+
+- `data-room-slack` —— 测到的可用余量（px）
+- `data-room-needed` —— 标签需要多宽（px）
+
+`slack > needed` 就会显示。若 `slack` 是 0，说明 `findDock` 没找到宿主 dock，请把该节点的父级 DOM 链截图发我。
+
+## 0.17.8 — 2026-12-12
+
+### 修：两侧空白充足，「守夜 · 状态」文字仍然不显示（`display:contents` 包装层）
+
+- **现象**：dock 里能看到月亮图标与状态点，但「守夜 · 保持中」文字始终不出现；窗口两侧空白很大。
+- **根因**：**宿主给每个插槽项包了一层布局中性的 wrapper**。读宿主源码 `scoped-slots.tsx`：
+  ```tsx
+  const ANCHOR_STYLE = { display: 'contents' } as const
+  return <Anchor data-slot={slotKey} style={ANCHOR_STYLE}>…</Anchor>
+  ```
+  `display:contents` 的元素**不生成盒子**，`getBoundingClientRect()` 返回全 0。而我的测量取的是 `pill.parentElement` —— 正是这层 wrapper。宽度恒为 0 → 直接 `return`，余量判定永远不执行 → 文字永远隐藏。
+- **修复**：新增 `findDock()`，优先用宿主自己的 `[data-composer-dock]`（`InputBar.tsx` 里 `<div className={css.dock} data-composer-dock>`），找不到则向上跳过零尺寸的 wrapper（最多 6 层）。测量与 `ResizeObserver` 都改走它。
+- **验证**：截图几何（3064px、内容居中、两侧余量均 > 200px、中文标签需 ~88px）→ 修复后判定 `roomy: true`。新增 2 项测试：dock 解析必须走 `findDock` 且**不得**直接读 `parentElement`；`[data-composer-dock]` 属性名钉住，宿主改名会在测试里暴露而不是静默失效。
+- **纯客户端**，刷新页面即可。
+
+## 0.17.7 — 2026-12-11
+
+### 修：`session-a9195f2f` 仍是 0 —— 它整场都跑在**免费模型**上
+
+- **现象**：0.17.6 加了路由预设解析后，该会话依然全 0。
+- **真相**：重放真实会话后发现 —— **13 次调用的 `servedModel` 全部是 `hy4-flash-free`**。上游 `/status` 里它的 `multiplier` 是 **0**，标签是 `badge:限时免费`。
+  - 也就是说：**它真的不消耗积分**。之前的 0 在数值上是对的，但**表达是错的** —— 显示 `0` / 「未定价」会让人以为插件坏了。
+- **修复**：
+  - `lib/cost/xdpool.js` 新增 `isFreeModel()`（匹配 `-free`/`_free`/`free` 结尾与 `flash-free` 形态，**不误伤 `freedom-model` 这类含 free 的付费模型**）；
+  - `quoteCredits()` 对免费模型返回 `priced: true, free: true, credits/cny/usd: 0` —— **「已知的零」而不是「未知」**，且 `estimated: false`；
+  - `foldUnits()` 单独统计 `free` 计数，不再把免费调用计入 `unpriced`；
+  - 客户端新增 `costAllFree()`：整场都是免费模型时显示 **`免费`**（19 语言），而不是 `0.0000`。
+- **验证**（重放真实会话 + 真实 meter）：
+  - 修复前：`unpriced: 13`、`points.total: 0`、界面显示 `0`
+  - 修复后：`free: 13`、`unpriced: 0`、`points.total: 0`、界面显示 **`免费`**
+- **测试**：+3 项（免费模型识别不误伤、免费定价为零且非估算、预设经 servedModel 落到免费模型）；`npm test` 440 → **443** 全绿。
+- **宿主端有改动**，需 **⌘Q 重启 DSH**。
+
+## 0.17.6 — 2026-12-11
+
+### 修：`session-a9195f2f` 积分和费用全是 0（模型 id 是路由预设 `auto`）
+
+- **现象**：该会话 47 次 `xdpool` 调用、13 条真实 token 记录，界面仍是 0。
+- **根因**：**会话用的模型 id 是 `auto`** —— xdpool 的**路由预设**，不是模型。实测该会话 13 条消息全部是 `model: "auto"`，真实模型由网关每次挑选并通过 `message.source.replayState.response.responseModel` 上报（本会话是 `deepseek-v4.1-flash`）。
+  - 系数表里没有 `auto`，于是每条请求都判成 `no-coefficient` → `unpriced` → 金额与积分都是 0。
+  - `auto` 永远不会有自己的系数：系数属于**真实模型**，不属于路由预设。xdpool 共发布 5 个这类 id：`auto`、`default`、`fast-model`、`balanced-model`、`deep-model`。
+- **修复**：
+  - `lib/cost/xdpool.js` 新增 `ROUTING_PRESET_IDS` 与 `isRoutingPreset()`；
+  - 投影在 `assistant/message` 上捕获 `servedModel`（`replayState.response.responseModel`，实测 13/13 可得）；
+  - `priceAttempts()` 与 `foldUnits()` 在「配置 id 是预设且存在 `servedModel`」时，改用 **`servedModel` 查系数**，两边口径保持一致；
+  - **没有 `servedModel` 时不猜**：仍判 `unpriced`，绝不用别的模型的系数硬套。
+- **验证**（真实会话 token `21753`/`107`，`auto → deepseek-v4.1-flash`）：
+  - 修复前：`cost {cny:0, usd:0}`、`points.unpriced: 1`
+  - 修复后：`cost {cny:0.005547, usd:0.000832}`、`points {total:0.31696, unpriced:0}`、`unpriced.requests: 0`
+  - `currentRoute.model` 仍如实报告 `auto`（用户选的就是它）。
+- **测试**：+3 项（预设识别、预设经 `servedModel` 定价、预设无 `servedModel` 时保持 unpriced）；`npm test` 437 → **440** 全绿。
+- **宿主端有改动**，需 **⌘Q 重启 DSH**。
+
+## 0.17.5 — 2026-12-11
+
+### 修：走 xdpool 的会话，积分和费用全是 0
+
+- **现象**：`session-a9195f2f` 里有 47 次 `xdpool` 调用、13 条真实 token 记录，但回合页脚与会话累计**积分和金额都显示 0**。
+- **根因**：**计价主路径没有积分分支**。`priceAttempts()`（决定回合金额与会话合计的那段）只调用 `quoteAttempt()` —— 它按「货币 × 单价 × token」查价目表，而 xdpool 没有价目规则，于是每次都落进 `unpriced`，金额累加为 0。
+  - 我此前只把积分接到了 `unitMix`（视图侧统计），**没接到 `priceAttempts`（金额主路径）**，所以积分算得出来、却从未折进用户看到的数字。
+- **修复**：
+  - `priceAttempts()` 先判断 `pricing.isXdpoolProvider(provider)`，是则走 `quoteCredits()`，否则保持原来的 `quoteAttempt()` 路径（**非 xdpool 一行未改**）；
+  - `quoteCredits()` 补齐 `quoteAttempt()` 的兼容字段（`period`、`calendarMissing`、`converted`、`parts.usd`），使其能作为**直接替换**被同一个折叠循环消费，下游（回合页脚、dock、面板、18 币种 FX）无需任何改动；
+  - 积分按 `k(model)` 校准后乘档位单价折成 CNY，再按现有汇率出 USD。
+- **验证**：用真实 meter（`127.0.0.1:61044`，`available: true`、`gift: true`）+ 真实会话 token（`21753` 输入 / `107` 输出）跑完整投影链路：
+  - `cost: {cny: 0.005547, usd: 0.000832}`（修复前 `{cny: 0, usd: 0}`）
+  - `unitMix.points.total: 0.31696`
+  - `unpriced.requests: 0`（修复前 `1`）
+- **测试**：`test/cost-xdpool-units.test.js` 新增 2 项 —— 「积分回合必须进入金额合计且不再计入 unpriced」与「金额厂商回合仍走自己的路径（零回归）」；`npm test` 435 → **437** 全绿。
+- **宿主端有改动**，需 **⌘Q 重启 DSH**。
+
+## 0.17.4 — 2026-12-11
+
+### 修：两侧空白很多，守夜的状态文字仍然不显示
+
+- **现象**：0.17.3 换了测量方式后，宽窗口下两侧明明各有几百像素空白，「守夜 · 保持中」依然不出现。
+- **根因（两处）**：
+  1. **找错了节点**：用 `document.querySelector('[data-dsa-anchor="stay-awake"]')` 取 pill。宿主在子代理面板等场景会同时挂多个 composer，全局查询拿到的是**先挂载的那个**，量的是别人的 dock。改为 `useRef` 拿本实例的节点。
+  2. **没考虑居中**：宿主 dock 是 `display:flex; justify-content:center`（`InputBar.module.css` `.dock`），内容**居中**、余量**两侧各分一半**。0.17.3 用 `Math.max(leading, trailing)` 取较大一侧，在窄窗口下会高估余量；而正确口径是**取较小一侧**——标签变宽时整行会重新居中，必须两侧都放得下。
+- **修复**：
+  - pill 节点改用 `React.useRef`；
+  - 余量取 `Math.min(leading, trailing)`（居中语义），两侧都算；
+  - 阈值仍是**标签自身实测宽度 + 8px**（离屏用胶囊字体量一次，中文约 80px、英文约 130px）；
+  - 保留 `ResizeObserver` + `window.resize` + **120ms 延迟补测**（费用胶囊与宿主活动行是后一帧才出现的，只测一次会读到空 dock）。
+- **验证**：按截图几何复算 —— dock 1736px、内容约 1126px、两侧余量 305/176px，标签需 88px → 新算法 `roomy: true`；窄窗口（两侧余量 10/20px）→ `false`。新增/加强 `test/indicator-room.test.js`（9 项），锁住「必须取两侧较小值」「必须用 ref 不用全局查询」「必须有延迟补测」「失败时保持隐藏」。
+- **纯客户端**，刷新页面即可。
+
+## 0.17.3 — 2026-12-11
+
+### 修：窗口明明很宽，守夜的状态文字还是不显示
+
+- **现象**：0.17.2 把「守夜 · 状态」改成「有空间才显示」后，窗口宽度充足、左侧还有大片空白时文字依然不出现。
+- **根因**：用 `dock.clientWidth - dock.scrollWidth` 判断余量。dock 是**flex 行，子项不撑满**，所以它从不溢出，这个差值**恒为约 0** → `roomy` 永远 false → 文字永远隐藏。
+- **修复**：改为测量**行内真正的剩余空白**：
+  - 取 dock 与每个可见子项的 `getBoundingClientRect()`；
+  - 算出**末尾余量**（dock 右边缘 − 内容右边缘）与**开头余量**（内容左边缘 − dock 左边缘）；
+  - 两者取大 —— 左对齐的行余量在末尾，居中的行余量在开头（用户截图正是开头那片空白）；
+  - 阈值改为**标签自身实测宽度 + 8px**（用胶囊的 computed font 离屏量一次），不再用固定的 96px：中文「守夜 · 保持中」约 80px、英文「Stay Awake · Holding」约 130px，固定值在英文下会误判。
+- **安全方向不变**：测量失败或没有 `ResizeObserver` 时保持隐藏，绝不为了显示文字去挤掉费用数值。
+- **验证**：按截图几何（dock 1736px、内容约 1100px、末尾余量 236px）复算 —— 新算法判定 `roomy: true`，旧算法恒 `false`；新增 `test/indicator-room.test.js`（7 项）锁住「不得再用 scrollWidth 比较」「必须同时看两侧余量」「阈值必须来自标签实测宽度」。
+- **纯客户端**，刷新页面即可，无需重启 DSH。
+
+## 0.17.2 — 2026-12-11
+
+### 改：输入框下方「守夜 · 状态」文字默认隐藏，把空间让给费用
+
+- **改动**：dock 里守夜胶囊原本显示「月亮图标 + 守夜 · 保持中」两段文字。现在**文字默认不显示**，只保留月亮图标与状态色点；只有当那一排确实还有余量（约 96px）时才把文字显示回来。
+- **为什么**：月亮图标已经表明这是守夜，状态色点已经表明是否在保持，**这段文字是那一排里最不重要的信息**；而费用胶囊（积分 `✦` / 金额）需要横向空间，窄窗口下经常被挤到截断。
+- **怎么判断「有空间」**：胶囊用 `ResizeObserver` 观察 dock 的 `clientWidth - scrollWidth`，余量 > 96px 时置 `data-roomy="true"` 并显示文字；窗口 `resize` 作为兜底。**没有观察器或测量失败时保持隐藏**（安全方向：宁可少显示文字，也不挤掉费用）。
+- **窄屏不变**：原有的 `max-width:1180px` 规则仍强制隐藏文字（现在带 `!important`，优先于 roomy）。
+- **无宿主端改动**，纯客户端；刷新页面即可看到，不需要重启 DSH。
+
+## 0.17.1 — 2026-12-11
+
+### 修：0.17.0 装好后界面上既没有积分也没有金额（探测从未发生）
+
+- **现象**：升级到 0.17.0 后，走 `xdpool` 的会话在回合页脚和会话累计处**什么都不显示** —— 既没有 `✦` 积分，也没有折算金额。
+- **根因**：探测地址靠 `ctx.webServer.port`（及其变体）推导，但**宿主的 `webServer` 服务只有 `register()`，没有任何端口字段**。推导结果为空字符串，于是 `startXdpoolMeter` 判定「没有 web server」直接返回，**异步探测一次都没跑**，meter 永远为空，视图因此既无积分也无金额。
+  - 对照证据：本机另一个消费该服务的插件 `dsh-xdpool@3.3.1` 也只调 `ctx.webServer.register()`，从不读端口。
+- **修复**：端口改为**从真实请求的 `Host` 头学习**。
+  - 插件自己的 `/api/stay-awake` 每次被浏览器调用都带 `Host: 127.0.0.1:<port>`；
+  - 新增 `baseUrlFromHostHeader()`：**只接受 loopback**（`127.0.0.1` / `localhost` / `[::1]`）加合法端口，**拒绝远程 origin**，防止被伪造头带去探测外部地址；
+  - 第一个可用值**钉住** origin 并立即启动探测，之后任何 Host 都不再改变它；
+  - `cost.xdpool.baseUrl` 配置仍然优先（指向中继的场景）。
+- **验证**：真实宿主 `127.0.0.1:58454` 端到端跑通 —— `available: true`、`gift: true`、`coverage: {models: 34, priced: 11}`、`calibrationDay: 2026-12-10`；`/usage` 读到 173 次调用、`/spend/report` 读到两天扣费记录。
+- **测试**：新增 `test/cost-xdpool-wiring.test.js`（8 项）锁住「无端口不猜」「Host 学习」「钉住后不漂移」「非 loopback 拒绝」「`mode: off` 全跳过」；`npm test` 418 → **426** 全绿。
+- **注意**：宿主端有改动，升级后需 **⌘Q 重启 DSH**；重启后**先打开一次守夜面板或触发任意一次插件请求**，meter 才会学到 origin 并开始探测（首次最多等 5 秒）。
+
+## 0.17.0 — 2026-12-11
+
+### 新：xdpool 积分计费（WorkBuddy 积分厂商按积分显示，其余仍显示金额）
+
+- **背景**：装了 `dsh-xdpool` 后会话走它的 `xdpool` provider，上游按**积分**计费而不是美元，现有「货币 × 单价 × token」模型算不出来，回合金额一直显示「未定价」。
+- **显示方式三选一**（守夜面板「计费」里的下拉，默认**都显示**）：
+  - `both` —— 有积分显示积分、有金额显示金额；换过模型的会话两者并列且**不相加**（量纲不同）；
+  - `money` —— 积分按套餐档位折算成所选币种，与金额**合并**为一个数；
+  - `points` —— 只显示积分；纯金额会话**降级显示金额**（金额厂商没有积分口径，不能显示 0 或伪造）。
+- **单位按 provider 每轮判定**：`xdpool`/`xdpool-global` 回合显示积分 `✦`，其它 provider 显示金额；切换模型后**旧回合不被改写**，新回合立刻用新单位。
+- **金额换算用官方价目**：内置 WorkBuddy/CodeBuddy 公开定价表（¥1.12–5.00 / 100 积分），默认**标准版连续包月 ¥1.75 / 100 积分**，可切 `free`/`standard-list`/`advanced`/`flagship`/`topup`/`custom`。
+  - **不使用「÷100」**：审计发现它低于全部官方档位（最便宜档低估 1.12×、加量包低估 5×）。
+- **积分算法：公式 × 校准系数**：
+  - `积分 = (未命中×输入系数 + 缓存×缓存系数 + 输出×输出系数) / 1e6 × k`；
+  - `k` 由 `spend/report 扣费 ÷ /usage 公式权重` 实测标定（本机 **2.567**），**取上一个完整本机日的终值**（一天内恒定，避免历史金额跳动），缺省 1.0、夹取 `[0.5, 8]`、变动 < 2% 不更新；
+  - **不做「按权重分摊当日扣费」**：探针实测证明两个接口颗粒度不同源（3 次真实调用 → `/usage` Δ=3，`spend/report` Δrequests 在 0–1 间跳、Δspent=0），分摊的分子分母对不上。
+- **赠送额度加「免」标签**：只在**金额**前显示（`免 ¥0.0056`），**永不修饰积分** —— 积分确实被扣了，标「免积分」会让人以为还能用。判定按套餐名启发式（接口无 `price` 字段），**池内所有账号都是赠送包才标**，识别不了不标。19 语言各自翻译。
+- **精度诚实**：面板常驻「单轮为估算；会话合计为各轮之和」，并并列显示「当日该模型权威扣费」做对照 —— 两者口径不同，**不承诺相等**。
+- **零回归**：非 xdpool provider 的计价路径一行未改；`cost.xdpool.mode: off` 可完全关闭。
+- **新模块**（全部 < 230 行）：`lib/cost/xdpool.js`、`xdpool-client.js`、`xdpool-calibrate.js`、`xdpool-gift.js`、`xdpool-meter.js`、`projection/units.js`、`runtime/cost-xdpool.js`、`runtime/cost-refresh.js`（P0 重构，`start.js` 793 → 779 行）、客户端 `63-cost-units.js`。
+- **验证**：`npm test` 317 → **418** 全绿（新增 101 项：系数/价目、HTTP 降级、校准系数、赠送三态、积分计价、单位混算、客户端渲染）。
+- **已知限制**：会话事件不含账号，所以校准系数按**模型**而非账号；多账号池里只要有一个付费号，整池都不标「免」（保守优先）；上游极小调用可能不计费，本插件仍按 `k` 折算，是方向明确的小幅高估。
+- **探针工具**：`docs/需求/tools/probe-xdpool{,-2}.mjs`（不进 npm 包），可复现上述两个接口的口径差异。
+
 ## 0.16.3 — 2026-12-11
 
 ### 修：网关 `502 http 0` 断链不再被漏判，回家连网后能自动续跑

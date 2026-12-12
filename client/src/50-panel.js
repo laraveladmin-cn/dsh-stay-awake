@@ -591,6 +591,27 @@
             h(
               'div',
               { className: 'dsa-row' },
+              h('span', { className: 'dsa-grow' }, t('cost.displayMode')),
+              h(
+                'select',
+                {
+                  className: 'dsa-select',
+                  value: costView.display,
+                  disabled: unreachable || staleHost || !costView.enabled,
+                  'aria-label': t('cost.displayMode'),
+                  title: t('cost.displayMode'),
+                  onChange: (event) => act({ action: 'set-display', display: event.target.value }),
+                },
+                [
+                  ['both', t('cost.displayBoth')],
+                  ['money', t('cost.displayMoney')],
+                  ['points', t('cost.displayPoints')],
+                ].map(([mode, label]) => h('option', { key: mode, value: mode }, label)),
+              ),
+            ),
+            h(
+              'div',
+              { className: 'dsa-row' },
               h('span', { className: 'dsa-grow' }, t('cost.currency')),
               h(
                 'select',

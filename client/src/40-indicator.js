@@ -34,9 +34,10 @@
           {
             className: 'dsa-pill dsa-root',
             'data-dsa-anchor': 'stay-awake',
+            'data-dsa-build': CLIENT_BUILD,
             'data-expanded': snapshot.open === true ? 'true' : 'false',
             dir: rtl ? 'rtl' : 'ltr',
-            title: stateText,
+            title: `${stateText} · build ${CLIENT_BUILD}`,
             'aria-label': stateText,
             onClick: () => store.toggle(),
           },

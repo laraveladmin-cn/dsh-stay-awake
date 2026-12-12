@@ -39,16 +39,25 @@ window.__ModuleLoader__.load({
 
     const NS = 'stay-awake'
     const ROUTE = '/api/stay-awake'
+    // Build marker: lets a user confirm WHICH client bundle the host actually
+    // loaded (right-click the pill → inspect → data-dsa-build). A stale bundle
+    // is the one failure mode that looks exactly like "the fix did nothing".
+    const CLIENT_BUILD = '0.18.8'
     const PACKAGE_NAME = '@laraveladmin/dsh-stay-awake'
     const REPO_URL = 'https://gitee.com/laravel-admin/dsh-stay-awake'
     const NPM_URL = `https://www.npmjs.com/package/${PACKAGE_NAME}/v/`
     const POLL_MIN_MS = 3000
     const POLL_MAX_MS = 60000
-    // Host protocol this client understands: 9 adds the work-hours cue
-    // schedule and the preview `source` selector (8 added cost statistics, 7
-    // restore-previous-cue, 6 custom cue management, 5 donation channels, 4 the
-    // interface language override).
-    const PROTOCOL = 9
+    // Host protocol this client understands: 10 adds the xdpool credit display
+    // (`cost.xdpool` preferences + credits on every turn summary). 9 added the
+    // work-hours cue schedule and the preview `source` selector, 8 the cost
+    // statistics, 7 restore-previous-cue, 6 custom cue management, 5 donation
+    // channels, 4 the interface language override.
+    //
+    // The comparison is what surfaces `panel.staleHost`: a host that was not
+    // restarted still serves the previous protocol, and the user is told to
+    // reload instead of silently getting a credit-less interface.
+    const PROTOCOL = 10
     // A protection indicator must never claim "holding" while it cannot prove it.
     const UNKNOWN_AFTER_FAILURES = 2
 

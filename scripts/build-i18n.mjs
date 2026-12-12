@@ -99,7 +99,6 @@ function readLocale(code) {
 const present = readdirSync(I18N_DIR)
   .filter((name) => name.endsWith('.json') && name !== 'language-names.json')
   .map((name) => name.slice(0, -5)).sort()
-if (!readdirSync(I18N_DIR).includes('language-names.json')) problems.push('i18n/language-names.json is missing')
 for (const code of ORDER) {
   if (!present.includes(code)) problems.push(`i18n/${code}.json is missing`)
 }
@@ -128,27 +127,43 @@ if (problems.length > 0) {
 
 // `languageNames[ui][target]` is the target language's name written in the
 // interface language — the `native（translated）` label the selector shows.
-let languageNames = null
+// Language names live one file per INTERFACE language (`i18n/names/<ui>.json`,
+// each a flat {target: name} table). A single 19x19 matrix file was 400 lines of
+// JSON where every translator edit touched the same blob; split, each language
+// is its own reviewable file.
+const NAMES_DIR = join(I18N_DIR, 'names')
+let languageNames = {}
 try {
-  languageNames = JSON.parse(readFileSync(join(I18N_DIR, 'language-names.json'), 'utf8'))
+  const present = readdirSync(NAMES_DIR).filter((name) => name.endsWith('.json')).map((name) => name.slice(0, -5))
+  for (const ui of ORDER) {
+    if (!present.includes(ui)) {
+      problems.push(`i18n/names/${ui}.json is missing`)
+      continue
+    }
+    languageNames[ui] = JSON.parse(readFileSync(join(NAMES_DIR, `${ui}.json`), 'utf8'))
+  }
+  for (const extra of present) {
+    if (!ORDER.includes(extra)) problems.push(`i18n/names/${extra}.json is not a registered locale`)
+  }
 } catch (error) {
-  problems.push(`i18n/language-names.json: ${error.message}`)
+  problems.push(`i18n/names: ${error.message}`)
+  languageNames = {}
 }
 if (languageNames !== null) {
   for (const ui of ORDER) {
     const table = languageNames[ui]
     if (table === null || typeof table !== 'object') {
-      problems.push(`i18n/language-names.json: missing table for ${ui}`)
+      problems.push(`i18n/names/${ui}.json: missing table`)
       continue
     }
     for (const target of ORDER) {
       const value = table[target]
       if (typeof value !== 'string' || value.trim() === '') {
-        problems.push(`i18n/language-names.json: ${ui} -> ${target} is empty`)
+        problems.push(`i18n/names/${ui}.json: ${ui} -> ${target} is empty`)
       }
     }
     for (const key of Object.keys(table)) {
-      if (!ORDER.includes(key)) problems.push(`i18n/language-names.json: ${ui} has unknown target ${key}`)
+      if (!ORDER.includes(key)) problems.push(`i18n/names/${ui}.json: ${ui} has unknown target ${key}`)
     }
   }
 }
@@ -174,7 +189,16 @@ for (const locale of locales) {
 }
 const body = [
   '    // Generated from i18n/*.json by `npm run i18n`; do not edit by hand.',
-  `    const DICTS = ${JSON.stringify(dicts)}`,
+  '    //',
+  '    // One block per language so the generated module stays reviewable: the',
+  '    // bundle is minified anyway, so formatting here costs nothing at runtime.',
+  '    const DICTS = {',
+  ...locales.map((locale) => [
+    `      ${JSON.stringify(locale.code)}: {`,
+    ...Object.entries(locale.strings).map(([key, value]) => `        ${JSON.stringify(key)}: ${JSON.stringify(value)},`),
+    '      },',
+  ].join('\n')),
+  '    }',
   `    const RTL_LOCALES = ${JSON.stringify(rtlLocales)}`,
   `    const LOCALE_ALIASES = ${JSON.stringify(aliases)}`,
   `    const LANGUAGE_IDS = ${JSON.stringify(locales.map((locale) => locale.code))}`,

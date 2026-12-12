@@ -62,10 +62,6 @@
       return costText(costValue(row, currency), currency, decimals)
     }
 
-    function costNumberText(value, currency, decimals) {
-      return costText(value, currency, decimals)
-    }
-
     /** Token-bucket costs for the selected display currency. */
     function costPartsFor(summary, currency) {
       const parts = summary?.bucketCost
@@ -83,26 +79,68 @@
       }
     }
 
+    /**
+     * A money figure as a NODE so it can animate.
+     *
+     * Every number in the cost UI goes through here: the same `smooth` / `roll`
+     * setting then applies to the dock, the hover cards, the turn dialog and the
+     * statistics panel. Without `setting` it degrades to plain text (callers
+     * that only have a currency still work).
+     */
+    function costMoneyValue(row, setting, decimals) {
+      const resolved = setting ?? { currency: 'CNY', decimals, animation: 'none' }
+      return costMoneyFigure(row, resolved, h, resolved.active === true)
+    }
+
+    /** The four token-bucket money parts, each an animatable node. */
+    function costBucketValue(value, setting, decimals) {
+      if (typeof value !== 'number' || !Number.isFinite(value)) return costMoneyValue(null, setting, decimals)
+      return costMoneyValue({ cny: value, usd: null }, setting, decimals)
+    }
+
     /** Per-turn cost composition: the four token buckets and peak/off-peak. */
-    function costCompositionRows(t, summary, currency, decimals, includePeriod = true) {
+    function costCompositionRows(t, summary, setting, includePeriod = true, decimals = 4) {
       const rows = []
+      const currency = setting?.currency ?? 'CNY'
       const parts = costPartsFor(summary, currency)
       if (parts !== null && parts !== undefined) {
-        rows.push([t('cost.inputMiss'), costNumberText(parts.miss, currency, decimals)])
-        rows.push([t('cost.inputHit'), costNumberText(parts.hit, currency, decimals)])
-        rows.push([t('cost.cacheWrite'), costNumberText(parts.write, currency, decimals)])
-        rows.push([t('cost.output'), costNumberText(parts.out, currency, decimals)])
+        rows.push([t('cost.inputMiss'), costBucketValue(parts.miss, setting, decimals)])
+        rows.push([t('cost.inputHit'), costBucketValue(parts.hit, setting, decimals)])
+        rows.push([t('cost.cacheWrite'), costBucketValue(parts.write, setting, decimals)])
+        rows.push([t('cost.output'), costBucketValue(parts.out, setting, decimals)])
       }
-      if (includePeriod && summary?.peak !== undefined) rows.push([t('cost.peak'), `${costAmountText(summary.peak, currency, decimals)} / ${summary.peak.requests ?? 0}`])
-      if (includePeriod && summary?.offpeak !== undefined) rows.push([t('cost.offpeak'), `${costAmountText(summary.offpeak, currency, decimals)} / ${summary.offpeak.requests ?? 0}`])
+      // A credit lane has no peak/off-peak table (`quoteCredits` reports
+      // `period: 'flat'`), so both buckets stay at 0 requests. Printing
+      // `¥0.0000 / 0` twice is noise on every credit turn; only show a period
+      // row when something was actually billed in it.
+      if (includePeriod && (summary?.peak?.requests ?? 0) > 0) {
+        rows.push([t('cost.peak'), h('span', null, costMoneyValue(summary.peak, setting, decimals), ` / ${summary.peak.requests}`)])
+      }
+      if (includePeriod && (summary?.offpeak?.requests ?? 0) > 0) {
+        rows.push([t('cost.offpeak'), h('span', null, costMoneyValue(summary.offpeak, setting, decimals), ` / ${summary.offpeak.requests}`)])
+      }
       return rows
     }
 
-    function turnCostRows(t, summary, currency, decimals) {
-      const total = `${summary?.converted?.[currency.toLowerCase()] === true ? '\u2248' : ''}${costAmountText(summary?.cost ?? summary, currency, decimals)}`
-      const rows = [[t('cost.turnTotal'), total], ...costCompositionRows(t, summary, currency, decimals)]
-      rows.push([t('cost.self'), costAmountText(summary?.selfCost, currency, decimals)])
-      if (summary?.subCost !== undefined) rows.push([t('cost.sub'), costAmountText(summary.subCost, currency, decimals)])
+    /** Hover-card rows for one turn. Every figure is an animatable node. */
+    function turnCostRows(t, summary, setting) {
+      const decimals = setting?.decimals ?? 4
+      const currency = setting?.currency ?? 'CNY'
+      const converted = summary?.converted?.[currency.toLowerCase()] === true
+      const total = h('span', null,
+        converted ? '\u2248' : null,
+        costMoneyValue(summary?.cost ?? summary, setting, decimals))
+      const rows = [[t('cost.turnTotal'), total]]
+      // A credit-billed turn reports its credits on their own row (§3.7.4):
+      // credits were really spent, money is whether any was paid — two facts,
+      // two rows, never merged.
+      if (costHasPoints(summary)) {
+        rows.push([t('cost.points'), h('span', null, ...costPointsValue(summary, setting, t))])
+        if (summary?.gift === true) rows.push([t('cost.planFreeNote'), t('cost.giftCostHint')])
+      }
+      rows.push(...costCompositionRows(t, summary, setting, true, decimals))
+      rows.push([t('cost.self'), costMoneyValue(summary?.selfCost, setting, decimals)])
+      if (summary?.subCost !== undefined) rows.push([t('cost.sub'), costMoneyValue(summary.subCost, setting, decimals)])
       if (summary?.unpriced > 0) rows.push([t('cost.unpriced'), String(summary.unpriced)])
       return rows
     }
@@ -153,6 +191,11 @@
       const masterEnabled = status === null || typeof status !== 'object' ? true : status.enabled !== false
       const currency = COST_CURRENCY_CODES.includes(cost?.currency) ? cost.currency : 'CNY'
       const animation = COST_ANIMATIONS.includes(cost?.animation) ? cost.animation : COST_ANIMATION_DEFAULT
+      // Credit display mode (§3.9): both / money / points. The host normalizes
+      // the value, so an unknown one here means an older host: default to both.
+      const display = cost?.xdpool?.display === 'money' || cost?.xdpool?.display === 'points'
+        ? cost.xdpool.display
+        : 'both'
       const info = cost !== null && cost.status !== null && typeof cost.status === 'object' ? cost.status : null
       const fx = info !== null && info.fx !== null && typeof info.fx === 'object' ? info.fx : null
       activeDisplayFx = {
@@ -169,6 +212,7 @@
         fx,
         decimals: cost !== null && Number.isFinite(cost.decimals) ? cost.decimals : 4,
         animation,
+        display,
         subagents: cost !== null && cost.subagents === 'self-only' ? 'self-only' : 'aggregate',
         noticeShown: cost !== null && cost.noticeShown === true,
         info,
@@ -308,17 +352,32 @@
         h('strong', null, row[1])))))
     }
 
-    function CostAttempt({ attempt, currency, decimals, t }) {
-      const line = attempt.unit !== null
-        ? `${attempt.tokens?.miss ?? 0} \u00d7 ${attempt.unit.inputMiss} / M, ${attempt.tokens?.hit ?? 0} \u00d7 ${attempt.unit.inputHit} / M, ${attempt.tokens?.out ?? 0} \u00d7 ${attempt.unit.output} / M`
-        : t('cost.unpricedItem')
+    function CostAttempt({ attempt, currency, decimals, t, setting }) {
+      // A detail row carries its OWN unit (§3.8.2): an xdpool request shows
+      // credits, a money request shows its amount. Rows are never summed into
+      // one figure — the group header states each side separately.
+      const credit = attempt.unit === 'points'
+      const creditLine = typeof attempt.credits === 'number' && Number.isFinite(attempt.credits)
+        ? `${costPointsIntegerText(attempt.credits)} ${t('cost.pointsUnit')}${attempt.k !== null && attempt.k !== undefined ? ` \u00b7 k=${attempt.k}` : ''}`
+        : t('cost.pointsUnknown')
+      const line = credit
+        ? creditLine
+        : attempt.unit !== null
+          ? `${attempt.tokens?.miss ?? 0} \u00d7 ${attempt.unit.inputMiss} / M, ${attempt.tokens?.hit ?? 0} \u00d7 ${attempt.unit.inputHit} / M, ${attempt.tokens?.out ?? 0} \u00d7 ${attempt.unit.output} / M`
+          : t('cost.unpricedItem')
       return h('div', { className: 'dsc-attempt' },
         h('div', { className: 'dsc-attempt-main' }, `${attempt.provider ?? '?'}/${attempt.model ?? '?'} \u00b7 ${attempt.period ?? 'flat'}`),
-        h('div', null, attempt.priced ? costAmountText(attempt.cost, currency, decimals) : '\u2014'),
+        h('div', null, attempt.priced
+          ? costMoneyValue(attempt.cost, setting ?? { currency, decimals, animation: 'none' }, decimals)
+          : '\u2014'),
         h('div', { className: 'dsc-attempt-sub' }, line))
     }
 
-    function CostDetails({ turn, sessionId, view, t, currency, decimals, onClose, rect, anchorElement }) {
+    function CostDetails({ turn, sessionId, view, t, setting, currency, decimals, onClose, rect, anchorElement }) {
+      // The detail dialog animates its figures with the same preference as
+      // everywhere else; `currency`/`decimals` stay for the row builders that
+      // only need those.
+      const animSetting = setting ?? { currency, decimals, animation: 'none' }
       const panelRef = React.useRef(null)
       const [detail, setDetail] = React.useState(null)
       const [error, setError] = React.useState(false)
@@ -364,16 +423,38 @@
         ? [h('div', { key: 'loading', className: 'dsc-muted' }, error ? t('cost.detailFailed') : t('cost.detailLoading'))]
         : groups.map((group, groupIndex) => h('div', { key: `g${groupIndex}`, className: 'dsc-section' },
           h('div', { className: 'dsc-section-title' }, group.role === 'self' ? t('cost.self') : (group.sessionName ?? group.sessionId)),
-          (group.attempts ?? []).map((attempt, index) => h(CostAttempt, { key: `a${index}`, attempt, currency, decimals, t }))))
+          (group.attempts ?? []).map((attempt, index) => h(CostAttempt, { key: `a${index}`, attempt, currency, decimals, t, setting: animSetting }))))
+      // The per-turn detail panel states both units side by side when the turn
+      // billed in credits (§3.8.2 / A21): credits and money are different
+      // quantities and must never be collapsed into one number.
+      const pointsRows = costHasPoints(summary)
+        ? [
+          h('div', { key: 'p-total', className: 'dsc-row dsc-tip-row' },
+            h('span', null, t('cost.points')),
+            h('strong', null, h('span', null, ...costPointsValue(summary, animSetting, t)))),
+          ...(summary?.points?.unpriced > 0
+            ? [h('div', { key: 'p-unpriced', className: 'dsc-tip-row' },
+              h('span', null, t('cost.unpriced')), h('span', null, String(summary.points.unpriced)))]
+            : []),
+          ...(summary?.gift === true
+            ? [h('div', { key: 'p-gift', className: 'dsc-muted' }, t('cost.giftCostHint'))]
+            : []),
+        ]
+        : []
+      const mixedNote = summary?.display === 'mixed' || (costHasPoints(summary) && summary?.money?.requests > 0)
+        ? h('div', { key: 'mixed', className: 'dsc-muted' }, t('cost.unitMixedNote'))
+        : null
       return inPortal(h('div', { ref: panelRef, className: anchored ? 'dsc-panel dsc-anchored' : 'dsc-panel', style, role: 'dialog', 'aria-label': t('cost.turnDetail') },
         h('div', { className: 'dsc-title' },
           h('span', null, `${t('cost.turn')} ${turn}`),
           h('button', { type: 'button', className: 'dsc-close', onClick: onClose, 'aria-label': t('cost.close') }, '\u00d7')),
-        h('div', { className: 'dsc-row dsc-tip-row' }, h('span', null, t('cost.total')), h('strong', null, costAmountText(summary?.cost ?? summary, currency, decimals))),
-        h('div', { className: 'dsc-row dsc-tip-row' }, h('span', null, t('cost.self')), h('strong', null, costAmountText(summary?.selfCost, currency, decimals))),
-        h('div', { className: 'dsc-row dsc-tip-row' }, h('span', null, t('cost.sub')), h('strong', null, costAmountText(summary?.subCost, currency, decimals))),
+        h('div', { className: 'dsc-row dsc-tip-row' }, h('span', null, t('cost.total')), h('strong', null, costMoneyValue(summary?.cost ?? summary, animSetting, decimals))),
+        ...pointsRows,
+        mixedNote,
+        h('div', { className: 'dsc-row dsc-tip-row' }, h('span', null, t('cost.self')), h('strong', null, costMoneyValue(summary?.selfCost, animSetting, decimals))),
+        h('div', { className: 'dsc-row dsc-tip-row' }, h('span', null, t('cost.sub')), h('strong', null, costMoneyValue(summary?.subCost, animSetting, decimals))),
         (() => {
-          const composition = costCompositionRows(t, summary, currency, decimals)
+          const composition = costCompositionRows(t, summary, animSetting, true, decimals)
           return composition.length === 0 ? null : h('div', { className: 'dsc-section' },
             h('div', { className: 'dsc-section-title' }, t('cost.breakdown')),
             composition.map((row, index) => h('div', { key: `c${index}`, className: 'dsc-tip-row' },

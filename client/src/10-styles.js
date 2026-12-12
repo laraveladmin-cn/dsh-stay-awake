@@ -1,25 +1,53 @@
 // Package stylesheet.
     const CSS = `
-.dsa-pill-main{display:inline-flex;align-items:center;gap:6px;min-width:0;padding:0;border:0;background:0 0;font:inherit;color:inherit;cursor:pointer}
+.dsa-pill-main{display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:100%;overflow:hidden;flex:0 1 auto;padding:0;border:0;background:0 0;font:inherit;color:inherit;cursor:pointer}
 .dsa-pill-main:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px;border-radius:var(--dsw-radius-sm)}
 .dsa-pill-main svg{flex:none;width:14px;height:14px}
-.dsa-pill-slot{flex:none;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;margin-inline-start:-2px}
+.dsa-pill-slot{flex:none;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;margin-inline-start:0}
 .dsa-pill-stop{flex:none;width:18px;height:18px;padding:0;border:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:0 0;color:var(--dsw-alias-state-warn-primary);cursor:pointer;transition:background-color .12s ease,color .12s ease}
 .dsa-pill-stop:hover{background:var(--dsw-alias-state-warn-primary);color:var(--dsw-alias-bg-layer-1)}
 .dsa-pill-stop:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
 .dsa-pill-stop svg{width:9px;height:9px}
-.dsa-pill{box-sizing:border-box;border-radius:var(--dsw-radius-sm);max-width:100%;color:var(--dsw-alias-label-tertiary);font:inherit;font-size:calc(var(--dsh-content-font-size-secondary,13px) - 1px);line-height:calc(20px + var(--dsh-content-font-delta-secondary,0px));font-variant-numeric:tabular-nums;white-space:nowrap;background:0 0;border:none;align-items:center;gap:6px;padding:1px 8px;display:inline-flex;cursor:pointer}
+.dsa-pill{box-sizing:border-box;border-radius:var(--dsw-radius-sm);max-width:100%;min-width:0;flex:0 1 auto;color:var(--dsw-alias-label-tertiary);font:inherit;font-size:calc(var(--dsh-content-font-size-secondary,13px) - 1px);line-height:calc(20px + var(--dsh-content-font-delta-secondary,0px));font-variant-numeric:tabular-nums;white-space:nowrap;background:0 0;border:none;align-items:center;gap:6px;padding:1px 8px;display:inline-flex;cursor:pointer}
 .dsa-pill[data-expanded="true"]{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary)}
 @media (hover:hover){.dsa-pill:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary)}}
 .dsa-pill:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
 .dsa-pill > svg{flex:none;width:14px;height:14px}
-.dsa-label{text-overflow:ellipsis;min-width:0;overflow:hidden}
+/* The state label is the least important thing in the dock: the moon glyph
+   already identifies the pill and the tone dot already carries the state. It
+   is hidden by DEFAULT and only revealed when the dock has room to spare, so
+   the cost figures (credits / amount) keep their space.
+   There is NO hiding rule of any kind: not an attribute, not a viewport media
+   query. The label is short (~80px) and the dock centres its children, so
+   keeping it costs almost nothing, while every attempt to hide it conditionally
+   left the text invisible on a wide window and made the feature look broken. */
+/* The label must NOT be the thing that gives way.
+   The shrink chain was: the pill (flex 0 1 auto), then pill-main with
+   min-width 0, then the label with min-width 0 plus overflow hidden. Any dock
+   pressure collapsed the label to zero width and overflow hidden clipped the
+   text away — while the moon glyph stayed visible because an svg is flex none.
+   That is exactly "I can see the moon but not the words".
+   flex none opts the label out of shrinking, so it either fits or the row
+   wraps; it can no longer be silently truncated to nothing. */
+/* The state label ELLIPSIZES when the dock is tight — it must never be hidden
+   and must never collapse to zero width (a zero-width box cannot even draw the
+   ellipsis). The min-width keeps room for the ellipsis; the max-width stops a
+   long locale from pushing the cost pill out of the dock.
+   NOTE: no backticks in this block — it lives inside a JS template literal. */
+.dsa-label{display:inline-block;flex:1 1 auto;min-width:1.5em;max-width:12em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start}
+/* NO hiding rule. The state label is always rendered.
+   Four attempts to hide it "when there is no room" all ended the same way: on
+   a wide window the text was invisible and the feature looked broken, because
+   any measurement chain (slot wrapper → dock → slack → threshold) can fail
+   silently in ways the user cannot diagnose. The label is ~80px and the dock
+   wraps/centres, so keeping it costs almost nothing; hiding it cost far more.
+   The moon glyph and tone dot remain for the compact case. */
 .dsa-dot{width:5px;height:5px;border-radius:50%;flex:none}
 /* Narrow docks: the host activity/usage pills truncate first; collapse our
    state label (the moon + state dot stay) and tighten both plugin pills so the
    cost amount keeps its full value instead of adding to the squeeze. */
-@media (max-width:1180px){.dsa-label{display:none}.dsa-pill{gap:4px;padding-inline:6px;flex:0 0 auto}.dsa-pill-slot{margin-inline-start:0}.dsc-pill{margin-inline:2px 4px}.dsc-pill .dsc-trigger{gap:4px;padding-inline:6px}}
-@media (max-width:900px){.dsc-pill{margin-inline:0 2px}.dsc-pill .dsc-trigger{gap:4px;padding-inline:4px}}
+@media (max-width:1180px){.dsa-pill{gap:4px;padding-inline:6px;flex:0 1 auto}.dsa-label{max-width:5em}.dsa-pill-slot{margin-inline-start:0}.dsc-pill{margin-inline:2px 4px}.dsc-pill .dsc-trigger{gap:4px;padding-inline:6px}}
+@media (max-width:900px){.dsc-pill{margin-inline:0 2px}.dsc-pill .dsc-trigger{gap:4px;padding-inline:4px}.dsa-label{max-width:3.5em}}
 .dsa-panel{position:fixed;z-index:1100;box-sizing:border-box;height:fit-content;min-height:0;border:0;border-radius:var(--dsw-radius-lg);background:var(--dsw-specific-menu);backdrop-filter:var(--dsw-menu-backdrop-filter);--dsw-elevation-stroke-color:var(--dsw-alias-border-l1);box-shadow:var(--dsw-elevation-prominent);color:var(--dsw-alias-label-secondary);width:max-content;min-width:min(300px,100vw - 24px);max-width:min(440px,100vw - 24px);max-height:calc(100dvh - 24px);overflow:hidden auto;margin:0;padding:16px;font-size:12px;line-height:18px;cursor:default;pointer-events:auto;text-align:start;visibility:hidden}
 .dsa-panel[data-positioned="true"]{visibility:visible}
 .dsa-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:8px;color:var(--dsw-alias-label-primary);font-weight:500}
@@ -171,6 +199,15 @@
 .dsc-trigger{display:inline-flex;align-items:center;gap:4px;border:0;border-radius:var(--dsw-radius-sm);background:transparent;color:inherit;font:inherit;padding:1px 4px;cursor:pointer;white-space:nowrap;text-decoration:underline dotted transparent;text-underline-offset:3px}
 .dsc-trigger:hover,.dsc-trigger:focus-visible{color:var(--dsw-alias-label-primary);background:var(--dsw-alias-interactive-bg-hover);text-decoration-color:currentColor;outline:none}
 .dsc-amount{font-variant-numeric:tabular-nums}
+.dsc-gift-badge{display:inline-flex;align-items:center;height:16px;padding:0 4px;border-radius:3px;background:var(--dsw-alias-bg-tint);color:var(--dsw-alias-label-secondary);font-size:11px;line-height:16px;white-space:nowrap}
+/* The credit figure and its unit are SEPARATE nodes: the number is what the
+   amount animations rewrite, so the unit must not live inside that text node.
+   The flex gap keeps them tight without a space inside the figure. */
+.dsc-points{display:inline-flex;align-items:baseline;gap:2px;white-space:nowrap}
+.dsc-unit{color:var(--dsw-alias-label-secondary);font-size:11px;white-space:nowrap}
+.dsc-approx{color:var(--dsw-alias-label-secondary);font-size:11px}
+.dsc-unit-sep{color:var(--dsw-alias-label-secondary);white-space:nowrap}
+.dsc-select{border:1px solid var(--dsw-alias-border-subtle);border-radius:var(--dsw-radius-sm);background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:11px;padding:1px 4px;cursor:pointer}
 .dsc-roll-amount{display:inline-flex;align-items:center;position:relative;font-variant-numeric:tabular-nums}
 .dsc-smooth-amount{display:inline-flex;align-items:center;white-space:nowrap;font-variant-numeric:tabular-nums}
 .dsc-smooth-figure{display:inline-block;white-space:nowrap}

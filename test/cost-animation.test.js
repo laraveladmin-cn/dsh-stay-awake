@@ -21,11 +21,10 @@ test('amount animation offers smooth/roll/none and defaults to smooth', () => {
   for (const key of ['cost.animation', 'cost.animationSmooth', 'cost.animationRoll', 'cost.animationNone']) {
     assert.ok(source.includes(`t('${key}')`), `settings must label ${key}`)
   }
-  assert.ok(source.includes("setting.animation === 'none'"))
-  assert.ok(source.includes("setting.animation === 'smooth'"))
+  assert.ok(source.includes("const animation = setting?.animation"))
+  assert.ok(source.includes("animation === 'roll' ? CostRollAmount : CostSmoothAmount"))
   assert.ok(source.includes('view.busy'))
-  assert.ok(source.includes('h(CostSmoothAmount, {'))
-  assert.ok(source.includes('h(CostRollAmount, {'))
+  assert.ok(source.includes('h(Animated, {'))
 
   const smooth = readFileSync(new URL('../client/src/61-cost-smooth.js', import.meta.url), 'utf8')
   const engine = readFileSync(new URL('../client/src/61-cost-roll-engine.js', import.meta.url), 'utf8')

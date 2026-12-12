@@ -19,7 +19,10 @@
       const currency = setting.currency
       const amount = costAmountText(summary.cost ?? summary, currency, setting.decimals)
       const converted = summary.converted?.[currency.toLowerCase()] === true
-      const rows = turnCostRows(t, summary, currency, setting.decimals)
+      const rows = turnCostRows(t, summary, setting)
+      // A finished turn's figure is final, so the animation never chases: it
+      // renders at its value with `active: false`.
+      const amountNodes = costAmountNodes(summary, setting, t, h, summary.cost ?? summary, false)
       return h(React.Fragment, null,
         h('span', { className: 'dsc-root dsc-turn', dir: 'auto' },
           h('button', {
@@ -40,10 +43,14 @@
               setDialog((current) => (current === null ? rect : null))
             },
           },
-          h('span', { className: 'dsc-amount' }, `${converted ? '\u2248' : ''}${amount}`),
-          summary.subCost !== undefined && summary.subCost?.cny > 0 ? h('span', { className: 'dsc-badge' }, t('cost.withSub')) : null)),
+          // Unit-aware: `63-cost-units.js` decides between credits, money and
+          // the mixed pair, and puts the 免 label in front of the MONEY only.
+          // Computed once: two calls would mount two independent animation
+          // instances and run the smooth-chase state machine twice.
+          ...amountNodes),
+          summary.subCost !== undefined && summary.subCost?.cny > 0 ? h('span', { className: 'dsc-badge' }, t('cost.withSub')) : null),
         tipHover.tip !== null && dialog === null ? h(CostTip, { rows, rect: tipHover.tip, t, onMouseEnter: tipHover.cancel, onMouseLeave: tipHover.scheduleClose }) : null,
-        dialog !== null ? h(CostDetails, { turn: turnNumber, sessionId, view, t, currency, decimals: setting.decimals, status: snapshot.status, rect: dialog, anchorElement: triggerRef.current, onClose: () => setDialog(null) }) : null)
+        dialog !== null ? h(CostDetails, { turn: turnNumber, sessionId, view, t, setting, currency, decimals: setting.decimals, status: snapshot.status, rect: dialog, anchorElement: triggerRef.current, onClose: () => setDialog(null) }) : null)
     }
 
     /**
@@ -157,7 +164,9 @@
       const currency = setting.currency
       const amount = costAmountText(summary.cost ?? summary, currency, setting.decimals)
       const converted = summary.converted?.[currency.toLowerCase()] === true
-      const rows = turnCostRows(t, summary, currency, setting.decimals)
+      const rows = turnCostRows(t, summary, setting)
+      // Same as the turn-tail fallback: the figure is final, so no chasing.
+      const amountNodes = costAmountNodes(summary, setting, t, h, summary.cost ?? summary, false)
       const dialogRect = (event) => {
         const base = costTriggerRect(event)
         if (rowAnchor === null || typeof rowAnchor.getBoundingClientRect !== 'function' || rowAnchor.isConnected === false) return base
@@ -185,10 +194,14 @@
           setDialog((current) => (current === null ? rect : null))
         },
       },
-      h('span', { key: 'amount', className: 'dsc-amount' }, `${converted ? '\u2248' : ''}${amount}`))
+      // Unit-aware, exactly like the turn-tail fallback: on a real session the
+      // host supplies `messageId`, which makes CostTurnTail return null and THIS
+      // inline action row the one the user actually sees. Leaving it money-only
+      // meant credits never appeared next to the usage display.
+      ...amountNodes)
       return h(React.Fragment, null,
         placeholder,
         hostSlot !== null ? portalTo(trigger, hostSlot) : inlineFallback ? trigger : null,
         tipHover.tip !== null && dialog === null ? h(CostTip, { rows, rect: tipHover.tip, t, onMouseEnter: tipHover.cancel, onMouseLeave: tipHover.scheduleClose }) : null,
-        dialog !== null ? h(CostDetails, { turn: turnNumber, sessionId, view, t, currency, decimals: setting.decimals, status: snapshot.status, rect: dialog, anchorElement: triggerRef.current, onClose: () => setDialog(null) }) : null)
+        dialog !== null ? h(CostDetails, { turn: turnNumber, sessionId, view, t, setting, currency, decimals: setting.decimals, status: snapshot.status, rect: dialog, anchorElement: triggerRef.current, onClose: () => setDialog(null) }) : null)
     }

@@ -42,6 +42,7 @@ export const MODULES = [
   '61-cost-roll.js',
   '61-cost-smooth.js',
   '62-cost-panel.js',
+  '63-cost-units.js',
   '90-apply.js',
 ]
 
@@ -49,8 +50,27 @@ export function readSource() {
   return MODULES.map((name) => readFileSync(join(SRC, name), 'utf8')).join('\n')
 }
 
+/**
+ * Stamp the package version into the client build.
+ *
+ * The indicator exposes it as `data-dsa-build`, which is the ONLY way to tell
+ * "the host did not reload client.js" apart from "the fix did nothing" — both
+ * look identical on screen. A hand-maintained constant drifted at every release
+ * (it said 0.18.8 while the package said 0.19.0), so it is derived here.
+ */
+function stampBuildVersion(source) {
+  let version = ''
+  try {
+    version = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version ?? ''
+  } catch {
+    version = ''
+  }
+  if (typeof version !== 'string' || version.trim() === '') return source
+  return source.replace(/const CLIENT_BUILD = '[^']*'/u, `const CLIENT_BUILD = '${version.trim()}'`)
+}
+
 export async function buildClient({ check = false } = {}) {
-  const source = readSource()
+  const source = stampBuildVersion(readSource())
   const result = await transform(source, {
     loader: 'js',
     minify: true,

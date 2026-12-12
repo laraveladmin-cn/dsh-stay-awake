@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
@@ -29,7 +29,7 @@ function load(code) {
 
 test('every shipped locale has the identical key set and no empty value', () => {
   const files = readdirSync(I18N_DIR)
-    .filter((name) => name.endsWith('.json') && name !== 'language-names.json')
+    .filter((name) => name.endsWith('.json'))
     .map((name) => name.slice(0, -5)).sort()
   assert.deepEqual(files, EXPECTED)
 
@@ -101,7 +101,12 @@ test('locale aliases collapse every spelling onto one dictionary', () => {
 })
 
 test('every language name is translated into every interface language', () => {
-  const names = JSON.parse(readFileSync(join(I18N_DIR, 'language-names.json'), 'utf8'))
+  // One file per INTERFACE language under i18n/names/: a single 19x19 matrix
+  // file made every translator edit touch the same 400-line blob.
+  const names = Object.fromEntries(DISPLAY_ORDER.map((ui) => [
+    ui,
+    JSON.parse(readFileSync(join(I18N_DIR, 'names', `${ui}.json`), 'utf8')),
+  ]))
   assert.deepEqual(Object.keys(names).sort(), [...DISPLAY_ORDER].sort())
   for (const ui of DISPLAY_ORDER) {
     const table = names[ui]
@@ -119,6 +124,16 @@ test('every language name is translated into every interface language', () => {
   const client = readClientSource()
   assert.ok(client.includes('const LANGUAGE_NAMES ='), 'the name table must be embedded')
   assert.ok(client.includes('languageOptionLabel'), 'options must render native（translated）')
+})
+
+test('language names are one file per interface language', () => {
+  const files = readdirSync(join(I18N_DIR, 'names'))
+    .filter((name) => name.endsWith('.json'))
+    .map((name) => name.slice(0, -5))
+    .sort()
+  assert.deepEqual(files, [...DISPLAY_ORDER].sort(), 'i18n/names/ must match the shipped locales')
+  // The old single matrix file must not come back: two sources of truth drift.
+  assert.ok(!existsSync(join(I18N_DIR, 'language-names.json')), 'i18n/language-names.json is superseded by i18n/names/')
 })
 
 test('every locale declares a detail document with previews and a QQ community card', () => {
@@ -199,4 +214,26 @@ test('client.js embeds every locale and owns its language choice', () => {
   // shared DSH catalog or register dictionaries under DSH's locale.
   assert.ok(!client.includes('addLanguage'), 'the popover must not mutate the DSH language menu')
   assert.ok(!client.includes('locale.register'), 'dictionary registration is superseded by LANGAUGE resolution')
+})
+
+test('the 免 badge label stays short enough for the inline row (A30)', () => {
+  // A30: the badge sits in front of the currency symbol on a single line, so it
+  // must stay ≤6 characters and be a plain word (no emoji). `tr` shipped
+  // "Ücretsiz" (8) and `vi` "Miễn phí" (8) before this guard existed.
+  const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u
+  for (const code of EXPECTED) {
+    const value = load(code).strings['cost.gift']
+    assert.equal(typeof value, 'string', `${code}.cost.gift`)
+    const length = [...value].length
+    assert.ok(length <= 6, `${code}.cost.gift ${JSON.stringify(value)} is ${length} chars (max 6)`)
+    assert.ok(length > 0, `${code}.cost.gift is empty`)
+    assert.ok(!EMOJI.test(value), `${code}.cost.gift must not use emoji: ${JSON.stringify(value)}`)
+  }
+  // The two baselines are named explicitly so a careless translate cannot pass.
+  assert.equal(load('zh').strings['cost.gift'], '免')
+  assert.equal(load('en').strings['cost.gift'], 'Free')
+  // A Latin locale must never carry Chinese text for this key.
+  for (const code of LATIN) {
+    assert.ok(!/[\u4e00-\u9fff]/u.test(load(code).strings['cost.gift']), `${code}.cost.gift contains Chinese`)
+  }
 })

@@ -29,12 +29,12 @@ function post(handler, body) {
   return handler(new Request('http://127.0.0.1/api/stay-awake', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }))
 }
 
-test('status includes the cost block and protocol 9', async () => {
+test('status includes the cost block and protocol 10', async () => {
   const { handler } = createHandler()
   const response = await handler(new Request('http://127.0.0.1/api/stay-awake'))
   assert.equal(response.status, 200)
   const body = await response.json()
-  assert.equal(body.protocol, 9)
+  assert.equal(body.protocol, 10)
   assert.equal(body.cost.enabled, true)
   assert.equal(body.cost.currency, 'CNY')
   assert.equal(body.cost.animation, 'roll')
@@ -76,4 +76,58 @@ test('detail route validates, returns 404 and payloads', async () => {
   assert.equal(missing.status, 404)
   const invalid = await handler(new Request('http://127.0.0.1/api/stay-awake?view=detail&sessionId=s1&turn=-1'))
   assert.equal(invalid.status, 400)
+})
+
+test('the status payload carries the credit display preference', async () => {
+  // The client's `costSetting()` reads `cost.xdpool.display`; when the payload
+  // omitted it the value silently fell back to `both` and the three-mode
+  // setting did nothing. Pin the field on the wire.
+  const { handler } = createHandler({
+    config: {
+      scope: 'system', releaseDelayMs: 30_000, maxHoldHours: 8, sound: true, soundMinSeconds: 20,
+      autoResume: true, language: null, supportChannels: [],
+      cost: { enabled: true, currency: 'CNY', animation: 'roll', decimals: 4, subagents: 'aggregate',
+        xdpool: { display: 'points', plan: 'flagship', giftBadge: 'on' } },
+    },
+  })
+  const body = await (await handler(new Request('http://127.0.0.1/api/stay-awake'))).json()
+  assert.equal(body.cost.xdpool.display, 'points')
+  assert.equal(body.cost.xdpool.plan, 'flagship')
+  assert.equal(body.cost.xdpool.giftBadge, 'on')
+})
+
+test('an absent or unknown display value falls back to both', async () => {
+  // Older configs have no `xdpool` block at all; the client must still get a
+  // usable value rather than `undefined`.
+  for (const xdpool of [undefined, {}, { display: 'nonsense' }]) {
+    const { handler } = createHandler({
+      config: {
+        scope: 'system', releaseDelayMs: 30_000, maxHoldHours: 8, sound: true, soundMinSeconds: 20,
+        autoResume: true, language: null, supportChannels: [],
+        cost: { enabled: true, currency: 'CNY', animation: 'roll', decimals: 4, subagents: 'aggregate', xdpool },
+      },
+    })
+    const body = await (await handler(new Request('http://127.0.0.1/api/stay-awake'))).json()
+    assert.equal(body.cost.xdpool.display, 'both', JSON.stringify(xdpool))
+    assert.equal(body.cost.xdpool.plan, 'standard')
+    assert.equal(body.cost.xdpool.giftBadge, 'auto')
+  }
+})
+
+test('set-display persists all three modes and rejects anything else', async () => {
+  const { handler, changes } = createHandler({
+    config: {
+      scope: 'system', releaseDelayMs: 30_000, maxHoldHours: 8, sound: true, soundMinSeconds: 20,
+      autoResume: true, language: null, supportChannels: [],
+      cost: { enabled: true, currency: 'CNY', animation: 'roll', decimals: 4, subagents: 'aggregate',
+        xdpool: { display: 'both' } },
+    },
+  })
+  for (const mode of ['money', 'points', 'both']) {
+    const body = await (await post(handler, { action: 'set-display', display: mode })).json()
+    assert.equal(body.cost.xdpool.display, mode)
+  }
+  assert.equal((await post(handler, { action: 'set-display', display: 'nonsense' })).status, 400)
+  assert.equal((await post(handler, { action: 'set-display' })).status, 400)
+  assert.equal(changes.length, 3, 'each accepted change notifies persistence')
 })
