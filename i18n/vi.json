@@ -197,6 +197,8 @@
     "cost.pointsFree": "Miễn phí",
     "cost.pointsUncalibrated": "Chưa hiệu chuẩn: không có mẫu tính phí khớp, tín dụng theo công thức gốc",
     "cost.pointsUnpricedNote": "Nguồn không công bố hệ số tín dụng cho các mô hình này nên không được tính (nguồn cũng đánh dấu là chưa định giá)",
+    "cost.free": "Miễn phí / trong gói",
+    "cost.freeHint": "Giá danh mục của mô hình này là 0: bậc miễn phí hoặc nằm trong gói đăng ký, chi phí biên tính là 0",
     "cost.marginalCost": "Chi phí biên",
     "cost.resetCost": "Chi phí bù đắp",
     "cost.giftAccountCredits": "Tín dụng tài khoản miễn phí",

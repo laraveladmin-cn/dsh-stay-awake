@@ -201,3 +201,41 @@ test('the wire carries the last assistant message id of a turn for footer placem
   const view = definition.wire.view(state)
   assert.equal(view.turns[0].messageId, 'message-last')
 })
+
+test('a zero-price catalog model is counted as free, never as unpriced', () => {
+  const { definition, pricing } = make()
+  // The catalog keeps zero-price models as flagged rules: a known price of 0
+  // must not read as "we could not price this".
+  pricing.setCatalogRules([{
+    match: { provider: 'nvidia', model: ['nvidia/nemotron-3-ultra-550b-a55b'] },
+    currency: 'USD',
+    unitSize: 1_000_000,
+    prices: { inputMiss: 0, inputHit: 0, cacheWrite: 0, output: 0 },
+    source: 'dsh-catalog',
+    zeroCost: true,
+  }], { version: 'test', providers: 1, models: 1 })
+
+  const state = applyAll(definition, [
+    ev('turn/start', 0, '2026-01-05T09:29:00+08:00', { turn: 1 }),
+    ev('step/start', 1, '2026-01-05T09:30:00+08:00', { turn: 1, step: 1 }),
+    ev('request/header', 2, '2026-01-05T09:30:00+08:00', { header: { config: { provider: 'nvidia', model: 'nvidia/nemotron-3-ultra-550b-a55b' } } }),
+    ev('assistant/message', 3, '2026-01-05T09:31:00+08:00', {
+      turn: 1,
+      step: 1,
+      usage: { inputTokens: 10_000, outputTokens: 1_000 },
+      message: { id: 'message-free', source: { provider: 'nvidia', model: 'nvidia/nemotron-3-ultra-550b-a55b' } },
+    }),
+    ev('turn/end', 4, '2026-01-05T09:32:00+08:00', { turn: 1, reason: { kind: 'completed' } }),
+  ])
+  const view = definition.wire.view(state)
+  assert.equal(view.totals.requests, 1)
+  assert.equal(view.totals.free, 1)
+  assert.equal(view.totals.unpriced.requests, 0)
+  assert.deepEqual(view.totals.unpriced.models, [])
+  assert.equal(view.totals.cost.cny, 0)
+  assert.equal(view.turns[0].free, 1)
+  assert.equal(view.costByTurn[1].free, 1)
+  const row = view.totals.byModel['nvidia/nvidia/nemotron-3-ultra-550b-a55b']
+  assert.equal(row.free, 1)
+  assert.equal(row.cost.cny, 0)
+})

@@ -667,3 +667,40 @@ test('the stylesheet swaps the variants at the breakpoints', () => {
   // Hiding is what keeps the hidden twin out of the accessibility tree.
   assert.match(source, /\.dsc-figures-total\{display:none\}/u)
 })
+
+test('a known-zero money turn renders the free label, never a zero amount', () => {
+  const zero = { cny: 0, usd: 0 }
+  const nodes = helpers.costAmountNodes(
+    { free: 1, requests: 1, incomplete: 0, cost: zero },
+    setting('both'),
+    t,
+    h,
+    zero,
+  )
+  assert.equal(nodes.length, 1)
+  assert.equal(nodes[0].props.className, 'dsc-free')
+  assert.equal(nodes[0].props['data-unit'], 'free')
+  assert.equal(nodes[0].props.title, 'cost.freeHint')
+  assert.equal(nodes[0].children[0], 'cost.free')
+
+  // One non-free request in the same summary is enough to keep real money on
+  // screen: the label must never hide a figure that exists.
+  const mixed = helpers.costAmountNodes(
+    { free: 1, requests: 2, incomplete: 0, cost: { cny: 1, usd: 0.14 } },
+    setting('both'),
+    t,
+    h,
+    { cny: 1, usd: 0.14 },
+  )
+  assert.notEqual(mixed[0]?.props?.className, 'dsc-free')
+
+  // A credit lane keeps its own "all free" wording (points.free), not this one.
+  const credits = helpers.costAmountNodes(
+    { free: 1, requests: 1, incomplete: 0, cost: zero, points: { total: 0, requests: 1, unpriced: 0, free: 1 } },
+    setting('both'),
+    t,
+    h,
+    zero,
+  )
+  assert.notEqual(credits[0]?.props?.className, 'dsc-free')
+})

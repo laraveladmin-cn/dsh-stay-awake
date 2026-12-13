@@ -197,6 +197,8 @@
     "cost.pointsFree": "Gratis",
     "cost.pointsUncalibrated": "Nog niet gekalibreerd: geen passend factureringsvoorbeeld, credits via de ruwe formule",
     "cost.pointsUnpricedNote": "Upstream publiceert geen creditcoëfficiënt voor deze modellen, dus ze tellen niet mee (upstream markeert ze ook als onbeprijsd)",
+    "cost.free": "Gratis / in plan",
+    "cost.freeHint": "De catalogusprijs van dit model is 0: gratis laag of inbegrepen in een abonnement, marginale kosten gelden als 0",
     "cost.marginalCost": "Marginale kosten",
     "cost.resetCost": "Herstelkosten",
     "cost.giftAccountCredits": "Credits van gratis accounts",

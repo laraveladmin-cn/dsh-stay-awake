@@ -197,6 +197,8 @@
     "cost.pointsFree": "免费",
     "cost.pointsUncalibrated": "尚未校准：暂无匹配的计费样本，积分按原始公式估算",
     "cost.pointsUnpricedNote": "这些模型上游没有公布积分系数，因此未计入积分（上游自己也标为未定价）",
+    "cost.free": "免费/套餐内",
+    "cost.freeHint": "模型目录标注单价为 0：免费型号或订阅套餐内，边际成本按 0 计",
     "cost.marginalCost": "边际成本",
     "cost.resetCost": "重置成本",
     "cost.giftAccountCredits": "赠送账号积分",

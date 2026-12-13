@@ -197,6 +197,8 @@
     "cost.pointsFree": "免費",
     "cost.pointsUncalibrated": "尚未校準：暫無匹配的計費樣本，積分按原始公式估算",
     "cost.pointsUnpricedNote": "這些模型上游沒有公布積分係數，因此未計入積分（上游自己也標為未定價）",
+    "cost.free": "免費/套餐內",
+    "cost.freeHint": "模型目錄標註單價為 0：免費型號或訂閱套餐內，邊際成本按 0 計",
     "cost.marginalCost": "邊際成本",
     "cost.resetCost": "重置成本",
     "cost.giftAccountCredits": "贈送帳號積分",

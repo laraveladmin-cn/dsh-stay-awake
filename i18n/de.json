@@ -197,6 +197,8 @@
     "cost.pointsFree": "Kostenlos",
     "cost.pointsUncalibrated": "Noch nicht kalibriert: keine passende Abrechnungsstichprobe, Credits nach Rohformel",
     "cost.pointsUnpricedNote": "Für diese Modelle veröffentlicht der Anbieter keinen Credit-Koeffizienten, daher zählen sie nicht mit (auch upstream unberechnet)",
+    "cost.free": "Gratis / im Plan",
+    "cost.freeHint": "Der Katalogpreis dieses Modells ist 0: kostenlose Stufe oder im Abonnement enthalten, Grenzkosten zählen als 0",
     "cost.marginalCost": "Grenzkosten",
     "cost.resetCost": "Wiederherstellungskosten",
     "cost.giftAccountCredits": "Credits von Gratis-Konten",

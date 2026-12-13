@@ -197,6 +197,8 @@
     "cost.pointsFree": "Free",
     "cost.pointsUncalibrated": "Not calibrated yet: no matched billing sample, credits use the raw formula",
     "cost.pointsUnpricedNote": "Upstream publishes no credit coefficient for these models, so they are not counted (upstream marks them unpriced too)",
+    "cost.free": "Free / plan",
+    "cost.freeHint": "This model's catalog price is 0: a free tier or included in a subscription, so the marginal cost counts as 0",
     "cost.marginalCost": "Marginal cost",
     "cost.resetCost": "Reset cost",
     "cost.giftAccountCredits": "Gift-account credits",

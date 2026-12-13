@@ -428,9 +428,9 @@ wanted = config.enabled && hasWork
 | FR-20.9 | 默认开启 + 一次性提示；开关、全局币种（18 种，首次跟随界面语言，手动选择持久化）与子代理口径**只在守夜设置弹层修改**（费用面板只读）；偏好写 `state.json`；关闭后两处 UI 隐藏且不更新价目；守夜「总开关」关闭时费用 UI 一并隐藏、价目自动更新暂停（偏好保留） |
 | FR-20.10 | 零第三方运行时依赖；投影同步、事件驱动；只读模型名与 token 用量，不读提示词/回复内容；逐请求明细按需加载并按价目/账本版本缓存 |
 | FR-20.11 | 会话合计胶囊在保持中按数位增量做齿轮式滚轮：每位轮子的步数等于金额在该数位的增量（如 +100 时个位 10 圈、十位 1 圈），低位转速高于高位；费用样本延迟一拍播放（下一笔到达时播放上一笔累计值），时长使用真实样本间隔；进位按级联触发：低位每转完 1 圈（10 格），高一位才进 1 格，低位继续下一圈再触发下一格；所有轮子只向上转，后续样本更小时也不反向回退；结束时跳过队列，最多 1 秒追到最终准确金额，单轮同样最多延迟 1 秒，全程不预测 |
-| FR-20.12 | DSH 的 provider id 与公开价目表的 provider 名可能不同，同一家上游 API 用别名表对齐（当前：`deepseek-account`→`deepseek`、`xiaomi`→`xiaomi_mimo`、`moonshotai`/`moonshotai-cn`→`moonshot`、`google-vertex`→`vertex_ai-language-models`、`zai-coding-cn`→`zai`、`minimax-cn`→`minimax`）。别名只加在模型 id 与单价逐条一致的通道上；计价时先按原始 provider 在每个来源组内匹配，未命中再按别名；显式为原始 provider 配置的规则（config / 本地文件）优先；内置快照补齐小米第一方目录（含社区表未收录的 v2.5 / ultraspeed），社区更新仍优先；目标价目表缺的型号、网关/聚合通道与套餐通道继续按未定价处理；展示层（按模型、逐请求明细）保留原始 provider |
+| FR-20.12 | DSH 的 provider id 与公开价目表的 provider 名可能不同，同一家上游 API 用别名表对齐（当前：`deepseek-account`/`deepseek-official`→`deepseek`、`xiaomi`→`xiaomi_mimo`、`moonshotai`/`moonshotai-cn`→`moonshot`、`google-vertex`→`vertex_ai-language-models`、`zai-coding-cn`→`zai`、`minimax-cn`→`minimax`）。别名只加在模型 id 与单价逐条一致的通道上；计价时先按原始 provider 在每个来源组内匹配，未命中再按别名；显式为原始 provider 配置的规则（config / 本地文件）优先；内置快照补齐小米第一方目录（含社区表未收录的 v2.5 / ultraspeed），社区更新仍优先；目标价目表缺的型号、网关/聚合通道与套餐通道继续按未定价处理；展示层（按模型、逐请求明细）保留原始 provider |
 | FR-20.13 | 宿主上报的 usage 若 input / cacheRead / cacheWrite / output / reasoning 全为 0（典型是服务端拒绝请求，如小米返回 400 Unsupported model），视为未上报用量：不计请求数、不渲染金额，避免把失败请求显示成 `¥0.0000`；只要任一桶 > 0 仍按真实用量计价 |
-| FR-20.14 | 内置 provider 选项的计价兜底：运行时只读解析本机 DSH 自带的 pi-ai 模型目录（每个型号的 USD / 百万 token 单价），生成 `dsh-catalog` 规则，排在官方 / 社区快照之后、内置快照之前；DeepSeek 不参与（保留官方峰谷规则）；目录价为 0 的套餐 / 免费型号保持未定价；目录不可用或损坏时退回原有价目源（warning 一次）；`cost.pricing.catalog` 支持 `auto`（默认）/ `off` / 显式 asar 或解包目录路径 |
+| FR-20.14 | 内置 provider 选项的计价兜底：运行时只读解析本机 DSH 自带的 pi-ai 模型目录（每个型号的 USD / 百万 token 单价），生成 `dsh-catalog` 规则，排在官方 / 社区快照之后、内置快照之前；DeepSeek 不参与（保留官方峰谷规则）；目录价为 0 的套餐 / 免费型号保留为 `zeroCost` 规则，按「免费/套餐内」显示（协议 11），不计入未定价；目录不可用或损坏时退回原有价目源（warning 一次）；`cost.pricing.catalog` 支持 `auto`（默认）/ `off` / 显式 asar 或解包目录路径 |
 
 **非目标（v1）**：费用页签 / CSV 导出、跨会话或跨工作区汇总、与供应商账单对账、自动识别网关加价、标题生成等非对话调用的计价。
 

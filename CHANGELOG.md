@@ -1,5 +1,58 @@
 # 变更记录 · Changelog
 
+## 0.21.0 — 2026-12-14
+
+### 修：DeepSeek API Key 通道（`deepseek-official`）未计价
+
+- **现象**：走「DeepSeek API Key」通道的会话，回合金额与会话面板都显示「未定价 `—`」，
+  看着像计费坏了；同一台机器上账号通道（`deepseek-account`）却算得好好的。
+- **根因**：DSH 把 DeepSeek 拆成两条 route——`deepseek-account`（账号登录）与
+  `deepseek-official`（API Key，`llm-deepseek`；`dsh-base` 的 `agent-default-model` **默认就用它**）。
+  守夜官方价目只写 `provider: deepseek`，0.15.1 补别名时只补了 `deepseek-account`，漏了 `deepseek-official`。
+- **影响面（本机实测）**：解压最近 120 个会话（多帧 zstd 逐帧解）按
+  `assistant/message.source` 聚合，共 25,989 条模型请求：`deepseek` 19,732、`deepseek-account` 3,933、
+  `deepseek-official` 1,057、`xdpool` 1,012、`xdpool-global` 178、`xiaomi` 84、`doubao` 6。
+  修复前未定价 1,183 条（95.4% 可计价），其中 `deepseek-official` 占 1,057（**89%**）；
+  修复后未定价 126 条（**99.5%** 可计价），只剩池内无系数型号、路由预设与豆包图像模型。
+- **改法**：`PROVIDER_ALIASES` 增 `'deepseek-official': 'deepseek'`（同一上游、同一批模型、
+  同一份峰谷价目）。别名仍只是兜底：显式为 `deepseek-official` 配置的规则优先，官方表未收录的型号
+  依旧未定价，不会套用别的模型价格。
+- **验证**：`npm test` 513 全绿（`cost-providers` 增 3 条断言：别名表、候选顺序、
+  API Key 通道与官方价目解析为同一条规则且未知型号仍未定价）。覆盖缺口与后续决策记录见
+  `docs/需求/05-计费覆盖收尾决策.md`。
+- **宿主**：宿主端计价改动，需 **⌘Q 重启 DSH** 后生效；历史会话金额读取时按新规则重算，无需迁移。
+
+### 修：asar 数据区起点漏了 4 字节对齐，目录兜底在真实安装包上静默失效
+
+- **现象**（本轮审计中发现）：`readAsarCatalog` 用 `16 + JSON 字节数` 定位数据区。Electron 会先把
+  header JSON 补齐到 4 字节边界再写数据区：真实 0.3.0-rc.1 安装包的 JSON 长度是 6,075,353，
+  数据区实际从 6,075,372 开始——**差 3 字节**。偏移一错，每个条目的 SHA256 自检都失败，
+  `loadCatalog` 落到 `catalog-corrupt`，整个目录源静默退化（只剩一条 warning）。
+- **为什么一直没暴露**：桌面宿主跑在 Electron 主进程里，`readDirectoryCatalog` 能直接读
+  `app.asar` 内的虚拟目录，先把目录取全了；手工 asar 解析这条路从未在真实安装包上跑过。
+  测试 fixture 的 header 也没有补齐，`16+len` 与 `8+u32@4` 恰好相等。
+- **改法**：数据区起点改为 `8 + u32@4`（Pickle 第二个长度字），并校验 `u32@4` 落在
+  `jsonLength+8 … jsonLength+12`（即 0–4 字节补齐）内，异常就明确失败。
+- **验证**：真实安装包上纯 Node 解析成功——**44 provider / 1,883 型号 / 203 个 0 价**，
+  规则 1,883 条；新增回归测试用**强制补齐**的 fixture 断言 `dataStart = 8 + u32@4`、
+  且条目 SHA256 与 header integrity 一致。
+
+### 加：目录价为 0 的型号显示「免费/套餐内」（协议 11）
+
+- **问题**：203 个型号在 DSH 目录里单价明写 0（`qwen-token-plan` ×4 共 64、`nvidia` 12、
+  `xiaomi-token-plan` ×3 共 9、`google-ai-ultra` 4、`typesafe` 1，其余是 `openrouter` /
+  `opencode` / `vercel-ai-gateway` 等网关的免费型号），守夜却按「跳过 0 价」的策略显示
+  「未定价」——这是**错误陈述**：价格是已知的 0，不是不知道。
+- **改法**：目录规则保留 0 价条目并打 `zeroCost` 标记；`quoteAttempt` 遇到它返回
+  `priced: true, free: true`（金额 0、不参与峰谷）；投影新增 `free` 计数（回合 / 会话 /
+  按模型 / 逐请求明细），`unpriced` 不再包含它们；客户端在金额位置渲染「免费/套餐内」，
+  悬停提示说明「目录标注单价 0，边际成本按 0 计」，悬停卡、按模型行与明细行同样处理。
+- **协议 10 → 11**：客户端据此判断宿主是否已加载新版本；旧客户端忽略新字段。
+- **i18n**：新增 `cost.free` / `cost.freeHint` 两键 ×19 语言（键集合 193 → 195）。
+- **验证**：新增 5 项测试（目录保留 + 标记、`quoteAttempt` free 分支、投影 free/unpriced/byModel、
+  渲染器「免费」节点、asar 补齐回归），合计 **513** 全绿；真实目录复核：`nvidia` /
+  `qwen-token-plan` / `google-ai-ultra` 的型号解析为 `zeroCost` 规则，报价 `free: true, cny: 0`。
+
 ## 0.20.8 — 2026-12-13
 
 ### 改：设置项「显示方式」改名「金额显示方式」

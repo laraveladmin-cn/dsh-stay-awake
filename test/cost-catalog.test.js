@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createHash } from 'node:crypto'
-import { mkdtempSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 
@@ -22,8 +22,14 @@ function sha256(buffer) {
   return createHash('sha256').update(buffer).digest('hex')
 }
 
-/** Build a minimal Electron-style asar (header pickle + JSON + file bytes). */
-function buildAsar(files) {
+/**
+ * Build a minimal Electron-style asar (header pickle + JSON + file bytes).
+ *
+ * The JSON is padded to a 4-byte boundary, exactly like Electron: the payload
+ * starts at `8 + u32@4`, which is `16 + json.length` rounded UP. `forcePadding`
+ * guarantees a non-aligned length so the regression is actually exercised.
+ */
+function buildAsar(files, { forcePadding = false } = {}) {
   const root = { files: {} }
   let offset = 0
   const data = []
@@ -42,17 +48,22 @@ function buildAsar(files) {
     offset += file.data.length
     data.push(file.data)
   }
-  const json = Buffer.from(JSON.stringify(root), 'utf8')
-  const header = Buffer.alloc(16 + json.length)
+  let text = JSON.stringify(root)
+  if (forcePadding) {
+    while (Buffer.byteLength(text, 'utf8') % 4 === 0) text += ' '
+  }
+  const json = Buffer.from(text, 'utf8')
+  const pad = (4 - (json.length % 4)) % 4
+  const header = Buffer.alloc(16 + json.length + pad)
   header.writeUInt32LE(4, 0)
-  header.writeUInt32LE(json.length + 8, 4)
-  header.writeUInt32LE(json.length + 4, 8)
+  header.writeUInt32LE(json.length + pad + 8, 4)
+  header.writeUInt32LE(json.length + pad + 4, 8)
   header.writeUInt32LE(json.length, 12)
   json.copy(header, 16)
   return Buffer.concat([header, ...data])
 }
 
-function catalogFixture({ version = '9.9.9', tamper = false } = {}) {
+function catalogFixture({ version = '9.9.9', tamper = false, forcePadding = false } = {}) {
   const packageJson = Buffer.from(JSON.stringify({ name: '@earendil-works/pi-ai', version }), 'utf8')
   const alphaModule = Buffer.from('export function alphaProvider(){return createProvider({ id: "alpha", name: "Alpha" })}', 'utf8')
   const alphaData = Buffer.from(JSON.stringify({
@@ -72,7 +83,7 @@ function catalogFixture({ version = '9.9.9', tamper = false } = {}) {
     { path: `${PROVIDERS}/data/alpha.json`, data: alphaData },
     { path: `${PROVIDERS}/data/beta.json`, data: betaData },
   ]
-  const archive = buildAsar(files)
+  const archive = buildAsar(files, { forcePadding })
   if (tamper) {
     // Flip one byte inside the last data file so its SHA256 no longer matches.
     archive[archive.length - 1] = archive[archive.length - 1] ^ 0xff
@@ -99,7 +110,9 @@ test('reads the asar catalog, maps costs to USD rules and skips zero-cost models
     const { rules, models, zeroCost } = buildRules(catalog.providers)
     assert.equal(models, 3)
     assert.equal(zeroCost, 1)
-    assert.equal(rules.length, 2)
+    // Zero-cost models are kept as flagged rules: a known price of 0 is shown
+    // as 免费/套餐内, not as "unpriced" and not as a bare zero amount.
+    assert.equal(rules.length, 3)
     const m1 = rules.find((rule) => rule.match.model[0] === 'm1')
     assert.equal(m1.match.provider, 'alpha')
     assert.equal(m1.currency, 'USD')
@@ -112,8 +125,35 @@ test('reads the asar catalog, maps costs to USD rules and skips zero-cost models
     const m2 = rules.find((rule) => rule.match.model[0] === 'm2')
     assert.equal(m2.match.provider, 'beta')
     assert.equal(m2.prices.cacheWrite, 0.5)
-    // The zero-cost model is left unpriced rather than shown as ¥0.0000.
-    assert.equal(rules.some((rule) => rule.match.model[0] === 'm-zero'), false)
+    // The zero-cost model is kept, flagged, and priced at 0 so the projection
+    // can count it as free instead of unpriced.
+    const mZero = rules.find((rule) => rule.match.model[0] === 'm-zero')
+    assert.notEqual(mZero, undefined)
+    assert.equal(mZero.zeroCost, true)
+    assert.deepEqual(mZero.prices, { inputMiss: 0, inputHit: 0, cacheWrite: 0, output: 0 })
+    assert.equal(rules.filter((rule) => rule.zeroCost === true).length, 1)
+  })
+})
+
+test('the payload starts after the 4-byte header padding, not right after the JSON', async () => {
+  await withTempDir(async (dir) => {
+    const asar = join(dir, 'app.asar')
+    // A header whose JSON length is not a multiple of 4: the real 0.3.0-rc.1
+    // archive has 3 bytes of padding. Reading at `16 + jsonLength` shifted
+    // every entry by those bytes, the SHA self-check rejected all of them, and
+    // the catalog degraded to "unavailable" without a single diagnostic.
+    writeFileSync(asar, catalogFixture({ forcePadding: true }))
+    const { dataStart } = await readAsarHeader(asar)
+    const raw = readFileSync(asar)
+    const jsonLength = raw.readUInt32LE(12)
+    const padding = dataStart - (16 + jsonLength)
+    assert.ok(padding > 0 && padding < 4, `expected 1-3 bytes of alignment padding, got ${padding}`)
+    assert.equal(dataStart, 8 + raw.readUInt32LE(4))
+
+    const catalog = await readAsarCatalog(asar)
+    assert.deepEqual(catalog.providers.map((provider) => provider.id).sort(), ['alpha', 'beta'])
+    const { rules } = buildRules(catalog.providers)
+    assert.equal(rules.length, 3)
   })
 })
 
@@ -157,13 +197,13 @@ test('loads through the explicit path and falls back to the last good cache', as
     assert.equal(first.ok, true)
     assert.equal(first.cached, false)
     assert.equal(first.version, '9.9.9')
-    assert.equal(first.rules.length, 2)
+    assert.equal(first.rules.length, 3)
     // Move the archive away: the next start must use the cache, not crash.
     renameSync(asar, join(dir, 'app.asar.bak'))
     const second = await loadCatalog({ path: asar, dataDir: dir, log: { warn() {} }, env: {} })
     assert.equal(second.ok, true)
     assert.equal(second.cached, true)
-    assert.equal(second.rules.length, 2)
+    assert.equal(second.rules.length, 3)
   })
 })
 

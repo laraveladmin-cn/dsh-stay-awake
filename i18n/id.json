@@ -197,6 +197,8 @@
     "cost.pointsFree": "Gratis",
     "cost.pointsUncalibrated": "Belum dikalibrasi: tidak ada sampel penagihan yang cocok, kredit memakai rumus dasar",
     "cost.pointsUnpricedNote": "Hulu tidak menerbitkan koefisien kredit untuk model ini, jadi tidak dihitung (hulu juga menandainya tanpa harga)",
+    "cost.free": "Gratis / dalam paket",
+    "cost.freeHint": "Harga katalog model ini 0: tingkat gratis atau termasuk langganan, biaya marginal dihitung 0",
     "cost.marginalCost": "Biaya marginal",
     "cost.resetCost": "Biaya penggantian",
     "cost.giftAccountCredits": "Kredit akun gratis",

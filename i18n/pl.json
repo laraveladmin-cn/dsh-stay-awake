@@ -197,6 +197,8 @@
     "cost.pointsFree": "Bezpłatne",
     "cost.pointsUncalibrated": "Brak kalibracji: brak pasującej próbki rozliczeniowej, kredyty według surowego wzoru",
     "cost.pointsUnpricedNote": "Dostawca nie publikuje współczynnika kredytów dla tych modeli, więc nie są liczone (również oznaczone jako bez ceny)",
+    "cost.free": "Darmowe / w planie",
+    "cost.freeHint": "Cena katalogowa tego modelu to 0: darmowy poziom lub wliczony w subskrypcję, koszt krańcowy liczony jako 0",
     "cost.marginalCost": "Koszt krańcowy",
     "cost.resetCost": "Koszt odtworzenia",
     "cost.giftAccountCredits": "Kredyty kont darmowych",

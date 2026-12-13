@@ -197,6 +197,8 @@
     "cost.pointsFree": "Gratuito",
     "cost.pointsUncalibrated": "Non ancora calibrato: nessun campione di fatturazione corrispondente, crediti con formula grezza",
     "cost.pointsUnpricedNote": "L'upstream non pubblica il coefficiente crediti per questi modelli, quindi non vengono conteggiati (anche upstream li segna senza prezzo)",
+    "cost.free": "Gratis / incluso",
+    "cost.freeHint": "Il prezzo di catalogo di questo modello è 0: livello gratuito o incluso in un abbonamento, il costo marginale vale 0",
     "cost.marginalCost": "Costo marginale",
     "cost.resetCost": "Costo di ripristino",
     "cost.giftAccountCredits": "Crediti account gratuiti",

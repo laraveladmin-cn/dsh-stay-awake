@@ -197,6 +197,8 @@
     "cost.pointsFree": "Gratuit",
     "cost.pointsUncalibrated": "Pas encore calibré : aucun échantillon de facturation correspondant, crédits via la formule brute",
     "cost.pointsUnpricedNote": "L'amont ne publie pas de coefficient de crédits pour ces modèles ; ils ne sont donc pas comptés (marqués non tarifés en amont aussi)",
+    "cost.free": "Gratuit / inclus",
+    "cost.freeHint": "Le prix catalogue de ce modèle est 0 : offre gratuite ou inclus dans un abonnement, le coût marginal compte pour 0",
     "cost.marginalCost": "Coût marginal",
     "cost.resetCost": "Coût de reconstitution",
     "cost.giftAccountCredits": "Crédits des comptes offerts",

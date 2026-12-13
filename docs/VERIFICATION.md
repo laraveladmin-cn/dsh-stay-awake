@@ -970,3 +970,20 @@ node --test test/integration/macos-assertion.test.js
 - **边界**：键名、三档取值 `both/money/points`、默认值与切换行为均不变；面板行结构不变（`dsa-row` + `dsa-grow` 标签 + 右侧 `dsa-select`），最长译文在窄面板下仍只占一行标签。
 - **验证**：`node scripts/build-i18n.mjs` 重新生成 `client/src/01-i18n.js` 与 19 份 `locale/*.json`（193 键不变）；`node --test test/*.test.js` **508 项全绿**；`build-client/i18n/details --check` 全部同步；`market/index.json` 重新生成 0.20.8。
 - **未验证**：真机面板中的实际观感（纯文案改动，刷新页面即可生效）。
+
+## 0.21.0 计费覆盖收尾：API Key 通道、asar 对齐、0 价显示（2026-12-14）
+
+- **触发**：用户问「守夜为什么对豆包等平台没有计费显示」。与其逐个平台猜，先做一次全量覆盖审计——结论是金额通道只剩一个真缺口：`deepseek-official`。
+- **审计方法**：
+  - 会话：解码最近 120 个 `~/.dsh/sessions/*/session-*/session.v4.jsonl.zstd`（多帧 zstd 需逐帧推进：`zstdDecompressSync` 只认第一帧，实测首帧仅 209 B；按 magic `28 B5 2F FD` 向后找下一帧），按 `"kind":"model","provider":…,"model":…` 聚合，共 **25,989** 条模型请求。
+  - 目录：解析本机 `app.asar` 的 `pi-ai/dist/providers/data/*.json`，得到 **44 provider / 1,885 去重型号 / 203 个 0 价**。注意数据区起点是 `8 + u32@4`，用 `16 + u32@12` 会差 3 字节、`JSON.parse` 失败。
+  - 判定：不另写规则，直接调 `createPricingService().resolveRule()` 与 `rateFor()`，加载真实 `pricing-cache.json` + `dsh-catalog-cache.json`。
+- **修复前**：24,806 可计价 / 1,183 未定价 = **95.4%**。分布：`deepseek` 19,732、`deepseek-account` 3,933、`deepseek-official` **1,057（未定价）**、`xdpool` 1,012（其中 `glm-5.4` 102、`auto` 18 未计价）、`xdpool-global` 178、`xiaomi` 84、`doubao` 6（图像模型）。
+- **改法**：`PROVIDER_ALIASES` 增 `'deepseek-official': 'deepseek'`。DSH 把 DeepSeek 拆成 `deepseek-account`（账号登录）与 `deepseek-official`（API Key，`llm-deepseek`；`dsh-base` 的 `agent-default-model` 默认就用它），两者同一上游、同一批模型、同一份官方峰谷价目；别名仍只是兜底，显式配置优先。
+- **修复后**：25,876 可计价 / 126 未定价 = **99.5%**。剩余：`xdpool/glm-5.4` 102（xdpool 自己的 `RATE_TABLE` 也只有 14 条、没有它）、`xdpool/auto` 18（路由预设，事件里没有真模型）、`doubao` 6（图像模型，用户明确先不处理）。
+- **验证**：`node --test test/*.test.js` **513 全绿**（`cost-providers` 增 3 条断言：别名表、候选顺序、API Key 通道解析到同一条官方规则且未知型号仍未定价）；`build-client` 重打版本戳 0.21.0，`build-i18n --check` / `build-client --check` 同步；`market/index.json` 重新生成 0.21.0。`npm pack --dry-run` 仍因 `~/.npm/_cacache` 里 root 属主文件报 `EPERM`（与 0.20.7 同一环境问题），包清单未复核。
+- **未验证**：真机重启后的观感（宿主端计价改动，需 ⌘Q 重启生效）；D2「0 价型号显示免费/套餐内」未实施。
+- **同轮发现并修复（asar 数据区对齐）**：`readAsarCatalog` 用 `16 + jsonLength` 定位数据区，但 Electron 会先把 header JSON 补齐到 4 字节边界。真实安装包 jsonLength = 6,075,353、数据区在 6,075,372（差 3 字节），导致每个条目的 SHA256 自检失败、`loadCatalog` 直接落到 `catalog-corrupt`。桌面宿主里 `readDirectoryCatalog` 走 Electron 的 asar 虚拟目录先把目录取全了，所以这条路一直没在真机跑过；测试 fixture 也没补齐，两个公式恰好相等。改为 `8 + u32@4` 并校验补齐量 0–4 字节，真机纯 Node 复核：44 provider / 1,883 型号 / 203 个 0 价 / 1,883 条规则；新增强制补齐的回归测试。
+- **同轮新增（0 价显示，协议 10 → 11）**：203 个「目录价 0」型号此前显示「未定价」（错误陈述：价格已知为 0）。现在目录保留为 `zeroCost` 规则，`quoteAttempt` 返回 `priced/free`，投影新增 `free` 计数并把它移出 `unpriced`；客户端在金额位渲染「免费/套餐内」（`cost.free` / `cost.freeHint`，19 语言 195 键）。真机目录复核：`nvidia`、`qwen-token-plan`、`google-ai-ultra` 的型号均解析为 `zeroCost` 并报 `cny: 0`。
+- **未验证**：真机重启后的视觉确认（免费标签、面板「免费」行）；旧缓存（format 1）在启动时会被判定过期并重建目录。
+- **决策记录**：`docs/需求/05-计费覆盖收尾决策.md`（D1 已做 / D2 排期 0.21.0 / D3、D4 不做）。

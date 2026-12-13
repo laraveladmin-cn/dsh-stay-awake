@@ -170,6 +170,9 @@
               ? h('div', { className: 'dsc-muted' }, totals.unpriced.models.join(', '))
               : null)
           : null,
+        totals?.free > 0
+          ? h('div', { className: 'dsc-tip-row' }, h('span', null, t('cost.free')), h('span', null, `${totals.free}`))
+          : null,
         models.length > 0
           ? h('div', { className: 'dsc-section' },
             h('div', { className: 'dsc-section-title' }, t('cost.byModel')),
@@ -179,7 +182,9 @@
               // credits, a money lane its amount. Never one summed number.
               h('span', null, entry.unit === 'points' && entry.points !== undefined
                 ? h('span', null, ...costPointsValue({ points: entry.points }, setting, t))
-                : costMoneyValue(entry.cost, setting, decimals)))))
+                : (entry.free ?? 0) > 0 && (entry.cost?.cny ?? 0) === 0
+                  ? t('cost.free')
+                  : costMoneyValue(entry.cost, setting, decimals)))))
           : null,
         (Array.isArray(totals?.subagents?.children) && totals.subagents.children.length > 0)
           ? h('div', { className: 'dsc-section' },

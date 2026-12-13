@@ -37,6 +37,27 @@
       return typeof requests === 'number' && Number.isFinite(requests) && requests > 0
     }
 
+    /**
+     * Whether every priced request was a known-zero model: the DSH catalog
+     * lists it at 0, which means a free tier or a subscription-included model.
+     * That is a KNOWN price, not an unpriced route — a zero amount reads as a
+     * broken meter, so such rows state 免费/套餐内 instead of a figure.
+     */
+    function costAllZeroPrice(summary) {
+      const free = summary?.free
+      const requests = summary?.requests
+      if (typeof free !== 'number' || typeof requests !== 'number' || free <= 0) return false
+      const incomplete = typeof summary?.incomplete === 'number' && Number.isFinite(summary.incomplete)
+        ? summary.incomplete
+        : 0
+      if (free < requests - incomplete) return false
+      // A credit lane has its own "all free" statement; never override it.
+      if (typeof summary?.points?.requests === 'number' && summary.points.requests > 0) return false
+      const cny = summary?.cost?.cny
+      const usd = summary?.cost?.usd
+      return (typeof cny !== 'number' || cny === 0) && (typeof usd !== 'number' || usd === 0)
+    }
+
     /** Whether every credit request this session made was a free-tier model. */
     function costAllFree(summary) {
       const points = summary?.points
@@ -376,6 +397,11 @@
      */
     function costAmountNodes(summary, setting, t, h, moneyRow, active = false) {
       const mode = costUnitMode(setting)
+      // A known-zero (free / subscription) turn has no money figure to draw:
+      // the number would be a zero amount, which reads as a broken meter.
+      if (costAllZeroPrice(summary)) {
+        return [h('span', { className: 'dsc-free', 'data-unit': 'free', title: t('cost.freeHint') }, t('cost.free'))]
+      }
       if (mode === 'points') {
         // Credits only: a money-only session has no credit figure, so it falls
         // back to its amount rather than showing a fake zero.

@@ -46,6 +46,7 @@ function accountTurn(provider) {
 test('only the known same-vendor channels are aliased', () => {
   assert.deepEqual(PROVIDER_ALIASES, {
     'deepseek-account': 'deepseek',
+    'deepseek-official': 'deepseek',
     xiaomi: 'xiaomi_mimo',
     moonshotai: 'moonshot',
     'moonshotai-cn': 'moonshot',
@@ -54,6 +55,7 @@ test('only the known same-vendor channels are aliased', () => {
     'minimax-cn': 'minimax',
   })
   assert.deepEqual(providerCandidates('deepseek-account'), ['deepseek-account', 'deepseek'])
+  assert.deepEqual(providerCandidates('deepseek-official'), ['deepseek-official', 'deepseek'])
   assert.deepEqual(providerCandidates('xiaomi'), ['xiaomi', 'xiaomi_mimo'])
   assert.deepEqual(providerCandidates('moonshotai'), ['moonshotai', 'moonshot'])
   assert.deepEqual(providerCandidates('moonshotai-cn'), ['moonshotai-cn', 'moonshot'])
@@ -100,14 +102,17 @@ test('every alias borrows only the target provider rules the host catalog confir
   assert.equal(pricing.resolveRule('huggingface', 'deepseek-ai/DeepSeek-V3', '2026-12-11'), null)
 })
 
-test('the DeepSeek account channel resolves to the DeepSeek price list', () => {
+test('both DeepSeek channels resolve to the DeepSeek price list', () => {
   const { pricing } = make(undefined)
   const raw = pricing.resolveRule('deepseek', 'deepseek-flash', '2026-01-05')
   const account = pricing.resolveRule('deepseek-account', 'deepseek-flash', '2026-01-05')
+  const official = pricing.resolveRule('deepseek-official', 'deepseek-flash', '2026-01-05')
   assert.notEqual(raw, null)
   assert.equal(account, raw, 'both channels share one normalized rule')
+  assert.equal(official, raw, 'the API-key channel bills the same list')
   assert.equal(account.match.provider, 'deepseek')
   assert.equal(pricing.resolveRule('deepseek-account', 'not-a-deepseek-model', '2026-01-05'), null)
+  assert.equal(pricing.resolveRule('deepseek-official', 'not-a-deepseek-model', '2026-01-05'), null)
   assert.equal(pricing.resolveRule('mystery-gateway', 'deepseek-flash', '2026-01-05'), null)
 })
 
@@ -157,6 +162,13 @@ test('account turns are priced, keep the raw provider on the wire, and unknown p
   assert.equal(detail.groups[0].attempts[0].provider, 'deepseek-account')
   assert.equal(detail.groups[0].attempts[0].priced, true)
   assert.equal(detail.groups[0].attempts[0].cost.cny, 1)
+
+  // The API-key channel is a separate provider id with its own wire label; it
+  // must price exactly like the account channel instead of falling to unpriced.
+  const official = definition.wire.view(applyAll(definition, accountTurn('deepseek-official')))
+  assert.equal(official.totals.unpriced.requests, 0)
+  assert.equal(official.totals.cost.cny, 1)
+  assert.deepEqual(Object.keys(official.totals.byModel), ['deepseek-official/deepseek-flash'])
 
   const unknown = definition.wire.view(applyAll(definition, accountTurn('mystery-gateway')))
   assert.equal(unknown.totals.requests, 1)

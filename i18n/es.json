@@ -197,6 +197,8 @@
     "cost.pointsFree": "Gratis",
     "cost.pointsUncalibrated": "Sin calibrar: no hay muestra de facturación coincidente, los créditos usan la fórmula base",
     "cost.pointsUnpricedNote": "El proveedor no publica coeficiente de créditos para estos modelos, así que no se cuentan (también los marca sin precio)",
+    "cost.free": "Gratis / incluido",
+    "cost.freeHint": "El precio de catálogo de este modelo es 0: nivel gratuito o incluido en una suscripción, el coste marginal cuenta como 0",
     "cost.marginalCost": "Coste marginal",
     "cost.resetCost": "Coste de reposición",
     "cost.giftAccountCredits": "Créditos de cuentas gratuitas",

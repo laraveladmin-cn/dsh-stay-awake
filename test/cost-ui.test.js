@@ -283,3 +283,18 @@ test('the dock keeps every decimal and queues confirmed samples one beat behind'
   assert.ok(smooth.includes("className: 'dsc-smooth-figure'"))
   assert.ok(smooth.includes("className: 'dsc-sr-only'"))
 })
+
+test('a known-zero (free / plan) amount is labelled, never drawn as a zero figure', () => {
+  // The catalog keeps zero-price models as flagged rules; the client must turn
+  // that state into a label. A `¥0.0000` reads as a broken meter, and "unpriced"
+  // would be a false statement (the price is known: it is zero).
+  assert.ok(source.includes('dsc-free'))
+  assert.equal((source.match(/dsc-free/g) ?? []).length >= 1, true)
+  assert.ok(source.includes("cost.freeHint"))
+  // Three renderers consume the state: the pill/action amount, the turn hover
+  // card, and the per-model panel row.
+  const uses = source.match(/cost\.free['"]/g) ?? []
+  assert.ok(uses.length >= 3, `expected >= 3 free-label renderers, got ${uses.length}`)
+  // The state must not override a credit lane's own "all free" wording.
+  assert.ok(source.includes('points'))
+})

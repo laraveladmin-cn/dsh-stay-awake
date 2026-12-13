@@ -197,6 +197,8 @@
     "cost.pointsFree": "무료",
     "cost.pointsUncalibrated": "아직 보정되지 않음: 일치하는 과금 표본이 없어 크레딧은 원래 공식으로 계산",
     "cost.pointsUnpricedNote": "이 모델들은 업스트림이 크레딧 계수를 공개하지 않아 집계되지 않습니다 (업스트림도 미가격으로 표시)",
+    "cost.free": "무료/플랜 포함",
+    "cost.freeHint": "이 모델의 카탈로그 가격은 0입니다(무료 등급 또는 구독 포함). 한계 비용은 0으로 계산합니다",
     "cost.marginalCost": "한계 비용",
     "cost.resetCost": "재조달 비용",
     "cost.giftAccountCredits": "무료 계정 크레딧",

@@ -197,6 +197,8 @@
     "cost.pointsFree": "Ücretsiz",
     "cost.pointsUncalibrated": "Henüz kalibre edilmedi: eşleşen faturalama örneği yok, krediler ham formülle",
     "cost.pointsUnpricedNote": "Üst sağlayıcı bu modeller için kredi katsayısı yayımlamıyor, bu yüzden sayılmıyorlar (üst taraf da fiyatsız işaretliyor)",
+    "cost.free": "Ücretsiz / plan dahil",
+    "cost.freeHint": "Bu modelin katalog fiyatı 0: ücretsiz katman veya aboneliğe dahil, marjinal maliyet 0 sayılır",
     "cost.marginalCost": "Marjinal maliyet",
     "cost.resetCost": "Yenileme maliyeti",
     "cost.giftAccountCredits": "Ücretsiz hesap kredileri",

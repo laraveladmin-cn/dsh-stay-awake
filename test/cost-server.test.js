@@ -34,7 +34,7 @@ test('status includes the cost block and protocol 10', async () => {
   const response = await handler(new Request('http://127.0.0.1/api/stay-awake'))
   assert.equal(response.status, 200)
   const body = await response.json()
-  assert.equal(body.protocol, 10)
+  assert.equal(body.protocol, 11)
   assert.equal(body.cost.enabled, true)
   assert.equal(body.cost.currency, 'CNY')
   assert.equal(body.cost.animation, 'roll')

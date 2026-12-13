@@ -115,3 +115,43 @@ test('token-bucket parts add up to the total minus the per-request fee', () => {
   const usd = quote.parts.usd
   assert.ok(Math.abs(usd.miss + usd.hit + usd.write + usd.out - (quote.usd - 1_499)) <= 2)
 })
+
+test('a catalog model whose list price is 0 quotes as free, never as unpriced', () => {
+  const zero = normalizeRule({
+    match: { provider: 'nvidia', model: ['nvidia/nemotron-3-ultra-550b-a55b'] },
+    currency: 'USD',
+    unitSize: 1_000_000,
+    prices: { inputMiss: 0, inputHit: 0, cacheWrite: 0, output: 0 },
+    source: 'dsh-catalog',
+  }, { ...defaults, source: 'dsh-catalog' })
+  // The flag is what carries the meaning; normalizeRule keeps prices only.
+  zero.zeroCost = true
+  const quote = quoteAttempt({
+    tokens: { miss: 1000, hit: 2000, write: 0, out: 500 },
+    rule: zero,
+    at: Date.parse('2026-01-05T09:30:00+08:00'),
+    calendar,
+    defaults,
+    fx: { usdPerCny: 0.14 },
+  })
+  assert.equal(quote.priced, true)
+  assert.equal(quote.free, true)
+  assert.equal(quote.cny, 0)
+  assert.equal(quote.usd, 0)
+  assert.equal(quote.period, 'flat')
+
+  // Without the flag the same zero table is an ordinary (zero-amount) rule.
+  const plain = { ...zero }
+  delete plain.zeroCost
+  const ordinary = quoteAttempt({
+    tokens: { miss: 1000, hit: 0, write: 0, out: 500 },
+    rule: plain,
+    at: Date.parse('2026-01-05T09:30:00+08:00'),
+    calendar,
+    defaults,
+    fx: { usdPerCny: 0.14 },
+  })
+  assert.equal(ordinary.priced, true)
+  assert.equal(ordinary.free, undefined)
+  assert.equal(ordinary.cny, 0)
+})

@@ -197,6 +197,8 @@
     "cost.pointsFree": "無料",
     "cost.pointsUncalibrated": "未キャリブレーション：一致する課金サンプルがなく、クレジットは素の式で算出",
     "cost.pointsUnpricedNote": "これらのモデルは上流が積分係数を公開していないため集計されません（上流も未価格として扱っています）",
+    "cost.free": "無料/プラン内",
+    "cost.freeHint": "このモデルのカタログ価格は 0 です（無料枠または定額プラン内）。限界費用は 0 として計算します",
     "cost.marginalCost": "限界費用",
     "cost.resetCost": "再取得費用",
     "cost.giftAccountCredits": "無料アカウントのクレジット",

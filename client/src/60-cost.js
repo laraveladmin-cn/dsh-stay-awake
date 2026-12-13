@@ -130,7 +130,7 @@
       const total = h('span', null,
         converted ? '\u2248' : null,
         costMoneyValue(summary?.cost ?? summary, setting, decimals))
-      const rows = [[t('cost.turnTotal'), total]]
+      const rows = [[t('cost.turnTotal'), costAllZeroPrice(summary) ? h('span', null, t('cost.free')) : total]]
       // A credit-billed turn reports its credits on their own row (§3.7.4):
       // credits were really spent, money is whether any was paid — two facts,
       // two rows, never merged.
@@ -180,6 +180,7 @@
         : 0
       return requests > incomplete
     }
+
 
     function costSetting(store) {
       const status = store.get().status
@@ -367,7 +368,7 @@
           : t('cost.unpricedItem')
       return h('div', { className: 'dsc-attempt' },
         h('div', { className: 'dsc-attempt-main' }, `${attempt.provider ?? '?'}/${attempt.model ?? '?'} \u00b7 ${attempt.period ?? 'flat'}`),
-        h('div', null, attempt.priced
+        h('div', null, attempt.free === true ? t('cost.free') : attempt.priced
           ? costMoneyValue(attempt.cost, setting ?? { currency, decimals, animation: 'none' }, decimals)
           : '\u2014'),
         h('div', { className: 'dsc-attempt-sub' }, line))
