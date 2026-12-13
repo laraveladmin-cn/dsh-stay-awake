@@ -1057,7 +1057,7 @@ dsc-points
 
 - 面板**按单位分列**；`both`/`points` 下不相加，`money` 下折算后合并。
 - 逐模型明细行（`byModel`）每行自带单位，不汇总成单一数字。
-- **设置区**新增「显示方式」下拉（都显示 / 只显示金额 / 只显示积分），与币种同级。
+- **设置区**新增「金额显示方式」下拉（都显示 / 只显示金额 / 只显示积分），与币种同级。
 
 **精度说明必须常驻**（不做成 hover 才出现）：见 §3.4.2。
 
@@ -1069,7 +1069,7 @@ dsc-points
 | `cost.giftAria` | `本次消耗赠送额度` | `Gift credits used` | 读屏标签（完整句子） |
 | `cost.giftHint` | 赠送额度，边际成本 ¥0 | Gift credits, marginal cost ¥0 | 悬浮解释 |
 | `cost.giftCostHint` | 积分来自赠送额度，按档位折算仅供参考 | … | 面板双口径说明 |
-| `cost.displayMode` | 显示方式 | Display | 设置项标题 |
+| `cost.displayMode` | 金额显示方式 | Amount display | 设置项标题（0.20.8 起由「显示方式」改为「金额显示方式」，避免与界面语言等「显示」项混淆） |
 | `cost.displayBoth` | 都显示 | Both | 三选一项 |
 | `cost.displayMoney` | 只显示金额 | Money only | 三选一项 |
 | `cost.displayPoints` | 只显示积分 | Points only | 三选一项 |

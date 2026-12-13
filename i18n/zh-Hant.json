@@ -189,7 +189,7 @@
     "cost.giftAria": "本次消耗贈送額度",
     "cost.giftHint": "贈送額度，邊際成本 ¥0",
     "cost.giftCostHint": "積分來自贈送額度，換算金額僅供參考",
-    "cost.displayMode": "顯示方式",
+    "cost.displayMode": "金額顯示方式",
     "cost.displayBoth": "都顯示",
     "cost.displayMoney": "只顯示金額",
     "cost.displayPoints": "只顯示積分",

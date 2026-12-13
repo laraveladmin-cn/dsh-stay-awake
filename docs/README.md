@@ -10,7 +10,7 @@
 | [根 README](../README.md) | 简体中文主文档：功能、安装、配置、FAQ |
 | [docs/readme/](readme/) | 19 种语言的 README（顶部语言切换） |
 | [DETAIL.zh.md](DETAIL.zh.md) 等 | 插件市场详情页，`DETAIL.<locale>.md` 共 19 份 |
-| [preview.png](preview.png) | 插件详情页预览图 |
+| [preview.webp](preview.webp) | 插件详情页预览图 |
 | [images/](images/) | 详情页 / README 使用的界面示意图（`panel.*.svg`、`indicator.*.svg` 等） |
 
 ## 语言文档矩阵

@@ -189,7 +189,7 @@
     "cost.giftAria": "Geschenk-Credits verbraucht",
     "cost.giftHint": "Geschenk-Credits, Grenzkosten ¥0",
     "cost.giftCostHint": "Geschenk-Credits; Betrag nur Richtwert",
-    "cost.displayMode": "Anzeige",
+    "cost.displayMode": "Betragsanzeige",
     "cost.displayBoth": "Beide",
     "cost.displayMoney": "Nur Betrag",
     "cost.displayPoints": "Nur Credits",

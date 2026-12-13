@@ -178,10 +178,13 @@ test('every locale declares a detail document with previews and a QQ community c
     assert.ok(!doc.includes('](images/qq-group.png)'), `${detail} must use the external QQ image URL`)
   }
 
-  // The Chinese README keeps the real capture; it must stay a real PNG.
-  const png = readFileSync(join(ROOT, 'docs', 'preview.png'))
-  assert.deepEqual([...png.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 'preview.png must be a PNG')
-  assert.ok(png.length > 20_000, 'preview.png should be the real screenshot')
+  // The Chinese README keeps the real capture; it must stay a real WebP. WebP keeps the
+  // same 1600px capture at ~1/14 the bytes, which is what makes the market card and the
+  // lightbox finish loading on a mainland connection instead of timing out.
+  const webp = readFileSync(join(ROOT, 'docs', 'preview.webp'))
+  assert.equal(webp.subarray(0, 4).toString('latin1'), 'RIFF', 'preview.webp must be a RIFF container')
+  assert.equal(webp.subarray(8, 12).toString('latin1'), 'WEBP', 'preview.webp must be a WebP image')
+  assert.ok(webp.length > 20_000, 'preview.webp should be the real screenshot')
 })
 
 test('the generated detail documents are up to date', () => {

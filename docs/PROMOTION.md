@@ -37,7 +37,7 @@ Custom audio cues + dock stop button, network-retry, 19 UI languages/RTL.
 https://github.com/laraveladmin-cn/dsh-stay-awake
 ```
 
-建议配图：`docs/preview.png`（真实面板截图）+ `docs/images/downloads.svg`（走势）。
+建议配图：`docs/preview.webp`（真实面板截图）+ `docs/images/downloads.svg`（走势）。
 
 ### 2.2 官方渠道（GitHub 部分已完成）
 

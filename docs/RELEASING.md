@@ -25,7 +25,7 @@ npm pack --dry-run                      # 确认包内容：约 148 文件
 `npm pack --dry-run` 应满足：
 - `market/index.json` 里的 `version` 与新版本一致（`test/market-index.test.js` 也会查）；
 - 不含 `docs/readme/`、`docs/要求/`、`assets/donate/`、`assets/sounds/`；
-- 含 `docs/preview.png`、`docs/images/*`、`locale/*.json`、`i18n/*.json`、`cordis.patch.yml`、`icon.svg`。
+- 含 `docs/preview.webp`、`docs/images/*`、`locale/*.json`、`i18n/*.json`、`cordis.patch.yml`、`icon.svg`。
 
 ## 2. 提交并推送两个远端
 

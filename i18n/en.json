@@ -189,7 +189,7 @@
     "cost.giftAria": "Gift credits used",
     "cost.giftHint": "Gift credits, marginal cost ¥0",
     "cost.giftCostHint": "Credits came from a gift; the converted amount is indicative",
-    "cost.displayMode": "Display",
+    "cost.displayMode": "Amount display",
     "cost.displayBoth": "Both",
     "cost.displayMoney": "Money only",
     "cost.displayPoints": "Credits only",

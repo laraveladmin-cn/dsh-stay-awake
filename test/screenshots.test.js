@@ -21,6 +21,11 @@ const GITHUB_HOSTS = new Set([
 ])
 const MAX_IMAGES = 8
 const MAX_BYTES = 5 * 1024 * 1024
+// Total bytes across the declared set. A mainland connection reaches GitHub
+// through a proxy that tops out around a hundred KB/s and spends 0.5-2 s per
+// request, so a set of near-MB PNGs is a ten-second card; the budget keeps a
+// future screenshot from quietly reintroducing that.
+const BUDGET_BYTES = 384 * 1024
 const RASTER = /\.(?:png|jpe?g|webp)$/i
 
 const declared = () => {
@@ -49,6 +54,7 @@ test('the market screenshot declaration lists 1-8 images', () => {
 })
 
 test('every declared screenshot resolves to a live raster image', () => {
+  let total = 0
   for (const entry of declared()) {
     const value = entry.trim()
     if (/^https?:\/\//i.test(value)) {
@@ -64,20 +70,22 @@ test('every declared screenshot resolves to a live raster image', () => {
     const file = join(ROOT, value)
     assert.ok(existsSync(file), `declared screenshot must exist in the repository: ${value}`)
     const size = statSync(file).size
+    total += size
     assert.ok(size > 0 && size <= MAX_BYTES, `declared screenshot must be under 5 MiB: ${value}`)
     assert.ok(magicMatches(value, readFileSync(file).subarray(0, 16)), `declared screenshot is not a real ${value.split('.').pop().toUpperCase()}: ${value}`)
   }
+  assert.ok(total <= BUDGET_BYTES, `the declared set is ${Math.round(total / 1024)} KiB; keep it under ${BUDGET_BYTES / 1024} KiB so the market card and lightbox stay fast on the mainland proxy route`)
 })
 
 test('the shipped panel screenshot is the declared cover and the README preview', () => {
   const list = declared().map((entry) => entry.trim())
-  assert.ok(list.includes('docs/preview.png'), 'docs/preview.png must stay the declared market cover')
+  assert.ok(list.includes('docs/preview.webp'), 'docs/preview.webp must stay the declared market cover')
   const readme = readFileSync(join(ROOT, 'README.md'), 'utf8')
   // Served from the repository, not from the last published tarball: the npm
   // jsDelivr URL keeps showing the previous release's picture until the next
   // publish, which is exactly how the v0.6.0 panel outlived the UI.
   assert.ok(
-    readme.includes('https://cdn.jsdelivr.net/gh/laraveladmin-cn/dsh-stay-awake@main/docs/preview.png'),
-    'README 效果预览 must show the repository copy of docs/preview.png',
+    readme.includes('https://cdn.jsdelivr.net/gh/laraveladmin-cn/dsh-stay-awake@main/docs/preview.webp'),
+    'README 效果预览 must show the repository copy of docs/preview.webp',
   )
 })

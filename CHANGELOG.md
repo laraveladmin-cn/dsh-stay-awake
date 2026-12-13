@@ -1,5 +1,35 @@
 # 变更记录 · Changelog
 
+## 0.20.8 — 2026-12-13
+
+### 改：设置项「显示方式」改名「金额显示方式」
+
+- **原因**：`cost.displayMode` 的标题只写「显示方式」，在同一面板里紧挨着「界面语言」「显示币种」等
+  「显示」类设置，读者要先看选项（都显示 / 只显示金额 / 只显示积分）才知道问的是**金额**怎么显示。
+- **改法**：19 语言标题统一补上「金额」语义——zh「金额显示方式」、zh-Hant「金額顯示方式」、
+  en「Amount display」、ja「金額の表示方法」、de「Betragsanzeige」、fr「Affichage du montant」、
+  es「Visualización del importe」、ru「Отображение суммы」等；`aria-label` 与 `title` 复用同一键，自动同步。
+- **不变**：键名 `cost.displayMode`、三档取值 `both/money/points`、默认值与行为全部不变，只是文案。
+- **验证**：`node scripts/build-i18n.mjs` 重新生成 `client/src/01-i18n.js` 与 19 份 `locale/*.json`，
+  键集合仍 193；`npm test` 全绿；`market/index.json` 重新生成 0.20.8。
+
+> 0.20.7 的市场截图压缩没有单独发版，与本节改名一起作为 0.20.8 发布。
+
+### 优化：市场截图改 WebP，单图 600–750 KB → 43–59 KB
+
+- **问题**：市场卡片与灯箱的预览图都托管在 GitHub。国内 `raw.githubusercontent.com` 直连会被重置，市场先把缩略图交给
+  `images.weserv.nl`（国内同样被重置），失败后回退 `gh-proxy.com` 下载**原图**。本机实测：768 KB PNG 经代理
+  **10.3–14.4 秒**（TTFB 2.6–6.0 s），9 KB 图只要 0.55–0.80 s——瓶颈是字节数。
+- **改法**：`screenshots.json` 声明的 6 张图（2740×1530 PNG，595–750 KB）统一转 1600px WebP q78（43–59 KB），
+  声明集合计从约 3.4 MB 降到 **300 KiB**；旧 PNG 删除。中文 README「效果预览」改为 `docs/preview.webp`，
+  jsDelivr 地址同步（`@main` 保持取仓库最新图，不用等下次发版）。
+- **测试**：`test/screenshots.test.js` 增加「声明集合计 ≤384 KiB」预算断言，防止以后又把 MB 级原图塞回去；
+  `test/i18n.test.js` 的封面断言从「真 PNG」改为「真 WebP（RIFF/WEBP 魔数）」。
+- **没改的部分**：图仍全部托管在 GitHub——市场只接受 GitHub 域名（`raw/user-images/camo.githubusercontent.com`、
+  `github.com`），换 Gitee 或自有图床会直接不显示；`docs/DETAIL.*.md` 的三张示意图保持仓库内相对路径 SVG，
+  由宿主本地读取，本来就是零网络。
+- **验证**：`npm test` 全绿（含新增预算断言）；`market/index.json` 重新生成（0.20.7）。
+
 ## 0.20.6 — 2026-12-13
 
 ### 加：金额显示按窗口宽度渐进降级

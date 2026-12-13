@@ -943,3 +943,30 @@ node --test test/integration/macos-assertion.test.js
   - 启动接线冒烟：用真实目录走 `start()`（`cost.pricing.catalog: <asar>`），HuggingFace 回合 ¥4.669468 / $0.7，`unpriced = 0`。
 - **未验证**：插件宿主进程内的目录路径发现（本机普通 Node 读取已通过；需 ⌘Q 重启后确认日志/面板）；Web / CLI（无 asar）安装形态；面板数据源行尚未展示目录版本。
 - **发布**：commit `3409f35`、tag `v0.16.0` 已推 Gitee/GitHub；npmjs `latest`=0.16.0，`dist.shasum`=`428c73f053abe7163711a7903d4b6bd144aa519e`（与本地 `npm pack` 一致）；jsDelivr purge 已执行（200）。
+
+## 0.20.7 市场截图 WebP 压缩（2026-12-13，并入 0.20.8 发布）
+
+- **触发**：插件市场里本插件卡片缩略图与灯箱打开很慢，国内尤其明显。
+- **链路核对**（读 `dshmarket@1.87.1` 源码）：卡片缩略图先走 `images.weserv.nl` 缩放，失败回退 `githubRouteCandidates('raw', …)`（中国内地区域 = `gh-proxy.com` → `ghfast.top` → 直连）下载**原图**；灯箱始终取原图。
+- **本机实测（curl，2026-12-13）**：
+
+| 目标 | 结果 |
+| --- | --- |
+| `raw.githubusercontent.com` 直连 | 连接被重置（curl 35） |
+| `images.weserv.nl` 缩放 | 连接被重置（curl 35） |
+| `ghfast.top` | 45 s 超时 |
+| `gh-proxy.com` + `docs/images/market/panel.en.png`（750 KB） | 10.3 s / 14.4 s（TTFB 2.6 s / 6.0 s） |
+| `gh-proxy.com` + `assets/icon-180.png`（9 KB） | 0.55 s / 0.80 s |
+| Gitee raw 对照（`laravel-admin/dsh-stay-awake`） | 1.2–1.5 s TTFB，可用；但市场只接受 GitHub 域名，不能用作图源 |
+
+- **改法**：`screenshots.json` 的 6 张图（2740×1530 PNG，595–750 KB）→ 1600px WebP q78（43–59 KB），声明集合计 3.4 MB → **300 KiB**；`README.md` 效果预览改为 `docs/preview.webp`（jsDelivr `@main`），旧 PNG 删除。
+- **验证**：`node --test test/*.test.js` **508 项全绿**（新增「声明集合计 ≤384 KiB」预算断言；封面断言从 PNG 改为 WebP 魔数）；`market/index.json` 重新生成 0.20.7。`npm pack --dry-run` 本机未跑通（npm 缓存目录有 root 属主文件，`EPERM`），打包清单未复核：`package.json` 的 `files` 含 `docs` 且排除 `!docs/images/market`，`docs/preview.webp` 按既有规则入包。
+- **未验证**：市场目录下一次抓取后的实际加载耗时（目录按日抓 GitHub）；`ghfast.top` 已失效，若 `gh-proxy.com` 也失效，回退顺序由市场维护方维护。
+
+## 0.20.8 设置项「显示方式」改名「金额显示方式」（2026-12-13）
+
+- **反馈**：守夜设置里「显示方式」不好理解——同一面板还有「界面语言」「显示币种」等「显示」类设置，标题不足以说明是金额的显示口径。
+- **改法**：`cost.displayMode` 19 语言标题补上金额语义（zh「金额显示方式」/ zh-Hant「金額顯示方式」/ en「Amount display」/ ja「金額の表示方法」/ de「Betragsanzeige」/ fr「Affichage du montant」/ es「Visualización del importe」/ ru「Отображение суммы」…）。下拉的 `aria-label` 与 `title` 复用同一键，读屏与悬浮提示同步更新。
+- **边界**：键名、三档取值 `both/money/points`、默认值与切换行为均不变；面板行结构不变（`dsa-row` + `dsa-grow` 标签 + 右侧 `dsa-select`），最长译文在窄面板下仍只占一行标签。
+- **验证**：`node scripts/build-i18n.mjs` 重新生成 `client/src/01-i18n.js` 与 19 份 `locale/*.json`（193 键不变）；`node --test test/*.test.js` **508 项全绿**；`build-client/i18n/details --check` 全部同步；`market/index.json` 重新生成 0.20.8。
+- **未验证**：真机面板中的实际观感（纯文案改动，刷新页面即可生效）。

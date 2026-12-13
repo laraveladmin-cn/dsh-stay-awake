@@ -189,7 +189,7 @@
     "cost.giftAria": "本次消耗赠送额度",
     "cost.giftHint": "赠送额度，边际成本 ¥0",
     "cost.giftCostHint": "积分来自赠送额度，按档位折算仅供参考",
-    "cost.displayMode": "显示方式",
+    "cost.displayMode": "金额显示方式",
     "cost.displayBoth": "都显示",
     "cost.displayMoney": "只显示金额",
     "cost.displayPoints": "只显示积分",

@@ -189,7 +189,7 @@
     "cost.giftAria": "付与クレジットを使用",
     "cost.giftHint": "付与クレジット、限界費用 ¥0",
     "cost.giftCostHint": "付与クレジットのため換算額は参考値",
-    "cost.displayMode": "表示方法",
+    "cost.displayMode": "金額の表示方法",
     "cost.displayBoth": "両方",
     "cost.displayMoney": "金額のみ",
     "cost.displayPoints": "クレジットのみ",
