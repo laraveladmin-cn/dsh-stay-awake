@@ -79,7 +79,7 @@ const README = join(ROOT, 'README.md')
  * on every run, so every cache sees a new resource.
  *
  * @param {string} text README contents
- * @param {string} rev commit SHA (7-40 hex chars)
+ * @param {string} rev short commit SHA (7-40 hex chars); jsDelivr 404s full 40-char SHAs
  * @returns {string|null} updated README, or null when no chart image is found
  */
 export function pinReadmeChart(text, rev) {

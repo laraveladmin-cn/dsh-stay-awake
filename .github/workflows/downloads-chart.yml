@@ -43,7 +43,8 @@ jobs:
           git add docs/images/downloads.svg
           git commit -m "chore: update npm downloads chart"
           # 2/2: re-point the README at THIS commit, so every cache sees a new URL.
-          REV=$(git rev-parse HEAD)
+          # jsDelivr resolves short SHAs reliably; a full 40-char SHA 404s there.
+          REV=$(git rev-parse --short HEAD)
           node scripts/build-downloads-chart.mjs --link "$REV"
           git add README.md
           git commit -m "chore: pin the downloads chart to ${REV:0:7}"
