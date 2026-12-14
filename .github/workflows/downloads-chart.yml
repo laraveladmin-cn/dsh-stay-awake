@@ -2,8 +2,10 @@ name: Update npm downloads chart
 
 on:
   schedule:
-    # Mondays 03:00 Asia/Shanghai
-    - cron: '0 19 * * 0'
+    # Daily 03:00 Asia/Shanghai (19:00 UTC). Weekly was too coarse: the README
+    # chart could be six days behind, and a single skipped scheduler tick made
+    # it look frozen. The job is a no-op when the SVG did not change.
+    - cron: '0 19 * * *'
   workflow_dispatch:
 
 permissions:
