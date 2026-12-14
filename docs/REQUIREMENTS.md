@@ -275,8 +275,8 @@ wanted = config.enabled && hasWork
 
 | 序号 | 规则 |
 |---|---|
-| FR-19.1 | `scripts/build-downloads-chart.mjs` 从 npm Downloads API 拉近 90 天数据，生成无第三方依赖的 `docs/images/downloads.svg`（裁掉开头零值前缀与未完成的最后一天） |
-| FR-19.2 | `.github/workflows/downloads-chart.yml` 每周一 03:00（北京）自动运行；有变化才提交并推送 GitHub 与 Gitee（`GITEE_TOKEN`），并 purge jsDelivr 缓存 |
+| FR-19.1 | `scripts/build-downloads-chart.mjs` 从 npm Downloads API 拉近 90 天数据，生成无第三方依赖的 `docs/images/downloads.svg`（裁掉开头零值前缀与未完成的最后一天）；`--link <rev>` 把 README 的图片地址钉到具体提交（避免 camo / jsDelivr 按 URL 缓存旧图） |
+| FR-19.2 | `.github/workflows/downloads-chart.yml` 每天 03:00（北京）自动运行；有变化时提交图表、再把 README 指到该提交（两次提交），推送 GitHub 与 Gitee（`GITEE_TOKEN`），并 purge jsDelivr 缓存 |
 | FR-19.3 | README（中英）含「下载趋势」章节，图片走 jsDelivr(gh) 地址，标注数据来源与自动更新说明；实时数字由徽章承担 |
 
 ### FR-17 自定义提示音与停止播放

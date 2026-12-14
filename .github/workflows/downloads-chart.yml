@@ -27,7 +27,7 @@ jobs:
           node-version: '22'
       - name: Regenerate the chart from the npm Downloads API
         run: node scripts/build-downloads-chart.mjs
-      - name: Commit and mirror to Gitee
+      - name: Commit the chart and pin the README to it
         env:
           GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
         run: |
@@ -37,13 +37,26 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          # 1/2: the picture itself. A stable @main URL is a cache trap: GitHub's
+          # camo and jsDelivr's branch alias both key on the URL, so a refreshed
+          # SVG under the same address keeps serving the old picture.
           git add docs/images/downloads.svg
           git commit -m "chore: update npm downloads chart"
+          # 2/2: re-point the README at THIS commit, so every cache sees a new URL.
+          REV=$(git rev-parse HEAD)
+          node scripts/build-downloads-chart.mjs --link "$REV"
+          git add README.md
+          git commit -m "chore: pin the downloads chart to ${REV:0:7}"
           git push origin HEAD:main
           if [ -n "$GITEE_TOKEN" ]; then
             git push "https://oauth2:${GITEE_TOKEN}@gitee.com/laravel-admin/dsh-stay-awake.git" HEAD:main
           else
             echo "::warning::GITEE_TOKEN is not set; the Gitee mirror keeps the old chart"
           fi
-      - name: Purge the jsDelivr cache
-        run: curl -fsS "https://purge.jsdelivr.net/gh/laraveladmin-cn/dsh-stay-awake@main/docs/images/downloads.svg" >/dev/null || true
+      - name: Purge the jsDelivr cache for the stable copy
+        run: |
+          curl -fsS "https://purge.jsdelivr.net/gh/laraveladmin-cn/dsh-stay-awake@main/docs/images/downloads.svg" >/dev/null || true
+          PINNED=$(grep -o 'dsh-stay-awake@[0-9a-f]\{7,40\}/docs/images/downloads.svg' README.md | head -1)
+          if [ -n "$PINNED" ]; then
+            curl -fsS "https://purge.jsdelivr.net/gh/laraveladmin-cn/${PINNED}" >/dev/null || true
+          fi

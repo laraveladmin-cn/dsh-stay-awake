@@ -7,7 +7,7 @@
  * The chart is text-light so one image serves every localized README.
  */
 
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -67,6 +67,28 @@ ${grid}
 `
 }
 
+const README = join(ROOT, 'README.md')
+
+/**
+ * Point the README's chart image at one immutable commit.
+ *
+ * A stable URL (`@main`) is a cache trap: GitHub's camo proxy and jsDelivr's
+ * branch alias both key on the URL, so a refreshed SVG under the same address
+ * keeps showing the old picture for hours or days — which reads as "the chart
+ * is frozen". Pinning the image to the commit that contains it changes the URL
+ * on every run, so every cache sees a new resource.
+ *
+ * @param {string} text README contents
+ * @param {string} rev commit SHA (7-40 hex chars)
+ * @returns {string|null} updated README, or null when no chart image is found
+ */
+export function pinReadmeChart(text, rev) {
+  if (typeof rev !== 'string' || !/^[0-9a-f]{7,40}$/iu.test(rev)) return null
+  const pattern = /(cdn\.jsdelivr\.net\/gh\/laraveladmin-cn\/dsh-stay-awake)@[A-Za-z0-9._-]+(\/docs\/images\/downloads\.svg)/u
+  if (!pattern.test(text)) return null
+  return text.replace(pattern, `$1@${rev}$2`)
+}
+
 async function fetchRange(packageName, days) {
   const end = new Date(Date.now() - 86_400_000)
   const start = new Date(end.getTime() - (days - 1) * 86_400_000)
@@ -79,6 +101,19 @@ async function fetchRange(packageName, days) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  // `--link <rev>`: only re-point the README at an existing chart commit. The
+  // workflow calls this after committing the SVG, so the URL names the commit
+  // that actually contains the new picture.
+  const linkIndex = process.argv.indexOf('--link')
+  if (linkIndex >= 0) {
+    const rev = process.argv[linkIndex + 1]
+    const current = readFileSync(README, 'utf8')
+    const next = pinReadmeChart(current, rev)
+    if (next === null) throw new Error('README does not reference the downloads chart')
+    if (next !== current) writeFileSync(README, next)
+    console.log(`build-downloads-chart: README chart pinned to @${rev}`)
+    process.exit(0)
+  }
   const points = await fetchRange(PACKAGE, DAYS)
   if (points.length === 0) throw new Error('downloads API returned no points')
   const updated = new Date().toISOString().slice(0, 10)
