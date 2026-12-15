@@ -994,3 +994,11 @@ node --test test/integration/macos-assertion.test.js
 - **改法**：按市场限制改为英文 3 张在前（卡片用）、中文 3 张在后（详情 6 张内可见）：`panel.en.webp`、`cost.en.webp`、`sounds.en.webp`、`docs/preview.webp`、`docs/images/market/cost.zh.webp`、`sounds.zh.webp`；数量与体积预算不变（≤384 KiB）。
 - **验证**：`test/screenshots.test.js` 增加「英文 panel 排第一」「中文 panel 位于前 3 之后（即详情 6 张内）」「cost / sounds 中英成对」断言；`npm test` 全绿；`market/index.json` 版本更新到 0.21.1。
 - **包描述**：`package.json`、`i18n/{zh,zh-Hant,en}.json`、`market/index.json` 与 `market/awesome-dsh-plugin-entry.yml` 更新为当前能力（提示音与工作时间音效、手动保持、断网重试、计费细分、金额/积分/双显、免费/套餐内标注、19 种界面语言）；awesome-dsh-plugin 条目描述同步提交 PR。
+
+## 0.21.2 退出时提示音硬切爆音（2026-12-15）
+
+- **反馈**：自定义长提示音（歌曲）播放中直接退出 DSH，退出瞬间「咔哒 / 爆音 / 刺啦」一下，然后安静。
+- **根因**：宿主提示音由 `afplay` 子进程播放；退出时插件 dispose → `sound.stop()` → `SIGTERM`，`afplay` 在波形中途被默认终止，音频队列硬拆。`afplay` 没有淡出/优雅停止接口（SIGINT/SIGTERM 都是默认终止；实验确认 SIGINT 同样以信号退出）。
+- **改法**：`lib/cue-player-darwin.js`：macOS 改用 `osascript -l JavaScript` 驱动 `NSSound`（可实时调音量），停止写一个 flag 文件，播放器轮询到后 8 步降音量（约 160ms）再 stop 并退出；`osascript` 启动失败（NSSound 不能加载/播放，非零退出）时宿主回退 `afplay`。`lib/sound.js` 的 `play()/stop()` 接线；`pause()/resume()` 对淡出播放器不可用。
+- **验证**：`node --test test/*.test.js` 全绿（新增 3 项：darwin 用 osascript、停止只写 flag 文件不发 SIGTERM、失败回退 afplay、脚本缓存重写）；`build-client` 重打版本戳 0.21.2；`market/index.json` 重新生成 0.21.2。
+- **真机验证（2026-12-15 21:56，用户确认）**：播放长提示音时直接退出 DSH 并重启，退出瞬间不再有「咔哒/爆音」，淡出正常。宿主内 `NSSound` 路径可用。

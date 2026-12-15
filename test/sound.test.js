@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -320,4 +320,70 @@ test('cueFileFor exposes a custom cue with a browser MIME type', () => {
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
+})
+
+test('macOS stops a playing cue by asking the fade player, never by a hard kill', () => {
+  const spawned = []
+  const admin = createSoundAdmin({
+    platform: 'darwin',
+    config: {},
+    log,
+    now: () => 0,
+    spawn: (command, args) => {
+      const child = {
+        command,
+        args,
+        killed: [],
+        handlers: {},
+        on(event, fn) { this.handlers[event] = fn },
+        unref() {},
+        kill(signal) { this.killed.push(signal) },
+      }
+      spawned.push(child)
+      return child
+    },
+  })
+  assert.equal(admin.play('success'), true)
+  assert.equal(spawned.length, 1)
+  assert.equal(spawned[0].command, '/usr/bin/osascript')
+  assert.deepEqual(spawned[0].args.slice(0, 2), ['-l', 'JavaScript'])
+  const stopFile = spawned[0].args[5]
+  assert.ok(stopFile.endsWith('.flag'))
+  assert.equal(existsSync(stopFile), false)
+  assert.equal(admin.stop(), true)
+  assert.equal(existsSync(stopFile), true, 'the player fades out on the flag file')
+  assert.deepEqual(spawned[0].killed, [], 'SIGTERM would cut the waveform mid-sample')
+  rmSync(stopFile, { force: true })
+})
+
+test('a fade player that cannot start falls back to afplay', () => {
+  const spawned = []
+  const admin = createSoundAdmin({
+    platform: 'darwin',
+    config: {},
+    log,
+    now: () => 0,
+    spawn: (command, args) => {
+      const child = { command, args, handlers: {}, on(event, fn) { this.handlers[event] = fn }, unref() {}, kill() {} }
+      spawned.push(child)
+      return child
+    },
+  })
+  assert.equal(admin.play('success'), true)
+  assert.equal(spawned[0].command, '/usr/bin/osascript')
+  spawned[0].handlers.exit(1)
+  assert.equal(spawned.length, 2, 'the cue is not lost when NSSound refuses to play')
+  assert.equal(spawned[1].command, '/usr/bin/afplay')
+  assert.equal(admin.stop(), true)
+})
+
+test('a stale fade-player flag file is rewritten when the bundled script changes', async () => {
+  const { FADE_PLAYER_SCRIPT, fadePlayerScript } = await import('../lib/cue-player-darwin.js')
+  const dir = mkdtempSync(join(tmpdir(), 'dsh-fade-script-'))
+  const path = fadePlayerScript(dir)
+  assert.equal(readFileSync(path, 'utf8'), FADE_PLAYER_SCRIPT)
+  writeFileSync(path, '// stale')
+  assert.equal(fadePlayerScript(dir), path)
+  assert.equal(readFileSync(path, 'utf8'), FADE_PLAYER_SCRIPT)
+  rmSync(dir, { recursive: true, force: true })
 })
