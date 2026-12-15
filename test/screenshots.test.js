@@ -79,7 +79,18 @@ test('every declared screenshot resolves to a live raster image', () => {
 
 test('the shipped panel screenshot is the declared cover and the README preview', () => {
   const list = declared().map((entry) => entry.trim())
-  assert.ok(list.includes('docs/preview.webp'), 'docs/preview.webp must stay the declared market cover')
+  assert.ok(list.includes('docs/preview.webp'), 'docs/preview.webp must stay declared')
+  // The card shows the first three declared shots and the detail strip caps at
+  // six. English leads the card; the Chinese panel and feature shots live
+  // inside the six-shot detail set.
+  assert.equal(list[0], 'docs/images/market/panel.en.webp', 'the English panel must lead the card')
+  assert.ok(list.indexOf('docs/preview.webp') >= 3, 'the Chinese panel must sit inside the six-shot detail set')
+  for (const [zh, en] of [
+    ['docs/images/market/cost.zh.webp', 'docs/images/market/cost.en.webp'],
+    ['docs/images/market/sounds.zh.webp', 'docs/images/market/sounds.en.webp'],
+  ]) {
+    assert.ok(list.includes(zh) && list.includes(en), `the market set must pair ${zh} with ${en}`)
+  }
   const readme = readFileSync(join(ROOT, 'README.md'), 'utf8')
   // Served from the repository, not from the last published tarball: the npm
   // jsDelivr URL keeps showing the previous release's picture until the next

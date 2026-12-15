@@ -987,3 +987,10 @@ node --test test/integration/macos-assertion.test.js
 - **同轮新增（0 价显示，协议 10 → 11）**：203 个「目录价 0」型号此前显示「未定价」（错误陈述：价格已知为 0）。现在目录保留为 `zeroCost` 规则，`quoteAttempt` 返回 `priced/free`，投影新增 `free` 计数并把它移出 `unpriced`；客户端在金额位渲染「免费/套餐内」（`cost.free` / `cost.freeHint`，19 语言 195 键）。真机目录复核：`nvidia`、`qwen-token-plan`、`google-ai-ultra` 的型号均解析为 `zeroCost` 并报 `cny: 0`。
 - **未验证**：真机重启后的视觉确认（免费标签、面板「免费」行）；旧缓存（format 1）在启动时会被判定过期并重建目录。
 - **决策记录**：`docs/需求/05-计费覆盖收尾决策.md`（D1 已做 / D2 排期 0.21.0 / D3、D4 不做）。
+
+## 0.21.1 市场预览图中英排序（2026-12-15）
+
+- **现象**：市场插件卡片/详情首屏只看到英文预览图；中文图其实在仓库里，但 `screenshots.json` 排在第 4–6 位。市场不会按界面语言选择截图，只按声明顺序取前 3（卡片）/前 6（详情）。
+- **改法**：按市场限制改为英文 3 张在前（卡片用）、中文 3 张在后（详情 6 张内可见）：`panel.en.webp`、`cost.en.webp`、`sounds.en.webp`、`docs/preview.webp`、`docs/images/market/cost.zh.webp`、`sounds.zh.webp`；数量与体积预算不变（≤384 KiB）。
+- **验证**：`test/screenshots.test.js` 增加「英文 panel 排第一」「中文 panel 位于前 3 之后（即详情 6 张内）」「cost / sounds 中英成对」断言；`npm test` 全绿；`market/index.json` 版本更新到 0.21.1。
+- **包描述**：`package.json`、`i18n/{zh,zh-Hant,en}.json`、`market/index.json` 与 `market/awesome-dsh-plugin-entry.yml` 更新为当前能力（提示音与工作时间音效、手动保持、断网重试、计费细分、金额/积分/双显、免费/套餐内标注、19 种界面语言）；awesome-dsh-plugin 条目描述同步提交 PR。

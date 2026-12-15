@@ -1,5 +1,14 @@
 # 变更记录 · Changelog
 
+## 0.21.1 — 2026-12-15
+
+### 修：市场预览图只看到英文版
+
+- 市场按 `screenshots.json` 的声明顺序取图（卡片前 3 张、详情最多 6 张），不会按界面语言筛选；此前 6 张图里英文在前、中文在后，所以卡片与详情首屏看起来全是英文。
+- 保持 6 张不变，**英文 3 张在前（卡片用）、中文 3 张在后（详情 6 张内可见）**：`panel.en.webp`、`cost.en.webp`、`sounds.en.webp`，随后 `docs/preview.webp`（中文面板）、`cost.zh.webp`、`sounds.zh.webp`。`test/screenshots.test.js` 增加「英文在前、中文必须落在 6 张内、三组中英配对」的断言，避免以后又只剩一种语言。
+- 更新包描述：`package.json`、`i18n/{zh,zh-Hant,en}.json`、`market/index.json` 与 `market/awesome-dsh-plugin-entry.yml` 补齐提示音与工作时间音效、手动保持、断网重试、金额/积分/双显、免费/套餐内型号、DSH 模型目录兜底与 19 种界面语言等当前能力。
+- 验证：`npm test` 全绿；`market/index.json` 重新生成为 0.21.1。
+
 ## 0.21.0 — 2026-12-14
 
 ### 修：DeepSeek API Key 通道（`deepseek-official`）未计价
