@@ -124,14 +124,14 @@ test('preview accepts an explicit period, including a night shift and the China 
 
   // China's calendar: National Day is a holiday, the make-up Saturday is work.
   const holidays = player({
-    config: { soundVolume: 1, successSound: CUSTOM, soundSchedule: scheduled({ rule: 'china' }) },
+    config: { soundVolume: 1, successSound: CUSTOM, soundSchedule: scheduled({ rule: 'legal' }) },
     spawn,
     now: () => Date.parse('2026-10-01T10:00:00+08:00'),
     calendar: () => createCalendar(),
   })
   assert.equal(holidays.cue('success').path, CUSTOM)
   const makeUp = player({
-    config: { soundVolume: 1, successSound: CUSTOM, soundSchedule: scheduled({ rule: 'china' }) },
+    config: { soundVolume: 1, successSound: CUSTOM, soundSchedule: scheduled({ rule: 'legal' }) },
     spawn,
     now: () => Date.parse('2026-10-10T10:00:00+08:00'),
     calendar: () => createCalendar(),
@@ -270,7 +270,7 @@ test('an old host without the schedule action reports unsupported', async () => 
 
 test('the admin validates and persists a schedule, keeping the previous one on error', () => {
   const config = {
-    soundSchedule: { enabled: false, start: '09:00', end: '18:00', rule: 'china', days: [1, 2, 3, 4, 5], timezone: null },
+    soundSchedule: { enabled: false, start: '09:00', end: '18:00', rule: 'legal', country: 'CN', days: [1, 2, 3, 4, 5], timezone: null },
   }
   let persisted = 0
   const admin = createSoundsAdmin({
@@ -295,13 +295,90 @@ test('the admin validates and persists a schedule, keeping the previous one on e
     start: '20:00',
     end: '02:00',
     rule: 'custom',
+    country: 'CN',
     days: [5],
     timezone: 'Asia/Tokyo',
   })
   assert.equal(persisted, 1)
-  const rejected = admin.setSchedule({ enabled: true, start: '09:00', end: '09:00', rule: 'china', days: [] })
+  const rejected = admin.setSchedule({ enabled: true, start: '09:00', end: '09:00', rule: 'legal', days: [] })
   assert.equal(rejected.ok, false)
   assert.equal(rejected.code, 'range')
   assert.equal(persisted, 1)
   assert.equal(config.soundSchedule.start, '20:00')
+})
+
+test('a foreign country uses its own holiday calendar and reports data availability', () => {
+  let at = Date.parse('2026-11-26T10:00:00+08:00') // Thursday, US Thanksgiving
+  const { calls, spawn } = recorder()
+  const ensured = []
+  const holidays = {
+    isWorkday: (country, date) => (country === 'US' && date === '2026-11-26' ? false : true),
+    known: () => true,
+    ensure: (country) => { ensured.push(country); return Promise.resolve(true) },
+  }
+  const admin = createSoundAdmin({
+    platform: 'linux',
+    config: { soundVolume: 1, successSound: CUSTOM, soundSchedule: scheduled({ rule: 'legal', country: 'US' }) },
+    spawn,
+    now: () => at,
+    throttleMs: 0,
+    timezone: () => 'Asia/Shanghai',
+    holidays,
+  })
+  const status = admin.status()
+  assert.equal(status.schedule.rule, 'legal')
+  assert.equal(status.schedule.country, 'US')
+  assert.equal(status.schedule.holidayKnown, true)
+  assert.equal(status.schedule.phase, 'other')
+  assert.ok(ensured.includes('US'), 'the selected country is refreshed in the background')
+  assert.equal(admin.play('success'), true)
+
+  at = Date.parse('2026-11-25T10:00:00+08:00') // ordinary Wednesday
+  assert.equal(admin.status().schedule.phase, 'work')
+
+  const missing = createSoundAdmin({
+    platform: 'linux',
+    config: { soundVolume: 1, successSound: CUSTOM, soundSchedule: scheduled({ rule: 'legal', country: 'US' }) },
+    spawn,
+    now: () => at,
+    throttleMs: 0,
+    timezone: () => 'Asia/Shanghai',
+    holidays: { isWorkday: () => null, known: () => false, ensure: () => Promise.resolve(false) },
+  })
+  assert.equal(missing.status().schedule.holidayKnown, false)
+  assert.equal(missing.status().schedule.phase, 'work', 'missing holiday data falls back to Mon–Fri')
+})
+
+test('the host action persists the holiday country', async () => {
+  const config = {
+    soundSchedule: { enabled: false, start: '09:00', end: '18:00', rule: 'legal', country: 'CN', days: [1, 2, 3, 4, 5], timezone: null },
+  }
+  let persisted = 0
+  let onSchedule = null
+  const admin = createSoundsAdmin({
+    sound: { status: () => null },
+    soundsDir: null,
+    config,
+    persist: () => { persisted += 1 },
+    platform: 'linux',
+    onSchedule: (schedule) => { onSchedule = schedule },
+  })
+  const saved = admin.setSchedule({
+    action: 'set-sound-schedule',
+    enabled: true,
+    start: '09:00',
+    end: '18:00',
+    rule: 'legal',
+    country: 'US',
+    days: [1, 2, 3, 4, 5],
+    timezone: null,
+  })
+  assert.equal(saved.ok, true)
+  assert.equal(config.soundSchedule.country, 'US')
+  assert.equal(onSchedule.country, 'US')
+  assert.equal(persisted, 1)
+  const bad = admin.setSchedule({ enabled: true, start: '09:00', end: '18:00', rule: 'legal', country: 'NOWHERE', days: [] })
+  assert.equal(bad.ok, false)
+  assert.equal(bad.code, 'country')
+  assert.equal(persisted, 1)
 })

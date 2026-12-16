@@ -41,6 +41,56 @@
       return labels
     }
 
+    // Country labels follow the language picker: the native name always shows
+    // and the current interface language's name is appended when it differs.
+    // Intl.DisplayNames supplies the translated name; the native name comes from
+    // the country's likely language via Intl.Locale. Both are cached because the
+    // select rebuilds its 200+ options on every render.
+    const SOUND_COUNTRY_CACHE = new Map()
+    function soundCountryLocale(tag) {
+      const value = typeof tag === 'string' && tag !== '' ? tag : 'en'
+      return value === 'zh-Hant' ? 'zh-TW' : value === 'zh' ? 'zh-CN' : value
+    }
+    function soundCountryDisplayName(tag, code) {
+      try {
+        const name = new globalThis.Intl.DisplayNames([tag], { type: 'region' }).of(code)
+        return typeof name === 'string' && name.trim() !== '' ? name : code
+      } catch {
+        return code
+      }
+    }
+    function soundCountryNativeName(code) {
+      try {
+        const language = new globalThis.Intl.Locale(`und-${code}`).maximize().language
+        const name = new globalThis.Intl.DisplayNames([language], { type: 'region' }).of(code)
+        if (typeof name === 'string' && name.trim() !== '') return name
+      } catch {
+        // Older runtimes: fall back to the translated name.
+      }
+      return null
+    }
+    function soundCountryLabel(code, localeTag) {
+      const tag = soundCountryLocale(localeTag)
+      const key = `${tag}|${code}`
+      const cached = SOUND_COUNTRY_CACHE.get(key)
+      if (cached !== undefined) return cached
+      const translated = soundCountryDisplayName(tag, code)
+      const native = soundCountryNativeName(code) ?? translated
+      const label = native !== translated ? `${native}（${translated}）` : native
+      SOUND_COUNTRY_CACHE.set(key, label)
+      return label
+    }
+    /** Localized alphabetical order, falling back to the host's code order. */
+    function soundCountryOrder(codes, localeTag) {
+      const list = Array.isArray(codes) ? [...codes] : []
+      const tag = soundCountryLocale(localeTag)
+      try {
+        return list.sort((left, right) => soundCountryLabel(left, localeTag).localeCompare(soundCountryLabel(right, localeTag), tag))
+      } catch {
+        return list
+      }
+    }
+
     // A native select with ~400 IANA options is unusable in a 380px panel.
     // The picker filters by a search box, caps the rendered rows and pins the
     // current choice; offsets are computed lazily and cached.
@@ -327,8 +377,11 @@
       const schedule = admin !== null && admin.schedule !== null && typeof admin.schedule === 'object' ? admin.schedule : null
       const rows = [['success', t('panel.testSuccess')], ['error', t('panel.testError')], ['question', t('panel.testQuestion')]]
       // `localeTag` is the panel's effective-locale getter, not a string.
-      const weekdayLabels = soundWeekdayLabels(typeof localeTag === 'function' ? localeTag() : localeTag)
+      const locale = typeof localeTag === 'function' ? localeTag() : localeTag
+      const weekdayLabels = soundWeekdayLabels(locale)
       const zones = soundZones()
+      const countryCodes = soundCountryOrder(admin !== null && Array.isArray(admin.countries) ? admin.countries : ['CN'], locale)
+      const country = schedule !== null && typeof schedule.country === 'string' ? schedule.country : 'CN'
 
       /**
        * Persist one schedule edit. Only the preference fields travel back; the
@@ -353,6 +406,7 @@
           start: next.start,
           end: next.end,
           rule: next.rule,
+          country: next.country ?? 'CN',
           days: Array.isArray(next.days) ? next.days : [],
           timezone: next.timezone ?? null,
         }).catch(() => setScheduleError(t('panel.saveFailed')))
@@ -436,8 +490,21 @@
                         'aria-label': t('sounds.workday'),
                         onChange: (event) => commitSchedule({ rule: event.target.value }),
                       },
-                      [['china', 'sounds.workdayChina'], ['weekdays', 'sounds.workdayWeekdays'], ['custom', 'sounds.workdayCustom'], ['everyday', 'sounds.workdayEveryday']]
+                      [['legal', 'sounds.workdayLegal'], ['weekdays', 'sounds.workdayWeekdays'], ['custom', 'sounds.workdayCustom'], ['everyday', 'sounds.workdayEveryday']]
                         .map(([value, key]) => h('option', { key: value, value }, t(key)))),
+                    ),
+                    h(
+                      'div',
+                      { className: 'dsa-field' },
+                      h('span', { className: 'dsa-field-label' }, t('sounds.country')),
+                      h('select', {
+                        className: 'dsa-select',
+                        value: country,
+                        disabled: schedule.rule !== 'legal',
+                        'aria-label': t('sounds.country'),
+                        onChange: (event) => commitSchedule({ country: event.target.value }),
+                      },
+                      countryCodes.map((code) => h('option', { key: code, value: code }, soundCountryLabel(code, locale)))),
                     ),
                     h('div', {
                       className: schedule.rule === 'custom' ? 'dsa-days-collapse is-open' : 'dsa-days-collapse',
@@ -487,6 +554,9 @@
                       : '\u00a0',
                     isSoundClock(schedule.start) && isSoundClock(schedule.end) && schedule.start > schedule.end
                       ? ` \u00b7 ${t('sounds.nightShift')}`
+                      : null,
+                    schedule.rule === 'legal' && schedule.holidayKnown === false
+                      ? ` \u00b7 ${t('sounds.holidayFallback')}`
                       : null),
                   // A stable placeholder keeps the form one line taller even
                   // when there is no error, so toggling never changes height.

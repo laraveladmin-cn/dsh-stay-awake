@@ -1016,3 +1016,10 @@ node --test test/integration/macos-assertion.test.js
 - **复盘**：解码该会话，219 次 `deepseek-account/deepseek-flash` 按官方价约 ¥5.16；11 次 `xdpool/auto` 的 `responseModel` 是 `hy4-flash-free`（免费线）。`costMoneyNodes` 在积分半边全免时返回空，把混合会话的金额半边吞掉 → 回落为「免费」。
 - **改法**：`client/src/63-cost-units.js` 仅在金额半边也为空（`costDirectMoneyRow === null`）时才因积分全免隐藏金额。
 - **验证**：`npm test` 519 全绿（新增 UI 回归测试）；build-client / index 0.21.4。
+
+## 0.22.0 工作时间音效：法定节假日 + 国家/地区（2026-12-16）
+
+- **需求**：把「中国法定节假日」拆成「法定节假日」规则 + 国家/地区下拉（默认中国）；国家名称跟语言切换器一样双语显示。
+- **实现**：`soundSchedule.rule` `china → legal` + `country`（默认 `CN`，旧值迁移）；中国沿用 gov.cn/holiday-cn 含调休日历，其它国家走 Nager.Date 公共节假日（`Public` + 全国口径）并按年缓存 `country-holidays.json`（24h 刷新，离线回退周一至周五并提示）；周末按 CLDR `weekInfo`；客户端国家选项用 `Intl.DisplayNames` + `Intl.Locale` 生成 `本国名（当前界面语言译名）`；协议 11→12。
+- **验证**：`npm test` 535 项全绿；i18n 19 种语言键集合一致；`build-client` / `build-i18n` / `market/index.json` 重新生成 0.22.0。
+- **未验证项**：Nager.Date 在外网被墙/超时时的真机离线回退体验（逻辑已有单测覆盖）；`Intl.Locale.weekInfo` 在宿主 Electron 版本的可用性（不可用时回退周六日）。

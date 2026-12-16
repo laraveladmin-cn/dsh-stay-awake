@@ -112,5 +112,7 @@ test('invalid schedule fields are dropped individually', () => {
     { soundSchedule: { enabled: true } },
   )
   assert.deepEqual(sanitizeState({ soundSchedule: { timezone: null } }), { soundSchedule: { timezone: null } })
+  assert.deepEqual(sanitizeState({ soundSchedule: { country: 'US' } }), { soundSchedule: { country: 'US' } })
+  assert.deepEqual(sanitizeState({ soundSchedule: { country: 'Mars' } }), {})
   assert.deepEqual(sanitizeState({ soundSchedule: { timezone: 'Mars/Base' } }), {})
 })

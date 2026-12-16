@@ -54,7 +54,9 @@ test('the secondary view offers a work-hours cue schedule', () => {
     "t('sounds.workHours')",
     "t('sounds.workRange')",
     "t('sounds.workday')",
-    "'sounds.workdayChina'",
+    "'sounds.workdayLegal'",
+    "'sounds.country'",
+    "'sounds.holidayFallback'",
     "'sounds.workdayWeekdays'",
     "'sounds.workdayCustom'",
     "'sounds.workdayEveryday'",
@@ -274,7 +276,7 @@ test('the panel persists the schedule and auditions both periods', () => {
   assert.ok(panel.includes('body.source = source'), 'the host fallback selects the cue source')
   assert.ok(panel.includes('}, [previewPeriod])'), 'switching the preview period drops cached players')
   assert.ok(apply.includes('localeTag: effectiveLocale'), 'the panel needs the locale for weekday labels')
-  assert.ok(entry.includes('const PROTOCOL = 11'), 'the host protocol gained the zero-price (free) state')
+  assert.ok(entry.includes('const PROTOCOL = 12'), 'the host protocol gained the work-hours country selector')
 })
 
 /**
@@ -333,7 +335,7 @@ function renderSounds(status) {
 
 test('the shipped sounds view renders the schedule section end to end', () => {
   const status = {
-    protocol: 11,
+    protocol: 12,
     version: '0.15.0',
     enabled: true,
     scope: 'system',
@@ -344,6 +346,7 @@ test('the shipped sounds view renders the schedule section end to end', () => {
       playing: null,
       maxPlayMs: 0,
       customAllowed: true,
+      countries: ['CN', 'US', 'DE'],
       sources: {
         success: { custom: true, name: 'rain', builtin: 'Glass', effective: 'builtin', previous: null },
         error: { custom: false, name: 'Basso', builtin: 'Basso', effective: 'builtin', previous: null },
@@ -353,7 +356,9 @@ test('the shipped sounds view renders the schedule section end to end', () => {
         enabled: true,
         start: '09:00',
         end: '18:00',
-        rule: 'custom',
+        rule: 'legal',
+        country: 'US',
+        holidayKnown: true,
         days: [1, 2, 3, 4, 5],
         timezone: null,
         effectiveTimezone: 'Asia/Shanghai',
@@ -367,7 +372,8 @@ test('the shipped sounds view renders the schedule section end to end', () => {
     'Work-hours cues',
     'Work hours',
     'Workdays',
-    'China legal workdays',
+    'Statutory holidays',
+    'Country/region',
     'Custom days',
     'Time zone',
     'Follow host',
@@ -380,4 +386,38 @@ test('the shipped sounds view renders the schedule section end to end', () => {
   assert.ok(text.includes('Now: Work hours'), 'the current phase line is built from the host phase')
   assert.ok(text.includes('UTC+08:00'), 'the zone trigger shows the current offset')
   assert.ok(text.indexOf('Done') < text.indexOf('Work-hours cues'), 'the schedule sits below the cue rows')
+})
+
+test('country labels use the language-picker native（translated）convention', () => {
+  const context = vm.createContext({ Intl })
+  vm.runInContext(`const SOUND_COUNTRY_CACHE = new Map()
+${extractFunction('soundCountryLocale')}
+${extractFunction('soundCountryDisplayName')}
+${extractFunction('soundCountryNativeName')}
+${extractFunction('soundCountryLabel')}
+${extractFunction('soundCountryOrder')}
+this.__label = soundCountryLabel
+this.__order = soundCountryOrder`, context)
+  assert.equal(context.__label('CN', 'zh'), '中国')
+  assert.equal(context.__label('CN', 'en'), '中国（China）')
+  assert.equal(context.__label('US', 'zh'), 'United States（美国）')
+  assert.equal(context.__label('DE', 'de'), 'Deutschland')
+  assert.equal(context.__label('DE', 'en'), 'Deutschland（Germany）')
+  assert.equal(context.__label('JP', 'ja'), '日本')
+  const ordered = [...context.__order(['US', 'CN', 'DE'], 'en')]
+  assert.deepEqual([...ordered].sort(), ['CN', 'DE', 'US'])
+  for (let index = 1; index < ordered.length; index += 1) {
+    const before = context.__label(ordered[index - 1], 'en')
+    const after = context.__label(ordered[index], 'en')
+    assert.ok(before.localeCompare(after, 'en') <= 0, 'the option order follows the localized names')
+  }
+})
+
+test('the shipped sounds view renders the holiday country selector', () => {
+  assert.ok(sounds.includes('soundCountryOrder('), 'the country list is localized and ordered')
+  assert.ok(sounds.includes("disabled: schedule.rule !== 'legal'"), 'the country selector only applies to the holiday rule')
+  assert.ok(sounds.includes("commitSchedule({ country: event.target.value })"), 'changing the country saves the schedule')
+  assert.ok(sounds.includes('countryCodes.map((code) => h(\'option\''), 'the country codes become select options')
+  assert.ok(sounds.includes('country: next.country ?? \'CN\''), 'the schedule payload carries the country')
+  assert.ok(sounds.includes('schedule.holidayKnown === false'), 'a missing holiday calendar is surfaced in the phase line')
 })

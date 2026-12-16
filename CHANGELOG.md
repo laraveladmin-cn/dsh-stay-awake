@@ -1,5 +1,16 @@
 # 变更记录 · Changelog
 
+## 0.22.0 — 2026-12-16
+
+### 新：工作时间音效的「法定节假日」拆分为规则 + 国家/地区
+
+- **需求**：工作日原来只有一档「中国法定工作日」；拆成「法定节假日」规则 + 国家/地区选择（默认中国），国家名称与语言切换器一样按 `本国名（当前界面语言译名）` 双语显示。
+- **模型**：`soundSchedule.rule` 的 `china` 改为 `legal`，新增 `country`（ISO 3166-1 alpha-2，默认 `CN`）；旧 `state.json` / `cordis.patch.yml` 的 `rule: china` 自动迁移为 `legal` + `CN`，旧客户端不发 `country` 时也默认 `CN`（读取按 `country` 校验）。
+- **数据**：中国继续用 gov.cn / holiday-cn 的法定日历（含调休 `workdays`）；其它国家用 Nager.Date 公共节假日（`types` 包含 `Public`，且 `global: true` 或覆盖全部子行政区才算全国节假日），周末按各国 CLDR 周数据（如沙特周五六），按年缓存到 `country-holidays.json`（前一年/当年/次年，24 小时刷新），离线时回退上周五并在状态里提示。
+- **UI**：工作日下拉改为 法定节假日 / 周一至周五 / 自定义星期 / 每天；新增「国家/地区」下拉（只对法定节假日生效），选项由宿主下发的国家代码 + 浏览器 `Intl.DisplayNames` / `Intl.Locale` 生成，19 种界面语言自动生效；无数据时底部提示「暂无该国节假日数据，暂按周一至周五」。协议 `11 → 12`（`sounds.schedule.{country,holidayKnown}`、`sounds.countries`）。
+- **i18n**：`sounds.workdayChina` 改名为 `sounds.workdayLegal`（法定节假日），新增 `sounds.country`、`sounds.holidayFallback`，19 种语言同步。
+- **验证**：`npm test` 535 项全绿（新增国家节假日服务解析/缓存/离线回退、按国家排班、国家双语标签、配置迁移与状态校验测试）。
+
 ## 0.21.4 — 2026-12-16
 
 ### 修：混合会话里积分全免会把整条金额吞成「免费」

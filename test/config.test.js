@@ -159,12 +159,13 @@ test('an empty failure-code list falls back to the network defaults', () => {
   assert.equal(warnings.length, 1)
 })
 
-test('the work-hours schedule defaults to off, 09:00-18:00, China legal workdays', () => {
+test('the work-hours schedule defaults to off, 09:00-18:00, statutory holidays in China', () => {
   const { config, warnings } = normalizeConfig(undefined)
   assert.equal(config.soundSchedule.enabled, false)
   assert.equal(config.soundSchedule.start, '09:00')
   assert.equal(config.soundSchedule.end, '18:00')
-  assert.equal(config.soundSchedule.rule, 'china')
+  assert.equal(config.soundSchedule.rule, 'legal')
+  assert.equal(config.soundSchedule.country, 'CN')
   assert.deepEqual(config.soundSchedule.days, [1, 2, 3, 4, 5])
   assert.equal(config.soundSchedule.timezone, null)
   assert.deepEqual(warnings, [])
@@ -188,7 +189,8 @@ test('invalid work-hours values are replaced with a warning', () => {
     soundSchedule: { start: '9:00', rule: 'holiday', timezone: 'Mars/Base' },
   })
   assert.equal(config.soundSchedule.start, '09:00')
-  assert.equal(config.soundSchedule.rule, 'china')
+  assert.equal(config.soundSchedule.rule, 'legal')
+  assert.equal(config.soundSchedule.country, 'CN')
   assert.equal(config.soundSchedule.timezone, null)
   assert.equal(warnings.length, 1)
   assert.match(warnings[0], /soundSchedule/)
@@ -203,4 +205,21 @@ test('saved schedule patches merge over the patch-layer defaults', () => {
   assert.equal(next.soundSchedule.rule, 'custom')
   assert.deepEqual(next.soundSchedule.days, [6])
   assert.equal(next.soundSchedule.timezone, null)
+})
+
+test('a saved legacy China workday rule migrates to statutory holidays in China', () => {
+  const base = normalizeConfig({}).config
+  const next = applyState(base, { soundSchedule: { rule: 'china' } })
+  assert.equal(next.soundSchedule.rule, 'legal')
+  assert.equal(next.soundSchedule.country, 'CN')
+})
+
+test('the work-hours schedule accepts a holiday country and rejects an unknown one', () => {
+  const { config, warnings } = normalizeConfig({ soundSchedule: { rule: 'legal', country: 'US' } })
+  assert.equal(config.soundSchedule.rule, 'legal')
+  assert.equal(config.soundSchedule.country, 'US')
+  assert.deepEqual(warnings, [])
+  const invalid = normalizeConfig({ soundSchedule: { rule: 'legal', country: 'xx' } })
+  assert.equal(invalid.config.soundSchedule.country, 'CN')
+  assert.equal(invalid.warnings.length, 1)
 })
