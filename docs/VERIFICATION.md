@@ -1023,3 +1023,9 @@ node --test test/integration/macos-assertion.test.js
 - **实现**：`soundSchedule.rule` `china → legal` + `country`（默认 `CN`，旧值迁移）；中国沿用 gov.cn/holiday-cn 含调休日历，其它国家走 Nager.Date 公共节假日（`Public` + 全国口径）并按年缓存 `country-holidays.json`（24h 刷新，离线回退周一至周五并提示）；周末按 CLDR `weekInfo`；客户端国家选项用 `Intl.DisplayNames` + `Intl.Locale` 生成 `本国名（当前界面语言译名）`；协议 11→12。
 - **验证**：`npm test` 535 项全绿；i18n 19 种语言键集合一致；`build-client` / `build-i18n` / `market/index.json` 重新生成 0.22.0。
 - **未验证项**：Nager.Date 在外网被墙/超时时的真机离线回退体验（逻辑已有单测覆盖）；`Intl.Locale.weekInfo` 在宿主 Electron 版本的可用性（不可用时回退周六日）。
+
+## 0.22.1 国家/地区下拉：复用可搜索组件（2026-12-16）
+
+- **反馈**：时区选择支持搜索过滤，国家/地区下拉应复用同一组件；并列双语的选项较少（如「日本」）。
+- **改法**：抽出 `SoundSearchPicker` 共享外壳，时区 `SoundZonePicker` 与国家 `SoundCountryPicker` 共用；国家过滤支持本国名/当前界面语言名/英文名/代码，上限 40 条并固定弹层高度；国家标签保持语言切换器约定，本国名与当前界面语言名相同则显示单名（日本/中国）。
+- **验证**：`npm test` 536 项全绿；`build-client` / `build-index` 更新为 0.22.1。

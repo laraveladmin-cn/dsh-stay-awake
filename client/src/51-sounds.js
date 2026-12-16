@@ -76,6 +76,9 @@
       if (cached !== undefined) return cached
       const translated = soundCountryDisplayName(tag, code)
       const native = soundCountryNativeName(code) ?? translated
+      // Same convention as the language picker: the native name always shows,
+      // and the interface language's name is added only when it differs. 日本
+      // reads 日本 in Chinese too, so it stays a single name.
       const label = native !== translated ? `${native}（${translated}）` : native
       SOUND_COUNTRY_CACHE.set(key, label)
       return label
@@ -91,8 +94,8 @@
       }
     }
 
-    // A native select with ~400 IANA options is unusable in a 380px panel.
-    // The picker filters by a search box, caps the rendered rows and pins the
+    // A native select with hundreds of options is unusable in a 380px panel.
+    // The pickers filter by a search box, cap the rendered rows and pin the
     // current choice; offsets are computed lazily and cached.
     const SOUND_ZONE_RESULTS = 40
     const SOUND_ZONE_OFFSETS = new Map()
@@ -160,6 +163,36 @@
       return found
     }
 
+    /** Search text for a country: both labels, the English name and the code. */
+    const SOUND_COUNTRY_QUERY_CACHE = new Map()
+    function soundCountrySearchText(code, localeTag) {
+      const tag = soundCountryLocale(localeTag)
+      const key = `${tag}|${code}`
+      const cached = SOUND_COUNTRY_QUERY_CACHE.get(key)
+      if (cached !== undefined) return cached
+      const text = [
+        soundCountryLabel(code, localeTag),
+        code,
+        soundCountryDisplayName(tag, code),
+        soundCountryNativeName(code) ?? '',
+        soundCountryDisplayName('en', code),
+      ].join(' ').toLowerCase()
+      SOUND_COUNTRY_QUERY_CACHE.set(key, text)
+      return text
+    }
+
+    function filterSoundCountries(codes, query, localeTag) {
+      const list = Array.isArray(codes) ? codes : []
+      const needle = String(query ?? '').trim().toLowerCase()
+      if (needle === '') return list.slice(0, SOUND_ZONE_RESULTS)
+      const found = []
+      for (const code of list) {
+        if (soundCountrySearchText(code, localeTag).includes(needle)) found.push(code)
+        if (found.length >= SOUND_ZONE_RESULTS) break
+      }
+      return found
+    }
+
     function soundZonePopStyle(rect) {
       const viewportWidth = Number(globalThis.innerWidth) > 0 ? globalThis.innerWidth : 1024
       const viewportHeight = Number(globalThis.innerHeight) > 0 ? globalThis.innerHeight : 768
@@ -183,7 +216,16 @@
       return node !== null && node !== undefined && typeof node.contains === 'function' && node.contains(target)
     }
 
-    function SoundZonePicker({ t, rtl, value, hostTimezone, zones, onSelect, disabled = false }) {
+    /**
+     * Shared searchable popover for the timezone and country pickers: filters
+     * by a search box, caps the rendered rows and pins the current choice.
+     * `filter(query)` returns the matching `{ key, value, name, meta }`
+     * options; `pinned` options always render first.
+     */
+    function SoundSearchPicker({
+      t, rtl, label, title, value, triggerName, triggerMeta = '', pinned = [], filter,
+      onSelect, disabled = false, searchPlaceholder, searchHint = '', emptyText, prepare,
+    }) {
       const [open, setOpen] = React.useState(false)
       const [query, setQuery] = React.useState('')
       const [active, setActive] = React.useState(0)
@@ -192,28 +234,17 @@
       const popRef = React.useRef(null)
       const inputRef = React.useRef(null)
       const listRef = React.useRef(null)
-      const chosen = typeof value === 'string' && value !== '' ? value : null
-      const host = typeof hostTimezone === 'string' ? hostTimezone : ''
-      const triggerLabel = chosen ?? `${t('sounds.zoneAuto')} \u00b7 ${host}`
-      const triggerOffset = soundZoneOffset(chosen ?? host)
 
       React.useEffect(() => {
         if (disabled === true) setOpen(false)
       }, [disabled])
       React.useEffect(() => {
-        if (!open) return undefined
-        // Offset labels cost one Intl formatter per zone; warm them after the
-        // popover paints so searching "+3" / "UTC+03:00" stays responsive.
-        const timer = globalThis.setTimeout(() => {
-          for (const zone of zones) soundZoneOffset(zone)
-        }, 0)
+        if (!open || typeof prepare !== 'function') return undefined
+        // Warm the offset labels after the popover paints, so filtering stays fast.
+        const timer = globalThis.setTimeout(() => prepare(), 0)
         return () => globalThis.clearTimeout(timer)
-      }, [open, zones])
-      React.useEffect(() => {
-        if (!open) return undefined
-        try { inputRef.current?.focus?.() } catch { /* ignore */ }
-        return undefined
       }, [open])
+      React.useEffect(() => { if (!open) return undefined; try { inputRef.current?.focus?.() } catch { /* ignore */ }; return undefined }, [open])
       React.useEffect(() => {
         if (!open) return undefined
         const close = () => setOpen(false)
@@ -251,26 +282,24 @@
         setActive(0)
         setOpen(true)
       }
-      const choose = (zone) => {
+      const choose = (next) => {
         setOpen(false)
         setQuery('')
         setActive(0)
-        onSelect(zone)
+        onSelect(next)
       }
 
-      const matches = open ? filterSoundZones(zones, query) : []
+      const matches = open ? filter(query) : []
       const options = []
+      const seen = new Set()
+      const add = (option) => {
+        if (option === null || option === undefined || seen.has(option.key)) return
+        seen.add(option.key)
+        options.push(option)
+      }
       if (open) {
-        options.push({ key: 'auto', zone: null, name: `${t('sounds.zoneAuto')} \u00b7 ${host}`, offset: soundZoneOffset(host) })
-        const seen = new Set(['auto'])
-        const add = (zone) => {
-          const key = zone ?? 'auto'
-          if (seen.has(key)) return
-          seen.add(key)
-          options.push({ key, zone, name: zone, offset: soundZoneOffset(zone) })
-        }
-        if (chosen !== null) add(chosen)
-        for (const zone of matches) add(zone)
+        for (const option of pinned) add(option)
+        for (const option of matches) add(option)
       }
       const current = Math.max(0, Math.min(active, options.length - 1))
       const popStyle = open ? soundZonePopStyle(anchor ?? { left: 24, top: 24, bottom: 48 }) : null
@@ -278,13 +307,13 @@
         key: option.key,
         type: 'button',
         role: 'option',
-        'aria-selected': option.zone === chosen,
+        'aria-selected': option.value === value,
         className: index === current ? 'dsa-zone-option is-active' : 'dsa-zone-option',
-        onClick: () => choose(option.zone),
+        onClick: () => choose(option.value),
         onMouseEnter: () => setActive(index),
       },
       h('span', { className: 'dsa-zone-name' }, option.name),
-      option.offset === '' ? null : h('span', { className: 'dsa-zone-offset' }, option.offset)))
+      option.meta === '' || option.meta === undefined ? null : h('span', { className: 'dsa-zone-offset' }, option.meta)))
       const onSearchKey = (event) => {
         if (event.key === 'ArrowDown') {
           event.preventDefault()
@@ -295,15 +324,14 @@
         } else if (event.key === 'Enter') {
           event.preventDefault()
           const option = options[current]
-          if (option !== undefined) choose(option.zone)
+          if (option !== undefined) choose(option.value)
         } else if (event.key === 'Escape') {
           event.preventDefault()
           setOpen(false)
         }
       }
 
-      // Typing narrows the list, so start it at the top again; keep the
-      // keyboard-active option visible while arrowing through a long list.
+      // Typing narrows the list (restart at the top); keep the active row visible.
       React.useEffect(() => {
         if (!open || listRef.current === null) return undefined
         listRef.current.scrollTop = 0
@@ -320,7 +348,7 @@
 
       return h('div', { className: 'dsa-zone' },
         h('div', { className: 'dsa-field' },
-          h('span', { className: 'dsa-field-label' }, t('sounds.zone')),
+          h('span', { className: 'dsa-field-label' }, label),
           h('button', {
             type: 'button',
             ref: triggerRef,
@@ -328,11 +356,11 @@
             disabled: disabled === true,
             'aria-haspopup': 'listbox',
             'aria-expanded': open,
-            title: `${triggerLabel}${triggerOffset === '' ? '' : ` (${triggerOffset})`}`,
+            title: `${triggerName}${triggerMeta === '' ? '' : ` (${triggerMeta})`}`,
             onClick: openList,
           },
-          h('span', { className: 'dsa-zone-current' }, triggerLabel),
-          triggerOffset === '' ? null : h('span', { className: 'dsa-zone-offset' }, triggerOffset),
+          h('span', { className: 'dsa-zone-current' }, triggerName),
+          triggerMeta === '' ? null : h('span', { className: 'dsa-zone-offset' }, triggerMeta),
           h('span', { className: 'dsa-zone-caret', 'aria-hidden': true }, open ? '\u25b4' : '\u25be'))),
         open
           ? inPortal(h('div', {
@@ -341,25 +369,71 @@
             style: popStyle,
             dir: rtl ? 'rtl' : 'ltr',
             role: 'dialog',
-            'aria-label': t('sounds.zone'),
+            'aria-label': title,
           },
           h('input', {
             ref: inputRef,
             type: 'search',
             className: 'dsa-zone-search',
             value: query,
-            placeholder: t('sounds.zoneSearch'),
-            'aria-label': t('sounds.zoneSearch'),
+            placeholder: searchPlaceholder,
+            'aria-label': searchPlaceholder,
             onChange: (event) => { setQuery(event.target.value); setActive(0) },
             onKeyDown: onSearchKey,
           }),
-          h('div', { className: 'dsa-zone-hint' }, t('sounds.zoneSearchHint')),
-          h('div', { ref: listRef, className: 'dsa-zone-list', role: 'listbox', 'aria-label': t('sounds.zone') },
+          searchHint === '' ? null : h('div', { className: 'dsa-zone-hint' }, searchHint),
+          h('div', { ref: listRef, className: 'dsa-zone-list', role: 'listbox', 'aria-label': title },
             optionNodes,
             matches.length === 0 && query !== ''
-              ? h('div', { key: 'empty', className: 'dsa-zone-empty' }, t('sounds.noZone'))
+              ? h('div', { key: 'empty', className: 'dsa-zone-empty' }, emptyText)
               : null)))
           : null)
+    }
+
+    function SoundZonePicker({ t, rtl, value, hostTimezone, zones, onSelect, disabled = false }) {
+      const chosen = typeof value === 'string' && value !== '' ? value : null
+      const host = typeof hostTimezone === 'string' ? hostTimezone : ''
+      const zoneOption = (zone) => ({ key: zone, value: zone, name: zone, meta: soundZoneOffset(zone) })
+      const pinned = [{ key: 'auto', value: null, name: `${t('sounds.zoneAuto')} \u00b7 ${host}`, meta: soundZoneOffset(host) }]
+      if (chosen !== null) pinned.push(zoneOption(chosen))
+      return h(SoundSearchPicker, {
+        t,
+        rtl,
+        label: t('sounds.zone'),
+        title: t('sounds.zone'),
+        value: chosen,
+        triggerName: chosen ?? `${t('sounds.zoneAuto')} \u00b7 ${host}`,
+        triggerMeta: soundZoneOffset(chosen ?? host),
+        pinned,
+        filter: (query) => filterSoundZones(zones, query).map(zoneOption),
+        onSelect,
+        disabled,
+        searchPlaceholder: t('sounds.zoneSearch'),
+        searchHint: t('sounds.zoneSearchHint'),
+        emptyText: t('sounds.noZone'),
+        prepare: () => { for (const zone of zones) soundZoneOffset(zone) },
+      })
+    }
+
+    function SoundCountryPicker({ t, rtl, value, codes, localeTag, onSelect, disabled = false }) {
+      const current = typeof value === 'string' && value !== '' ? value : 'CN'
+      const countryOption = (code) => ({ key: code, value: code, name: soundCountryLabel(code, localeTag), meta: code })
+      return h(SoundSearchPicker, {
+        t,
+        rtl,
+        label: t('sounds.country'),
+        title: t('sounds.country'),
+        value: current,
+        triggerName: soundCountryLabel(current, localeTag),
+        triggerMeta: '',
+        pinned: [countryOption(current)],
+        filter: (query) => filterSoundCountries(codes, query, localeTag).map(countryOption),
+        onSelect,
+        disabled,
+        searchPlaceholder: t('sounds.countrySearch'),
+        searchHint: '',
+        emptyText: t('sounds.noCountry'),
+      })
     }
 
     function SoundsView(props) {
@@ -493,19 +567,16 @@
                       [['legal', 'sounds.workdayLegal'], ['weekdays', 'sounds.workdayWeekdays'], ['custom', 'sounds.workdayCustom'], ['everyday', 'sounds.workdayEveryday']]
                         .map(([value, key]) => h('option', { key: value, value }, t(key)))),
                     ),
-                    h(
-                      'div',
-                      { className: 'dsa-field' },
-                      h('span', { className: 'dsa-field-label' }, t('sounds.country')),
-                      h('select', {
-                        className: 'dsa-select',
-                        value: country,
-                        disabled: schedule.rule !== 'legal',
-                        'aria-label': t('sounds.country'),
-                        onChange: (event) => commitSchedule({ country: event.target.value }),
-                      },
-                      countryCodes.map((code) => h('option', { key: code, value: code }, soundCountryLabel(code, locale)))),
-                    ),
+                    h(SoundCountryPicker, {
+                      key: 'country',
+                      t,
+                      rtl,
+                      value: country,
+                      codes: countryCodes,
+                      localeTag: locale,
+                      disabled: schedule.enabled !== true || schedule.rule !== 'legal',
+                      onSelect: (code) => commitSchedule({ country: code }),
+                    }),
                     h('div', {
                       className: schedule.rule === 'custom' ? 'dsa-days-collapse is-open' : 'dsa-days-collapse',
                       inert: schedule.rule === 'custom' ? undefined : '',

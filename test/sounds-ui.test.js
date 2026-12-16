@@ -237,7 +237,7 @@ test('the zone picker renders the filtered list with offsets', () => {
     }
     const context = vm.createContext({ React, h: React.createElement, inPortal: (node) => node })
     const max = /const SOUND_ZONE_RESULTS = \d+/u.exec(sounds)[0]
-    vm.runInContext(`${max}\nconst SOUND_ZONE_OFFSETS = new Map()\n${extractFunction('soundZoneOffset')}\n${extractFunction('parseOffsetQuery')}\n${extractFunction('soundZoneOffsetMinutes')}\n${extractFunction('filterSoundZones')}\n${extractFunction('soundZonePopStyle')}\n${segment(sounds, 'function SoundZonePicker(', 'function SoundsView(')}\nthis.__picker = SoundZonePicker`, context)
+    vm.runInContext(`${max}\nconst SOUND_ZONE_OFFSETS = new Map()\n${extractFunction('soundZoneOffset')}\n${extractFunction('parseOffsetQuery')}\n${extractFunction('soundZoneOffsetMinutes')}\n${extractFunction('filterSoundZones')}\n${extractFunction('soundZonePopStyle')}\n${extractFunction('soundEventInside')}\n${segment(sounds, 'function SoundSearchPicker(', 'function SoundsView(')}\nthis.__picker = SoundZonePicker`, context)
     const dict = {
       'sounds.zone': 'Time zone',
       'sounds.zoneAuto': 'Follow host',
@@ -401,9 +401,11 @@ this.__order = soundCountryOrder`, context)
   assert.equal(context.__label('CN', 'zh'), '中国')
   assert.equal(context.__label('CN', 'en'), '中国（China）')
   assert.equal(context.__label('US', 'zh'), 'United States（美国）')
+  assert.equal(context.__label('US', 'en'), 'United States')
   assert.equal(context.__label('DE', 'de'), 'Deutschland')
   assert.equal(context.__label('DE', 'en'), 'Deutschland（Germany）')
   assert.equal(context.__label('JP', 'ja'), '日本')
+  assert.equal(context.__label('JP', 'zh'), '日本', 'the same name in both languages stays a single label')
   const ordered = [...context.__order(['US', 'CN', 'DE'], 'en')]
   assert.deepEqual([...ordered].sort(), ['CN', 'DE', 'US'])
   for (let index = 1; index < ordered.length; index += 1) {
@@ -414,10 +416,38 @@ this.__order = soundCountryOrder`, context)
 })
 
 test('the shipped sounds view renders the holiday country selector', () => {
+  assert.ok(sounds.includes('function SoundSearchPicker'), 'the zone picker shell is shared with the country picker')
+  assert.ok(sounds.includes('function SoundCountryPicker'), 'the country selector reuses the searchable picker')
+  assert.ok(sounds.includes("h(SoundSearchPicker, {"), 'the country picker is built on the shared shell')
+  assert.ok(sounds.includes('function filterSoundCountries'), 'countries filter by a search query')
   assert.ok(sounds.includes('soundCountryOrder('), 'the country list is localized and ordered')
-  assert.ok(sounds.includes("disabled: schedule.rule !== 'legal'"), 'the country selector only applies to the holiday rule')
-  assert.ok(sounds.includes("commitSchedule({ country: event.target.value })"), 'changing the country saves the schedule')
-  assert.ok(sounds.includes('countryCodes.map((code) => h(\'option\''), 'the country codes become select options')
+  assert.ok(sounds.includes('disabled: schedule.enabled !== true || schedule.rule !== \'legal\''), 'the country selector only applies to the enabled holiday rule')
+  assert.ok(sounds.includes('commitSchedule({ country: code })'), 'changing the country saves the schedule')
+  assert.ok(sounds.includes("t('sounds.countrySearch')"), 'the country picker has its own search placeholder')
+  assert.ok(sounds.includes("t('sounds.noCountry')"), 'the country picker has an empty state')
   assert.ok(sounds.includes('country: next.country ?? \'CN\''), 'the schedule payload carries the country')
   assert.ok(sounds.includes('schedule.holidayKnown === false'), 'a missing holiday calendar is surfaced in the phase line')
+})
+
+test('the country picker filters by label, English name and code', () => {
+  const context = vm.createContext({ Intl })
+  vm.runInContext(`const SOUND_ZONE_RESULTS = 40
+const SOUND_COUNTRY_CACHE = new Map()
+const SOUND_COUNTRY_QUERY_CACHE = new Map()
+${extractFunction('soundCountryLocale')}
+${extractFunction('soundCountryDisplayName')}
+${extractFunction('soundCountryNativeName')}
+${extractFunction('soundCountryLabel')}
+${extractFunction('soundCountrySearchText')}
+${extractFunction('filterSoundCountries')}
+this.__filter = filterSoundCountries`, context)
+  const codes = ['CN', 'US', 'DE', 'JP', 'SA', 'IN']
+  assert.deepEqual([...context.__filter(codes, '', 'zh')], codes, 'an empty query lists the start of the list')
+  assert.deepEqual([...context.__filter(codes, '日本', 'zh')], ['JP'])
+  assert.deepEqual([...context.__filter(codes, 'japan', 'zh')], ['JP'], 'the English name matches in any UI language')
+  assert.deepEqual([...context.__filter(codes, '日本', 'en')], ['JP'])
+  assert.deepEqual([...context.__filter(codes, '美国', 'zh')], ['US'])
+  assert.deepEqual([...context.__filter(codes, 'deutschland', 'en')], ['DE'])
+  assert.deepEqual([...context.__filter(codes, 'sa', 'en')], ['SA'], 'the country code matches too')
+  assert.deepEqual([...context.__filter(codes, 'zzzz', 'zh')], [])
 })
