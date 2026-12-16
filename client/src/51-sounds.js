@@ -184,13 +184,10 @@
     function filterSoundCountries(codes, query, localeTag) {
       const list = Array.isArray(codes) ? codes : []
       const needle = String(query ?? '').trim().toLowerCase()
-      if (needle === '') return list.slice(0, SOUND_ZONE_RESULTS)
-      const found = []
-      for (const code of list) {
-        if (soundCountrySearchText(code, localeTag).includes(needle)) found.push(code)
-        if (found.length >= SOUND_ZONE_RESULTS) break
-      }
-      return found
+      // The country list is ~200 entries: unlike the ~400 time zones it fits in
+      // the popover without a row cap, so the opened list shows every country.
+      if (needle === '') return list
+      return list.filter((code) => soundCountrySearchText(code, localeTag).includes(needle))
     }
 
     function soundZonePopStyle(rect) {

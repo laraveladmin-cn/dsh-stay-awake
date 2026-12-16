@@ -1029,3 +1029,10 @@ node --test test/integration/macos-assertion.test.js
 - **反馈**：时区选择支持搜索过滤，国家/地区下拉应复用同一组件；并列双语的选项较少（如「日本」）。
 - **改法**：抽出 `SoundSearchPicker` 共享外壳，时区 `SoundZonePicker` 与国家 `SoundCountryPicker` 共用；国家过滤支持本国名/当前界面语言名/英文名/代码，上限 40 条并固定弹层高度；国家标签保持语言切换器约定，本国名与当前界面语言名相同则显示单名（日本/中国）。
 - **验证**：`npm test` 536 项全绿；`build-client` / `build-index` 更新为 0.22.1。
+
+## 0.22.2 国家/地区列表被 40 行上限截断（2026-12-16）
+
+- **反馈**：国家/地区展开后只有一点选项，像没有加载完；之前原生下拉能看到很多。
+- **根因**：0.22.1 复用 `SoundSearchPicker` 时 `filterSoundCountries` 沿用了时区的 `SOUND_ZONE_RESULTS = 40` 上限；数据本身完整（宿主 `sounds.countries` 下发 204 条）。
+- **改法**：国家过滤去掉 40 行上限（空查询返回全部、搜索返回全部匹配）；时区仍保留 40 行上限。
+- **验证**：`npm test` 536 项全绿；新增「空查询返回完整 204 个国家」断言。

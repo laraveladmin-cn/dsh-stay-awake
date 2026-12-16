@@ -3,6 +3,8 @@ import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import vm from 'node:vm'
 
+import { COUNTRY_CODES } from '../lib/countries.js'
+
 const panel = readFileSync(new URL('../client/src/50-panel.js', import.meta.url), 'utf8')
 const sounds = readFileSync(new URL('../client/src/51-sounds.js', import.meta.url), 'utf8')
 
@@ -442,7 +444,9 @@ ${extractFunction('soundCountrySearchText')}
 ${extractFunction('filterSoundCountries')}
 this.__filter = filterSoundCountries`, context)
   const codes = ['CN', 'US', 'DE', 'JP', 'SA', 'IN']
-  assert.deepEqual([...context.__filter(codes, '', 'zh')], codes, 'an empty query lists the start of the list')
+  assert.deepEqual([...context.__filter(codes, '', 'zh')], codes, 'an empty query keeps the whole list')
+  const many = [...COUNTRY_CODES]
+  assert.equal(context.__filter(many, '', 'zh').length, many.length, 'the opened country list is not capped like the time zone list')
   assert.deepEqual([...context.__filter(codes, '日本', 'zh')], ['JP'])
   assert.deepEqual([...context.__filter(codes, 'japan', 'zh')], ['JP'], 'the English name matches in any UI language')
   assert.deepEqual([...context.__filter(codes, '日本', 'en')], ['JP'])
