@@ -1009,3 +1009,10 @@ node --test test/integration/macos-assertion.test.js
 - **根因**：0.21.2 的 JXA 播放器用 `NSThread.sleepForTimeInterval` 轮询；NSSound 的播放回调在 run loop 上，run loop 不被泵 → 无音频输出且 `isPlaying` 永真 → 播放器不退出 → 宿主 `active` 永不清空。
 - **改法**：脚本等待/淡出改用 `NSRunLoop.currentRunLoop.runUntilDate` 泵 run loop；加 `duration + 3s`（或 `soundMaxSeconds`）硬截止。本机 osascript 探针验证：播放中 `isPlaying=true`、播完自动 `false`。
 - **验证**：`npm test` 全绿（新增脚本断言：必须泵 run loop、不得用 NSThread.sleep）。**真机听觉待确认**。
+
+## 0.21.4 混合会话显示免费（2026-12-16）
+
+- **反馈**：session-aecf9071 底部计费胶囊显示「免费」（截图），上下文是 deepseek-account/deepseek-flash 的 DeepSeek 账号模型。
+- **复盘**：解码该会话，219 次 `deepseek-account/deepseek-flash` 按官方价约 ¥5.16；11 次 `xdpool/auto` 的 `responseModel` 是 `hy4-flash-free`（免费线）。`costMoneyNodes` 在积分半边全免时返回空，把混合会话的金额半边吞掉 → 回落为「免费」。
+- **改法**：`client/src/63-cost-units.js` 仅在金额半边也为空（`costDirectMoneyRow === null`）时才因积分全免隐藏金额。
+- **验证**：`npm test` 519 全绿（新增 UI 回归测试）；build-client / index 0.21.4。

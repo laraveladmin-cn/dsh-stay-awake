@@ -704,3 +704,21 @@ test('a known-zero money turn renders the free label, never a zero amount', () =
   )
   assert.notEqual(credits[0]?.props?.className, 'dsc-free')
 })
+
+test('a mixed session keeps its money reading when the credit half is all free', () => {
+  // Real shape of session-aecf9071: 219 paid deepseek-account requests plus 11
+  // xdpool/auto requests that the gateway served from the free lane. The dock
+  // collapsed the whole pill to 免费 because `costMoneyNodes` returned [] as
+  // soon as the CREDIT half was all free, hiding the real ¥5.16 spend.
+  const mixed = {
+    cost: { cny: 5.157792, usd: 0.773675 },
+    money: { requests: 219, cny: 5.157792, usd: 0.773675 },
+    points: { total: 0, requests: 11, unpriced: 0, free: 11, estimated: false, cny: 0, usd: 0 },
+    display: 'mixed',
+    gift: false,
+  }
+  const nodes = helpers.costAmountNodes(mixed, setting('both'), t, h, mixed.cost)
+  const text = JSON.stringify(nodes)
+  assert.ok(!text.includes('cost.pointsFree'), 'a paid session must never read 免费 just because its credits were free')
+  assert.ok(text.includes('CNY 5.1578'), `expected the money reading, got ${text.slice(0, 200)}`)
+})

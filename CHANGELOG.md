@@ -1,5 +1,15 @@
 # 变更记录 · Changelog
 
+## 0.21.4 — 2026-12-16
+
+### 修：混合会话里积分全免会把整条金额吞成「免费」
+
+- **现象**：`session-aecf9071` 底部计费胶囊显示「免费」，但该会话有 219 次 `deepseek-account/deepseek-flash`（按官方价约 ¥5.16），另有 11 次 `xdpool/auto` 被网关路由到免费线模型 `hy4-flash-free`。
+- **根因**：`costMoneyNodes` 先判断「积分半边是否全免」，全免就直接返回空，不再渲染金额半边。纯积分全免会话没问题，但**混合会话**（有钱 + 免费的积分）会把真实花费整段吞掉，`costAmountNodes` 随即回落到积分渲染 → 「免费」。
+- **改法**：只有金额半边本身没有花费（`costDirectMoneyRow(summary) === null`）时才因「积分全免」隐藏金额；有金额就照常显示。
+- **验证**：`npm test` 519 全绿（新增回归：混合会话保留 ¥5.1578、不出现 `cost.pointsFree`）；`build-client` / `market/index.json` 更新为 0.21.4。
+- **说明**：与模型名无关——`deepseek-flash` 一直按官方价（2/0.04/8 CNY/M、峰谷 0.5×）计价；免费来自 DSH 0.3.0-rc.2 的 `responseModel: hy4-flash-free`（网关自报的实际服务模型）。
+
 ## 0.21.3 — 2026-12-16
 
 ### 修：0.21.2 的淡出播放器只报「正在播放」却不出声

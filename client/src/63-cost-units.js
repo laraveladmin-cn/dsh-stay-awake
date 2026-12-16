@@ -309,8 +309,12 @@
      * credit count; `money` leaves the row pure money.
      */
     function costMoneyNodes(summary, setting, t, h, moneyRow, active, withCount) {
-      if (costAllFree(summary)) return []
       const direct = costDirectMoneyRow(summary)
+      // "All credit requests were free" says nothing about the MONEY lane: a
+      // mixed session (paid account turns + a free-lane xdpool turn) must keep
+      // its money reading. Returning [] here hid the real spend and the dock
+      // collapsed to 免费.
+      if (costAllFree(summary) && direct === null) return []
       const parts = []
       if (direct !== null) {
         parts.push(costMoneyPartNode(direct, summary, setting, t, h, active, false))
