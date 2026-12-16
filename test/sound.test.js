@@ -4,6 +4,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
+import { FADE_PLAYER_SCRIPT } from '../lib/cue-player-darwin.js'
 import { amplifyDarwinCue, amplifyWav, buildSoundCommand, clearCustomSound, createSound, createSoundAdmin, cueFileFor, findWavData, MAX_SOUND_BYTES, playLimitMs, restoreCustomSound, saveCustomSound, soundStatus } from '../lib/sound.js'
 
 const log = { warn() {} }
@@ -386,4 +387,9 @@ test('a stale fade-player flag file is rewritten when the bundled script changes
   assert.equal(fadePlayerScript(dir), path)
   assert.equal(readFileSync(path, 'utf8'), FADE_PLAYER_SCRIPT)
   rmSync(dir, { recursive: true, force: true })
+})
+
+test('the fade player pumps the run loop so NSSound can actually deliver audio', () => {
+  assert.ok(FADE_PLAYER_SCRIPT.includes('NSRunLoop.currentRunLoop.runUntilDate'))
+  assert.ok(!FADE_PLAYER_SCRIPT.includes('NSThread.sleep'), 'a plain sleep starves the AudioQueue callbacks')
 })

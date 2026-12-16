@@ -1002,3 +1002,10 @@ node --test test/integration/macos-assertion.test.js
 - **改法**：`lib/cue-player-darwin.js`：macOS 改用 `osascript -l JavaScript` 驱动 `NSSound`（可实时调音量），停止写一个 flag 文件，播放器轮询到后 8 步降音量（约 160ms）再 stop 并退出；`osascript` 启动失败（NSSound 不能加载/播放，非零退出）时宿主回退 `afplay`。`lib/sound.js` 的 `play()/stop()` 接线；`pause()/resume()` 对淡出播放器不可用。
 - **验证**：`node --test test/*.test.js` 全绿（新增 3 项：darwin 用 osascript、停止只写 flag 文件不发 SIGTERM、失败回退 afplay、脚本缓存重写）；`build-client` 重打版本戳 0.21.2；`market/index.json` 重新生成 0.21.2。
 - **真机验证（2026-12-15 21:56，用户确认）**：播放长提示音时直接退出 DSH 并重启，退出瞬间不再有「咔哒/爆音」，淡出正常。宿主内 `NSSound` 路径可用。
+
+## 0.21.3 淡出播放器不出声（2026-12-16）
+
+- **反馈**：状态一直显示「正在播放」但没有声音。
+- **根因**：0.21.2 的 JXA 播放器用 `NSThread.sleepForTimeInterval` 轮询；NSSound 的播放回调在 run loop 上，run loop 不被泵 → 无音频输出且 `isPlaying` 永真 → 播放器不退出 → 宿主 `active` 永不清空。
+- **改法**：脚本等待/淡出改用 `NSRunLoop.currentRunLoop.runUntilDate` 泵 run loop；加 `duration + 3s`（或 `soundMaxSeconds`）硬截止。本机 osascript 探针验证：播放中 `isPlaying=true`、播完自动 `false`。
+- **验证**：`npm test` 全绿（新增脚本断言：必须泵 run loop、不得用 NSThread.sleep）。**真机听觉待确认**。

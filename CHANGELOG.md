@@ -1,5 +1,13 @@
 # 变更记录 · Changelog
 
+## 0.21.3 — 2026-12-16
+
+### 修：0.21.2 的淡出播放器只报「正在播放」却不出声
+
+- **现象**：状态栏/面板显示提示音「正在播放」一直不结束，但听不到任何声音。
+- **根因**：淡出播放器的等待循环用 `NSThread.sleepForTimeInterval` 阻塞主线程；`NSSound` 的播放回调挂在 run loop 上，run loop 不被泵，音频队列永远收不到回调——`play` 返回 true、`isPlaying` 一直为 true，既没有声音，播放器也不会退出，于是宿主里的「正在播放」永不消失。
+- **改法**：等待与淡出步骤改用 `NSRunLoop.currentRunLoop.runUntilDate(now + 20ms)` 泵 run loop（实机 osascript 探针已验证：`play=true`、中途 `isPlaying=true`、播完自动 `false`）；另加 `duration + 3s` 的硬截止兜底，防止任何异常状态下「正在播放」再次卡死。
+- **验证**：`npm test` 全绿（新增断言：播放器脚本必须泵 run loop、不得用 `NSThread.sleep`）；**真机听觉待确认**（重启 DSH 后播放提示音应能听到声音，停止/退出时淡出）。
 ## 0.21.2 — 2026-12-15
 
 ### 修：退出 DSH 时正在播放的提示音被硬切出「咔哒 / 爆音」
