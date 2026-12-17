@@ -1043,3 +1043,13 @@ node --test test/integration/macos-assertion.test.js
 - **实现**：controller 新增 `holdForever()`（`manualForever` 状态；`wanted()` 恒为真，`maxHoldHours` 定时器只重建断言，`cancelHold()` 清除）；HTTP 新增 `hold-forever` 动作，协议 `12 → 13`；面板按钮改为 30 分钟 / 2 小时 / 4 小时 / 8 小时 / 一直保持，一直保持时显示取消并在状态行显示「一直保持」，旧宿主或关闭总开关时禁用；19 种语言新增 `panel.hold240`、`panel.hold480`、`panel.holdForever`，README 与包/市场描述同步。
 - **验证**：`npm test` 546 项全绿（controller 新增 4 项覆盖无限期保持、跨 `maxHoldHours` 重建、限时/无限期互切与关闭时 no-op；`test/hold-ui.test.js` 6 项用构建后的真实 `client.js` 渲染面板，验证按钮、状态行、POST 请求体与禁用态）；`build-i18n --check` / `build-client --check` / `market/index.json` 0.23.0 同步。
 - **未验证**：真机面板中的实际排版（19 种语言按钮在一行内的换行）与真实 `caffeinate` 跨日保持；宿主端改动需 ⌘Q 重启 DSH 生效。
+
+## 0.23.1 取消手动保持立即释放 + 设置弹层不闪跳（2026-12-17）
+
+- **反馈**：点「一直保持」再点「取消」，要等很久才恢复「未保持」。
+- **根因**：`cancelHold()` 清掉手动状态后走普通 `reconcile()` → `enterReleasing()`，空闲时被 `releaseDelayMs`（默认 30 秒）防抖挡住。
+- **改法**：`cancelHold()` 在没有活跃源且仍有断言句柄时直接 `releaseNow()`，立即清定时器与断言并返回 `idle`；还有活跃源时保持 `holding`，后续真正的空闲释放仍走 30 秒防抖。
+- **反馈（弹层闪跳）**：点击临时保持 / 取消时，设置弹层会闪跳。
+- **闪跳根因**：状态区把「已持续」「临时保持」按是否保持动态增删，多出约 48px 行高；「取消」按钮只在有保持时挂载，按钮行宽度 / 换行随之变化。`ResizeObserver` 又通过 `requestAnimationFrame` 延迟重定位，先按旧位置画一帧。
+- **闪跳改法**：两行改为常驻（空闲时值为「无」），「取消」按钮常驻且无手动保持时禁用；`ResizeObserver` 内同步调用 `placePanel(panel)`。
+- **验证**：`npm test` **550 项全绿**（新增 2 项 controller 用例与 2 项 hold-ui 用例）；无头 Chrome 逐语言渲染空闲 / 限时 / 一直保持 19×3 个状态，外框和按钮坐标全部一致；修复前 0.23.0 包中同一夹具的按钮 y 从 563 跳到 611。`build-client` / `market/index.json` 重建为 0.23.1。**真机待验证**（宿主端修复需更新后 ⌘Q 重启 DSH；客户端布局修复更新后刷新页面即可）。

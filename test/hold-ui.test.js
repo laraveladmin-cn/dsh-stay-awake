@@ -107,7 +107,7 @@ function button(tree, label) {
 function baseStatus(overrides = {}) {
   return {
     protocol: 13,
-    version: '0.23.0',
+    version: '0.23.1',
     enabled: true,
     state: 'idle',
     holding: false,
@@ -142,7 +142,8 @@ test('the hold section offers 30 min, 2 h, 4 h, 8 h and always', () => {
   for (const label of ['30 min', '2 h', '4 h', '8 h', 'Always']) {
     assert.ok(labels.includes(label), `the hold section must offer ${label}`)
   }
-  assert.ok(!labels.includes('Cancel'), 'cancel stays hidden while no manual hold is active')
+  assert.ok(labels.includes('Cancel'), 'cancel stays mounted so the button row never wraps or resizes')
+  assert.equal(button(tree, 'Cancel').props.disabled, true, 'cancel is disabled while no manual hold is active')
   assert.equal(button(tree, 'Always').props.disabled, false)
 })
 
@@ -171,6 +172,48 @@ test('an active timed hold still shows its countdown and cancel action', () => {
   assert.equal(findButtons(tree).filter((node) => textOf(node) === 'Cancel').length, 1)
 })
 
+test('hold and cancel state changes keep the status grid and buttons identical', () => {
+  const rowKeys = (tree) => {
+    const keys = []
+    walk(tree, (node) => {
+      if (node.type === 'dt') keys.push(textOf(node))
+    })
+    return keys
+  }
+  const buttonLabels = (tree) => findButtons(tree).map(textOf)
+  const idle = renderPanel(baseStatus())
+  const timed = renderPanel(baseStatus({
+    state: 'holding',
+    holding: true,
+    since: Date.now() - 1000,
+    manualUntil: Date.now() + 30 * 60_000,
+  }))
+  const forever = renderPanel(baseStatus({
+    state: 'holding',
+    holding: true,
+    since: Date.now() - 1000,
+    manualForever: true,
+  }))
+
+  for (const state of [timed, forever]) {
+    assert.deepEqual(rowKeys(state.tree), rowKeys(idle.tree), 'the status grid must keep the same rows')
+    assert.deepEqual(buttonLabels(state.tree), buttonLabels(idle.tree), 'the button row must keep the same buttons')
+  }
+  assert.equal(rowValue(idle.tree, 'Held for'), 'none')
+  assert.equal(rowValue(idle.tree, 'Hold for'), 'none')
+  assert.equal(button(idle.tree, 'Cancel').props.disabled, true)
+  assert.equal(button(forever.tree, 'Cancel').props.disabled, false)
+})
+
+test('the ResizeObserver repositions synchronously instead of waiting a frame', () => {
+  const panelSource = readFileSync(new URL('../client/src/50-panel.js', import.meta.url), 'utf8')
+  assert.match(
+    panelSource,
+    /new globalThis\.ResizeObserver\(\(\) => placePanel\(panel\)\)/u,
+    'deferring through requestAnimationFrame paints one frame at the stale position',
+  )
+})
+
 test('the hold buttons send the matching action bodies', async () => {
   const { tree, calls } = renderPanel(baseStatus())
   for (const [label, expected] of [
@@ -194,6 +237,7 @@ test('hold controls are disabled for a disabled plugin or a stale host', () => {
   for (const label of ['30 min', '2 h', '4 h', '8 h', 'Always']) {
     assert.equal(button(disabled.tree, label).props.disabled, true, `${label} must be disabled when the plugin is off`)
   }
+  assert.equal(button(disabled.tree, 'Cancel').props.disabled, true)
 
   const stale = renderPanel(baseStatus({ protocol: 12 }))
   for (const label of ['30 min', '2 h', '4 h', '8 h', 'Always']) {

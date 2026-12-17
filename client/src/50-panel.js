@@ -171,7 +171,12 @@
           }
         }
         placePanel(panel)
-        const observer = typeof globalThis.ResizeObserver === 'function' ? new globalThis.ResizeObserver(schedule) : null
+        // ResizeObserver already runs after layout and before paint. Reposition
+        // synchronously here; deferring to the next animation frame paints one
+        // frame at the old position first, which reads as the panel jumping.
+        const observer = typeof globalThis.ResizeObserver === 'function'
+          ? new globalThis.ResizeObserver(() => placePanel(panel))
+          : null
         observer?.observe(panel)
         globalThis.window?.addEventListener('resize', schedule)
         globalThis.window?.addEventListener('scroll', schedule, true)
@@ -248,12 +253,22 @@
         [t('detail.sources'), `${t('sources.agents')} ${counts.agents ?? 0} · ${t('sources.maintenance')} ${counts.maintenance ?? 0} · ${t('sources.jobs')} ${counts.jobs ?? 0}`],
         [t('detail.scope'), allowDisplaySleep ? t('scope.system') : t('scope.display')],
         [t('detail.backend'), backend.text, backend.raw],
+        // Keep the duration and hold rows mounted with a placeholder when idle:
+        // adding/removing them on hold/cancel changes the panel height (the
+        // previous layout jump), even though neither is a new setting.
+        [
+          t('detail.since'),
+          status && typeof status.since === 'number' && status.since > 0
+            ? formatDuration(Date.now() - status.since)
+            : t('unit.none'),
+        ],
+        [
+          t('panel.hold'),
+          holdForever
+            ? t('panel.holdForever')
+            : holdLeft !== null ? `${t('panel.holdLeft')} ${formatDuration(holdLeft)}` : t('unit.none'),
+        ],
       ]
-      if (status && typeof status.since === 'number' && status.since > 0) {
-        rows.push([t('detail.since'), formatDuration(Date.now() - status.since)])
-      }
-      if (holdForever) rows.push([t('panel.hold'), t('panel.holdForever')])
-      else if (holdLeft !== null) rows.push([t('panel.hold'), `${t('panel.holdLeft')} ${formatDuration(holdLeft)}`])
       const reason = status !== null && !unreachable ? errorInfo(t, status) : null
       if (reason !== null) rows.push([t('detail.error'), reason.text, reason.raw])
 
@@ -695,12 +710,14 @@
               title: enabled ? undefined : t('panel.holdDisabled'),
               onClick: () => act({ action: 'hold-forever' }),
             }, t('panel.holdForever')),
-            holdActive ? h('button', {
+            // Always mounted (disabled when no hold is active) so showing or
+            // hiding Cancel never changes the button row's width or wraps it.
+            h('button', {
               key: 'hold-cancel',
               type: 'button', className: 'dsa-button',
-              disabled: unreachable || staleHost,
+              disabled: !holdActive || unreachable || staleHost,
               onClick: () => act({ action: 'cancel-hold' }),
-            }, t('panel.holdCancel')) : null,
+            }, t('panel.holdCancel')),
           ),
         ),
         h(

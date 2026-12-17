@@ -260,10 +260,12 @@ test('always hold keeps the assertion without an expiry until cancelled', async 
   assert.equal(power.handles.length, 1)
 
   controller.cancelHold()
-  assert.equal(controller.status().manualForever, false)
-  await clock.advance(1000) // release debounce
-  assert.equal(controller.status().holding, false)
+  const cancelled = controller.status()
+  assert.equal(cancelled.manualForever, false)
+  assert.equal(cancelled.state, 'idle')
+  assert.equal(cancelled.holding, false)
   assert.equal(power.handles[0].expected, true)
+  assert.equal(clock.pending(), 0, 'cancel must not leave a release-debounce timer behind')
 })
 
 test('always hold survives the max-hold assertion rebuild', async () => {
@@ -307,4 +309,40 @@ test('always hold is a no-op while the plugin is disabled', async () => {
   assert.equal(controller.status().manualUntil, null)
   await clock.advance(60_000)
   assert.equal(controller.status().state, 'idle')
+})
+
+test('cancelling a timed hold also releases immediately', () => {
+  const { clock, power, controller } = createRig()
+  controller.hold(480)
+  assert.equal(controller.status().state, 'holding')
+
+  controller.cancelHold()
+  const cancelled = controller.status()
+  assert.equal(cancelled.manualUntil, null)
+  assert.equal(cancelled.manualForever, false)
+  assert.equal(cancelled.state, 'idle')
+  assert.equal(cancelled.holding, false)
+  assert.equal(power.handles[0].expected, true)
+  assert.equal(clock.pending(), 0)
+})
+
+test('cancelling a manual hold keeps holding while work is still active', async () => {
+  const { clock, power, controller } = createRig()
+  controller.update(WORKING)
+  controller.holdForever()
+  controller.cancelHold()
+
+  const cancelled = controller.status()
+  assert.equal(cancelled.manualForever, false)
+  assert.equal(cancelled.manualUntil, null)
+  assert.equal(cancelled.state, 'holding')
+  assert.equal(cancelled.holding, true)
+  assert.equal(power.handles.length, 1)
+  assert.equal(power.handles[0].expected, false, 'real work must keep the existing assertion')
+
+  controller.update(IDLE)
+  assert.equal(controller.status().state, 'releasing')
+  await clock.advance(1000)
+  assert.equal(controller.status().state, 'idle')
+  assert.equal(power.handles[0].expected, true)
 })
