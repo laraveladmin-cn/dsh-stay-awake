@@ -261,7 +261,7 @@ Simgeye veya "Uyanık kal" etiketine tıklamak, **durum çubuğunun üstünde** 
 | Sesler | Bir görev bittiğinde, başarısız olduğunda veya yanıtınıza ihtiyaç duyduğunda tek ipucu; üç düğme her birini dinletir |
 | Yeniden bağlanınca dene | Çevrimdışı başarısız olan turu ağ geri gelince yeniden dener (varsayılan açık) |
 | Arayüz dili | DSH'yi izle veya eklentinin kendi dilini sabitle (19 dil, yerel ad ve geçerli dil) |
-| Süre tut | 30 dk / 2 sa / iptal, geçici tutmalar için |
+| Süre tut | 30 dk / 2 sa / 4 sa / 8 sa / Sürekli / iptal, geçici veya uzun tutmalar için |
 | Durum bloğu | Etkin kaynaklar, kapsam, arka uç, tutma süresi, hata nedeni |
 | Alt bilgi | Gelişmiş seçeneklerin yeri, Destekle (kalp), kaynak bağlantısı, sürüm |
 | Destekle | Kalp bağış görünümünü açar: Alipay / WeChat Pay sekmeleri, gecikmeli yüklenen görseller, QR'ı **uygulama içinde** büyütmek için tıklayın (tarayıcıya atlamaz), ayrıca açık bir orijinali aç bağlantısı |

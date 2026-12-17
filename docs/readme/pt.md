@@ -262,7 +262,7 @@ Clicar no ícone ou no rótulo "Stay awake" abre um painel **acima da barra de s
 | Sons | Um sinal quando uma tarefa termina, falha ou precisa da sua resposta; três botões testam cada um |
 | Repetir após reconectar | Repete o turno que falhou offline quando a rede volta (ligado por padrão) |
 | Idioma da interface | Seguir o DSH ou fixar o idioma próprio do plugin (19 idiomas, nome nativo mais o atual) |
-| Manter por | 30 min / 2 h / Cancelar, para retenções temporárias |
+| Manter por | 30 min / 2 h / 4 h / 8 h / Sempre / Cancelar, para retenções temporárias ou longas |
 | Bloco de estado | Fontes ativas, Escopo, Mecanismo, Mantido há, Motivo |
 | Rodapé | Opções avançadas em cordis.patch.yml, Apoiar (coração), Abrir o repositório do código, Ver esta versão no npm, versão |
 | Apoiar | O coração abre a vista de doações: abas Alipay / WeChat Pay, imagens carregadas sob demanda, clique num QR para ampliá-lo **no aplicativo** (sem salto para o navegador), além de um link explícito "Abrir original" |

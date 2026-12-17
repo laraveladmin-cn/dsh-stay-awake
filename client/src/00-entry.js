@@ -48,9 +48,10 @@ window.__ModuleLoader__.load({
     const NPM_URL = `https://www.npmjs.com/package/${PACKAGE_NAME}/v/`
     const POLL_MIN_MS = 3000
     const POLL_MAX_MS = 60000
-    // Host protocol this client understands: 12 adds the work-hours country
-    // selector (legal holidays per country + holiday availability), 11 the
-    // zero-price state, 10 the xdpool credit display, 9 the work-hours cue
+    // Host protocol this client understands: 13 adds the indefinite manual hold
+    // (`manualForever` status + `hold-forever` action), 12 the work-hours
+    // country selector (legal holidays per country + holiday availability), 11
+    // the zero-price state, 10 the xdpool credit display, 9 the work-hours cue
     // schedule and the preview `source` selector, 8 the cost statistics, 7
     // restore-previous-cue, 6 custom cue management, 5 donation channels, 4
     // the interface language override.
@@ -58,7 +59,6 @@ window.__ModuleLoader__.load({
     // The comparison is what surfaces `panel.staleHost`: a host that was not
     // restarted still serves the previous protocol, and the user is told to
     // reload instead of silently getting a stale interface.
-    const PROTOCOL = 12
+    const PROTOCOL = 13
     // A protection indicator must never claim "holding" while it cannot prove it.
     const UNKNOWN_AFTER_FAILURES = 2
-

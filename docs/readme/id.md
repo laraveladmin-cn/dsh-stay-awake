@@ -261,7 +261,7 @@ Mengklik ikon atau label "Tetap bangun" membuka panel **di atas bilah status**, 
 | Suara | Satu isyarat saat tugas selesai, gagal, atau membutuhkan jawaban Anda; tiga tombol menguji masing-masing |
 | Coba lagi setelah tersambung | Coba ulang giliran yang gagal offline begitu jaringan kembali (aktif secara default) |
 | Bahasa antarmuka | Ikuti DSH atau patok bahasa plugin sendiri (19 bahasa, nama asli plus bahasa saat ini) |
-| Tahan selama | 30 mnt / 2 j / batal, untuk penahanan sementara |
+| Tahan selama | 30 mnt / 2 j / 4 j / 8 j / Selalu / batal, untuk penahanan sementara atau lama |
 | Blok status | Sumber aktif, cakupan, backend, durasi penahanan, alasan galat |
 | Footer | Tempat opsi lanjutan, Dukung (hati), tautan sumber, versi |
 | Dukung | Hati membuka tampilan donasi: tab Alipay / WeChat Pay, gambar dimuat lambat, klik QR untuk memperbesarnya **di dalam aplikasi** (tanpa lompat ke browser), plus tautan buka asli yang eksplisit |

@@ -261,7 +261,7 @@ Ein Klick auf das Symbol oder die Beschriftung „Wach bleiben“ öffnet ein Pa
 | Töne | Ein Ton, wenn eine Aufgabe endet, fehlschlägt oder eine Antwort von dir braucht; drei Schaltflächen spielen jeden zur Probe ab |
 | Nach Wiederverbindung wiederholen | Wiederholt den offline fehlgeschlagenen Turn, sobald das Netzwerk wieder da ist (standardmäßig an) |
 | Anzeigesprache | DSH folgen oder die eigene Sprache des Plugins festlegen (19 Sprachen, Eigenname plus aktuelle) |
-| Halten für | 30 Min. / 2 Std. / Abbrechen, für temporäres Wachhalten |
+| Halten für | 30 Min. / 2 Std. / 4 Std. / 8 Std. / Dauerhaft / Abbrechen, für temporäres oder langes Wachhalten |
 | Statusblock | Aktive Quellen, Umfang, Backend, Haltedauer, Fehlergrund |
 | Fußzeile | Wo die erweiterten Optionen liegen, Unterstützen (Herz), Quellcode-Link, Version |
 | Unterstützen | Das Herz öffnet die Spendenansicht: Registerkarten für Alipay / WeChat Pay, verzögert geladene Bilder, Klick auf einen QR-Code vergrößert ihn **in der App** (kein Browserwechsel), dazu ein expliziter Link zum Öffnen des Originals |

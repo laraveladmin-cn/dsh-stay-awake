@@ -261,7 +261,7 @@ Facendo clic sull'icona o sull'etichetta «Resta sveglio» si apre un pannello *
 | Suoni | Un suono quando un'attività termina, fallisce o richiede la tua risposta; tre pulsanti fanno ascoltare ciascun suono |
 | Riprova dopo la riconnessione | Riprova il turno fallito offline quando la rete torna (attivo per impostazione predefinita) |
 | Lingua dell'interfaccia | Segui DSH o fissa la lingua propria del plugin (19 lingue, nome nativo più quella attuale) |
-| Mantieni per | 30 min / 2 h / Annulla, per mantenimenti temporanei |
+| Mantieni per | 30 min / 2 h / 4 h / 8 h / Sempre / Annulla, per mantenimenti temporanei o lunghi |
 | Blocco di stato | Sorgenti attive, ambito, backend, durata del mantenimento, motivo dell'errore |
 | Piè di pagina | Dove sono le opzioni avanzate, Sostieni (cuore), link al sorgente, versione |
 | Sostieni | Il cuore apre la vista delle donazioni: schede Alipay / WeChat Pay, immagini caricate su richiesta, clic su un QR per ingrandirlo **nell'app** (senza salti nel browser), più un link esplicito per aprire l'originale |

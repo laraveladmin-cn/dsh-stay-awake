@@ -4,7 +4,7 @@
   "fallback": null,
   "meta": {
     "title": "Stay awake",
-    "description": "Keeps this machine awake only while unattended work is still running — agent turns, background jobs and manual compaction — with an optional 30-minute / 2-hour hold, then releases automatically when idle. Plays completion, failure and question/approval cues with custom sounds and optional work-hours scheduling, and retries the turn that died while offline once the network is back. The composer status bar shows whether it is holding and which sources are active. It also shows every turn's cost in the message action row and a session cost pill above the composer — input, cache write/hit, output and peak/off-peak, with subagent costs included or separated, money/credits/both display modes, free/in-plan labels and 18 display currencies (CNY/USD exact, others converted at the latest public rates and marked ≈) — using prices from DeepSeek, ECB and gov.cn sources refreshed daily plus the DSH model catalog as fallback; all cost settings live in the Stay awake panel. Cost data only reads host usage events — never prompts or replies — and is not uploaded; the master switch hides the cost UI. 19 UI languages. Discussion QQ group: 391528810 (feedback and questions welcome).",
+    "description": "Keeps this machine awake only while unattended work is still running — agent turns, background jobs and manual compaction — with an optional 30-minute, 2-hour, 4-hour, 8-hour or indefinite hold, then releases automatically when idle. Plays completion, failure and question/approval cues with custom sounds and optional work-hours scheduling, and retries the turn that died while offline once the network is back. The composer status bar shows whether it is holding and which sources are active. It also shows every turn's cost in the message action row and a session cost pill above the composer — input, cache write/hit, output and peak/off-peak, with subagent costs included or separated, money/credits/both display modes, free/in-plan labels and 18 display currencies (CNY/USD exact, others converted at the latest public rates and marked ≈) — using prices from DeepSeek, ECB and gov.cn sources refreshed daily plus the DSH model catalog as fallback; all cost settings live in the Stay awake panel. Cost data only reads host usage events — never prompts or replies — and is not uploaded; the master switch hides the cost UI. 19 UI languages. Discussion QQ group: 391528810 (feedback and questions welcome).",
     "detail": "docs/DETAIL.en.md"
   },
   "strings": {
@@ -40,6 +40,9 @@
     "panel.hold": "Hold for",
     "panel.hold30": "30 min",
     "panel.hold120": "2 h",
+    "panel.hold240": "4 h",
+    "panel.hold480": "8 h",
+    "panel.holdForever": "Always",
     "panel.holdCancel": "Cancel",
     "panel.sound": "Sounds",
     "panel.testSound": "Test",

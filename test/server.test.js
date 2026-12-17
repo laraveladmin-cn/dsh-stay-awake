@@ -12,6 +12,9 @@ function createFakeController() {
     hold(minutes) {
       calls.push(['hold', minutes])
     },
+    holdForever() {
+      calls.push(['hold-forever'])
+    },
     cancelHold() {
       calls.push(['cancel-hold'])
     },
@@ -55,7 +58,7 @@ test('GET returns the status payload', async () => {
   assert.equal(response.status, 200)
   const body = await response.json()
   assert.equal(body.ok, true)
-  assert.equal(body.protocol, 12)
+  assert.equal(body.protocol, 13)
   assert.equal(body.cost.enabled, true)
   assert.equal(body.cost.currency, 'CNY')
   assert.equal(body.cost.subagents, 'aggregate')
@@ -87,8 +90,17 @@ test('set-scope validates the value', async () => {
 test('hold and cancel-hold do not persist', async () => {
   const { handler, controller, changes } = createHandler()
   await post(handler, { action: 'hold', minutes: 30 })
+  await post(handler, { action: 'hold', minutes: 240 })
+  await post(handler, { action: 'hold', minutes: 480 })
+  await post(handler, { action: 'hold-forever' })
   await post(handler, { action: 'cancel-hold' })
-  assert.deepEqual(controller.calls, [['hold', 30], ['cancel-hold']])
+  assert.deepEqual(controller.calls, [
+    ['hold', 30],
+    ['hold', 240],
+    ['hold', 480],
+    ['hold-forever'],
+    ['cancel-hold'],
+  ])
   assert.deepEqual(changes, [])
 })
 

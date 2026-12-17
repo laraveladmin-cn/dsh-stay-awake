@@ -261,7 +261,7 @@ Bấm vào biểu tượng hoặc nhãn "Giữ thức" để mở một bảng *
 | Âm thanh | Một tín hiệu khi tác vụ kết thúc, thất bại hoặc cần bạn trả lời; ba nút cho nghe thử từng tín hiệu |
 | Thử lại sau khi kết nối lại | Thử lại lượt đã thất bại khi mất mạng sau khi mạng trở lại (bật mặc định) |
 | Ngôn ngữ giao diện | Theo DSH hoặc ghim ngôn ngữ riêng của plugin (19 ngôn ngữ, tên bản địa kèm ngôn ngữ hiện tại) |
-| Giữ trong | 30 phút / 2 giờ / hủy, cho các lần giữ tạm thời |
+| Giữ trong | 30 phút / 2 giờ / 4 giờ / 8 giờ / Vô thời hạn / hủy, cho các lần giữ tạm thời hoặc lâu dài |
 | Khối trạng thái | Nguồn hoạt động, phạm vi, backend, thời gian giữ, lý do lỗi |
 | Chân bảng | Nơi có tùy chọn nâng cao, Ủng hộ (trái tim), liên kết nguồn, phiên bản |
 | Ủng hộ | Trái tim mở mục quyên góp: tab Alipay / WeChat Pay, ảnh tải khi cần, bấm mã QR để phóng to **ngay trong ứng dụng** (không chuyển sang trình duyệt), kèm liên kết mở bản gốc rõ ràng |

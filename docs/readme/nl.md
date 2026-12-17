@@ -262,7 +262,7 @@ Klikken op het pictogram of op het label "Stay awake" opent een paneel **boven d
 | Geluiden | Eén signaal wanneer een taak eindigt, mislukt of jouw antwoord nodig heeft; drie knoppen beluisteren elk signaal |
 | Opnieuw proberen na herverbinden | Probeert de beurt die offline mislukte opnieuw zodra het netwerk terug is (standaard aan) |
 | Weergavetaal | DSH volgen of de eigen taal van de plug-in vastzetten (19 talen, eigen naam plus de huidige) |
-| Vasthouden | 30 min / 2 uur / Annuleren, voor tijdelijk vasthouden |
+| Vasthouden | 30 min / 2 uur / 4 uur / 8 uur / Altijd / Annuleren, voor tijdelijk of langdurig vasthouden |
 | Statusblok | Actieve bronnen, Bereik, Backend, Vastgehouden, Reden |
 | Voettekst | Geavanceerde opties in cordis.patch.yml, Steunen (hart), Open de bronrepository, Bekijk deze versie op npm, versie |
 | Steunen | Het hart opent de donatieweergave: tabbladen Alipay / WeChat Pay, lui geladen afbeeldingen, klik op een QR om hem **in de app** te vergroten (geen sprong naar de browser), plus een expliciete link "Origineel openen" |

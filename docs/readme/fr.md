@@ -261,7 +261,7 @@ Un clic sur l'icône ou sur le libellé « Rester éveillé » ouvre un panneau 
 | Sons | Un signal quand une tâche se termine, échoue ou a besoin de votre réponse ; trois boutons les écoutent |
 | Réessayer après reconnexion | Relance le tour échoué hors ligne dès que le réseau revient (activé par défaut) |
 | Langue de l'interface | Suivre DSH ou fixer la langue propre au plugin (19 langues, nom natif plus l'actuelle) |
-| Maintenir | 30 min / 2 h / Annuler, pour des maintiens temporaires |
+| Maintenir | 30 min / 2 h / 4 h / 8 h / Toujours / Annuler, pour des maintiens temporaires ou longs |
 | Bloc d'état | Sources actives, portée, moteur, durée de maintien, raison de l'erreur |
 | Pied de page | Où se trouvent les options avancées, Soutenir (cœur), lien source, version |
 | Soutenir | Le cœur ouvre la vue des dons : onglets Alipay / WeChat Pay, images chargées à la demande, un clic sur un QR l'agrandit **dans l'application** (sans saut vers le navigateur), plus un lien explicite pour ouvrir l'original |

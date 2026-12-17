@@ -197,9 +197,11 @@
       const resume = status !== null && status.resume !== null && typeof status.resume === 'object' ? status.resume : null
       const staleHost = status !== null && status.protocol !== PROTOCOL
       const counts = status && status.counts ? status.counts : { agents: 0, maintenance: 0, jobs: 0 }
-      const holdLeft = status && typeof status.manualUntil === 'number' && status.manualUntil > Date.now()
+      const holdForever = status !== null && status !== undefined && status.manualForever === true
+      const holdLeft = !holdForever && status && typeof status.manualUntil === 'number' && status.manualUntil > Date.now()
         ? status.manualUntil - Date.now()
         : null
+      const holdActive = holdForever || holdLeft !== null
 
       React.useEffect(() => {
         if (!open) return undefined
@@ -250,7 +252,8 @@
       if (status && typeof status.since === 'number' && status.since > 0) {
         rows.push([t('detail.since'), formatDuration(Date.now() - status.since)])
       }
-      if (holdLeft !== null) rows.push([t('panel.hold'), `${t('panel.holdLeft')} ${formatDuration(holdLeft)}`])
+      if (holdForever) rows.push([t('panel.hold'), t('panel.holdForever')])
+      else if (holdLeft !== null) rows.push([t('panel.hold'), `${t('panel.holdLeft')} ${formatDuration(holdLeft)}`])
       const reason = status !== null && !unreachable ? errorInfo(t, status) : null
       if (reason !== null) rows.push([t('detail.error'), reason.text, reason.raw])
 
@@ -673,23 +676,31 @@
           h(
             'div',
             { className: 'dsa-actions' },
-            h('button', {
+            ...[
+              [30, 'panel.hold30'],
+              [120, 'panel.hold120'],
+              [240, 'panel.hold240'],
+              [480, 'panel.hold480'],
+            ].map(([minutes, label]) => h('button', {
+              key: label,
               type: 'button', className: 'dsa-button',
-              disabled: unreachable || !enabled,
+              disabled: unreachable || staleHost || !enabled,
               title: enabled ? undefined : t('panel.holdDisabled'),
-              onClick: () => act({ action: 'hold', minutes: 30 }),
-            }, t('panel.hold30')),
+              onClick: () => act({ action: 'hold', minutes }),
+            }, t(label))),
             h('button', {
+              key: 'hold-forever',
               type: 'button', className: 'dsa-button',
-              disabled: unreachable || !enabled,
+              disabled: unreachable || staleHost || !enabled,
               title: enabled ? undefined : t('panel.holdDisabled'),
-              onClick: () => act({ action: 'hold', minutes: 120 }),
-            }, t('panel.hold120')),
-            holdLeft === null ? null : h('button', {
+              onClick: () => act({ action: 'hold-forever' }),
+            }, t('panel.holdForever')),
+            holdActive ? h('button', {
+              key: 'hold-cancel',
               type: 'button', className: 'dsa-button',
-              disabled: unreachable,
+              disabled: unreachable || staleHost,
               onClick: () => act({ action: 'cancel-hold' }),
-            }, t('panel.holdCancel')),
+            }, t('panel.holdCancel')) : null,
           ),
         ),
         h(
@@ -754,5 +765,3 @@
         ),
       )
     }
-
-

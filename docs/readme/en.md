@@ -278,7 +278,7 @@ Clicking the icon or the "Stay awake" label opens a panel **above the status bar
 | Sounds | One cue when a task ends, fails, or needs your answer; three buttons audition each |
 | Retry after reconnect | Retry the turn that failed offline once the network is back (on by default) |
 | Interface language | Follow DSH or pin the plugin's own language (19 languages, native name plus the current one) |
-| Hold for | 30 min / 2 h / cancel, for temporary keeps |
+| Hold for | 30 min / 2 h / 4 h / 8 h / always / cancel, for a temporary or long keep-awake |
 | Status block | Active sources, scope, backend, hold duration, error reason |
 | Footer | Where advanced options live, Support (heart), source link, version |
 | Support | Heart opens the donation view: Alipay / WeChat Pay tabs, lazy-loaded images, click a QR to enlarge it **in the app** (no browser jump), plus an explicit open-original link |

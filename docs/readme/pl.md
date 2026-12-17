@@ -262,7 +262,7 @@ Kliknięcie ikony lub etykiety «Stay awake» otwiera panel **nad paskiem stanu*
 | Dźwięki | Jeden sygnał, gdy zadanie się kończy, kończy błędem lub potrzebuje odpowiedzi; trzy przyciski odtwarzają każdy |
 | Ponów po ponownym połączeniu | Ponawia turę, która nie powiodła się offline, gdy sieć wróci (domyślnie włączone) |
 | Język interfejsu | Zgodnie z DSH lub przypnij własny język wtyczki (19 języków, nazwa rodzima plus bieżący) |
-| Utrzymaj | 30 min / 2 godz. / Anuluj, do tymczasowego utrzymywania |
+| Utrzymaj | 30 min / 2 godz. / 4 godz. / 8 godz. / Zawsze / Anuluj, do tymczasowego lub długiego utrzymywania |
 | Blok stanu | Aktywne źródła, Zakres, Silnik, Utrzymywane, Powód |
 | Stopka | Opcje zaawansowane w cordis.patch.yml, Wesprzyj (serce), Otwórz repozytorium źródłowe, Zobacz tę wersję na npm, wersja |
 | Wesprzyj | Serce otwiera widok darowizn: karty Alipay / WeChat Pay, obrazy ładowane leniwie, kliknięcie kodu QR powiększa go **w aplikacji** (bez przejścia do przeglądarki), plus jawny link «Otwórz oryginał» |

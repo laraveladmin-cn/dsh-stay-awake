@@ -243,3 +243,68 @@ test('refresh releases an expired manual hold without waiting for activity', asy
   assert.equal(controller.status().holding, false)
   assert.equal(power.handles[0].expected, true)
 })
+
+test('always hold keeps the assertion without an expiry until cancelled', async () => {
+  const { clock, power, controller } = createRig()
+  controller.holdForever()
+  const held = controller.status()
+  assert.equal(held.state, 'holding')
+  assert.equal(held.manualForever, true)
+  assert.equal(held.manualUntil, null)
+  assert.equal(power.handles.length, 1)
+
+  // Ten days later it is still holding; no activity and no timer expired it.
+  await clock.advance(10 * 24 * 3_600_000)
+  assert.equal(controller.status().state, 'holding')
+  assert.equal(controller.status().manualForever, true)
+  assert.equal(power.handles.length, 1)
+
+  controller.cancelHold()
+  assert.equal(controller.status().manualForever, false)
+  await clock.advance(1000) // release debounce
+  assert.equal(controller.status().holding, false)
+  assert.equal(power.handles[0].expected, true)
+})
+
+test('always hold survives the max-hold assertion rebuild', async () => {
+  const { clock, power, controller } = createRig({ config: { maxHoldHours: 1 / 3600 } })
+  controller.holdForever()
+  assert.equal(power.handles.length, 1)
+
+  await clock.advance(3000) // three one-second rebuild windows
+  assert.equal(power.handles.length, 4)
+  assert.equal(power.handles[0].expected, true)
+  assert.equal(controller.status().state, 'holding')
+  assert.equal(controller.status().manualForever, true)
+  assert.equal(controller.status().manualUntil, null)
+})
+
+test('timed and always holds replace each other', async () => {
+  const { clock, controller } = createRig()
+  controller.holdForever()
+  controller.hold(240)
+  assert.equal(controller.status().manualForever, false)
+  assert.equal(controller.status().manualUntil, 240 * 60_000)
+
+  controller.holdForever()
+  assert.equal(controller.status().manualForever, true)
+  assert.equal(controller.status().manualUntil, null)
+
+  controller.hold(Infinity)
+  assert.equal(controller.status().manualForever, true)
+  assert.equal(controller.status().manualUntil, null)
+
+  controller.hold(480)
+  assert.equal(controller.status().manualForever, false)
+  assert.equal(controller.status().manualUntil, clock.now() + 480 * 60_000)
+})
+
+test('always hold is a no-op while the plugin is disabled', async () => {
+  const { clock, power, controller } = createRig({ config: { enabled: false } })
+  controller.holdForever()
+  assert.equal(power.handles.length, 0)
+  assert.equal(controller.status().manualForever, false)
+  assert.equal(controller.status().manualUntil, null)
+  await clock.advance(60_000)
+  assert.equal(controller.status().state, 'idle')
+})

@@ -261,7 +261,7 @@ Hacer clic en el icono o en la etiqueta «Mantener despierto» abre un panel **e
 | Sonidos | Un sonido cuando una tarea termina, falla o necesita tu respuesta; tres botones prueban cada uno |
 | Reintentar al reconectar | Reintenta el turno que falló sin conexión cuando vuelve la red (activado por defecto) |
 | Idioma de la interfaz | Seguir DSH o fijar el idioma propio del plugin (19 idiomas, nombre nativo más el actual) |
-| Mantener | 30 min / 2 h / Cancelar, para mantenimientos temporales |
+| Mantener | 30 min / 2 h / 4 h / 8 h / Siempre / Cancelar, para mantenimientos temporales o prolongados |
 | Bloque de estado | Fuentes activas, alcance, motor, tiempo mantenido, motivo del error |
 | Pie de página | Dónde están las opciones avanzadas, Apoyar (corazón), enlace al código, versión |
 | Apoyar | El corazón abre la vista de donaciones: pestañas Alipay / WeChat Pay, imágenes cargadas de forma diferida, clic en un QR para ampliarlo **en la app** (sin saltar al navegador), y un enlace explícito para abrir el original |

@@ -1036,3 +1036,10 @@ node --test test/integration/macos-assertion.test.js
 - **根因**：0.22.1 复用 `SoundSearchPicker` 时 `filterSoundCountries` 沿用了时区的 `SOUND_ZONE_RESULTS = 40` 上限；数据本身完整（宿主 `sounds.countries` 下发 204 条）。
 - **改法**：国家过滤去掉 40 行上限（空查询返回全部、搜索返回全部匹配）；时区仍保留 40 行上限。
 - **验证**：`npm test` 536 项全绿；新增「空查询返回完整 204 个国家」断言。
+
+## 0.23.0 长期保持：4 小时 / 8 小时 / 一直保持（2026-12-17）
+
+- **需求**：手动保持原来只有 30 分钟 / 2 小时，增加 4 小时、8 小时和一直保持。
+- **实现**：controller 新增 `holdForever()`（`manualForever` 状态；`wanted()` 恒为真，`maxHoldHours` 定时器只重建断言，`cancelHold()` 清除）；HTTP 新增 `hold-forever` 动作，协议 `12 → 13`；面板按钮改为 30 分钟 / 2 小时 / 4 小时 / 8 小时 / 一直保持，一直保持时显示取消并在状态行显示「一直保持」，旧宿主或关闭总开关时禁用；19 种语言新增 `panel.hold240`、`panel.hold480`、`panel.holdForever`，README 与包/市场描述同步。
+- **验证**：`npm test` 546 项全绿（controller 新增 4 项覆盖无限期保持、跨 `maxHoldHours` 重建、限时/无限期互切与关闭时 no-op；`test/hold-ui.test.js` 6 项用构建后的真实 `client.js` 渲染面板，验证按钮、状态行、POST 请求体与禁用态）；`build-i18n --check` / `build-client --check` / `market/index.json` 0.23.0 同步。
+- **未验证**：真机面板中的实际排版（19 种语言按钮在一行内的换行）与真实 `caffeinate` 跨日保持；宿主端改动需 ⌘Q 重启 DSH 生效。

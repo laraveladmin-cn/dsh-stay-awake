@@ -278,7 +278,7 @@ test('the panel persists the schedule and auditions both periods', () => {
   assert.ok(panel.includes('body.source = source'), 'the host fallback selects the cue source')
   assert.ok(panel.includes('}, [previewPeriod])'), 'switching the preview period drops cached players')
   assert.ok(apply.includes('localeTag: effectiveLocale'), 'the panel needs the locale for weekday labels')
-  assert.ok(entry.includes('const PROTOCOL = 12'), 'the host protocol gained the work-hours country selector')
+  assert.ok(entry.includes('const PROTOCOL = 13'), 'the host protocol gained the indefinite manual hold')
 })
 
 /**
@@ -337,7 +337,7 @@ function renderSounds(status) {
 
 test('the shipped sounds view renders the schedule section end to end', () => {
   const status = {
-    protocol: 12,
+    protocol: 13,
     version: '0.15.0',
     enabled: true,
     scope: 'system',
