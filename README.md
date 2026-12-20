@@ -438,7 +438,7 @@ npm publish                                        # package.json 已配置 publ
 
 ## 下载趋势
 
-![npm 下载趋势（近 90 天，每天自动更新）](https://cdn.jsdelivr.net/gh/laraveladmin-cn/dsh-stay-awake@fa1378d/docs/images/downloads.svg)
+![npm 下载趋势（近 90 天，每天自动更新）](https://cdn.jsdelivr.net/gh/laraveladmin-cn/dsh-stay-awake@776caed/docs/images/downloads.svg)
 
 > 数据来自 npm 官方 Downloads API，由 GitHub Actions **每天自动重新生成并提交**（同时同步 Gitee、并清理 jsDelivr 缓存），无需手动更新；
 > 图片走 jsDelivr，移动端/桌面端都按亮暗主题显示。实时数字看顶部月下载/总下载徽章。
