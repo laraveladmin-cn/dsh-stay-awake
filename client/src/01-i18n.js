@@ -206,6 +206,8 @@
         "cost.resetCost": "重置成本",
         "cost.giftAccountCredits": "赠送账号积分",
         "cost.paidAccountCredits": "付费账号积分",
+        "sounds.perSession": "按会话分别提示",
+        "sounds.perSessionHint": "开启后，单个会话的任务彻底完成（含目标模式结束）就立即响对应的提示音，不必等其他会话；关闭时所有工作全部结束才响一次。",
       },
       "zh-Hant": {
         "brand": "守夜",
@@ -410,6 +412,8 @@
         "cost.resetCost": "重置成本",
         "cost.giftAccountCredits": "贈送帳號積分",
         "cost.paidAccountCredits": "付費帳號積分",
+        "sounds.perSession": "依工作階段分別提示",
+        "sounds.perSessionHint": "開啟後，單一工作階段的任務徹底完成（含目標模式真正結束）就立即播放對應的提示音，不必等其他工作階段；關閉時所有工作全部結束才響一次。",
       },
       "en": {
         "brand": "Stay awake",
@@ -614,6 +618,8 @@
         "cost.resetCost": "Reset cost",
         "cost.giftAccountCredits": "Gift-account credits",
         "cost.paidAccountCredits": "Paid-account credits",
+        "sounds.perSession": "Per-session completion cues",
+        "sounds.perSessionHint": "When on, a session whose task has fully finished (including a goal that truly ended) plays its own cue right away without waiting for other sessions. When off, one cue plays only after all work ends.",
       },
       "ar": {
         "brand": "ابقَ مستيقظًا",
@@ -818,6 +824,8 @@
         "cost.resetCost": "تكلفة الإعادة",
         "cost.giftAccountCredits": "أرصدة الحسابات المجانية",
         "cost.paidAccountCredits": "أرصدة الحسابات المدفوعة",
+        "sounds.perSession": "تنبيه لكل جلسة",
+        "sounds.perSessionHint": "عند التفعيل، تشغّل كل جلسة تنبيهها الخاص فور اكتمال مهمتها تمامًا (بما في ذلك هدف انتهى فعليًا) من دون انتظار الجلسات الأخرى. وعند الإيقاف، يُشغَّل تنبيه واحد بعد انتهاء كل العمل.",
       },
       "de": {
         "brand": "Wach bleiben",
@@ -1022,6 +1030,8 @@
         "cost.resetCost": "Wiederherstellungskosten",
         "cost.giftAccountCredits": "Credits von Gratis-Konten",
         "cost.paidAccountCredits": "Credits von bezahlten Konten",
+        "sounds.perSession": "Ein Hinweis pro Sitzung",
+        "sounds.perSessionHint": "Wenn aktiv, spielt jede Sitzung ihren eigenen Hinweis sofort ab, sobald ihre Aufgabe vollständig beendet ist (auch ein wirklich beendetes Ziel), ohne auf andere Sitzungen zu warten. Aus: ein Hinweis erst, wenn alle Arbeit endet.",
       },
       "es": {
         "brand": "Mantener despierto",
@@ -1226,6 +1236,8 @@
         "cost.resetCost": "Coste de reposición",
         "cost.giftAccountCredits": "Créditos de cuentas gratuitas",
         "cost.paidAccountCredits": "Créditos de cuentas de pago",
+        "sounds.perSession": "Aviso por sesión",
+        "sounds.perSessionHint": "Si está activado, cada sesión reproduce su propio aviso en cuanto su tarea termina por completo (incluido un objetivo realmente finalizado), sin esperar a las demás. Desactivado: un solo aviso cuando termina todo el trabajo.",
       },
       "fr": {
         "brand": "Rester éveillé",
@@ -1430,6 +1442,8 @@
         "cost.resetCost": "Coût de reconstitution",
         "cost.giftAccountCredits": "Crédits des comptes offerts",
         "cost.paidAccountCredits": "Crédits des comptes payants",
+        "sounds.perSession": "Signal par session",
+        "sounds.perSessionHint": "Activé, chaque session émet son propre signal dès que sa tâche est entièrement terminée (y compris un objectif réellement terminé), sans attendre les autres sessions. Désactivé : un seul signal à la fin de tout le travail.",
       },
       "hi": {
         "brand": "जागते रहें",
@@ -1634,6 +1648,8 @@
         "cost.resetCost": "पुनःस्थापन लागत",
         "cost.giftAccountCredits": "उपहार खातों के क्रेडिट",
         "cost.paidAccountCredits": "भुगतान खातों के क्रेडिट",
+        "sounds.perSession": "प्रति सत्र पूर्णता ध्वनि",
+        "sounds.perSessionHint": "चालू होने पर, किसी सत्र का कार्य पूरी तरह पूरा होते ही (वास्तव में समाप्त लक्ष्य सहित) उसी सत्र की ध्वनि तुरंत बजती है, दूसरे सत्रों की प्रतीक्षा नहीं। बंद होने पर सारा काम खत्म होने पर ही एक ध्वनि बजती है।",
       },
       "id": {
         "brand": "Tetap bangun",
@@ -1838,6 +1854,8 @@
         "cost.resetCost": "Biaya penggantian",
         "cost.giftAccountCredits": "Kredit akun gratis",
         "cost.paidAccountCredits": "Kredit akun berbayar",
+        "sounds.perSession": "Suara per sesi",
+        "sounds.perSessionHint": "Jika aktif, tiap sesi memutar suaranya sendiri begitu tugasnya benar-benar selesai (termasuk goal yang sungguh berakhir), tanpa menunggu sesi lain. Jika nonaktif, satu suara berbunyi setelah semua pekerjaan selesai.",
       },
       "it": {
         "brand": "Resta sveglio",
@@ -2042,6 +2060,8 @@
         "cost.resetCost": "Costo di ripristino",
         "cost.giftAccountCredits": "Crediti account gratuiti",
         "cost.paidAccountCredits": "Crediti account a pagamento",
+        "sounds.perSession": "Avviso per sessione",
+        "sounds.perSessionHint": "Se attivo, ogni sessione riproduce il proprio avviso appena il suo compito è completo (incluso un obiettivo davvero terminato), senza attendere le altre. Se disattivo, un solo avviso al termine di tutto il lavoro.",
       },
       "ja": {
         "brand": "スリープ防止",
@@ -2246,6 +2266,8 @@
         "cost.resetCost": "再取得費用",
         "cost.giftAccountCredits": "無料アカウントのクレジット",
         "cost.paidAccountCredits": "有料アカウントのクレジット",
+        "sounds.perSession": "セッションごとに完了音",
+        "sounds.perSessionHint": "オンにすると、あるセッションのタスクが完全に終わった時点（目標モードが本当に終了した場合を含む）で、他のセッションを待たずにそのセッションの完了音が鳴ります。オフの場合は、すべての作業が終わった時だけ 1 回鳴ります。",
       },
       "ko": {
         "brand": "절전 방지",
@@ -2450,6 +2472,8 @@
         "cost.resetCost": "재조달 비용",
         "cost.giftAccountCredits": "무료 계정 크레딧",
         "cost.paidAccountCredits": "유료 계정 크레딧",
+        "sounds.perSession": "세션별 완료음",
+        "sounds.perSessionHint": "켜면 각 세션의 작업이 완전히 끝나는 즉시(목표 모드가 실제로 종료된 경우 포함) 다른 세션을 기다리지 않고 해당 세션의 알림음이 재생됩니다. 끄면 모든 작업이 끝난 뒤에만 한 번 재생됩니다.",
       },
       "nl": {
         "brand": "Wakker blijven",
@@ -2654,6 +2678,8 @@
         "cost.resetCost": "Herstelkosten",
         "cost.giftAccountCredits": "Credits van gratis accounts",
         "cost.paidAccountCredits": "Credits van betaalde accounts",
+        "sounds.perSession": "Melding per sessie",
+        "sounds.perSessionHint": "Aan: elke sessie speelt direct haar eigen melding af zodra haar taak helemaal klaar is (ook een echt beëindigd doel), zonder op andere sessies te wachten. Uit: één melding nadat al het werk klaar is.",
       },
       "pl": {
         "brand": "Nie usypiaj",
@@ -2858,6 +2884,8 @@
         "cost.resetCost": "Koszt odtworzenia",
         "cost.giftAccountCredits": "Kredyty kont darmowych",
         "cost.paidAccountCredits": "Kredyty kont płatnych",
+        "sounds.perSession": "Dźwięk dla każdej sesji",
+        "sounds.perSessionHint": "Gdy włączone, każda sesja odtwarza własny dźwięk od razu po całkowitym zakończeniu swojego zadania (także faktycznie zakończonego celu), bez czekania na inne sesje. Wyłączone: jeden dźwięk po zakończeniu całej pracy.",
       },
       "pt": {
         "brand": "Manter acordado",
@@ -3062,6 +3090,8 @@
         "cost.resetCost": "Custo de reposição",
         "cost.giftAccountCredits": "Créditos de contas gratuitas",
         "cost.paidAccountCredits": "Créditos de contas pagas",
+        "sounds.perSession": "Aviso por sessão",
+        "sounds.perSessionHint": "Quando ativado, cada sessão toca o seu próprio aviso assim que a tarefa termina por completo (incluindo um objetivo realmente concluído), sem esperar pelas outras. Desativado: um único aviso quando todo o trabalho termina.",
       },
       "ru": {
         "brand": "Не спать",
@@ -3266,6 +3296,8 @@
         "cost.resetCost": "Стоимость восполнения",
         "cost.giftAccountCredits": "Кредиты бесплатных аккаунтов",
         "cost.paidAccountCredits": "Кредиты платных аккаунтов",
+        "sounds.perSession": "Сигнал для каждой сессии",
+        "sounds.perSessionHint": "Если включено, каждая сессия сразу подаёт свой сигнал по полному завершении её задачи (включая действительно завершённую цель), не дожидаясь других. Если выключено, один сигнал звучит только после завершения всей работы.",
       },
       "th": {
         "brand": "กันหลับ",
@@ -3470,6 +3502,8 @@
         "cost.resetCost": "ต้นทุนการเติมใหม่",
         "cost.giftAccountCredits": "เครดิตบัญชีฟรี",
         "cost.paidAccountCredits": "เครดิตบัญชีแบบชำระเงิน",
+        "sounds.perSession": "เสียงแจ้งเตือนแยกตามเซสชัน",
+        "sounds.perSessionHint": "เมื่อเปิด แต่ละเซสชันจะเล่นเสียงของตนทันทีเมื่องานเสร็จสมบูรณ์ (รวมถึงโหมดเป้าหมายที่หยุดจริงแล้ว) โดยไม่ต้องรอเซสชันอื่น เมื่อปิด จะมีเสียงครั้งเดียวหลังงานทั้งหมดสิ้นสุด",
       },
       "tr": {
         "brand": "Uyanık kal",
@@ -3674,6 +3708,8 @@
         "cost.resetCost": "Yenileme maliyeti",
         "cost.giftAccountCredits": "Ücretsiz hesap kredileri",
         "cost.paidAccountCredits": "Ücretli hesap kredileri",
+        "sounds.perSession": "Oturum başına tamamlanma sesi",
+        "sounds.perSessionHint": "Açıkken her oturum, görevi tamamen bittiğinde (gerçekten sona eren hedef dahil) diğer oturumları beklemeden kendi sesini hemen çalar. Kapalıyken tüm işler bitince yalnızca bir ses çalar.",
       },
       "vi": {
         "brand": "Giữ thức",
@@ -3878,6 +3914,8 @@
         "cost.resetCost": "Chi phí bù đắp",
         "cost.giftAccountCredits": "Tín dụng tài khoản miễn phí",
         "cost.paidAccountCredits": "Tín dụng tài khoản trả phí",
+        "sounds.perSession": "Âm báo hoàn tất theo phiên",
+        "sounds.perSessionHint": "Khi bật, mỗi phiên phát âm báo riêng ngay khi công việc của phiên đó hoàn tất hẳn (kể cả mục tiêu đã thực sự dừng), không cần chờ phiên khác. Khi tắt, chỉ phát một lần sau khi toàn bộ công việc kết thúc.",
       },
     }
     const RTL_LOCALES = ["ar"]

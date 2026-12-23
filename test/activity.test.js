@@ -65,3 +65,36 @@ test('reset clears every source', () => {
   activity.reset()
   assert.deepEqual(activity.counts(CONFIG), { agents: 0, maintenance: 0, jobs: 0 })
 })
+
+test('session work follows ownership to jobs and the subagent tree', () => {
+  const activity = createActivity()
+  activity.setAgent('parent', false)
+  activity.setAgent('child', true, 'parent')
+  activity.setJob('j1', 'running', 'child')
+  activity.openMaintenance('parent', 'c1')
+
+  assert.equal(activity.hasSessionWork('parent', CONFIG), true, 'a running child keeps the parent busy')
+  assert.equal(activity.hasSessionWork('other', CONFIG), false, 'another session does not wait for this tree')
+
+  activity.setAgent('child', false)
+  assert.equal(activity.hasSessionWork('parent', CONFIG), true, 'an owned job keeps the parent busy after the child idles')
+  activity.closeMaintenance('parent', 'c1')
+  assert.equal(activity.hasSessionWork('parent', CONFIG), true, 'the owned job is still running')
+  activity.removeJob('j1')
+  assert.equal(activity.hasSessionWork('parent', CONFIG), false)
+})
+
+test('session work respects the maintenance and background-job switches', () => {
+  const activity = createActivity()
+  activity.openMaintenance('s1', 'c1')
+  activity.setJob('j1', 'running', 's1')
+  assert.equal(activity.hasSessionWork('s1', CONFIG), true)
+  assert.equal(activity.hasSessionWork('s1', { includeMaintenance: false, includeBackgroundJobs: false }), false)
+})
+
+test('an unowned job never attaches itself to a session', () => {
+  const activity = createActivity()
+  activity.setJob('j1', 'running')
+  assert.equal(activity.hasSessionWork('s1', CONFIG), false)
+  assert.equal(activity.hasWork(CONFIG), true)
+})

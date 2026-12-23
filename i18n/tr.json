@@ -209,7 +209,9 @@
     "cost.marginalCost": "Marjinal maliyet",
     "cost.resetCost": "Yenileme maliyeti",
     "cost.giftAccountCredits": "Ücretsiz hesap kredileri",
-    "cost.paidAccountCredits": "Ücretli hesap kredileri"
+    "cost.paidAccountCredits": "Ücretli hesap kredileri",
+    "sounds.perSession": "Oturum başına tamamlanma sesi",
+    "sounds.perSessionHint": "Açıkken her oturum, görevi tamamen bittiğinde (gerçekten sona eren hedef dahil) diğer oturumları beklemeden kendi sesini hemen çalar. Kapalıyken tüm işler bitince yalnızca bir ses çalar."
   },
   "aliases": [
     "tr"

@@ -209,7 +209,9 @@
     "cost.marginalCost": "Coût marginal",
     "cost.resetCost": "Coût de reconstitution",
     "cost.giftAccountCredits": "Crédits des comptes offerts",
-    "cost.paidAccountCredits": "Crédits des comptes payants"
+    "cost.paidAccountCredits": "Crédits des comptes payants",
+    "sounds.perSession": "Signal par session",
+    "sounds.perSessionHint": "Activé, chaque session émet son propre signal dès que sa tâche est entièrement terminée (y compris un objectif réellement terminé), sans attendre les autres sessions. Désactivé : un seul signal à la fin de tout le travail."
   },
   "aliases": [
     "fr"

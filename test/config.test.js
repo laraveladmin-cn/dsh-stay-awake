@@ -47,8 +47,23 @@ test('sound defaults are enabled and tunable', () => {
   assert.equal(config.soundOnError, true)
   assert.equal(config.soundMinSeconds, 0)
   assert.equal(config.soundOnlyUserTasks, true)
+  assert.equal(config.soundPerSession, false)
   assert.equal(config.soundVolume, 1)
   assert.equal(config.soundMaxSeconds, 0)
+})
+
+test('the per-session completion cue is off by default and can be enabled', () => {
+  assert.equal(normalizeConfig(undefined).config.soundPerSession, false)
+  const enabled = normalizeConfig({ soundPerSession: true })
+  assert.equal(enabled.config.soundPerSession, true)
+  assert.deepEqual(enabled.warnings, [])
+  const invalid = normalizeConfig({ soundPerSession: 'yes' })
+  assert.equal(invalid.config.soundPerSession, false)
+  assert.equal(invalid.warnings.length, 1)
+  const base = normalizeConfig({}).config
+  assert.equal(applyState(base, { soundPerSession: true }).soundPerSession, true)
+  assert.equal(applyState({ ...base, soundPerSession: true }, { soundPerSession: false }).soundPerSession, false)
+  assert.equal(applyState({ ...base, soundPerSession: true }, { soundPerSession: 'no' }).soundPerSession, true)
 })
 
 test('sound values are clamped and custom files accepted', () => {

@@ -209,7 +209,9 @@
     "cost.marginalCost": "التكلفة الحدية",
     "cost.resetCost": "تكلفة الإعادة",
     "cost.giftAccountCredits": "أرصدة الحسابات المجانية",
-    "cost.paidAccountCredits": "أرصدة الحسابات المدفوعة"
+    "cost.paidAccountCredits": "أرصدة الحسابات المدفوعة",
+    "sounds.perSession": "تنبيه لكل جلسة",
+    "sounds.perSessionHint": "عند التفعيل، تشغّل كل جلسة تنبيهها الخاص فور اكتمال مهمتها تمامًا (بما في ذلك هدف انتهى فعليًا) من دون انتظار الجلسات الأخرى. وعند الإيقاف، يُشغَّل تنبيه واحد بعد انتهاء كل العمل."
   },
   "rtl": true,
   "aliases": [

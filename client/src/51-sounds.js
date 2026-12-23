@@ -437,7 +437,7 @@
       const {
         t, rtl, viewDir, setViewDir, panelRef, store, status, stylesheet, fileInputs, preview,
         audition, resetCue, restoreCue, uploadCue, stopCue, switchOf, saveSchedule,
-        previewPeriod, setPreviewPeriod, localeTag,
+        setSoundPerSession, previewPeriod, setPreviewPeriod, localeTag,
       } = props
       const [scheduleError, setScheduleError] = React.useState('')
       const admin = status !== null && typeof status === 'object' && status.sounds !== null && typeof status.sounds === 'object'
@@ -446,6 +446,7 @@
       const playing = admin !== null ? (admin.playing ?? null) : null
       const sources = admin !== null && admin.sources !== null && typeof admin.sources === 'object' ? admin.sources : {}
       const schedule = admin !== null && admin.schedule !== null && typeof admin.schedule === 'object' ? admin.schedule : null
+      const perSession = status !== null && typeof status === 'object' && status.soundPerSession === true
       const rows = [['success', t('panel.testSuccess')], ['error', t('panel.testError')], ['question', t('panel.testQuestion')]]
       // `localeTag` is the panel's effective-locale getter, not a string.
       const locale = typeof localeTag === 'function' ? localeTag() : localeTag
@@ -493,6 +494,12 @@
         }
         commitSchedule({ days: next })
       }
+      const togglePerSession = () => { if (typeof setSoundPerSession === 'function') setSoundPerSession(!perSession).catch(() => setScheduleError(t('panel.saveFailed'))) }
+      const perSessionSection = admin === null ? null : h('div', { className: 'dsa-schedule dsa-per-session', key: 'per-session' },
+        h('div', { className: 'dsa-schedule-head' },
+          h('span', { className: 'dsa-grow' }, t('sounds.perSession')),
+          switchOf(perSession, togglePerSession, t('sounds.perSession'))),
+        h('div', { className: 'dsa-sub' }, t('sounds.perSessionHint')))
 
       const scheduleSection = schedule === null
         ? (admin === null ? null : h('div', { className: 'dsa-note', key: 'schedule-stale' }, t('panel.staleHost')))
@@ -746,6 +753,7 @@
                   }),
                 )
               }),
+              perSessionSection,
               scheduleSection,
               h(
                 'div',

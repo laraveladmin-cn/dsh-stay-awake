@@ -209,7 +209,9 @@
     "cost.marginalCost": "邊際成本",
     "cost.resetCost": "重置成本",
     "cost.giftAccountCredits": "贈送帳號積分",
-    "cost.paidAccountCredits": "付費帳號積分"
+    "cost.paidAccountCredits": "付費帳號積分",
+    "sounds.perSession": "依工作階段分別提示",
+    "sounds.perSessionHint": "開啟後，單一工作階段的任務徹底完成（含目標模式真正結束）就立即播放對應的提示音，不必等其他工作階段；關閉時所有工作全部結束才響一次。"
   },
   "aliases": [
     "zh-hant",

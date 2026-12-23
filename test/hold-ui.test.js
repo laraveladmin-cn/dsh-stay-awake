@@ -106,7 +106,7 @@ function button(tree, label) {
 
 function baseStatus(overrides = {}) {
   return {
-    protocol: 13,
+    protocol: 14,
     version: '0.23.1',
     enabled: true,
     state: 'idle',

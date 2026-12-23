@@ -209,7 +209,9 @@
     "cost.marginalCost": "Koszt krańcowy",
     "cost.resetCost": "Koszt odtworzenia",
     "cost.giftAccountCredits": "Kredyty kont darmowych",
-    "cost.paidAccountCredits": "Kredyty kont płatnych"
+    "cost.paidAccountCredits": "Kredyty kont płatnych",
+    "sounds.perSession": "Dźwięk dla każdej sesji",
+    "sounds.perSessionHint": "Gdy włączone, każda sesja odtwarza własny dźwięk od razu po całkowitym zakończeniu swojego zadania (także faktycznie zakończonego celu), bez czekania na inne sesje. Wyłączone: jeden dźwięk po zakończeniu całej pracy."
   },
   "aliases": [
     "pl"

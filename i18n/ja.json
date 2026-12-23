@@ -209,7 +209,9 @@
     "cost.marginalCost": "限界費用",
     "cost.resetCost": "再取得費用",
     "cost.giftAccountCredits": "無料アカウントのクレジット",
-    "cost.paidAccountCredits": "有料アカウントのクレジット"
+    "cost.paidAccountCredits": "有料アカウントのクレジット",
+    "sounds.perSession": "セッションごとに完了音",
+    "sounds.perSessionHint": "オンにすると、あるセッションのタスクが完全に終わった時点（目標モードが本当に終了した場合を含む）で、他のセッションを待たずにそのセッションの完了音が鳴ります。オフの場合は、すべての作業が終わった時だけ 1 回鳴ります。"
   },
   "aliases": [
     "ja"

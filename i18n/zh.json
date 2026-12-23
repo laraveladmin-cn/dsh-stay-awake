@@ -209,7 +209,9 @@
     "cost.marginalCost": "边际成本",
     "cost.resetCost": "重置成本",
     "cost.giftAccountCredits": "赠送账号积分",
-    "cost.paidAccountCredits": "付费账号积分"
+    "cost.paidAccountCredits": "付费账号积分",
+    "sounds.perSession": "按会话分别提示",
+    "sounds.perSessionHint": "开启后，单个会话的任务彻底完成（含目标模式结束）就立即响对应的提示音，不必等其他会话；关闭时所有工作全部结束才响一次。"
   },
   "aliases": [
     "zh",

@@ -209,7 +209,9 @@
     "cost.marginalCost": "Custo marginal",
     "cost.resetCost": "Custo de reposição",
     "cost.giftAccountCredits": "Créditos de contas gratuitas",
-    "cost.paidAccountCredits": "Créditos de contas pagas"
+    "cost.paidAccountCredits": "Créditos de contas pagas",
+    "sounds.perSession": "Aviso por sessão",
+    "sounds.perSessionHint": "Quando ativado, cada sessão toca o seu próprio aviso assim que a tarefa termina por completo (incluindo um objetivo realmente concluído), sem esperar pelas outras. Desativado: um único aviso quando todo o trabalho termina."
   },
   "aliases": [
     "pt"

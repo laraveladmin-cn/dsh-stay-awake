@@ -151,6 +151,7 @@
       }
       // SoundsView validates the range before calling; the host validates again.
       const saveSchedule = (schedule) => postSound({ action: 'set-sound-schedule', ...schedule })
+      const setSoundPerSession = (enabled) => postSound({ action: 'set-sound-per-session', enabled })
 
       // Reposition on open, on viewport changes, on composer scroll and when
       // the panel's own size changes (status rows, locale switch, notice).
@@ -187,8 +188,8 @@
           if (frame !== 0 && typeof globalThis.cancelAnimationFrame === 'function') globalThis.cancelAnimationFrame(frame)
         }
       }, [open, snapshot.support, snapshot.sounds])
-      useTick(open)
       const status = snapshot.status
+      const now = useTick(open, status?.since, status?.manualUntil)
       const failures = snapshot.failures
       const view = classify(status, failures)
       const unreachable = status === null || failures >= UNKNOWN_AFTER_FAILURES
@@ -203,8 +204,8 @@
       const staleHost = status !== null && status.protocol !== PROTOCOL
       const counts = status && status.counts ? status.counts : { agents: 0, maintenance: 0, jobs: 0 }
       const holdForever = status !== null && status !== undefined && status.manualForever === true
-      const holdLeft = !holdForever && status && typeof status.manualUntil === 'number' && status.manualUntil > Date.now()
-        ? status.manualUntil - Date.now()
+      const holdLeft = !holdForever && status && typeof status.manualUntil === 'number' && status.manualUntil > now
+        ? status.manualUntil - now
         : null
       const holdActive = holdForever || holdLeft !== null
 
@@ -259,14 +260,14 @@
         [
           t('detail.since'),
           status && typeof status.since === 'number' && status.since > 0
-            ? formatDuration(Date.now() - status.since)
+            ? formatDuration(now - status.since)
             : t('unit.none'),
         ],
         [
           t('panel.hold'),
           holdForever
             ? t('panel.holdForever')
-            : holdLeft !== null ? `${t('panel.holdLeft')} ${formatDuration(holdLeft)}` : t('unit.none'),
+            : holdLeft !== null ? `${t('panel.holdLeft')} ${formatCountdown(holdLeft)}` : t('unit.none'),
         ],
       ]
       const reason = status !== null && !unreachable ? errorInfo(t, status) : null
@@ -293,7 +294,7 @@
         return h(SoundsView, {
           t, rtl, viewDir, setViewDir, panelRef, store, status, stylesheet, fileInputs, preview,
           audition, resetCue, restoreCue, uploadCue, stopCue,
-          switchOf, saveSchedule, previewPeriod, setPreviewPeriod, localeTag,
+          switchOf, saveSchedule, setSoundPerSession, previewPeriod, setPreviewPeriod, localeTag,
         })
       }
 

@@ -49,6 +49,8 @@ test('unknown fields and invalid types are dropped', () => {
     sanitizeState({ autoResume: false, sound: true }),
     { sound: true, autoResume: false },
   )
+  assert.deepEqual(sanitizeState({ soundPerSession: true }), { soundPerSession: true })
+  assert.deepEqual(sanitizeState({ soundPerSession: 'yes' }), {})
   assert.deepEqual(sanitizeState({ language: 'zh-Hant' }), { language: 'zh-Hant' })
   assert.deepEqual(sanitizeState({ language: 'not a tag!' }), {})
   assert.deepEqual(sanitizeState({ costAnimation: 'smooth' }), { costAnimation: 'smooth' })
@@ -82,6 +84,8 @@ test('the sound preference round-trips', () => {
   try {
     saveState(path, { sound: false })
     assert.deepEqual(loadState(path), { state: { sound: false }, warning: null })
+    saveState(path, { soundPerSession: true })
+    assert.deepEqual(loadState(path), { state: { soundPerSession: true }, warning: null })
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }

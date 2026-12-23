@@ -270,7 +270,7 @@ test('the zone picker renders the filtered list with offsets', () => {
 
 test('the panel persists the schedule and auditions both periods', () => {
   assert.ok(panel.includes("action: 'set-sound-schedule'"))
-  assert.match(panel, /switchOf, saveSchedule, previewPeriod, setPreviewPeriod, localeTag/u,
+  assert.match(panel, /switchOf, saveSchedule, (?:setSoundPerSession, )?previewPeriod, setPreviewPeriod, localeTag/u,
     'Panel must pass the schedule wiring into SoundsView')
   assert.ok(panel.includes("previewPeriod === 'work' ? 'builtin'"), 'work preview forces the built-in cue')
   assert.ok(panel.includes("previewPeriod === 'other' ? 'custom'"), 'other preview forces the custom cue')
@@ -278,7 +278,17 @@ test('the panel persists the schedule and auditions both periods', () => {
   assert.ok(panel.includes('body.source = source'), 'the host fallback selects the cue source')
   assert.ok(panel.includes('}, [previewPeriod])'), 'switching the preview period drops cached players')
   assert.ok(apply.includes('localeTag: effectiveLocale'), 'the panel needs the locale for weekday labels')
-  assert.ok(entry.includes('const PROTOCOL = 13'), 'the host protocol gained the indefinite manual hold')
+  assert.ok(entry.includes('const PROTOCOL = 14'), 'the host protocol gained the per-session completion cue')
+})
+
+test('the sound settings expose the per-session completion switch', () => {
+  assert.ok(sounds.includes("t('sounds.perSession')"), 'label key')
+  assert.ok(sounds.includes("t('sounds.perSessionHint')"), 'hint key')
+  assert.ok(sounds.includes('switchOf(perSession, togglePerSession'), 'the switch follows status.soundPerSession')
+  assert.ok(sounds.includes("status.soundPerSession === true"), 'defaults off when the host omits the field')
+  assert.ok(panel.includes("action: 'set-sound-per-session'"), 'the panel persists through the host action')
+  assert.ok(panel.includes('setSoundPerSession, previewPeriod'), 'the handler reaches the sounds view')
+  assert.ok(sounds.indexOf('perSessionSection,') < sounds.indexOf('scheduleSection,'), 'the per-session switch sits above the work-hours schedule')
 })
 
 /**
@@ -337,7 +347,7 @@ function renderSounds(status) {
 
 test('the shipped sounds view renders the schedule section end to end', () => {
   const status = {
-    protocol: 13,
+    protocol: 14,
     version: '0.15.0',
     enabled: true,
     scope: 'system',
@@ -368,9 +378,13 @@ test('the shipped sounds view renders the schedule section end to end', () => {
         phase: 'work',
       },
     },
+    soundPerSession: true,
   }
   const text = JSON.stringify(renderSounds(status))
   for (const marker of [
+    'Per-session completion cues',
+    'without waiting for other sessions',
+    'When off, one cue plays only after all work ends',
     'Work-hours cues',
     'Work hours',
     'Workdays',
@@ -388,6 +402,7 @@ test('the shipped sounds view renders the schedule section end to end', () => {
   assert.ok(text.includes('Now: Work hours'), 'the current phase line is built from the host phase')
   assert.ok(text.includes('UTC+08:00'), 'the zone trigger shows the current offset')
   assert.ok(text.indexOf('Done') < text.indexOf('Work-hours cues'), 'the schedule sits below the cue rows')
+  assert.ok(text.indexOf('Per-session completion cues') < text.indexOf('Work-hours cues'), 'the per-session switch sits above the schedule')
 })
 
 test('country labels use the language-picker native（translated）convention', () => {

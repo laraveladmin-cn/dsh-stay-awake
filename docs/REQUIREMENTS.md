@@ -373,7 +373,7 @@ wanted = config.enabled && hasWork
 |---|---|
 | FR-10.1 | 触发点为**全局工作段结束边沿**：`hasWork` 由 true 变 false 的那一刻（与电源断言的判定同源），一次工作段只响一次 |
 | FR-10.2 | 工作段包含会话、维护期、后台任务；因此「后台构建跑完」会响，「会话先空闲但后台仍在跑」不响 |
-| FR-10.3 | 多会话并发只在全部结束时响一次；子代理 / workflow 子任务不单独响 |
+| FR-10.3 | 默认（`soundPerSession=false`）多会话并发只在全部结束时响一次；子代理 / workflow 子任务不单独响。开启按会话提示见 FR-10.18 |
 | FR-10.4 | 仅响**用户发起的任务**：连接 `session/event` 的 `user/message` 置位待响标记，工作段结束时消费；goal/定时任务等自主轮次不响（`soundOnlyUserTasks`，默认 true） |
 | FR-10.5 | 默认每轮用户任务完成都响，包括一两秒的「你好」；可按需把 `soundMinSeconds` 设为正数作为最短时长（默认 0，不限制） |
 | FR-10.6 | 成功与失败区分音效：工作段内最后一次 `turn/end` 的 `reason.kind ∈ {error, aborted, interrupted, blocked}` 用错误音，否则用完成音 |
@@ -381,7 +381,7 @@ wanted = config.enabled && hasWork
 | FR-10.8 | 播放必须异步、不阻塞事件循环；子进程 `unref`，5 秒未结束则忽略；同一秒内最多播放一次 |
 | FR-10.9 | 播放失败（无播放器、无音频文件、静音）只记日志，不弹错、不影响其它功能 |
 | FR-10.10 | 支持试听：弹层提供「完成 / 失败 / 提醒」三个小按钮，分别调用宿主播放对应音效，用于确认设备与音量 |
-| FR-10.11 | 弹层只放一个「提示音」总开关（覆盖完成/失败/提醒三种）；音效文件、音量、最短时长、是否只响用户任务、是否提醒提问走 `cordis.patch.yml` |
+| FR-10.11 | 主弹层只放一个「提示音」总开关（覆盖完成/失败/提醒三种）；音效文件、音量、最短时长、是否只响用户任务、是否提醒提问走 `cordis.patch.yml`；提示音设置二级界面新增「按会话分别提示」开关（`soundPerSession`，默认 false，写入状态文件） |
 | FR-10.12 | `sound` 开关与 `enabled`/`scope` 一样持久化到状态文件，重启后保持 |
 
 | FR-10.13 | 插件总开关 `enabled=false` 时不响（用户明确关掉了整套防护） |
@@ -389,6 +389,9 @@ wanted = config.enabled && hasWork
 | FR-10.15 | **需要你回答时响一声**：监听 waterfall 事件 `user-questions/request`（`ask_user_question`）与 `approval/request`（工具审批），旁路调用 `next()` 不干扰原流程，播放第三种音效（`Ping` / `SystemSounds.Question` / `message.oga`）；这是唯一在回合未结束时也会响的提示音 |
 | FR-10.16 | 提醒音受 `sound` 总开关与 `soundOnQuestion`（默认 true）控制，不受 `soundOnlyUserTasks` 影响（自主轮次提问也要人回答）；1 秒节流防连响；播放失败只记日志，绝不打断问答 |
 | FR-10.17 | 试听请求带 `kind ∈ {success, error, question}`，宿主据此播放对应音效；未知 kind 返回 400 |
+| FR-10.18 | 可选的按会话分别提示（`soundPerSession`，默认 false；弹层「提示音设置 → 管理」可切换并持久化到 state.json）：开启后，每个顶层普通会话以自己的任务为边界单独响对应提示音，不必等其他并发会话全部结束 |
+| FR-10.19 | 会话「彻底完成」的判定：该会话普通回合以非静默结果结束；自己的 agent、子代理树、维护期和它拥有的后台任务全部清空；goal 只有持久阶段离开 `active` 才允许提示（各阶段保持静默，临时 disarm 如断网等待重试不算结束） |
+| FR-10.20 | 按会话提示沿用 `enabled`、`sound`、`soundOnError`、`soundOnlyUserTasks`（goal 结束可响）和 `soundMinSeconds`（按该会话任务时长计算）；子代理不单独响，用户中止等静默结束不响；开启后不再触发全局工作段完成音，最后一个会话不会重复响；FR-10.8 的同一秒节流仍适用 |
 
 平台默认音效：
 

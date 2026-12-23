@@ -58,7 +58,7 @@ test('GET returns the status payload', async () => {
   assert.equal(response.status, 200)
   const body = await response.json()
   assert.equal(body.ok, true)
-  assert.equal(body.protocol, 13)
+  assert.equal(body.protocol, 14)
   assert.equal(body.cost.enabled, true)
   assert.equal(body.cost.currency, 'CNY')
   assert.equal(body.cost.subagents, 'aggregate')
@@ -195,6 +195,27 @@ test('set-sound toggles the preference and persists', async () => {
 test('set-sound rejects a non-boolean payload', async () => {
   const { handler, changes } = createHandler()
   assert.equal((await post(handler, { action: 'set-sound', enabled: 'yes' })).status, 400)
+  assert.deepEqual(changes, [])
+})
+
+test('set-sound-per-session toggles the per-session cue and persists', async () => {
+  const { handler, changes } = createHandler()
+  const initial = await (await handler(new Request('http://127.0.0.1/api/stay-awake'))).json()
+  assert.equal(initial.soundPerSession, false, 'off by default when the config omits it')
+  const response = await post(handler, { action: 'set-sound-per-session', enabled: true })
+  assert.equal(response.status, 200)
+  assert.equal((await response.json()).soundPerSession, true)
+  assert.deepEqual(changes, ['changed'])
+  const off = await post(handler, { action: 'set-sound-per-session', enabled: false })
+  assert.equal(off.status, 200)
+  assert.equal((await off.json()).soundPerSession, false)
+  assert.deepEqual(changes, ['changed', 'changed'])
+})
+
+test('set-sound-per-session rejects a non-boolean payload', async () => {
+  const { handler, changes } = createHandler()
+  assert.equal((await post(handler, { action: 'set-sound-per-session', enabled: 'yes' })).status, 400)
+  assert.equal((await post(handler, { action: 'set-sound-per-session' })).status, 400)
   assert.deepEqual(changes, [])
 })
 

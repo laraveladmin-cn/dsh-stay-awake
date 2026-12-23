@@ -209,7 +209,9 @@
     "cost.marginalCost": "Marginale kosten",
     "cost.resetCost": "Herstelkosten",
     "cost.giftAccountCredits": "Credits van gratis accounts",
-    "cost.paidAccountCredits": "Credits van betaalde accounts"
+    "cost.paidAccountCredits": "Credits van betaalde accounts",
+    "sounds.perSession": "Melding per sessie",
+    "sounds.perSessionHint": "Aan: elke sessie speelt direct haar eigen melding af zodra haar taak helemaal klaar is (ook een echt beëindigd doel), zonder op andere sessies te wachten. Uit: één melding nadat al het werk klaar is."
   },
   "aliases": [
     "nl"

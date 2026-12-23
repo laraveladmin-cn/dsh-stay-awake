@@ -209,7 +209,9 @@
     "cost.marginalCost": "Chi phí biên",
     "cost.resetCost": "Chi phí bù đắp",
     "cost.giftAccountCredits": "Tín dụng tài khoản miễn phí",
-    "cost.paidAccountCredits": "Tín dụng tài khoản trả phí"
+    "cost.paidAccountCredits": "Tín dụng tài khoản trả phí",
+    "sounds.perSession": "Âm báo hoàn tất theo phiên",
+    "sounds.perSessionHint": "Khi bật, mỗi phiên phát âm báo riêng ngay khi công việc của phiên đó hoàn tất hẳn (kể cả mục tiêu đã thực sự dừng), không cần chờ phiên khác. Khi tắt, chỉ phát một lần sau khi toàn bộ công việc kết thúc."
   },
   "aliases": [
     "vi"

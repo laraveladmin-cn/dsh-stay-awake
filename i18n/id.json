@@ -209,7 +209,9 @@
     "cost.marginalCost": "Biaya marginal",
     "cost.resetCost": "Biaya penggantian",
     "cost.giftAccountCredits": "Kredit akun gratis",
-    "cost.paidAccountCredits": "Kredit akun berbayar"
+    "cost.paidAccountCredits": "Kredit akun berbayar",
+    "sounds.perSession": "Suara per sesi",
+    "sounds.perSessionHint": "Jika aktif, tiap sesi memutar suaranya sendiri begitu tugasnya benar-benar selesai (termasuk goal yang sungguh berakhir), tanpa menunggu sesi lain. Jika nonaktif, satu suara berbunyi setelah semua pekerjaan selesai."
   },
   "aliases": [
     "id"

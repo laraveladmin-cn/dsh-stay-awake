@@ -209,7 +209,9 @@
     "cost.marginalCost": "Marginal cost",
     "cost.resetCost": "Reset cost",
     "cost.giftAccountCredits": "Gift-account credits",
-    "cost.paidAccountCredits": "Paid-account credits"
+    "cost.paidAccountCredits": "Paid-account credits",
+    "sounds.perSession": "Per-session completion cues",
+    "sounds.perSessionHint": "When on, a session whose task has fully finished (including a goal that truly ended) plays its own cue right away without waiting for other sessions. When off, one cue plays only after all work ends."
   },
   "aliases": [
     "en"

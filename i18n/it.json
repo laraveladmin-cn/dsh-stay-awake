@@ -209,7 +209,9 @@
     "cost.marginalCost": "Costo marginale",
     "cost.resetCost": "Costo di ripristino",
     "cost.giftAccountCredits": "Crediti account gratuiti",
-    "cost.paidAccountCredits": "Crediti account a pagamento"
+    "cost.paidAccountCredits": "Crediti account a pagamento",
+    "sounds.perSession": "Avviso per sessione",
+    "sounds.perSessionHint": "Se attivo, ogni sessione riproduce il proprio avviso appena il suo compito è completo (incluso un obiettivo davvero terminato), senza attendere le altre. Se disattivo, un solo avviso al termine di tutto il lavoro."
   },
   "aliases": [
     "it"

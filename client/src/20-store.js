@@ -22,14 +22,58 @@
       return store
     }
 
-    /** Re-render once per second while the panel is open (live countdown). */
-    function useTick(active) {
-      const [, bump] = React.useState(0)
-      React.useEffect(() => {
+    /**
+     * Live wall-clock ticker for the two duration rows.
+     *
+     * A plain setInterval(1000) starts at the panel-open phase, not on a
+     * second boundary; the status poll also re-renders the panel every 3s (or
+     * 400ms while a cue plays). Together those made one displayed second last
+     * ~0.5s and the next ~1.5s. Instead, a self-correcting timeout is armed
+     * for the next boundary of the live anchors and the panel renders from
+     * this `now` snapshot, so unrelated re-renders cannot advance the digits.
+     */
+    function useTick(active, since, manualUntil) {
+      const [now, setNow] = React.useState(() => Date.now())
+      useLayoutEffect(() => {
         if (!active) return undefined
-        const timer = globalThis.setInterval(() => bump((value) => value + 1), 1000)
-        return () => globalThis.clearInterval(timer)
-      }, [active])
+        let timer = null
+        let cancelled = false
+        const arm = () => {
+          if (cancelled) return
+          const current = Date.now()
+          setNow(current)
+          const delay = nextTickDelay(current, since, manualUntil)
+          if (Number.isFinite(delay)) timer = globalThis.setTimeout(arm, delay)
+        }
+        arm()
+        return () => {
+          cancelled = true
+          if (timer !== null) globalThis.clearTimeout(timer)
+        }
+      }, [active, since, manualUntil])
+      return now
+    }
+
+    /**
+     * Milliseconds from `now` to the next displayed-second change.
+     *
+     * Elapsed time rounds down and changes at `since + n*1000`. A countdown
+     * rounds up (00:00:01 must stay visible until the hold really expires)
+     * and changes at `manualUntil - n*1000`. Returns Infinity when neither
+     * anchor is live.
+     */
+    function nextTickDelay(now, since, manualUntil) {
+      let delay = Infinity
+      if (typeof since === 'number' && Number.isFinite(since) && since > 0) {
+        const elapsed = now - since
+        if (elapsed < 0) delay = 1000 - elapsed
+        else delay = 1000 - (elapsed % 1000)
+      }
+      if (typeof manualUntil === 'number' && Number.isFinite(manualUntil)) {
+        const remaining = manualUntil - now
+        if (remaining > 0) delay = Math.min(delay, ((remaining - 1) % 1000) + 1)
+      }
+      return delay
     }
 
     function useStore(store) {
@@ -38,12 +82,21 @@
       return snapshot
     }
 
-    function formatDuration(ms) {
-      const total = Math.max(0, Math.floor(ms / 1000))
+    function formatSeconds(total) {
       const hours = String(Math.floor(total / 3600)).padStart(2, '0')
       const minutes = String(Math.floor((total % 3600) / 60)).padStart(2, '0')
       const seconds = String(total % 60).padStart(2, '0')
       return `${hours}:${minutes}:${seconds}`
+    }
+
+    /** Elapsed clock (rounds down). */
+    function formatDuration(ms) {
+      return formatSeconds(Math.max(0, Math.floor(ms / 1000)))
+    }
+
+    /** Countdown (rounds up: a remaining 0.4s is still "00:00:01"). */
+    function formatCountdown(ms) {
+      return formatSeconds(Math.max(0, Math.ceil(ms / 1000)))
     }
 
     function classify(status, failures) {
@@ -169,4 +222,3 @@
       panel.style.top = `${Math.round(Math.max(margin, top))}px`
       panel.dataset.positioned = 'true'
     }
-

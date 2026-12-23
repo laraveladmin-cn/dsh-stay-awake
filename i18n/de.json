@@ -209,7 +209,9 @@
     "cost.marginalCost": "Grenzkosten",
     "cost.resetCost": "Wiederherstellungskosten",
     "cost.giftAccountCredits": "Credits von Gratis-Konten",
-    "cost.paidAccountCredits": "Credits von bezahlten Konten"
+    "cost.paidAccountCredits": "Credits von bezahlten Konten",
+    "sounds.perSession": "Ein Hinweis pro Sitzung",
+    "sounds.perSessionHint": "Wenn aktiv, spielt jede Sitzung ihren eigenen Hinweis sofort ab, sobald ihre Aufgabe vollständig beendet ist (auch ein wirklich beendetes Ziel), ohne auf andere Sitzungen zu warten. Aus: ein Hinweis erst, wenn alle Arbeit endet."
   },
   "aliases": [
     "de"
