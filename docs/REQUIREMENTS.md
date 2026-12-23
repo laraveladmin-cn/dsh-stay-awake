@@ -355,11 +355,11 @@ wanted = config.enabled && hasWork
 
 | 序号 | 规则 |
 |---|---|
-| FR-12.1 | 判定复用 DSH 自身的可续跑语义：本轮以 `turn/end reason.kind = error` 结束，错误码属于网络类集合（默认 `TRANSPORT`、`TIMEOUT`，可由 `autoResumeCodes` 扩展），且存在一次失败的模型请求（`assistant/attempt` 之后没有成功的 `assistant/message`）；普通轮次还要求本轮存在被接纳的人类输入（`user/message`，`source.kind = user` 且内容非空），**目标模式（goal active）的自主轮次不需要人类输入**。`SERVER` 属于「需证据」的模糊码，满足任一条件才视为网络失败：① 错误消息含 DNS/代理/连接特征（`ENOTFOUND`、`EAI_AGAIN`、resolver、tunnel destination、socket hang up、`connection refused/reset/timed out`）；② 错误消息含「传输层折损」特征（`fetch failed`、`transport error`、`network error`、`http 0`），用于模型池网关用 `502 {code:"server"}` 包装从未拿到 HTTP 状态的断链；③ 本轮内出现过 `llm/retry` 且其 `failure.code` 为 `TRANSPORT` / `TIMEOUT` / `STREAM_CLOSED`（宿主自己的重试策略已判定为传输层失败），该证据在该步成功闭合时清除 |
+| FR-12.1 | 判定以 DSH 自身的可续跑语义为基础：本轮以 `turn/end reason.kind = error` 结束，错误码属于网络类集合（默认 `TRANSPORT`、`TIMEOUT`，可由 `autoResumeCodes` 扩展），且存在一次失败的模型请求（`assistant/attempt` 之后没有成功的 `assistant/message`）；普通轮次还要求本轮存在被接纳的输入——人类输入（`user/message`，`source.kind = user` 且内容非空）或 `schedule`（定时提醒）/ `tool-jobs`（后台任务完成通知）的自动触发消息（`surfaceOp = append` 且内容非空），**目标模式（goal active）的自主轮次不需要人类输入**；守夜自己发出的非空续跑提示按 `rpcId` 识别，不视为新的人类输入、不重置预算。`SERVER` 属于「需证据」的模糊码，满足任一条件才视为网络失败：① 错误消息含 DNS/代理/连接特征（`ENOTFOUND`、`EAI_AGAIN`、resolver、tunnel destination、socket hang up、`connection refused/reset/timed out`）；② 错误消息含「传输层折损」特征（`fetch failed`、`transport error`、`network error`、`http 0`），用于模型池网关用 `502 {code:"server"}` 包装从未拿到 HTTP 状态的断链；③ 本轮内出现过 `llm/retry` 且其 `failure.code` 为 `TRANSPORT` / `TIMEOUT` / `STREAM_CLOSED`（宿主自己的重试策略已判定为传输层失败），该证据在该步成功闭合时清除 |
 | FR-12.2 | 不触发的情形：用户主动中断（`aborted`）、等待审批（`blocked`）、`interrupted`、`max-tokens`、限流；以及 `SERVER` 中**带真实数字状态**的普通服务端错误（如 `upstream returned (http 502)`、`500 internal server error`）——`http 0` 才是断链标志，数字 5xx 一律不重试 |
 | FR-12.3 | 只处理普通会话：`header.parentSession` 存在或 `header.origin = subagent` 的子代理会话不参与，由父会话负责 |
 | FR-12.4 | 触发前必须由 **TCP 探测**确认网络可达：间隔 `autoResumeProbeIntervalMs`（默认 15s），目标 `autoResumeProbeHost:Port`（默认 `api.deepseek.com:443`），只做三次握手，不发送任何数据、不读取会话内容 |
-| FR-12.5 | 普通轮次的重试方式等价于界面「重试」按钮：调用宿主 `sessionController.prompt`，`content: []`（生成 `retry` 来源空消息），`mode: queue`；目标模式轮次在 goal phase=active 时调用 `goals.resume(agent)` 重新 arm goal driver，由 driver 自动开始下一轮；`already active and armed` 时回退到空 retry 消息；宿主返回 `session/agent-busy` 时视为不可续跑并清除等待 |
+| FR-12.5 | 由人类输入触发的普通轮次，其重试方式等价于界面「重试」按钮：调用宿主 `sessionController.prompt`，`content: []`（生成 `retry` 来源空消息），`mode: queue`；由 `schedule` / `tool-jobs` 触发的自动轮次不满足 DSH `conversationContinuation` 的 admitted 条件（空 retry 会被宿主以 `session/agent-busy` 拒绝），改为调用 `sessionController.prompt` 发送一条**非空续跑提示**（说明是守夜自动重试、不是用户输入，并提醒先检查中断的工具调用结果），发送前把本次 `requestId` 用 `expectOwnPrompt` 记入 tracker，收到对应 `rpcId` 的 `user/message` 时按插件自己的提示处理（不重置尝试预算）；该提示被宿主接纳后来源为 `user`，后续失败按已接纳普通轮次走空 retry；目标模式轮次在 goal phase=active 时调用 `goals.resume(agent)` 重新 arm goal driver，由 driver 自动开始下一轮；`already active and armed` 时回退到空 retry 消息；宿主返回 `session/agent-busy` 时视为不可续跑并清除等待 |
 | FR-12.6 | 预算：每个会话每次故障最多 `autoResumeMaxAttempts`（默认 3）次，`autoResumeWindowMinutes`（默认 60）分钟内有效；用户自己发消息或该轮成功完成会重置预算 |
 | FR-12.7 | 失败受理、宿主缺少 `sessionController`、探测持续失败都只记日志并在弹层状态区提示，不影响保活与提示音 |
 | FR-12.8 | 弹层提供「断网自动重试」开关（默认开，写入 `state.json`）；关闭立即清空等待队列；宿主重启不保留待重试队列 |
@@ -616,6 +616,7 @@ Idle ──wanted──▶ Holding ──!wanted──▶ Releasing ──超时
 | AC-19 | 提示音开启，`soundOnlyUserTasks` | 自主轮次（goal）结束 | 不响 |
 | AC-20 | 无播放器/静音环境 | 任务结束 | 无异常抛出，插件其余功能正常 |
 | AC-21 | 断网自动重试开启 | 任务中合盖休眠 → 唤醒、网络恢复 | 15–30s 内该轮自动续跑（对话中出现一条 retry 用户消息），无需手动点重试 |
+| AC-21b | 断网自动重试开启 | 后台任务完成通知 / 定时提醒触发的轮次中断网失败 → 网络恢复 | 15–30s 内出现一条说明「守夜自动续跑」的非空用户消息并开启新一轮继续完成；不算人类输入、不重置 3 次预算 |
 | AC-22 | 断网自动重试开启 | 网络始终未恢复 | 不重试；弹层状态显示「等待网络恢复…」；恢复后才重试 |
 | AC-23 | 断网自动重试开启 | 用户主动停止回合 → 关闭网络再恢复 | 不触发自动重试 |
 | AC-24 | 断网自动重试开启 | 连续 3 次重试仍失败 | 停止，弹层显示「自动重试未成功」，不再尝试 |
@@ -724,7 +725,7 @@ pgrep -fl "caffeinate -i -w"
 | FR-15 支持项目 | ✅ 实现 | 弹层二级捐赠视图 + 配置驱动通道 + README 二维码章节 | 
 | FR-14 界面语言选择器 | ✅ 实现 | 弹层内 19 种语言选择，默认跟随 DSH、可插件级覆盖并持久化，方向随生效语言 | 
 | FR-13 多语言 | ✅ 实现 | 19 种语言（含泰语），i18n JSON 为源、构建脚本生成、8 项测试校验；语言由弹层自管 | 
-| FR-12 断网自动重试 | ✅ 实现 | TCP 探测后调用宿主 `sessionController.prompt` 空内容 retry；失败码集合、探测目标、预算均可配置；真实合盖断网场景需用户在真机验收（见 VERIFICATION） |
+| FR-12 断网自动重试 | ✅ 实现 | TCP 探测后调用宿主 `sessionController.prompt`：普通轮次空内容 retry；`schedule` / `tool-jobs` 自动轮次发非空续跑提示（`rpcId` 登记，不重置预算）；失败码集合、探测目标、预算均可配置；真实合盖断网场景需用户在真机验收（见 VERIFICATION） |
 | FR-10 提示音 | ✅ 实现 | 工作段结束（完成/失败）+ 需要你回答（提问/审批）三类音效、最短时长、仅用户任务、宿主端播放、弹层总开关 + 三种试听、提醒音配置；开关持久化 |
 | FR-2 释放判定 | ✅ 实现并真机验证 | 防抖释放、竞争重算、禁用立即释放 |
 | FR-3 三平台后端 | macOS ✅ 真机；Windows / Linux ✅ 实现 + 单测 | Windows/Linux 电源效果未真机验证 |

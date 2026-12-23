@@ -97,8 +97,14 @@ function createFakeJobs() {
 
 function createFakeSessionController() {
   const pending = new Map()
+  const prompts = []
   return {
     pending,
+    prompts,
+    async prompt(request, signal) {
+      prompts.push({ request, signal })
+      return { accepted: true }
+    },
     async state({ sessionId }, signal) {
       if (signal === undefined) throw new TypeError('state requires an AbortSignal')
       return {
@@ -153,7 +159,7 @@ function createFakeContext({ agents, jobs, sessionController }) {
   }
 }
 
-function createRig(overrides = {}) {
+function createRig(overrides = {}, deps = {}) {
   const clock = createClock()
   const power = createFakePower()
   const jobs = createFakeJobs()
@@ -172,10 +178,47 @@ function createRig(overrides = {}) {
       questionPollMs: 250,
       ...overrides,
     },
-    { power, sound, statePath: false, now: clock.now, setTimer: clock.setTimeout, clearTimer: clock.clearTimeout },
+    { power, sound, statePath: false, now: clock.now, setTimer: clock.setTimeout, clearTimer: clock.clearTimeout, ...deps },
   )
   return { clock, power, jobs, agents, ctx, sound, sessionController }
 }
+
+test('a failed background-job turn is continued after reconnect with a non-empty prompt', async () => {
+  const { clock, ctx, sessionController } = createRig(
+    { autoResume: true },
+    { autoResumeProbe: async () => true, autoResumePollMs: 5 },
+  )
+  const session = { id: 's1', header: {} }
+  ctx.emit('session/event', session, { type: 'turn/start', seq: 1, data: { turn: 1 } })
+  ctx.emit('session/event', session, {
+    type: 'user/message',
+    seq: 2,
+    surfaceOp: 'append',
+    data: {
+      source: { kind: 'tool-jobs', form: 'notice', summary: 'bash finished' },
+      content: [{ type: 'text', text: 'background job bash-1 finished' }],
+    },
+  })
+  ctx.emit('session/event', session, { type: 'assistant/attempt', seq: 3, data: { turn: 1, step: 1, stream: [] } })
+  ctx.emit('session/event', session, {
+    type: 'turn/end',
+    seq: 4,
+    data: { turn: 1, reason: { kind: 'error', error: { code: 'TRANSPORT', message: 'connection lost' } } },
+  })
+  await clock.advance(15_000)
+  for (let i = 0; i < 100 && sessionController.prompts.length === 0; i += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 5))
+  }
+  assert.equal(sessionController.prompts.length, 1)
+  const { request, signal } = sessionController.prompts[0]
+  assert.equal(request.sessionId, 's1')
+  assert.equal(request.mode, 'queue')
+  assert.ok(typeof request.requestId === 'string' && request.requestId.length > 0)
+  assert.ok(Array.isArray(request.content) && request.content.length > 0, 'the continuation prompt must be non-empty')
+  assert.ok(request.content.some(block => block.type === 'text' && block.text.length > 0))
+  assert.ok(signal instanceof AbortSignal)
+  ctx.dispose()
+})
 
 test('a running agent acquires one assertion', () => {
   const { power, agents, ctx } = createRig()
@@ -536,4 +579,3 @@ test('the question cue follows the sound switch', async () => {
   await wait(350)
   assert.deepEqual(sound.calls, [])
 })
-

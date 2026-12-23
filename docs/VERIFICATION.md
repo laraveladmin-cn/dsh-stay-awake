@@ -1053,3 +1053,11 @@ node --test test/integration/macos-assertion.test.js
 - **闪跳根因**：状态区把「已持续」「临时保持」按是否保持动态增删，多出约 48px 行高；「取消」按钮只在有保持时挂载，按钮行宽度 / 换行随之变化。`ResizeObserver` 又通过 `requestAnimationFrame` 延迟重定位，先按旧位置画一帧。
 - **闪跳改法**：两行改为常驻（空闲时值为「无」），「取消」按钮常驻且无手动保持时禁用；`ResizeObserver` 内同步调用 `placePanel(panel)`。
 - **验证**：`npm test` **550 项全绿**（新增 2 项 controller 用例与 2 项 hold-ui 用例）；无头 Chrome 逐语言渲染空闲 / 限时 / 一直保持 19×3 个状态，外框和按钮坐标全部一致；修复前 0.23.0 包中同一夹具的按钮 y 从 563 跳到 611。`build-client` / `market/index.json` 重建为 0.23.1。**真机待验证**（宿主端修复需更新后 ⌘Q 重启 DSH；客户端布局修复更新后刷新页面即可）。
+
+## 0.24.1 后台任务 / 定时提醒触发的轮次断网后自动续跑（2026-12-23）
+
+- **反馈**：会话 `session-cad772bf-fb8a-4ad6-a81d-1ea7b4111b3a` 的断网失败后网络恢复仍无自动重试。日志核对：第 7 轮由用户消息触发（18:26:25），原生 5 次重试耗尽后 19:16:03 以 `TRANSPORT` 结束；21:00:27 后台 bash 任务完成通知拉起的第 8 轮，其触发 `user/message`（seq 4865）的 `source.kind = "tool-jobs"`、`surfaceOp = append`。第 8 轮 21:24:13 起 `TIMEOUT` / `TRANSPORT`，21:29:08 原生 5 次重试耗尽后 `turn/end error`（seq 4884）；21:36:27 网络恢复时已无轮次可重试。
+- **根因**：守夜 `resumeTracker.observe` 只在 `source.kind === 'user'` 且内容非空、或空 `retry` 时记录 `admitted`；`tool-jobs` / `schedule` 拉起的轮次 `admitted=false`，`turn/end` 后 `pending()` 为空。DSH 的 `conversationContinuation` 也要求 `admitted`，空内容 retry 会在命令层被 `session/agent-busy` 拒绝（`NO_CONTINUABLE_FAILURE_OR_PENDING_INPUT`），界面也没有重试按钮。第 7 轮虽有资格，但 60 分钟窗口 20:16:03 到期并被 21:00:27 的新 `turn/start` 清空。
+- **改法**：`lib/resume.js` 增加 `AUTONOMOUS_SOURCES = ['schedule', 'tool-jobs']` 与 `autonomous` 种类，`admitted` 记录这两类 `append` 触发消息；`lib/runtime/start.js` 的 `retryTurn(sessionId, 'autonomous')` 调用 `sessionController.prompt`，发送非空 `AUTONOMOUS_CONTINUATION_TEXT`（说明是守夜自动重试）并 `mode: 'queue'`；发送前 `expectOwnPrompt(sessionId, requestId)`，收到对应 `rpcId` 的 `user/message` 时按插件自己的提示处理，不重置尝试预算；随后该轮已是 DSH 承认的 `user` 已接纳输入，后续失败走空 retry。`start` 的 `deps` 增加 `autoResumeProbe` / `autoResumePollMs` 测试接缝。
+- **验证**：`npm test` **581 项全绿**（新增 6 项：`tool-jobs`、`schedule` 的 `autonomous` 资格；context 消息不误判；插件自己的非空续跑提示保持预算并把下一轮标为 `turn`；runner 传递 `autonomous`；真实 `start` 接线自动发出非空 prompt）；`npm run build:client` 重打版本戳 0.24.1；`node scripts/build-index.mjs` 生成 0.24.1。
+- **未验证**：真实断网 → 唤醒 → 自动续跑的真机场景尚未复现（宿主端插件改动需 ⌘Q 重启 DSH 才加载）；会话 `session-cad772bf-…` 本身已处于失败结束状态，无法回放；`tool-jobs` / `schedule` 轮次的真实宿主 `sessionController.prompt` 接纳有待下一次真机发生；`docs/readme/*` 多语言 README 的断网重试段未同步。

@@ -4,7 +4,7 @@ import test from 'node:test'
 
 import { createAutoResume } from '../lib/auto-resume.js'
 import { probeTcp } from '../lib/probe.js'
-import { createResumeTracker } from '../lib/resume.js'
+import { AUTONOMOUS_CONTINUATION_TEXT, createResumeTracker } from '../lib/resume.js'
 
 const log = { warn() {}, info() {} }
 
@@ -21,6 +21,26 @@ function failedTurn(code = 'TRANSPORT', message = 'connection lost') {
 
 function feed(tracker, sessionId, events) {
   for (const event of events) tracker.observe(sessionId, event)
+}
+
+/** The event sequence of a turn woken by a schedule or background-job notice. */
+function autonomousFailedTurn(sourceKind = 'tool-jobs') {
+  return [
+    { type: 'turn/start', seq: 1, data: { turn: 1 } },
+    {
+      type: 'user/message',
+      seq: 2,
+      surfaceOp: 'append',
+      data: {
+        source: sourceKind === 'tool-jobs'
+          ? { kind: sourceKind, form: 'notice', summary: 'bash finished' }
+          : { kind: sourceKind },
+        content: [{ type: 'text', text: 'background job bash-1 finished' }],
+      },
+    },
+    { type: 'assistant/attempt', seq: 3, data: { turn: 1, step: 1, stream: [] } },
+    { type: 'turn/end', seq: 4, data: { turn: 1, reason: { kind: 'error', error: { code: 'TRANSPORT', message: 'connection lost' } } } },
+  ]
 }
 
 test('a turn that lost the connection becomes retryable', () => {
@@ -161,6 +181,66 @@ test('an agent-started turn without a human message is not retryable', () => {
   assert.deepEqual(tracker.pending(), [])
 })
 
+test('a background-job notice turn that lost the connection is resumed as autonomous', () => {
+  const tracker = createResumeTracker()
+  feed(tracker, 's1', autonomousFailedTurn('tool-jobs'))
+  const pending = tracker.pending()
+  assert.equal(pending.length, 1)
+  assert.equal(pending[0].kind, 'autonomous')
+})
+
+test('a scheduled reminder turn that lost the connection is resumed as autonomous', () => {
+  const tracker = createResumeTracker()
+  feed(tracker, 's1', autonomousFailedTurn('schedule'))
+  const pending = tracker.pending()
+  assert.equal(pending.length, 1)
+  assert.equal(pending[0].kind, 'autonomous')
+})
+
+test('context messages alone do not admit a turn', () => {
+  const tracker = createResumeTracker()
+  feed(tracker, 's1', [
+    { type: 'turn/start', seq: 1, data: { turn: 1 } },
+    {
+      type: 'user/message',
+      seq: 2,
+      surfaceOp: 'append',
+      data: { source: { kind: 'time-context', form: 'snapshot', sections: [] }, content: [{ type: 'text', text: 'now' }] },
+    },
+    { type: 'assistant/attempt', seq: 3, data: { turn: 1, step: 1, stream: [] } },
+    { type: 'turn/end', seq: 4, data: { turn: 1, reason: { kind: 'error', error: { code: 'TRANSPORT' } } } },
+  ])
+  assert.deepEqual(tracker.pending(), [])
+})
+
+test('the plugin continuation prompt keeps the attempt budget', () => {
+  const tracker = createResumeTracker({ maxAttempts: 2 })
+  feed(tracker, 's1', autonomousFailedTurn())
+  tracker.recordSend('s1')
+  assert.equal(tracker.pending().length, 0)
+  tracker.expectOwnPrompt('s1', 'auto-1')
+  feed(tracker, 's1', [
+    { type: 'turn/start', seq: 10, data: { turn: 2 } },
+    {
+      type: 'user/message',
+      seq: 11,
+      surfaceOp: 'append',
+      data: {
+        source: { kind: 'user', rpcId: 'auto-1' },
+        content: [{ type: 'text', text: AUTONOMOUS_CONTINUATION_TEXT }],
+      },
+    },
+    { type: 'assistant/attempt', seq: 12, data: { turn: 2, step: 1, stream: [] } },
+    { type: 'turn/end', seq: 13, data: { turn: 2, reason: { kind: 'error', error: { code: 'TIMEOUT' } } } },
+  ])
+  const pending = tracker.pending()
+  assert.equal(pending.length, 1)
+  assert.equal(pending[0].attempts, 1, 'our own prompt is not a human starting a new episode')
+  assert.equal(pending[0].kind, 'turn', 'DSH now admits the retried turn, so use the normal empty retry')
+  tracker.recordSend('s1')
+  assert.deepEqual(tracker.pending(), [], 'the attempt cap still stops after the second send')
+})
+
 test('a goal round can be resumed after the network comes back', () => {
   const tracker = createResumeTracker()
   tracker.observe('s1', { type: 'turn/start', seq: 1, data: { turn: 1 } }, { goal: true })
@@ -183,6 +263,18 @@ test('the runner hands the goal kind to its retry callback', async () => {
   tracker.observe('s1', { type: 'turn/end', seq: 3, data: { turn: 1, reason: { kind: 'error', error: { code: 'TRANSPORT' } } } }, { goal: true })
   await instance.tick()
   assert.deepEqual(kinds, [['s1', 'goal']])
+})
+
+test('the runner hands the autonomous kind to its retry callback', async () => {
+  const tracker = createResumeTracker()
+  const calls = []
+  const { instance } = runner({
+    tracker,
+    retry: async (sessionId, kind) => { calls.push([sessionId, kind]); return { ok: true } },
+  })
+  feed(tracker, 's1', autonomousFailedTurn())
+  await instance.tick()
+  assert.deepEqual(calls, [['s1', 'autonomous']])
 })
 
 test('the host retry message itself counts as admitted input, so a second loss can retry again', () => {

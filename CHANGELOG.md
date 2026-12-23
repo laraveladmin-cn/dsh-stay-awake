@@ -1,5 +1,14 @@
 # 变更记录 · Changelog
 
+## 0.24.1 — 2026-12-23
+
+### 修：后台任务完成通知 / 定时提醒拉起的轮次断网失败后不会自动重试
+
+- **反馈**：会话 `session-cad772bf-fb8a-4ad6-a81d-1ea7b4111b3a` 的第 8 轮由后台 bash 任务完成通知（`user/message.source.kind = "tool-jobs"`）触发。模型请求 `TIMEOUT` / `TRANSPORT`、宿主自身 5 次重试耗尽后，于 21:29:08 以 `turn/end error` 结束；21:36 网络恢复后没有自动续跑，只能手动发消息。
+- **根因**：守夜的断网自动重试只认「被接纳的人类输入 / 空 retry 消息」的普通轮次或 goal 轮次；`tool-jobs`、`schedule` 触发的自动轮次 `admitted=false`，`turn/end` 后不进入 `pending()`。DSH 自身的 `conversationContinuation` 同样不承认它们，因此不能走空内容 retry（会被宿主以 `session/agent-busy` 拒绝），界面上也没有重试按钮。这是覆盖缺口，不是偶发失效。
+- **改法**：`lib/resume.js` 把 `schedule` / `tool-jobs` 的 `append` 触发消息记入可续跑轮次，新增 `autonomous` 种类；`lib/runtime/start.js` 对它调用 `sessionController.prompt` 发送一条非空续跑提示（`AUTONOMOUS_CONTINUATION_TEXT`，说明是守夜自动重试、不是用户输入，并提醒先检查中断的工具调用结果），发送前以 `requestId` 登记为插件自己的提示；收到对应 `rpcId` 的 `user/message` 时不让它被误判为人类输入而重置预算，且此时该轮已成为 DSH 认可的已接纳普通轮次，后续失败走空 retry。`start` 增加 `autoResumeProbe` / `autoResumePollMs` 测试接缝。
+- **验证**：`npm test` **581 项全绿**（新增 6 项：`tool-jobs` / `schedule` 资格、context 消息不误判、插件续跑提示不重置预算、runner 传递 `autonomous`、真实 `start` 接线发出非空 prompt）；`build-client` 重打版本戳 0.24.1、`market/index.json` 重新生成 0.24.1。真机网络恢复场景未验证（宿主端改动需 ⌘Q 重启 DSH 生效）。
+
 ## 0.24.0 — 2026-12-22
 
 ### 新：可按会话分别播放完成提示音（`soundPerSession`，默认关）
