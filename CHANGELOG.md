@@ -1,5 +1,16 @@
 # 变更记录 · Changelog
 
+## 0.24.2 — 2026-12-25
+
+### 修：目标模式断网重连后自动续跑被 `goals.resume` 的旧签名调用拒绝
+
+- **反馈**：会话 `session-e184d2d2-900d-4725-bdec-f17bddb391ad` 的目标第 2 轮（turn 4）在 18:39:38 起 `TRANSPORT`，宿主自身 5 次重试耗尽后 18:43:42 以 `turn/end error` 结束；之后热点恢复、回到家网、开盖，都没有自动继续执行。
+- **根因**：本机 DSH 0.3.0-rc.5 的 `dsh-goal` 接口是 `resume(agent, ref: GoalRef)`，`expectCurrent` 会读 `ref.id` / `ref.revision`；`lib/runtime/start.js` 的 `resumeGoal` 仍按旧签名调用 `goals.resume(agent)`，抛出 `TypeError: Cannot read properties of undefined (reading 'id')`。`autoResume.tick` 把这次失败记入 `recordRejected`，清掉该会话的 pending，之后网络再回来也不再探测或重试。
+- **时间线**：18:43:42 轮次结束 → 18:43:45.998 / 18:43:47.835 DSH 进程仍对 `api.deepseek.com` 发起过 path check（之后没有模型请求，也没有新 turn）→ 18:46、19:35、19:43:58（家网）、19:47:09（开盖）都不再探测。60 分钟窗口在 19:43:42 到期，只比家网 19:43:58 早 16 秒；但 18:43 的第一次自动恢复已被上述 TypeError 消耗掉，等不到窗口边界。
+- **改法**：`resumeGoal` 从 `goals.get(agent)` 的当前 `GoalView` 取 `{ id, revision }`，调用 `goals.resume(agent, ref)`；`goals.get` 存在但当前没有 goal 时返回 `goal-unavailable`，没有 `get` 的旧宿主仍用旧签名。
+- **验证**：`npm test` **582 项全绿**（新增 `test/wiring.test.js` 1 项：goal 轮 `TRANSPORT` 后网络恢复时，`goals.resume` 必须收到当前 `{ id, revision }`（缺 ref 会像真宿主一样抛 TypeError），且不该向会话发送普通 prompt）。`build-client` / `build-index` 同步为 0.24.2。
+- **注意**：宿主端改动需 **⌘Q 重启 DSH** 才生效；该会话已经 `turn/end error`，等待队列又只在内存，重启后不会补跑历史失败，需要手动 `/goal resume`（goal phase 仍为 active）继续。
+
 ## 0.24.1 — 2026-12-23
 
 ### 修：后台任务完成通知 / 定时提醒拉起的轮次断网失败后不会自动重试

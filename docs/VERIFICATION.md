@@ -1061,3 +1061,17 @@ node --test test/integration/macos-assertion.test.js
 - **改法**：`lib/resume.js` 增加 `AUTONOMOUS_SOURCES = ['schedule', 'tool-jobs']` 与 `autonomous` 种类，`admitted` 记录这两类 `append` 触发消息；`lib/runtime/start.js` 的 `retryTurn(sessionId, 'autonomous')` 调用 `sessionController.prompt`，发送非空 `AUTONOMOUS_CONTINUATION_TEXT`（说明是守夜自动重试）并 `mode: 'queue'`；发送前 `expectOwnPrompt(sessionId, requestId)`，收到对应 `rpcId` 的 `user/message` 时按插件自己的提示处理，不重置尝试预算；随后该轮已是 DSH 承认的 `user` 已接纳输入，后续失败走空 retry。`start` 的 `deps` 增加 `autoResumeProbe` / `autoResumePollMs` 测试接缝。
 - **验证**：`npm test` **581 项全绿**（新增 6 项：`tool-jobs`、`schedule` 的 `autonomous` 资格；context 消息不误判；插件自己的非空续跑提示保持预算并把下一轮标为 `turn`；runner 传递 `autonomous`；真实 `start` 接线自动发出非空 prompt）；`npm run build:client` 重打版本戳 0.24.1；`node scripts/build-index.mjs` 生成 0.24.1。
 - **未验证**：真实断网 → 唤醒 → 自动续跑的真机场景尚未复现（宿主端插件改动需 ⌘Q 重启 DSH 才加载）；会话 `session-cad772bf-…` 本身已处于失败结束状态，无法回放；`tool-jobs` / `schedule` 轮次的真实宿主 `sessionController.prompt` 接纳有待下一次真机发生；`docs/readme/*` 多语言 README 的断网重试段未同步。
+
+## 0.24.2 目标轮次断网自动续跑补齐 GoalRef（2026-12-25）
+
+- **反馈**：会话 `session-e184d2d2-900d-4725-bdec-f17bddb391ad`（cwd `job_collector_extension`）的目标第 2 轮（turn 4）18:39:38 起 `TRANSPORT`，DSH 自身 5 次 `llm/retry` 全失败，18:43:42 `turn/end error`；之后热点/家网恢复、开盖，仍没有继续执行。
+- **核对（只读）**：
+  - 解压该会话 `session.v4.jsonl.zstd`（1756 条事件）：18:33:11 goal round 2 开始（turn 4）；18:39:38 第 35 步 `assistant/attempt` → `finish.error TRANSPORT`，`llm/retry` ×5（18:39:39 / 18:39:40 / 18:39:42 / 18:39:46 / 18:43:42）→ 18:43:42 `step/end`、`turn/end error`。之后文件再无事件（mtime 18:43:42）。
+  - `pmset -g log`：18:36:30 `Clamshell Sleep`；18:39:37、18:43:42、18:46:20、19:02:00、19:19:56、19:33:28、19:35:05、19:36:20、19:37:06、19:43:55 多次 DarkWake；19:44:08 Sleep；19:47:09 开盖 Wake。
+  - `/var/log/wifi.log`：18:43:46 取得 192.168.43.6（热点），19:35:07 再次取得；19:43:58 取得 192.168.1.192（家网），19:47:11 再次。统一日志 19:36:23–19:37:07 标注 en0 `reachable=yes`，19:44:03 起再次 reachable。
+  - 统一日志里 DSH 主进程 61312 对 LLM 主机名 `Hostname#a39e001f`（同一进程 20:01 本会话模型请求即此 hash，对应 `api.deepseek.com`）的 path check 在 turn/end 之后的 18:43:45.998、18:43:47.835 还各出现一次，之后到 19:35 没有任何 a39e001f。19:35:13 的 3ed91fc0 / 2a1183a5 等不是 LLM host。→ 18:43 已发起过探测（网络刚恢复），且之后再无探测，说明这次自动重试被消费/拒绝，而不是没到 60 分钟窗口。
+  - 已安装 `@deepseek-ai/dsh` 0.3.0-rc.5 的 `dsh-goal/src/index.ts`：`@Remote('resume') resume(agent, ref: GoalRef)`（L366-385），`expectCurrent` 直接读 `ref.id` / `ref.revision`（L459-468）。插件 `lib/runtime/start.js` 的 `resumeGoal` 仍是 `goals.resume(agent)` → `TypeError: Cannot read properties of undefined (reading 'id')` → `autoResume.tick` 的 catch → `recordRejected`（`ending=null`）→ `pending()` 为空，后续不再探测。
+  - 另一个时间事实：60 分钟 `autoResumeWindowMinutes` 从 18:43:42 起算，19:43:42 到期；家网 19:43:58 才恢复（晚 16 秒）。窗口问题不是本次主因（18:43 的首次自动恢复已尝试），但说明窗口按 wall-clock 计、休眠期间照样走。
+- **改法**：`resumeGoal` 先 `goals.get(agent)`：取当前 GoalView 的 `{ id, revision }` 调 `goals.resume(agent, ref)`；`goals.get` 存在但取不到 goal → `{ ok:false, reason:'goal-unavailable' }`；旧宿主没有 `get` 仍调用 `goals.resume(agent)`。`activation === 'armed'` 的空 retry 分支不变。
+- **验证**：`npm test` **582 项全绿**；新增 `test/wiring.test.js` 用例（goal 轮 `TRANSPORT` → tracker kind=goal → 探测成功后 `goals.resume(agent, {id, revision})` 恰好一次，缺 ref 的假实现按真宿主抛 TypeError，且不发普通 prompt）。`npm run build:client` 重打 0.24.2 版本戳、`node scripts/build-index.mjs` 生成 0.24.2。
+- **未验证**：没有在真机再复现一次断网→恢复；修复要 ⌘Q 重启 DSH 才加载。该会话已以 error 结束、等待队列只在内存，重启后需要手动 `/goal resume` 才会继续。窗口按 wall-clock 的取舍本次未改。

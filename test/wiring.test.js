@@ -118,7 +118,7 @@ function createFakeSessionController() {
   }
 }
 
-function createFakeContext({ agents, jobs, sessionController }) {
+function createFakeContext({ agents, jobs, sessionController, goals }) {
   const handlers = new Map()
   const disposers = []
   return {
@@ -135,11 +135,13 @@ function createFakeContext({ agents, jobs, sessionController }) {
     get(name) {
       if (name === 'jobs') return jobs
       if (name === 'sessionController') return sessionController
+      if (name === 'goals') return goals
       return undefined
     },
     inject() {},
     agents: {
       list: () => agents,
+      get: (id) => agents.find((agent) => agent.id === id),
       turnBoundaryOf() {
         throw new Error('turnBoundaryOf is not used when status is present')
       },
@@ -159,14 +161,14 @@ function createFakeContext({ agents, jobs, sessionController }) {
   }
 }
 
-function createRig(overrides = {}, deps = {}) {
+function createRig(overrides = {}, deps = {}, extras = {}) {
   const clock = createClock()
   const power = createFakePower()
   const jobs = createFakeJobs()
   const sessionController = createFakeSessionController()
   const sound = { calls: [], play(kind) { sound.calls.push(kind); return true } }
   const agents = [{ id: 's1', status: 'idle', session: { id: 's1' } }]
-  const ctx = createFakeContext({ agents, jobs, sessionController })
+  const ctx = createFakeContext({ agents, jobs, sessionController, ...extras })
   start(
     ctx,
     {
@@ -217,6 +219,44 @@ test('a failed background-job turn is continued after reconnect with a non-empty
   assert.ok(Array.isArray(request.content) && request.content.length > 0, 'the continuation prompt must be non-empty')
   assert.ok(request.content.some(block => block.type === 'text' && block.text.length > 0))
   assert.ok(signal instanceof AbortSignal)
+  ctx.dispose()
+})
+
+test('a failed goal round is re-armed with the exact GoalRef after reconnecting', async () => {
+  const goal = { id: 'g1', revision: 7, phase: 'active', activation: 'disarmed' }
+  const resumptions = []
+  const goals = {
+    get: () => goal,
+    resume(agent, ref) {
+      // DSH 0.3 reads ref.id inside expectCurrent: a missing ref is a TypeError.
+      if (ref === undefined || ref === null || ref.id !== 'g1' || ref.revision !== 7) {
+        throw new TypeError("Cannot read properties of undefined (reading 'id')")
+      }
+      resumptions.push({ agent, ref })
+      goal.activation = 'armed'
+      return goal
+    },
+  }
+  const { clock, ctx, sessionController } = createRig(
+    { autoResume: true },
+    { autoResumeProbe: async () => true, autoResumePollMs: 5 },
+    { goals },
+  )
+  const session = { id: 's1', header: {} }
+  ctx.emit('session/event', session, { type: 'turn/start', seq: 1, data: { turn: 1 } })
+  ctx.emit('session/event', session, { type: 'assistant/attempt', seq: 2, data: { turn: 1, step: 1, stream: [] } })
+  ctx.emit('session/event', session, {
+    type: 'turn/end',
+    seq: 3,
+    data: { turn: 1, reason: { kind: 'error', error: { code: 'TRANSPORT', message: 'connection lost' } } },
+  })
+  await clock.advance(15_000)
+  for (let i = 0; i < 100 && resumptions.length === 0; i += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 5))
+  }
+  assert.equal(resumptions.length, 1, 'the goal must be re-armed, not abandoned')
+  assert.deepEqual(resumptions[0].ref, { id: 'g1', revision: 7 }, 'resume must carry the current GoalRef')
+  assert.equal(sessionController.prompts.length, 0, 'a disarmed goal is re-armed, not nudged with a prompt')
   ctx.dispose()
 })
 
