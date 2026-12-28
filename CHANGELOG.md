@@ -1,5 +1,17 @@
 # 变更记录 · Changelog
 
+## 0.24.3 — 2026-12-28
+
+### 修：底部计费在窄 dock 下被裁切，月亮图标左侧空白过多
+
+- **现象**：窗口宽度足够（或视口断点尚未触发）但聊天栏被侧栏 / 分栏压窄时，底部计费金额的末位被裁掉，计费胶囊与守夜月亮图标之间却仍保留一大段内边距、margin 和 dock gap；守夜状态文字同时被压成「守…」。
+- **根因**：原有三档断点按**视口**宽度触发，量不到 `.dock` 的真实可用宽度；同时 `.dsc-pill` 允许 `flex-shrink`，计费胶囊与守夜胶囊一起被压窄，金额在 `overflow:hidden` 里被裁切，而 padding、margin、隐藏停止按钮的 20px 预留位和 dock 的 12px gap 仍照常占位。
+- **改法**：
+  - `.dsc-pill` 改为 `flex:0 0 auto`、`.dsc-trigger` 加 `flex:none`，金额永不参与 flex 收缩；压力交给可省略的守夜状态文字和宿主统计胶囊承担。
+  - `Indicator` 新增 `useDockFit`：用 `ResizeObserver` / `resize` 量取所属 `[data-composer-dock]` 父容器的**内容宽度**，在 dock 上写 `data-dsa-fit="wide | compact | tight | icon"`（断点 720 / 560 / 420px），卸载时清理；宽态也显式恢复完整读数，小视口配宽 dock 时不再被旧视口断点误藏；量不到时保持原有视口断点兜底。
+  - 紧凑态（`compact` / `tight` / `icon`）收紧 dock gap 与插件内边距、去掉计费胶囊的多余 margin、隐藏空停止按钮占位、去掉积分数量并把双金额折叠为单个合计；`tight` 把状态文字上限定为 3.5em，`icon` 隐藏状态文字只留月亮与状态点。守夜胶囊在各状态有对应最小宽度，月亮与状态点不会再被挤出胶囊。
+- **验证**：`npm test` **586 项全绿**（新增 `test/dock-fit.test.js` 4 项：断点判定、ResizeObserver 父子节点归属与属性切换 / 清理、无观察器降级、样式表防裁切与留白规则）。无头 Chrome 按宿主真实 `InputBar` dock 布局和 CSS 复现 420–780px dock、760–1440px 视口组合：修复前单金额路径会在 480px dock 把 ¥7.14 裁成「¥7.1」且金额到月亮间留 22px 空隙；修复后计费永不裁切，紧凑态该空隙缩到 12–16px，月亮 / 状态点不越界。`build-client` / `market/index.json` 同步为 0.24.3。
+
 ## 0.24.2 — 2026-12-25
 
 ### 修：目标模式断网重连后自动续跑被 `goals.resume` 的旧签名调用拒绝

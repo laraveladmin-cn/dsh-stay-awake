@@ -108,13 +108,13 @@ test('all cost preferences live in the stay-awake settings panel only', () => {
   assert.match(source, /\.dsa-pill\{[^}]*min-width:0/u)
   assert.match(source, /\.dsa-pill\{[^}]*flex:0 1 auto/u)
   assert.match(source, /@media \(max-width:900px\)\{[\s\S]*?\.dsc-pill \.dsc-trigger\{[^}]*padding-inline:4px/u)
-  // The cost pill SHRINKS, mirroring the host's own StatsPills (`.anchor` +
-  // `.pill` + `.label`): a non-shrinking pill could only overflow a narrow
-  // dock, and `min-width:max-content` is exactly what made resizing do nothing.
-  assert.match(source, /\.dsc-pill\{[^}]*flex:0 1 auto/u)
+  // The cost pill NEVER shrinks: a clipped currency figure is unreadable, so
+  // flex pressure must be absorbed by the optional state label and host pills.
+  // The dock-fit states below collapse optional readings and tighten spacing.
+  assert.match(source, /\.dsc-pill\{[^}]*flex:0 0 auto/u)
   assert.match(source, /\.dsc-pill\{[^}]*min-width:0/u)
-  assert.doesNotMatch(source, /\.dsc-pill\{[^}]*min-width:max-content/u, 'must be shrinkable')
-  assert.doesNotMatch(source, /\.dsc-pill\{[^}]*flex:0 0 auto/u, 'must not be pinned')
+  assert.doesNotMatch(source, /\.dsc-pill\{[^}]*min-width:max-content/u, 'do not pin a hand-computed width')
+  assert.doesNotMatch(source, /\.dsc-pill\{[^}]*flex:0 1 auto/u, 'never let the billing figure shrink')
   // The trigger clips, and the figures ellipsize — the host's `.label` recipe.
   assert.match(source, /\.dsc-trigger\{[^}]*min-width:0/u)
   assert.match(source, /\.dsc-trigger\{[^}]*overflow:hidden/u)

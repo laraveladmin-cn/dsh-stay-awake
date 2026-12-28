@@ -240,8 +240,8 @@
 .dsc-badge{font-size:10px;line-height:14px;padding:0 4px;border-radius:999px;background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-tertiary)}
 /* The composer cost pill mirrors the host StatsPills geometry (same font,
    line-height, 1px 8px padding, 6px gap, tertiary color and hover surface). */
-.dsc-pill{display:inline-flex;align-items:center;flex:0 1 auto;min-width:0;white-space:nowrap;margin-inline-start:8px;font-size:calc(var(--dsh-content-font-size-secondary,13px) - 1px);line-height:calc(20px + var(--dsh-content-font-delta-secondary,0px))}
-.dsc-pill .dsc-trigger{box-sizing:border-box;border-radius:var(--dsw-radius-sm);max-width:100%;color:var(--dsw-alias-label-tertiary);font:inherit;font-variant-numeric:tabular-nums;line-height:inherit;white-space:nowrap;background:0 0;border:none;align-items:center;gap:6px;padding:1px 8px;display:inline-flex;cursor:pointer;text-decoration:none}
+.dsc-pill{display:inline-flex;align-items:center;flex:0 0 auto;min-width:0;white-space:nowrap;margin-inline-start:8px;font-size:calc(var(--dsh-content-font-size-secondary,13px) - 1px);line-height:calc(20px + var(--dsh-content-font-delta-secondary,0px))}
+.dsc-pill .dsc-trigger{box-sizing:border-box;flex:none;border-radius:var(--dsw-radius-sm);max-width:100%;color:var(--dsw-alias-label-tertiary);font:inherit;font-variant-numeric:tabular-nums;line-height:inherit;white-space:nowrap;background:0 0;border:none;align-items:center;gap:6px;padding:1px 8px;display:inline-flex;cursor:pointer;text-decoration:none}
 .dsc-pill .dsc-trigger:hover,.dsc-pill .dsc-trigger:focus-visible,.dsc-pill .dsc-trigger[aria-expanded=true]{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary);text-decoration:none;outline:none}
 @media (hover:hover){.dsc-pill .dsc-trigger:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary)}}
 .dsc-inline-slot{display:inline-flex;align-items:center;margin-inline-start:8px}
@@ -282,4 +282,39 @@
 .dsc-model{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:210px}
 .dsc-first-notice{position:fixed;right:16px;bottom:64px;z-index:1101;max-width:320px;padding:10px 12px;border:1px solid var(--dsw-alias-border-l1);border-radius:var(--dsw-radius-lg);background:var(--dsw-specific-menu);backdrop-filter:var(--dsw-menu-backdrop-filter);-webkit-backdrop-filter:var(--dsw-menu-backdrop-filter);box-shadow:var(--dsw-elevation-prominent);color:var(--dsw-alias-label-primary);font-size:12px;line-height:18px;display:flex;flex-direction:column;gap:6px}
 .dsc-first-notice button{align-self:flex-end;border:0;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;cursor:pointer;text-decoration:underline}
+/* The dock's real available width, measured into data-dsa-fit on the host
+   dock, is the layout axis. A wide screen with a narrow chat pane is compact;
+   a narrow screen whose dock still has room keeps the full reading.
+   The cost pill never shrinks (rule above), so flex pressure can only shorten
+   the optional state label and the host pills, never a monetary figure.
+   Compact also gives back the wasted gutter before the moon, collapses the
+   split reading to its single total, and stops reserving an empty stop slot.
+   These rules come last so they override the viewport fallbacks above. */
+[data-composer-dock][data-dsa-fit="wide"]{gap:12px}
+[data-dsa-fit="wide"] .dsc-pill{margin-inline:8px 0}
+[data-dsa-fit="wide"] .dsc-pill .dsc-trigger{padding:1px 8px;gap:6px}
+[data-dsa-fit="wide"] .dsa-pill{padding:1px 8px;gap:6px}
+[data-dsa-fit="wide"] .dsa-label{display:inline-block;max-width:12em}
+[data-dsa-fit="wide"] .dsa-pill-slot{display:inline-flex;width:20px;height:20px}
+[data-dsa-fit="wide"] .dsc-count{display:inline}
+[data-dsa-fit="wide"] .dsc-figures.dsc-figures-split{display:inline-block}
+[data-dsa-fit="wide"] .dsc-figures.dsc-figures-total{display:none}
+[data-composer-dock][data-dsa-fit="compact"],[data-composer-dock][data-dsa-fit="tight"],[data-composer-dock][data-dsa-fit="icon"]{gap:6px}
+[data-dsa-fit="compact"] .dsc-pill,[data-dsa-fit="tight"] .dsc-pill,[data-dsa-fit="icon"] .dsc-pill{margin-inline:0}
+[data-dsa-fit="compact"] .dsc-pill .dsc-trigger,[data-dsa-fit="tight"] .dsc-pill .dsc-trigger,[data-dsa-fit="icon"] .dsc-pill .dsc-trigger{padding:1px 5px;gap:4px}
+[data-dsa-fit="compact"] .dsa-pill,[data-dsa-fit="tight"] .dsa-pill,[data-dsa-fit="icon"] .dsa-pill{padding:1px 5px;gap:4px}
+[data-dsa-fit="compact"] .dsa-pill{min-width:37px}
+[data-dsa-fit="tight"] .dsa-pill{min-width:35px}
+[data-dsa-fit="icon"] .dsa-pill{min-width:31px}
+[data-dsa-fit="compact"] .dsa-label,[data-dsa-fit="tight"] .dsa-label{display:inline-block;max-width:5em}
+[data-dsa-fit="compact"] .dsa-pill-slot,[data-dsa-fit="tight"] .dsa-pill-slot,[data-dsa-fit="icon"] .dsa-pill-slot{display:inline-flex}
+[data-dsa-fit="compact"] .dsa-pill-slot:empty,[data-dsa-fit="tight"] .dsa-pill-slot:empty,[data-dsa-fit="icon"] .dsa-pill-slot:empty{display:none}
+[data-dsa-fit="compact"] .dsc-count,[data-dsa-fit="tight"] .dsc-count,[data-dsa-fit="icon"] .dsc-count{display:none}
+[data-dsa-fit="compact"] .dsc-figures.dsc-figures-split,[data-dsa-fit="tight"] .dsc-figures.dsc-figures-split,[data-dsa-fit="icon"] .dsc-figures.dsc-figures-split{display:none}
+[data-dsa-fit="compact"] .dsc-figures.dsc-figures-total,[data-dsa-fit="tight"] .dsc-figures.dsc-figures-total,[data-dsa-fit="icon"] .dsc-figures.dsc-figures-total{display:inline-block}
+[data-dsa-fit="tight"] .dsc-pill .dsc-trigger,[data-dsa-fit="icon"] .dsc-pill .dsc-trigger{padding-inline:4px}
+[data-dsa-fit="tight"] .dsa-pill,[data-dsa-fit="icon"] .dsa-pill{padding-inline:4px}
+[data-dsa-fit="tight"] .dsa-label{max-width:3.5em}
+[data-composer-dock][data-dsa-fit="icon"]{gap:4px}
+[data-dsa-fit="icon"] .dsa-label{display:none}
 `
