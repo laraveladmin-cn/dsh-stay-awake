@@ -1,5 +1,18 @@
 # 变更记录 · Changelog
 
+## 0.24.4 — 2026-12-30
+
+### 修：包装供应商路由（如 `dsh-customizer-deepseek`）的计费整段显示「未定价」
+
+- **现象**：会话 `session-7a1b2ab7-5db6-4a9d-9023-7cbc976c1d31`（`dsh-customizer-deepseek` / `deepseek-flash`）5 次请求全部未定价，金额为 0；同一时间直连 `deepseek-account`、`deepseek-official`、`deepseek` 的会话计费正常。
+- **根因**：计费只按宿主事件里的 `provider` 路由 ID 查价，而路由 ID 由注册适配器的插件自定（`dsh-customizer-deepseek`、自定义网关名……），现有别名表只手工收录了少数 DSH 内置通道。实际请求的网关是 `https://api.deepseek.com/`，本应按 DeepSeek 官方价目计费；同时 DSH 模型目录只保留了模型价格，丢弃了每个模型的官方 `baseUrl`，计费侧拿不到网关信息。
+- **改法**：
+  - 新增 `lib/cost/upstream.js`：把 API 网关地址归一成主机名，`DSH pi-ai` 目录里每个供应商的官方 `baseUrl` 生成「主机 → 上游供应商」索引，并带 `api.deepseek.com → deepseek`、`api.xiaomimimo.com → xiaomi` 的离线基线。只映射公开的官厂商主机；未知中转、回环 / 内网地址不猜供应商，继续如实显示未定价。
+  - `lib/cost/catalog.js` 缓存格式 `2 → 3`，保留模型 `baseUrl` 并落盘网关索引；`lib/cost/service.js` 的 `resolveRule` 依次尝试原始路由 ID → 既有别名 → 网关识别出的上游 → `dsh-customizer-*` 的路由后缀兜底，新增 `setRouteHints`，路由提示与网关索引都计入价格版本号以触发重算；显式配置的路由专属规则仍优先于借用上游价目。
+  - 新增 `lib/runtime/cost-routes.js` 并在 `lib/runtime/start.js` 接线：从 `ctx.settings.describe({ redactSecrets: true })` 读取各 `providers` 配置的 `baseURL`，从 `ctx.credentials.readRecord('dsh-customizer/model')` 只取 `provider` / `baseUrl` 两个字段（**不读取、不记录、不落盘 token**），在适配器变化、请求头到达、设置文档更新时刷新提示；计费读侧保持同步，只读缓存提示。
+- **验证**：`npm test` **597 项全绿**（新增 `test/cost-upstream.test.js` 11 项：主机归一与回环 / 中转拒绝、目录网关索引、路由候选优先级、包装路由按网关计价、显式规则优先、设置与凭据提取、运行时刷新 / 清理 / 凭据读取失败降级）。用本机真实安装的 DSH 目录加载出 38 个网关主机且 `api.deepseek.com → deepseek`；用真实会话 `session-7a1b2ab7-5db6-4a9d-9023-7cbc976c1d31` 的已存用量重算：修复前 5 次请求全部未定价、金额 0；修复后未定价 0 次，按请求时点官方价与汇率计得 **¥0.226826（$0.034024）**。`build-client` / `market/index.json` 同步为 0.24.4。
+- **注意**：宿主端改动需 **⌘Q 重启 DSH** 后生效；重启后历史会话按已存 token 用量重新取价。中转 / 自建网关若不在官方主机索引内，不会被冒充成官方价，仍显示未定价。
+
 ## 0.24.3 — 2026-12-28
 
 ### 修：底部计费在窄 dock 下被裁切，月亮图标左侧空白过多
