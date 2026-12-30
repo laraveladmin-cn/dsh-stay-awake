@@ -388,6 +388,8 @@ function runner(overrides = {}) {
       calls.push(sessionId)
       return { ok: true }
     }),
+    now: overrides.now,
+    pollMs: overrides.pollMs,
   })
   return { tracker, config, calls, instance }
 }
@@ -440,4 +442,42 @@ test('disabling the runner clears the pending retry', () => {
   feed(tracker, 's1', failedTurn())
   instance.setEnabled(false)
   assert.deepEqual(tracker.pending(), [])
+})
+
+test('a host sleep does not consume the retry window', async () => {
+  let now = 1_000_000
+  const tracker = createResumeTracker({ windowMs: 60_000, now: () => now })
+  const { instance, calls } = runner({
+    tracker,
+    now: () => now,
+    probe: async () => true,
+  })
+  await instance.tick()
+  feed(tracker, 's1', failedTurn())
+  // A closed lid longer than the 60-minute window: every timer was frozen.
+  now += 61 * 60_000
+  await instance.tick()
+  assert.deepEqual(calls, ['s1'], 'the failure survives suspend and retries after waking')
+  assert.equal(instance.view().state, 'idle')
+})
+
+test('a failure still ages out while the host keeps ticking through the window', async () => {
+  let now = 1_000_000
+  const tracker = createResumeTracker({ windowMs: 60_000, now: () => now })
+  const { instance, calls } = runner({
+    tracker,
+    now: () => now,
+    pollMs: 5_000,
+    config: { autoResumeProbeIntervalMs: 15_000 },
+    probe: async () => false,
+  })
+  await instance.tick()
+  feed(tracker, 's1', failedTurn())
+  for (let elapsed = 0; elapsed <= 61 * 60_000; elapsed += 5_000) {
+    now += 5_000
+    await instance.tick()
+  }
+  assert.deepEqual(tracker.pending(), [], 'awake offline time still expires')
+  assert.deepEqual(calls, [], 'no retry while the network is down')
+  assert.equal(instance.view().state, 'idle')
 })

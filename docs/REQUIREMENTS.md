@@ -360,7 +360,7 @@ wanted = config.enabled && hasWork
 | FR-12.3 | 只处理普通会话：`header.parentSession` 存在或 `header.origin = subagent` 的子代理会话不参与，由父会话负责 |
 | FR-12.4 | 触发前必须由 **TCP 探测**确认网络可达：间隔 `autoResumeProbeIntervalMs`（默认 15s），目标 `autoResumeProbeHost:Port`（默认 `api.deepseek.com:443`），只做三次握手，不发送任何数据、不读取会话内容 |
 | FR-12.5 | 由人类输入触发的普通轮次，其重试方式等价于界面「重试」按钮：调用宿主 `sessionController.prompt`，`content: []`（生成 `retry` 来源空消息），`mode: queue`；由 `schedule` / `tool-jobs` 触发的自动轮次不满足 DSH `conversationContinuation` 的 admitted 条件（空 retry 会被宿主以 `session/agent-busy` 拒绝），改为调用 `sessionController.prompt` 发送一条**非空续跑提示**（说明是守夜自动重试、不是用户输入，并提醒先检查中断的工具调用结果），发送前把本次 `requestId` 用 `expectOwnPrompt` 记入 tracker，收到对应 `rpcId` 的 `user/message` 时按插件自己的提示处理（不重置尝试预算）；该提示被宿主接纳后来源为 `user`，后续失败按已接纳普通轮次走空 retry；目标模式轮次在 goal phase=active 时从 `goals.get(agent)` 的当前视图取 `{ id, revision }`，调用 `goals.resume(agent, ref)` 重新 arm goal driver（DSH 0.3 的 `resume` 必需 GoalRef；缺 ref 抛 TypeError），由 driver 自动开始下一轮；`already active and armed` 时回退到空 retry 消息；宿主返回 `session/agent-busy` 时视为不可续跑并清除等待 |
-| FR-12.6 | 预算：每个会话每次故障最多 `autoResumeMaxAttempts`（默认 3）次，`autoResumeWindowMinutes`（默认 60）分钟内有效；用户自己发消息或该轮成功完成会重置预算 |
+| FR-12.6 | 预算：每个会话每次故障最多 `autoResumeMaxAttempts`（默认 3）次，`autoResumeWindowMinutes`（默认 60，只计宿主清醒运行时间；tick 间隔超过 `max(60s, 3×pollMs)` 视为合盖休眠或事件循环停摆，该段时长从窗口扣除）分钟内有效；用户自己发消息或该轮成功完成会重置预算 |
 | FR-12.7 | 失败受理、宿主缺少 `sessionController`、探测持续失败都只记日志并在弹层状态区提示，不影响保活与提示音 |
 | FR-12.8 | 弹层提供「断网自动重试」开关（默认开，写入 `state.json`）；关闭立即清空等待队列；宿主重启不保留待重试队列 |
 | FR-12.9 | 状态可见：`/api/stay-awake` 回包附带 `autoResume` 与 `resume { state, retries, lastSentAt, failure }`，客户端在弹层开关下方显示「等待网络恢复… / 正在自动重试… / 自动重试未成功」，并复用底部状态行提示「已自动重试」；协议版本升到 3 |
@@ -615,7 +615,7 @@ Idle ──wanted──▶ Holding ──!wanted──▶ Releasing ──超时
 | AC-18 | 提示音开启 | `run_in_background` 的 30 秒任务跑完 | 响一次，且不早于后台进程结束 |
 | AC-19 | 提示音开启，`soundOnlyUserTasks` | 自主轮次（goal）结束 | 不响 |
 | AC-20 | 无播放器/静音环境 | 任务结束 | 无异常抛出，插件其余功能正常 |
-| AC-21 | 断网自动重试开启 | 任务中合盖休眠 → 唤醒、网络恢复 | 15–30s 内该轮自动续跑（对话中出现一条 retry 用户消息），无需手动点重试 |
+| AC-21 | 断网自动重试开启 | 任务中合盖休眠（可超过 60 分钟窗口）→ 唤醒、网络恢复 | 15–30s 内该轮自动续跑（对话中出现一条 retry 用户消息），无需手动点重试 |
 | AC-21b | 断网自动重试开启 | 后台任务完成通知 / 定时提醒触发的轮次中断网失败 → 网络恢复 | 15–30s 内出现一条说明「守夜自动续跑」的非空用户消息并开启新一轮继续完成；不算人类输入、不重置 3 次预算 |
 | AC-22 | 断网自动重试开启 | 网络始终未恢复 | 不重试；弹层状态显示「等待网络恢复…」；恢复后才重试 |
 | AC-23 | 断网自动重试开启 | 用户主动停止回合 → 关闭网络再恢复 | 不触发自动重试 |

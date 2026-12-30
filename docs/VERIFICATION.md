@@ -1075,3 +1075,16 @@ node --test test/integration/macos-assertion.test.js
 - **改法**：`resumeGoal` 先 `goals.get(agent)`：取当前 GoalView 的 `{ id, revision }` 调 `goals.resume(agent, ref)`；`goals.get` 存在但取不到 goal → `{ ok:false, reason:'goal-unavailable' }`；旧宿主没有 `get` 仍调用 `goals.resume(agent)`。`activation === 'armed'` 的空 retry 分支不变。
 - **验证**：`npm test` **582 项全绿**；新增 `test/wiring.test.js` 用例（goal 轮 `TRANSPORT` → tracker kind=goal → 探测成功后 `goals.resume(agent, {id, revision})` 恰好一次，缺 ref 的假实现按真宿主抛 TypeError，且不发普通 prompt）。`npm run build:client` 重打 0.24.2 版本戳、`node scripts/build-index.mjs` 生成 0.24.2。
 - **未验证**：没有在真机再复现一次断网→恢复；修复要 ⌘Q 重启 DSH 才加载。该会话已以 error 结束、等待队列只在内存，重启后需要手动 `/goal resume` 才会继续。窗口按 wall-clock 的取舍本次未改。
+
+## 0.24.5 合盖休眠超过窗口后回家联网不自动续跑（2026-12-30）
+
+- **反馈**：会话 `session-6025a2d4-09c2-41f6-86fc-1a61c2610185` 的最后一轮（turn 4）断网失败后，回家联网恢复仍没有继续执行。
+- **核对（只读）**：
+  - 解压该会话（650 条事件）：turn 4 由人类消息 18:31:09 开启并接纳，18:36:26 又追加一条人类消息；18:46:58 第 38 步 `assistant/attempt` 返回 `TRANSPORT`，`llm/retry` 共 5 次（18:46:58 / 18:47:00 / 18:47:01 / 18:47:03 / 18:47:08）全部失败，18:47:31 `turn/end error`（`TRANSPORT`），之后会话再无新事件。该会话没有 goal，属于最普通的“人类输入开启的轮次”，也通过了 `observed` 的 admitted / failedAttempt / recoverable 判定。
+  - `pmset -g log`：18:47:13 进入睡眠，18:47:31 短暂 DarkWake（最后 1 次重试在此刻失败），18:47:36 再次睡眠（962 秒）；19:03:38、19:19:26、19:37:00、19:37:31、19:43:07、19:48:47 仅有 2–11 秒 DarkWake；19:50:06 才真正开盖唤醒。
+  - `/var/log/wifi.log`：家网 `192.168.1.131` 于 **19:48:50** 取得；`~/.dsh/.credentials.yaml` 于 19:48:47 更新。DSH 进程自 18:00 起存活（desktop SingletonLock 指向同一 pid），插件加载的是 0.24.4 代码。
+  - 窗口：失败 18:47:31 + 60 分钟 = **19:47:31** 到期，比家网恢复早 **1 分 19 秒**。唤醒后的第一个 tick 在 `pending()` 里按 `at - eligibleAt > windowMs` 跳过该会话，TCP 探测与 retry 从未发生，也不是 `recordRejected` 清除的。
+- **根因**：重试窗口按 wall-clock 计时，合盖休眠期间照样消耗；与 FR-12“合盖休眠后回到电脑、网络恢复自动续跑”的目标冲突。0.24.2 验证里记录过这个时间事实，但当时主因是 `goals.resume` 旧签名，未修窗口。
+- **改法**：`lib/auto-resume.js` 的 tick 用 `lastTickAt` 检测超过 `max(60_000, pollMs × 3)` 的暂停空档，在 `pending()` 判窗前调用 `tracker.deferPending(gap - pollMs)` 后移 `eligibleAt`，休眠时长不消耗窗口；`lib/resume.js` 增加 `deferPending(ms)`；`start.js` 传入 `autoResumePollMs`。清醒时仍按 5 秒 tick 正常过期。
+- **验证**：`npm test` **599 项全绿**（新增：61 分钟休眠后唤醒仍探测并重试；清醒离线 61 分钟、每 5 秒 tick 仍正确过窗且不重试）。`build-client --check` / `build-i18n --check` / `build-details --check` / `build-index` 同步 0.24.5。
+- **未验证 / 注意**：未再等待一次真实 60+ 分钟睡眠做端到端复现；宿主端修复需 ⌘Q 重启 DSH 生效。会话 `session-6025a2d4-…` 已以 error 结束且队列只在内存，重启后不会自动补跑，需要手动重试或再发消息。
